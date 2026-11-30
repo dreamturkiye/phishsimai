@@ -41,7 +41,10 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     expect(items.some((c) => /401 every run/i.test(c.item))).toBe(false)
     expect(items.some((c) => /mobileOptimizedTemplates/i.test(c.item))).toBe(false)
     expect(items.filter((c) => c.owner === 'founder').length).toBe(4)
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(1)
+    // PS-RETAIL-01 (2026-11-30): +3 operator follow-ups logged (Concept A app-page migration, TR
+    // template library to 100+, SEO-cluster MSSP-price scrub). Was 1. (PR #349 separately adds the
+    // PS-CHECKOUT-PROVISION-01 operator row — if it merges first, this count reconciles to 5.)
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(4)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

@@ -23,12 +23,6 @@
     },
     {
       "file": "client/src/content/homeCopy.tsx",
-      "plan": "pro",
-      "amountUsd": 749,
-      "context": "Pro\", price: \"$749"
-    },
-    {
-      "file": "client/src/content/homeCopy.tsx",
       "plan": "starter",
       "amountUsd": 149,
       "context": "Starter\", price: \"$149"
