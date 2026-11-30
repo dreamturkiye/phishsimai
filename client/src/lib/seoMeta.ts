@@ -34,8 +34,8 @@ function blogSlug(pathname: string): string | null {
 export function seoForPath(pathname: string): RouteMeta {
   if (pathname === "/tr" || pathname === "/tr/") {
     return {
-      title: "Phishing Simülasyonu ve Farkındalık Eğitimi | MSP'ler için PhishSim AI",
-      description: "MSP'ler ve BT ekipleri için yapay zekâ destekli phishing (oltalama) simülasyonu ve güvenlik farkındalığı eğitimi. Türkçe şablonlar, 10 dakikada kurulum, 30 gün ücretsiz deneme, kredi kartı gerekmez.",
+      title: "Phishing Simülasyonu ve Güvenlik Farkındalığı Eğitimi | PhishSim AI",
+      description: "Şirketler için yapay zekâ destekli phishing (oltalama) simülasyonu ve güvenlik farkındalığı eğitimi. Kendi çalışanlarınıza yönelik izinli simülasyonlar, Türkçe şablonlar, 10 dakikada kurulum, 30 gün ücretsiz deneme, kredi kartı gerekmez. Fiyatlar USD.",
       path: "/tr",
       lang: "tr",
       alternates: HOME_ALTERNATES,
@@ -55,8 +55,8 @@ export function seoForPath(pathname: string): RouteMeta {
   }
   if (pathname.startsWith("/pricing")) {
     return {
-      title: "PhishSim AI Pricing — MSP Phishing Simulation from $149/mo",
-      description: "Transparent per-seat pricing for MSPs: Starter $149, Growth $299, Pro $749, Enterprise $1,499/mo. AI phishing simulations, training, and compliance reporting. 30-day free trial, no card required.",
+      title: "PhishSim AI Pricing — Phishing Simulation for Your Whole Team",
+      description: "Simple per-company USD pricing for AI phishing simulation, training, and compliance reporting. License your whole team, not one seat at a time. 30-day free trial, no credit card, cancel anytime.",
       path: "/pricing",
     };
   }
@@ -77,14 +77,14 @@ export function seoForPath(pathname: string): RouteMeta {
   if (pathname === "/trial" || pathname === "/signup" || pathname === "/register") {
     return {
       title: "Start your 30-day free trial — PhishSim AI",
-      description: "Full access for 30 days. No credit card. 60¢/user, $299/mo for 500 seats. Live in 10 minutes.",
+      description: "Full access for 30 days. No credit card. Simple USD pricing, cancel anytime. Live in 10 minutes.",
       path: "/trial",
     };
   }
   if (pathname === "/knowbe4-alternative" || pathname === "/knowbe4" || pathname.startsWith("/knowbe4-alternative")) {
     return {
       title: "KnowBe4 Alternative for MSPs (2026) — Free Trial | PhishSim AI",
-      description: "KnowBe4 alternative for MSPs and small teams: phishing training + simulations, 60¢/user, $299/mo for 500 seats, 30-day free trial, no credit card. Live in 10 minutes.",
+      description: "KnowBe4 alternative for teams of any size: AI phishing training + simulations, simple USD pricing, 30-day free trial, no credit card, cancel anytime. Live in 10 minutes.",
       path: "/knowbe4-alternative",
     };
   }
@@ -94,7 +94,7 @@ export function seoForPath(pathname: string): RouteMeta {
   }
   return {
     title: "Phishing Training & Simulation for MSPs — PhishSim AI",
-    description: "Phishing training and AI simulations for MSPs. KnowBe4 alternative for small teams: 60¢/user, $299/500, 30-day free trial, no card. Live in 10 minutes.",
+    description: "Run realistic, consented AI phishing simulations against your own team, auto-train who's at risk, and prove compliance. 100+ templates, simple USD pricing, 30-day free trial, no card. Live in 10 minutes.",
     path: "/",
     ...(pathname === "/" ? { lang: "en" as const, alternates: HOME_ALTERNATES } : {}),
   };

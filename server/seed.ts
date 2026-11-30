@@ -1,7 +1,12 @@
 import { getDb } from "./db";
 import { templates, trainingModules } from "../drizzle/schema";
 import templateData from "./seed_templates.json";
+// PS-RETAIL-01: Turkish lookalike built-in templates (invented brands, our own graphics).
+// Rule file: docs/content/TR-PHISHING-LOOKALIKE-SPEC.md.
+import trLookalikeTemplates from "./trLookalikeTemplates.json";
 import moduleData from "./seed_modules.json";
+
+const ALL_SEED_TEMPLATES = [...(templateData as any[]), ...(trLookalikeTemplates as any[])];
 
 export async function seedDatabase() {
   const db = await getDb();
@@ -10,10 +15,10 @@ export async function seedDatabase() {
   // ─── Templates ───────────────────────────────────────────────────────────────
   const existing = await db.select().from(templates).limit(1);
   if (existing.length === 0) {
-    console.log(`[Seed] Seeding ${(templateData as any[]).length} phishing templates...`);
+    console.log(`[Seed] Seeding ${ALL_SEED_TEMPLATES.length} phishing templates...`);
 
     // Explicitly map each template to match the exact schema columns
-    const mapped = (templateData as any[]).map((t) => ({
+    const mapped = ALL_SEED_TEMPLATES.map((t) => ({
       orgId: null,
       createdByUserId: null,
       name: t.name as string,

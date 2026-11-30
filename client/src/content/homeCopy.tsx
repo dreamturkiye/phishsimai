@@ -1,9 +1,21 @@
-// PS-TR-01 (2026-11-30): the homepage's copy, per language. Home.tsx owns the layout and design;
-// this file owns the words. "/" renders HOME_EN, "/tr" renders HOME_TR — same components, same
-// classes, no visual fork. Claims rules (PS-NOFAKE-01) apply to BOTH languages: nothing here may
-// say more than the product does. The US/UK regulatory section (HIPAA, GLBA, NERC CIP, CMMC,
-// NY DFS, SOC 2 …) is EN-only (`compliance: true`) — it means nothing to a Turkish buyer, and no
-// Turkish regulatory claim (KVKK, BDDK, ISO certification) replaces it: none is proven in-repo.
+// PS-RETAIL-01 (2026-11-30): the homepage's copy, per language. Home.tsx owns the layout and the
+// Concept A design; this file owns the words. "/" renders HOME_EN (US retail), "/tr" renders
+// HOME_TR (retail, Turkish interface) — same components, same classes, no visual fork.
+//
+// POSITIONING (founder decision 2026-11-30): PhishSim AI operates as a US company and sells
+// RETAIL-first — a company buys licenses to run controlled, consented phishing simulations against
+// its OWN verified employees. MSSP / partner distribution stays supported but SECONDARY: there is
+// NO MSSP pricing on any public page. The partner section links to sign-in; MSSP plan numbers live
+// behind auth (client/src/content/msspPlans.ts, rendered in MspPortal after login).
+//
+// Claims rules (PS-NOFAKE-01) apply to BOTH languages: nothing here may say more than the product
+// does — no invented logos, testimonials or numbers. "Cancel anytime" / "İstediğiniz zaman iptal"
+// is TRUE and kept (PS-STRIPE-LIFECYCLE-01, verified 2026-11-30: live Stripe billing portal has
+// subscription_cancel enabled and the webhook reverts the org to free when the subscription ends).
+//
+// The US federal/state regulatory section (HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2 …) is EN-only
+// (`compliance: true`) — it means nothing to a Turkish buyer, and no Turkish regulatory claim
+// (KVKK, BDDK, ISO) replaces it: none is proven in-repo, and PhishSim has NO Turkey entity.
 import type { ReactNode } from "react";
 import { HOME_TR_FAQS } from "./homeFaqTr";
 
@@ -14,7 +26,8 @@ export interface HomePlan {
   features: string[]; cta: string; contactSales: boolean; highlight: boolean; badge?: string;
 }
 export type MatrixCell = string | boolean;
-export interface HomeMatrixRow { feature: string; starter: MatrixCell; growth: MatrixCell; pro: MatrixCell; enterprise: MatrixCell }
+export interface HomeMatrixRow { feature: string; starter: MatrixCell; growth: MatrixCell; business: MatrixCell; enterprise: MatrixCell }
+export interface HomePhone { label: string; href: string }
 
 export interface HomeCopy {
   lang: HomeLang;
@@ -27,6 +40,8 @@ export interface HomeCopy {
   pricing: { title: ReactNode; sub: ReactNode; compareTitle: string; featureCol: string; moreOrgs: string; contactSales: string };
   plans: HomePlan[];
   matrix: HomeMatrixRow[];
+  /** Retail tier labels shown as the pricing table column headers (Home.tsx). */
+  tierNames: { starter: string; growth: string; business: string; enterprise: string };
   /** EN only: the US federal/state regulatory section, hero "Required" badges, footer column. */
   compliance: boolean;
   how: { title: string; sub: string; steps: { title: string; desc: string }[] };
@@ -36,95 +51,123 @@ export interface HomeCopy {
     kicker: string; title: ReactNode; body: ReactNode; bullets: string[]; cta: string;
     mockTitle: string; mockRows: { page: string; desc: string }[]; generatedIn: string; seconds: string; vs: string;
   };
+  /** Partner / MSSP — SECONDARY. Links to sign-in. NO pricing numbers (gated behind auth). */
   msp: { badge: string; title: ReactNode; body: string; bullets: string[]; portalCta: string; learnMore: string; cards: { title: string; desc: string }[] };
   why: { title: string; items: { title: string; body: string }[] };
   faq: { title: string; items: { q: string; a: string }[] };
   finalCta: { title: ReactNode; body: string; cta: string; foot: string };
   footer: {
-    tagline: string; productTitle: string; product: HomeLink[]; complianceTitle: string; compliance: string[];
+    tagline: string; address: string; phones: HomePhone[];
+    productTitle: string; product: HomeLink[]; complianceTitle: string; compliance: string[];
     companyTitle: string; company: HomeLink[]; rights: string; privacy: string; terms: string; support: string;
   };
 }
 
-const GRAD = "text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400";
+// Concept A accent gradient: mint-green glow → sky. Used on hero / section highlight words.
+const GRAD = "text-transparent bg-clip-text bg-gradient-to-r from-glow to-sky-glow";
+
+// US HQ — same on both language sites. PhishSim AI is a US company; NO Turkey entity, NO Turkish
+// VAT/KVKK-in-Turkey claim. The TR site is a US product with a Turkish interface.
+const US_HQ_ADDRESS = "PhishSim AI · 3424 Sollers Point Rd, Baltimore, MD 21222, USA";
+const US_PHONE: HomePhone = { label: "443-594-1184", href: "tel:4435941184" };
+// Turkish-language support line, shown on the TR site alongside the US contacts.
+const TR_SUPPORT_PHONE: HomePhone = { label: "+90 538 655 0376 (Türkçe destek)", href: "tel:+905386550376" };
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// RETAIL PRICING — DRAFT / PLACEHOLDER (founder decision 2026-11-30).
+// ⚠️ DRAFT prices. Kaan will restructure the actual retail tiers and prices after the rest of the
+// retail pivot lands. The SHAPE is correct and final: retail = a company licenses its OWN employees,
+// priced by per-seat tier (up to 100 / 250 / 500 / enterprise), USD, 30-day free trial, cancel
+// anytime. As a deliberate PLACEHOLDER, the numbers MIRROR the current live Stripe plan prices
+// (starter $149, growth $299, "pro" $749 shown as Business, enterprise $1499). That keeps the
+// price-integrity guard green (server/os/agents/finn.ts audits these claims against live Stripe —
+// a public price that does not match Stripe is a flagged defect) until Kaan sets the real retail
+// numbers. When he does, update BOTH this file and Stripe together. The old MSSP "manage N client
+// organizations" plans are NOT deleted — they live in client/src/content/msspPlans.ts, gated behind
+// sign-in. No MSSP numbers appear on any public page.
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+const RETAIL_PLANS_EN: HomePlan[] = [
+  { name: "Starter", price: "$149", period: "/mo", perUser: "up to 100 employees", description: "Protect a small team — live this afternoon.", features: ["Up to 100 employees", "100 simulations / month", "100+ ready-to-send templates", "Core training modules", "Real-time click & report analytics", "Email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
+  { name: "Growth", price: "$299", period: "/mo", perUser: "up to 250 employees", description: "The right fit for a growing company.", features: ["Up to 250 employees", "Unlimited simulations", "AI template generator (EN / TR / ES)", "Full training library", "Department risk scoring", "Compliance reporting", "Priority email support"], cta: "Start Free Trial", contactSales: false, highlight: true, badge: "Most Popular" },
+  { name: "Business", price: "$749", period: "/mo", perUser: "up to 500 employees", description: "Full program for a mid-size organization.", features: ["Up to 500 employees", "Unlimited simulations", "Advanced analytics & trends", "Compliance automation", "Cyber-insurance evidence pack", "SSO & role-based access", "Chat + email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
+  { name: "Enterprise", price: "$1499", period: "/mo", perUser: "up to 5,000 employees", description: "Scale across every department, your way.", features: ["Up to 5,000 employees", "All Business features", "Custom training modules", "Custom frameworks & SSO/SCIM", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", contactSales: true, highlight: false },
+];
+const RETAIL_MATRIX_EN: HomeMatrixRow[] = [
+  { feature: "Employees included", starter: "100", growth: "250", business: "500", enterprise: "Unlimited" },
+  { feature: "Phishing simulations", starter: "100/mo", growth: "Unlimited", business: "Unlimited", enterprise: "Unlimited" },
+  { feature: "Template library", starter: "100+", growth: "100+", business: "100+", enterprise: "100+ + Custom" },
+  { feature: "AI template generator", starter: false, growth: true, business: true, enterprise: true },
+  { feature: "Training modules", starter: "Core", growth: "Full", business: "Full", enterprise: "All + Custom" },
+  { feature: "Risk scoring & analytics", starter: "Basic", growth: "Department", business: "Advanced", enterprise: "Enterprise" },
+  { feature: "Compliance reporting", starter: "Basic", growth: "Full", business: "Full + Automation", enterprise: "Full + Custom" },
+  { feature: "Cyber-insurance evidence pack", starter: false, growth: false, business: true, enterprise: true },
+  { feature: "SSO & role-based access", starter: false, growth: false, business: true, enterprise: "Yes + SCIM" },
+  { feature: "Support", starter: "Email", growth: "Priority email", business: "Chat + Email", enterprise: "24/7 Phone + Chat" },
+];
+
+const RETAIL_PLANS_TR: HomePlan[] = [
+  { name: "Starter", price: "$149", period: "/ay", perUser: "100 çalışana kadar", description: "Küçük bir ekibi koruyun — bugün öğleden sonra yayında.", features: ["100 çalışana kadar", "Ayda 100 simülasyon", "100+ hazır şablon", "Temel eğitim modülleri", "Gerçek zamanlı tıklama ve bildirim analitiği", "E-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
+  { name: "Growth", price: "$299", period: "/ay", perUser: "250 çalışana kadar", description: "Büyüyen bir şirket için doğru seçim.", features: ["250 çalışana kadar", "Sınırsız simülasyon", "Yapay zekâ şablon üreticisi (TR / EN / ES)", "Tüm eğitim kütüphanesi", "Departman bazlı risk puanlama", "Denetime hazır raporlama", "Öncelikli e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: true, badge: "En Çok Tercih Edilen" },
+  { name: "Business", price: "$749", period: "/ay", perUser: "500 çalışana kadar", description: "Orta ölçekli bir kurum için eksiksiz program.", features: ["500 çalışana kadar", "Sınırsız simülasyon", "Gelişmiş analitik ve trendler", "Rapor otomasyonu", "Siber sigorta kanıt paketi", "SSO ve rol bazlı erişim", "Sohbet + e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
+  { name: "Enterprise", price: "$1499", period: "/ay", perUser: "5.000 çalışana kadar", description: "Her departmana, kendi kurallarınızla ölçeklenin.", features: ["5.000 çalışana kadar", "Tüm Business özellikleri", "Özel eğitim modülleri", "Özel çerçeveler ve SSO/SCIM", "Özel müşteri temsilcisi", "7/24 telefon + sohbet desteği"], cta: "Satışla İletişime Geçin", contactSales: true, highlight: false },
+];
+const RETAIL_MATRIX_TR: HomeMatrixRow[] = [
+  { feature: "Dahil çalışan", starter: "100", growth: "250", business: "500", enterprise: "Sınırsız" },
+  { feature: "Phishing simülasyonları", starter: "100/ay", growth: "Sınırsız", business: "Sınırsız", enterprise: "Sınırsız" },
+  { feature: "Şablon kütüphanesi", starter: "100+", growth: "100+", business: "100+", enterprise: "100+ + Özel" },
+  { feature: "Yapay zekâ şablon üreticisi", starter: false, growth: true, business: true, enterprise: true },
+  { feature: "Eğitim modülleri", starter: "Temel", growth: "Tam", business: "Tam", enterprise: "Tümü + Özel" },
+  { feature: "Risk puanlama ve analitik", starter: "Temel", growth: "Departman", business: "Gelişmiş", enterprise: "Kurumsal" },
+  { feature: "Denetime hazır raporlama", starter: "Temel", growth: "Tam", business: "Tam + Otomasyon", enterprise: "Tam + Özel" },
+  { feature: "Siber sigorta kanıt paketi", starter: false, growth: false, business: true, enterprise: true },
+  { feature: "SSO ve rol bazlı erişim", starter: false, growth: false, business: true, enterprise: "Evet + SCIM" },
+  { feature: "Destek", starter: "E-posta", growth: "Öncelikli e-posta", business: "Sohbet + E-posta", enterprise: "7/24 Telefon + Sohbet" },
+];
 
 export const HOME_EN: HomeCopy = {
   lang: "en",
   nav: [
     { label: "Features", href: "#features" },
     { label: "Compliance", href: "#compliance" },
-    { label: "MSP / Partners", href: "#msp" },
     { label: "Pricing", href: "#pricing" },
+    { label: "Partners", href: "#msp" },
     { label: "KnowBe4 alternative", href: "/knowbe4-alternative" },
-    { label: "Phishing training", href: "/blog" },
-    { label: "Free Trial", href: "/trial" },
     { label: "Blog", href: "/blog" },
-    { label: "Partner Portal", href: "/msp" },
   ],
   signIn: "Sign In",
   startTrial: "Start Free Trial",
   hero: {
-    // PS-NOFAKE-01: "Trusted by MSPs" removed — 0 paying customers, so it is untrue on the most
-    // prominent line of the page. "Cancel Anytime" removed separately: there are ZERO Stripe
-    // billing-portal configurations in the live account, so billingPortal.sessions.create()
-    // throws and a customer currently CANNOT cancel in-product. Restore that phrase only once the
-    // portal is configured. The two remaining claims are verified: 10-minute setup, and
-    // TRIAL_DAYS=30 with no Stripe call at signup.
-    badge: "30-Day Free Trial · No Credit Card · Launch in 10 Min",
-    title: <>Your clients are{" "}<span className={GRAD}>one click away</span>{" "}from a breach.</>,
-    sub: "PhishSim AI finds your clients' vulnerable employees before attackers do — then fixes the problem automatically. Add a recurring compliance revenue line. Retain clients who ask about security. Set up in 10 minutes.",
+    // Claims verified: 30-day trial (TRIAL_DAYS=30, no Stripe call at signup, server/db.ts),
+    // 10-minute setup, and cancel-anytime (PS-STRIPE-LIFECYCLE-01). No seat-price claim on the
+    // hero line — retail prices are placeholders pending the founder's restructure.
+    badge: "30-Day Free Trial · No Credit Card · Cancel Anytime · Launch in 10 Min",
+    title: <>Your employees are{" "}<span className={GRAD}>one click away</span>{" "}from a breach.</>,
+    sub: "PhishSim AI runs realistic, consented phishing simulations against your own team — finds who's at risk before attackers do, then auto-enrolls them in the right training and documents it for every audit. Set up in 10 minutes.",
     badges: ["HIPAA Required", "GLBA Required", "CMMC Required", "NY DFS Required"],
     cta: "Start Free 30-Day Trial",
-    checks: ["No credit card required", "Setup in under 10 minutes", "30-day free trial", "60¢/user · $299/500 seats"],
+    checks: ["No credit card required", "Setup in under 10 minutes", "30-day free trial", "Simple USD pricing"],
   },
   stats: [
     { value: "10 min", label: "from signup to first campaign live" },
     { value: "$4.9M", label: "average cost of a phishing breach" },
-    { value: "3×", label: "client retention uplift vs no program" },
+    { value: "100+", label: "ready-to-send templates, plus AI generation" },
     { value: "67%", label: "of employees click without training" },
   ],
   pricingBand: {
     kicker: "How our pricing works",
-    body: <>{"Most phishing platforms bill per seat. We don't. "}<span className="text-violet-400 font-bold">$299 covers 500 users — 60¢ each.</span>{" Add a client, your margin grows instead of shrinking."}</>,
+    body: <>{"Simple, per-company pricing in US dollars. "}<span className="text-glow font-bold">License your whole team, not one seat at a time.</span>{" Every plan starts with a 30-day free trial — no credit card, cancel anytime."}</>,
   },
   pricing: {
-    title: <>The best price in the industry. From <span className="text-violet-400">15 cents per user</span>.</>,
-    sub: <>Flat monthly pricing per MSP — never per seat, so your margin grows as your client list does. Starter covers 100 users at <strong className="text-foreground">$1.49 each</strong>. Pro covers 2,500 at <strong className="text-foreground">30 cents</strong>. Every plan: 30-day free trial, no credit card, cancel anytime. <span className="text-green-500 font-medium">Save 17% annually.</span></>,
+    title: <>Straightforward pricing. <span className="text-glow">Protect your whole team.</span></>,
+    sub: <>Pick the tier that matches your headcount. Every plan includes the full simulation engine, the template library, training and reporting. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
     compareTitle: "Compare every feature",
     featureCol: "Feature",
-    moreOrgs: "Managing more than 20 client organizations?",
-    contactSales: "Contact our sales team",
+    moreOrgs: "Managing security for several companies, or reselling to clients?",
+    contactSales: "See the partner program",
   },
-  // PS-PRICE-05: prices are Stripe's and unchanged ($149/$299/$749/$1499, live price_1Tner
-  // IDs in OrgSettings.tsx). SEATS are the founder matrix of 2026-07-16: 100/500/2500/10000,
-  // a 4x increase at the same price. perUser is DERIVED (price / seats), never typed -- the
-  // reason this page advertised $2/user for months is that a claim was asserted and never
-  // checked against the thing it described.
-  //
-  // Competitor names deliberately absent. A page that argues on price invites a price war it
-  // cannot win against a funded incumbent; setup speed is the wedge nobody can copy quickly.
-  plans: [
-    { name: "Starter", price: "$149", period: "/mo", perUser: "$1.49/user", description: "Your first managed client, live this afternoon.", features: ["1 client organization", "100 users", "100 phishing simulations/mo", "Basic training modules", "Basic compliance reporting", "Email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
-    { name: "Growth", price: "$299", period: "/mo", perUser: "$0.60/user", description: "Five clients, one dashboard, zero spreadsheets.", features: ["5 client organizations", "500 users", "500 phishing simulations/mo", "Standard training modules", "Full compliance reporting", "Risk scoring & analytics", "Multi-framework (NIST, ISO)"], cta: "Start Free Trial", contactSales: false, highlight: true, badge: "Most Popular" },
-    { name: "Pro", price: "$749", period: "/mo", perUser: "$0.30/user", description: "Run 20 clients without adding headcount.", features: ["20 client organizations", "2,500 users", "Unlimited simulations", "Advanced training + risk scoring", "Compliance automation", "MSP multi-tenant dashboard", "Custom branding + API access", "Chat + email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
-    { name: "Enterprise", price: "$1499", period: "/mo", perUser: "$0.15/user", description: "Ten thousand seats, under your own brand.", features: ["Unlimited client organizations", "10,000 users", "All + custom training modules", "White-label compliance reporting", "Enterprise risk scoring", "Custom frameworks", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", contactSales: true, highlight: false },
-  ],
-  // PS-PRICE-04: founder feature matrix, 2026-07-16. Capability, not seat quantity -- Stripe is
-  // the source of truth for prices and seats.
-  matrix: [
-    { feature: "Phishing simulations", starter: "100/mo", growth: "500/mo", pro: "Unlimited", enterprise: "Unlimited" },
-    { feature: "Client organizations", starter: "1", growth: "5", pro: "20", enterprise: "Unlimited" },
-    { feature: "Users included", starter: "100", growth: "500", pro: "2,500", enterprise: "10,000" },
-    { feature: "Training modules", starter: "Basic", growth: "Standard", pro: "Advanced", enterprise: "All + Custom" },
-    { feature: "Compliance reporting", starter: "Basic", growth: "Full", pro: "Full + Automation", enterprise: "Full + White Label" },
-    { feature: "Risk scoring & analytics", starter: false, growth: "Basic", pro: "Advanced", enterprise: "Enterprise" },
-    { feature: "Multi-framework (NIST, ISO, etc.)", starter: false, growth: true, pro: true, enterprise: "Yes + Custom" },
-    { feature: "MSP / multi-tenant dashboard", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "Custom branding", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "API access", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "Dedicated account manager", starter: false, growth: false, pro: false, enterprise: true },
-    { feature: "Priority support", starter: "Email", growth: "Email", pro: "Chat + Email", enterprise: "24/7 Phone + Chat" },
-  ],
+  plans: RETAIL_PLANS_EN,
+  matrix: RETAIL_MATRIX_EN,
+  tierNames: { starter: "Starter", growth: "Growth", business: "Business", enterprise: "Enterprise" },
   compliance: true,
   how: {
     title: "Up and running in under 10 minutes",
@@ -138,21 +181,18 @@ export const HOME_EN: HomeCopy = {
   },
   features: {
     title: "The complete phishing simulation platform",
-    sub: "Every feature you need to run a world-class security awareness program — all in one place, at a fraction of the cost.",
+    sub: "Everything you need to run a world-class security awareness program for your team — all in one place.",
     items: [
-      { title: "AI-Powered Template Engine", description: "Generate unlimited realistic phishing templates in English, Spanish, and Turkish. Industry-specific attack types across Finance, Healthcare, HR, and more." },
+      { title: "AI-Powered Template Engine", description: "Generate unlimited realistic phishing templates in English, Spanish, and Turkish. Industry-specific attack types across Finance, Healthcare, HR, and more. Lookalike brands only — never a real company's logo." },
+      { title: "Consent-First by Design", description: "You can only simulate against your own verified domain and enrolled employees. Verify your domain once; PhishSim will not send a simulation to an address you haven't enrolled." },
       { title: "Department-Based Targeting", description: "Organize employees by Finance, Sales, Management, Operations, Warehouse, or custom departments. Run targeted campaigns that mirror real-world attack patterns." },
       { title: "Real-Time Analytics", description: "Track open rates, click rates, credential submission rates, and improvement trends per department. Identify your highest-risk employees instantly." },
       { title: "15+ Training Modules", description: "Short-form security awareness courses (90% under 5 minutes) covering HIPAA, PCI DSS, GDPR, password hygiene, social engineering, and more." },
-      { title: "Compliance Certificates", description: "Auto-generate regulatory compliance certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and 5 more frameworks with specific legal citations." },
-      { title: "MSP White Label Portal", description: "Manage multiple customer organizations from a single dashboard. Full white-label branding with your logo, colors, and custom domain." },
-      { title: "PSA ticketing (ConnectWise Manage & Halo)", description: "Connect PhishSim to ConnectWise Manage or Halo PSA. When a user reports a real suspicious email, PhishSim can open a service-desk ticket with the details your team needs. Simulation reports are scored only and never create tickets, so training noise stays out of your queue. Configured in the MSP admin area, with a per-client company mapping." },
+      { title: "Compliance Certificates", description: "Auto-generate regulatory compliance certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and more — each with specific legal citations." },
     ],
   },
-  // PS-PRICE-05: the KnowBe4/Proofpoint/Cofense comparison table was REMOVED (founder decision
-  // 2026-07-16). What replaced it is the claim they structurally cannot match: setup in minutes.
   speed: {
-    title: <>Live in <span className="text-violet-400">10 minutes</span>. Not three weeks.</>,
+    title: <>Live in <span className="text-glow">10 minutes</span>. Not three weeks.</>,
     sub: <>
               Legacy awareness platforms sell you a demo, a procurement cycle, and an onboarding project.
               You sign up, import a CSV, and your first simulation is in inboxes before the coffee goes cold.
@@ -170,12 +210,12 @@ export const HOME_EN: HomeCopy = {
   insurance: {
     kicker: "Industry First",
     title: <>One click.<br /><span className={GRAD}>Broker-ready evidence package.</span></>,
-    body: <>Coalition, At-Bay, Travelers, Chubb, and Beazley now require documented phishing simulation data at renewal. Most MSPs cannot produce it. <strong className="text-foreground">PhishSim AI generates the complete carrier supplemental evidence PDF automatically</strong> — timestamped campaign history, click-rate trends, training completion records, and an attestation signature page.</>,
+    body: <>Coalition, At-Bay, Travelers, Chubb, and Beazley now require documented phishing simulation data at renewal. Most companies cannot produce it. <strong className="text-foam">PhishSim AI generates the complete carrier supplemental evidence PDF automatically</strong> — timestamped campaign history, click-rate trends, training completion records, and an attestation signature page.</>,
     bullets: [
       "Satisfies all 5 carrier supplemental security awareness questions",
       "Timestamped campaign log accepted by Coalition, At-Bay, Travelers, Chubb and Beazley",
-      "Demonstrates click-rate improvement trend — lower premiums for your clients",
-      "White-labeled under your MSP brand",
+      "Demonstrates click-rate improvement trend — lower premiums for your organization",
+      "Branded to your own organization",
       "Generated in 60 seconds. No manual export, no Word docs",
     ],
     cta: "Generate Your First Evidence Pack",
@@ -191,59 +231,62 @@ export const HOME_EN: HomeCopy = {
     seconds: "60 sec",
     vs: "vs. hours of manual work",
   },
+  // PARTNER / MSSP — secondary. NO pricing numbers here; partner pricing is shown only after
+  // sign-in (MspPortal). Links go to the portal / sign-in.
   msp: {
-    badge: "MSP / Partner Program",
-    title: <>Manage all your customers from{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">one white-label portal</span></>,
-    body: "PhishSim AI is built for MSPs. Provision new customer organizations in seconds, manage their campaigns and compliance from a single dashboard, and present everything under your own brand.",
+    badge: "Partner / MSSP Program",
+    title: <>Securing clients, not just a team?{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-glow to-glow">Run every client from one portal</span></>,
+    body: "MSPs and MSSPs can manage many customer organizations from a single white-label portal — provision new tenants in seconds, run their campaigns and compliance from one dashboard, and present everything under your own brand. Partner pricing and plans are shown after you sign in.",
     bullets: [
       "Full white-label branding — your logo, colors, and custom domain",
-      "Provision unlimited customer organizations with one click",
+      "Provision customer organizations with one click",
       "Consolidated compliance reporting across all customers",
       "Suspend, activate, or upgrade customers instantly",
-      "Complete audit trail of all MSP actions",
-      "PSA ticketing for ConnectWise Manage & Halo — a reported real phishing email can open a ticket in your service desk when the integration is enabled and each client org is mapped; simulation reports are scored only and never create tickets",
-      "MSP volume pricing available — contact us",
+      "Complete audit trail of all partner actions",
+      "PSA ticketing for ConnectWise Manage & Halo — a reported real phishing email can open a ticket in your service desk; simulation reports are scored only and never create tickets",
+      "Partner pricing available after sign-in",
     ],
-    portalCta: "Access MSP Portal",
-    learnMore: "Learn More",
+    portalCta: "Open Partner Portal",
+    learnMore: "Sign In",
     cards: [
-      { title: "Multi-Tenant Management", desc: "Manage 10 to 1,000+ customer organizations from a single login with full isolation between tenants." },
+      { title: "Multi-Tenant Management", desc: "Manage many customer organizations from a single login with full isolation between tenants." },
       { title: "White-Label Branding", desc: "Your customers see your brand, not ours. Custom logo, colors, support email, and domain." },
       { title: "Consolidated Reporting", desc: "See compliance scores, campaign performance, and risk levels across all customers at a glance." },
       { title: "Instant Provisioning", desc: "Create a new customer org in under 60 seconds. No waiting, no tickets, no back-and-forth." },
     ],
   },
-  // PS-NOFAKE-01 (2026-08-02): the three testimonials that stood here were INVENTED (0 paying
-  // customers). Replaced with claims that are TRUE and independently checkable: price and seats
-  // from live Stripe, the 10-minute first-campaign path, TRIAL_DAYS=30 with no Stripe call at
-  // signup (server/db.ts). When a real customer agrees to be quoted, it goes here. Not before.
+  // PS-NOFAKE-01: no invented testimonials or star ratings (0 paying customers). These are TRUE,
+  // product-level reasons, checkable in-repo.
   why: {
-    title: "Why MSPs pick us",
+    title: "Why teams choose PhishSim AI",
     items: [
-      { title: "60¢ per user, not per seat", body: "Most phishing platforms bill per seat. $299/mo covers 500 users, and drops to 30¢ on Pro. Add a client and your margin grows instead of shrinking." },
+      { title: "License your whole team", body: "Simple per-company pricing in US dollars — pick the tier that matches your headcount, not a line item per seat. Every plan includes the full simulation engine, training and reporting." },
       { title: "Live in under 10 minutes", body: "No security engineer, no procurement review, no implementation call. Import your list and your first campaign runs the same afternoon." },
-      { title: "30 days free, no card", body: "Full access for the whole trial — every simulation, every report, every compliance certificate. We ask for a card when you decide to keep it, not before." },
+      { title: "30 days free, no card", body: "Full access for the whole trial — every simulation, every report, every compliance certificate. We ask for a card when you decide to keep it, not before. Cancel anytime." },
     ],
   },
   faq: {
     title: "Frequently Asked Questions",
     items: [
-      { q: "How quickly can we get started?", a: "Most organizations are running their first phishing campaign within 10 minutes of signing up. Create your org, import your employee list (CSV or manual), pick an AI-generated template, and launch." },
+      { q: "How quickly can we get started?", a: "Most organizations are running their first phishing campaign within 10 minutes of signing up. Create your org, import your employee list (CSV or manual), pick a template, and launch." },
+      { q: "Who can we send simulations to?", a: "Only your own people. You verify your organization's email domain once, and PhishSim will only send simulations to employees you've enrolled on that verified domain. It is a controlled, consented training tool — not a way to email arbitrary external addresses." },
       { q: "Do we need technical expertise to use PhishSim AI?", a: "No. The platform is designed for IT generalists and HR teams, not security engineers. The AI handles template creation, scheduling is automated, and reports are generated with one click." },
-      { q: "Will the phishing emails actually be delivered to inboxes?", a: "Yes. We provide SPF/DKIM/DMARC configuration guidance to whitelist our sending infrastructure. Most organizations achieve 95%+ inbox delivery rates." },
-      { q: "Can we use our own phishing templates?", a: "Absolutely. You can create custom templates, import from real phishing emails you have received, and share templates with other organizations in the community library." },
+      { q: "Will the phishing emails actually be delivered to inboxes?", a: "Yes. We provide SPF/DKIM/DMARC configuration guidance to allowlist our sending infrastructure so your training emails reliably reach your team's inboxes." },
+      { q: "Do the templates copy real brands?", a: "No. Our templates and the AI generator use invented lookalike brands and our own original graphics — never a real company's name, logo, or copied creative. The scenarios are realistic; the brands are not real." },
       { q: "How do the compliance certificates work?", a: "After completing the required checklist items for a framework (e.g., HIPAA), you can generate a dated compliance certificate with your organization name, completion percentage, and the specific regulatory citation. These are accepted by most auditors as evidence of a phishing awareness program." },
-      { q: "Is there a free trial?", a: "Yes — all plans include a 30-day free trial with no credit card required. You get full access to all features during the trial." },
+      { q: "Is there a free trial?", a: "Yes — every plan includes a 30-day free trial with no credit card required, and you can cancel anytime. You get full access to all features during the trial." },
     ],
   },
   finalCta: {
     title: <>Stop waiting for a breach{" "}<span className={GRAD}>to happen.</span></>,
-    body: "Every day without a phishing training program is a day your clients are exposed. Launch PhishSim AI in 10 minutes — free trial, no credit card.",
+    body: "Every day without a phishing training program is a day your team is exposed. Launch PhishSim AI in 10 minutes — free trial, no credit card.",
     cta: "Start Your Free Trial",
     foot: "No credit card required · 30-day free trial · Cancel anytime",
   },
   footer: {
     tagline: "The AI-powered phishing simulation platform that keeps your organization secure and compliant.",
+    address: US_HQ_ADDRESS,
+    phones: [US_PHONE],
     productTitle: "Product",
     product: [
       { label: "Features", href: "#features" },
@@ -260,11 +303,12 @@ export const HOME_EN: HomeCopy = {
     compliance: ["HIPAA", "GLBA", "NERC CIP", "CMMC / DFARS", "NY DFS Part 500", "SOC 2", "PCI DSS", "NIST CSF"],
     companyTitle: "Company",
     company: [
+      { label: "Partner / MSSP program", href: "#msp" },
+      { label: "Partner Portal", href: "/msp" },
       { label: "KnowBe4 alternative", href: "/knowbe4-alternative" },
       { label: "KnowBe4 vs PhishSim", href: "/knowbe4-vs" },
       { label: "KnowBe4 pricing", href: "/knowbe4-pricing" },
       { label: "KnowBe4 for MSPs", href: "/knowbe4-for-msps" },
-      { label: "MSP Partner Portal", href: "/msp" },
       { label: "About Us", href: "mailto:info@phishsimai.com" },
       { label: "Contact Sales", href: "mailto:sales@phishsimai.com" },
       { label: "Support", href: "mailto:support@phishsimai.com" },
@@ -279,75 +323,51 @@ export const HOME_EN: HomeCopy = {
 };
 
 // ── Türkçe ────────────────────────────────────────────────────────────────────────────────────
-// Written for Turkish MSPs and IT/security buyers, not translated line by line. Deliberate
-// differences from EN, each because the EN line is US-specific or not provable for this market:
-//  • no US/UK regulatory section, hero "Required" badges, compliance footer column or US
-//    compliance-certificate claims (feature card, step 04, FAQ);
-//  • cyber-insurance block keeps the real feature (white-label evidence PDF, server/reports/
-//    insurancePack.ts) but drops the US carrier names and "accepted by"/"satisfies" claims;
-//  • stats bar drops "3× retention" and "67% click" (no source in-repo) for product facts;
-//  • no "cancel anytime" (no Stripe billing portal yet — see hero note in HOME_EN);
-//  • "95%+ inbox delivery" and "community library" dropped (not measurable / not verified);
-//  • prices stay USD (Stripe); signup and the app are English, and the page says so.
+// Written for the Turkish market, not translated line by line. The TR site is a US product with a
+// Turkish interface: USD prices, no Turkey entity, no US/UK regulatory section (meaningless here and
+// not replaced by any proven Turkish claim), Turkish-language support phone added in the footer.
+// Simulation e-postaları Türkçe üretilebilir; kayıt ekranı ve yönetim paneli şu an İngilizcedir.
 export const HOME_TR: HomeCopy = {
   lang: "tr",
   nav: [
     { label: "Özellikler", href: "#features" },
-    { label: "MSP / İş Ortakları", href: "#msp" },
     { label: "Fiyatlandırma", href: "#pricing" },
+    { label: "İş Ortakları", href: "#msp" },
     { label: "SSS", href: "#faq" },
     { label: "Ücretsiz Deneme", href: "/trial" },
-    { label: "İş Ortağı Portalı", href: "/msp" },
   ],
   signIn: "Giriş Yap",
   startTrial: "Ücretsiz Deneyin",
   hero: {
-    badge: "30 Gün Ücretsiz · Kredi Kartı Gerekmez · 10 Dakikada Başlayın",
+    badge: "30 Gün Ücretsiz · Kredi Kartı Gerekmez · İstediğiniz Zaman İptal · 10 Dakikada Başlayın",
     title: <>Bir veri ihlali, yalnızca{" "}<span className={GRAD}>tek bir tık</span>{" "}uzakta.</>,
-    sub: "PhishSim AI, müşterilerinizin oltalama (phishing) saldırılarına açık çalışanlarını saldırganlardan önce bulur; riskli çalışanları otomatik olarak doğru eğitime yönlendirir. Hizmet portföyünüze düzenli gelir getiren bir güvenlik farkındalığı hizmeti ekleyin, güvenliği soran müşterilerinizi elinizde tutun. Kurulum 10 dakika.",
+    sub: "PhishSim AI, kendi çalışanlarınıza yönelik gerçekçi ve izinli phishing (oltalama) simülasyonları çalıştırır: riskli çalışanları saldırganlardan önce bulur, otomatik olarak doğru eğitime yönlendirir ve her denetim için belgeler. Kurulum 10 dakika.",
     badges: null,
     cta: "30 Günlük Ücretsiz Denemeyi Başlatın",
-    checks: ["Kredi kartı gerekmez", "10 dakikadan kısa kurulum", "30 gün ücretsiz deneme", "Kullanıcı başı $0,60 · 500 kullanıcı $299/ay"],
-    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz. Kayıt ekranı ve yönetim paneli şu an İngilizcedir.",
+    checks: ["Kredi kartı gerekmez", "10 dakikadan kısa kurulum", "30 gün ücretsiz deneme", "Basit USD fiyatlandırma"],
+    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz. Kayıt ekranı ve yönetim paneli şu an İngilizcedir. PhishSim AI bir ABD şirketidir; fiyatlar ABD doları (USD) cinsindendir.",
   },
   stats: [
     { value: "10 dk", label: "kayıttan ilk kampanyaya" },
     { value: "$4,9 Mn", label: "bir phishing ihlalinin ortalama maliyeti" },
-    { value: "30 gün", label: "ücretsiz deneme, kredi kartı gerekmez" },
+    { value: "100+", label: "hazır şablon, ayrıca yapay zekâ ile üretim" },
     { value: "3 dil", label: "yapay zekâ şablonları: Türkçe, İngilizce, İspanyolca" },
   ],
   pricingBand: {
     kicker: "Fiyatlandırmamız nasıl işler?",
-    body: <>{"Çoğu phishing platformu lisans (koltuk) başına ücret alır. Biz almıyoruz. "}<span className="text-violet-400 font-bold">$299 ile 500 kullanıcı: kişi başı $0,60.</span>{" Yeni bir müşteri eklediğinizde marjınız küçülmez, büyür."}</>,
+    body: <>{"Basit, şirket başına fiyatlandırma, ABD doları cinsinden. "}<span className="text-glow font-bold">Tek tek lisans değil, tüm ekibinizi kapsayın.</span>{" Her planda 30 gün ücretsiz deneme — kredi kartı gerekmez, istediğiniz zaman iptal."}</>,
   },
   pricing: {
-    title: <>Kullanıcı başına <span className="text-violet-400">15 sentten</span> başlayan fiyatlar.</>,
-    sub: <>MSP başına sabit aylık ücret; lisans başına değil. Müşteri listeniz büyüdükçe marjınız da büyür. Starter'da 100 kullanıcı için kişi başı <strong className="text-foreground">1,49 dolar</strong>, Pro'da 2.500 kullanıcı için kişi başı <strong className="text-foreground">30 sent</strong>. Tüm planlarda 30 gün ücretsiz deneme, kredi kartı gerekmez. Fiyatlar ABD doları (USD) cinsindendir. <span className="text-green-500 font-medium">Yıllık ödemede %17 tasarruf.</span></>,
+    title: <>Anlaşılır fiyatlandırma. <span className="text-glow">Tüm ekibinizi koruyun.</span></>,
+    sub: <>Çalışan sayınıza uygun paketi seçin. Her planda eksiksiz simülasyon motoru, şablon kütüphanesi, eğitim ve raporlama vardır. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
-    moreOrgs: "20'den fazla müşteri organizasyonu mu yönetiyorsunuz?",
-    contactSales: "Satış ekibimizle iletişime geçin",
+    moreOrgs: "Birden çok şirketin güvenliğini mi yönetiyorsunuz ya da müşterilerinize mi sunuyorsunuz?",
+    contactSales: "İş ortağı programına bakın",
   },
-  plans: [
-    { name: "Starter", price: "$149", period: "/ay", perUser: "$1,49/kullanıcı", description: "İlk yönetilen müşteriniz, bugün öğleden sonra yayında.", features: ["1 müşteri organizasyonu", "100 kullanıcı", "Ayda 100 phishing simülasyonu", "Temel eğitim modülleri", "Temel raporlama", "E-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
-    { name: "Growth", price: "$299", period: "/ay", perUser: "$0,60/kullanıcı", description: "Beş müşteri, tek panel, sıfır Excel tablosu.", features: ["5 müşteri organizasyonu", "500 kullanıcı", "Ayda 500 phishing simülasyonu", "Standart eğitim modülleri", "Tam raporlama", "Risk puanlama ve analitik", "Çoklu çerçeve (NIST, ISO)"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: true, badge: "En Çok Tercih Edilen" },
-    { name: "Pro", price: "$749", period: "/ay", perUser: "$0,30/kullanıcı", description: "Ekibinizi büyütmeden 20 müşteriyi yönetin.", features: ["20 müşteri organizasyonu", "2.500 kullanıcı", "Sınırsız simülasyon", "Gelişmiş eğitim + risk puanlama", "Rapor otomasyonu", "MSP çok kiracılı (multi-tenant) panel", "Özel marka + API erişimi", "Sohbet + e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
-    { name: "Enterprise", price: "$1499", period: "/ay", perUser: "$0,15/kullanıcı", description: "On bin kullanıcı, kendi markanız altında.", features: ["Sınırsız müşteri organizasyonu", "10.000 kullanıcı", "Tüm modüller + özel eğitim modülleri", "White-label raporlama", "Kurumsal risk puanlama", "Özel çerçeveler", "Özel müşteri temsilcisi", "7/24 telefon + sohbet desteği"], cta: "Satışla İletişime Geçin", contactSales: true, highlight: false },
-  ],
-  matrix: [
-    { feature: "Phishing simülasyonları", starter: "100/ay", growth: "500/ay", pro: "Sınırsız", enterprise: "Sınırsız" },
-    { feature: "Müşteri organizasyonları", starter: "1", growth: "5", pro: "20", enterprise: "Sınırsız" },
-    { feature: "Dahil kullanıcı", starter: "100", growth: "500", pro: "2.500", enterprise: "10.000" },
-    { feature: "Eğitim modülleri", starter: "Temel", growth: "Standart", pro: "Gelişmiş", enterprise: "Tümü + Özel" },
-    { feature: "Raporlama", starter: "Temel", growth: "Tam", pro: "Tam + Otomasyon", enterprise: "Tam + White-label" },
-    { feature: "Risk puanlama ve analitik", starter: false, growth: "Temel", pro: "Gelişmiş", enterprise: "Kurumsal" },
-    { feature: "Çoklu çerçeve (NIST, ISO vb.)", starter: false, growth: true, pro: true, enterprise: "Evet + Özel" },
-    { feature: "MSP / çok kiracılı panel", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "Özel marka", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "API erişimi", starter: false, growth: false, pro: true, enterprise: true },
-    { feature: "Özel müşteri temsilcisi", starter: false, growth: false, pro: false, enterprise: true },
-    { feature: "Öncelikli destek", starter: "E-posta", growth: "E-posta", pro: "Sohbet + E-posta", enterprise: "7/24 Telefon + Sohbet" },
-  ],
+  plans: RETAIL_PLANS_TR,
+  matrix: RETAIL_MATRIX_TR,
+  tierNames: { starter: "Starter", growth: "Growth", business: "Business", enterprise: "Enterprise" },
   compliance: false,
   how: {
     title: "10 dakikadan kısa sürede kullanıma hazır",
@@ -356,24 +376,23 @@ export const HOME_TR: HomeCopy = {
       { title: "Ekibinizi içe aktarın", desc: "CSV yükleyin ya da çalışanları elle ekleyin. Finans, Satış, Yönetim, Operasyon, Depo veya kendi tanımladığınız departmanlara göre düzenleyin." },
       { title: "Yapay zekâ ile kampanya başlatın", desc: "100'den fazla hazır şablondan seçin ya da yapay zekâ ile Türkçe yeni şablonlar üretin. Tekrarlayan kampanyaları otomatik hedef rotasyonuyla planlayın." },
       { title: "Takip edin ve eğitin", desc: "Kimin tıkladığını, kimin kimlik bilgisi girdiğini ve kimin e-postayı bildirdiğini görün. Riskli çalışanları otomatik olarak hedefli eğitim modüllerine kaydedin." },
-      { title: "Sonuçları raporlayın", desc: "Kampanya ve eğitim sonuçlarını tek tıkla, müşterinize ya da denetçinize sunabileceğiniz raporlara dönüştürün." },
+      { title: "Sonuçları raporlayın", desc: "Kampanya ve eğitim sonuçlarını tek tıkla, yöneticinize ya da denetçinize sunabileceğiniz raporlara dönüştürün." },
     ],
   },
   features: {
     title: "Eksiksiz phishing simülasyon platformu",
-    sub: "Güvenlik farkındalığı programınız için ihtiyacınız olan her şey tek bir yerde, maliyetin çok küçük bir kısmına.",
+    sub: "Ekibiniz için dünya standartlarında bir güvenlik farkındalığı programının ihtiyacı olan her şey, tek bir yerde.",
     items: [
-      { title: "Yapay Zekâ Destekli Şablon Motoru", description: "Türkçe, İngilizce ve İspanyolca sınırsız sayıda gerçekçi phishing şablonu üretin. Finans, sağlık, insan kaynakları ve daha fazlası için sektöre özel saldırı senaryoları." },
+      { title: "Yapay Zekâ Destekli Şablon Motoru", description: "Türkçe, İngilizce ve İspanyolca sınırsız sayıda gerçekçi phishing şablonu üretin. Finans, sağlık, insan kaynakları ve daha fazlası için sektöre özel senaryolar. Yalnızca taklit (lookalike) markalar — asla gerçek bir şirketin logosu değil." },
+      { title: "Tasarım Gereği İzinli", description: "Yalnızca kendi doğrulanmış alan adınıza ve kayıtlı çalışanlarınıza simülasyon gönderebilirsiniz. Alan adınızı bir kez doğrulayın; PhishSim, kaydetmediğiniz bir adrese simülasyon göndermez." },
       { title: "Departman Bazlı Hedefleme", description: "Çalışanları Finans, Satış, Yönetim, Operasyon, Depo ya da kendi departmanlarınıza ayırın. Gerçek saldırı kalıplarını taklit eden hedefli kampanyalar yürütün." },
       { title: "Gerçek Zamanlı Analitik", description: "Açılma, tıklama ve kimlik bilgisi girme oranlarını ve departman bazında gelişimi izleyin. En riskli çalışanlarınızı anında görün." },
       { title: "15+ Eğitim Modülü", description: "Kısa güvenlik farkındalığı eğitimleri (%90'ı 5 dakikanın altında): parola hijyeni, sosyal mühendislik ve daha fazlası." },
-      { title: "Denetime Hazır Raporlar", description: "Kampanya geçmişini, tıklama oranı trendlerini ve eğitim tamamlama kayıtlarını tarihli raporlar olarak alın; müşterinize ya da denetçinize kanıt olarak sunun." },
-      { title: "MSP White-Label Portalı", description: "Birden çok müşteri organizasyonunu tek panelden yönetin. Logonuz, renkleriniz ve özel alan adınızla tam white-label marka." },
-      { title: "PSA entegrasyonu (ConnectWise Manage ve Halo)", description: "PhishSim'i ConnectWise Manage veya Halo PSA'ya bağlayın. Bir kullanıcı gerçek bir şüpheli e-postayı bildirdiğinde PhishSim, ekibinizin ihtiyaç duyduğu ayrıntılarla servis masanızda kayıt açabilir. Simülasyon bildirimleri yalnızca puanlanır, asla kayıt açmaz; eğitim gürültüsü kuyruğunuza düşmez. MSP yönetim alanından, müşteri bazında eşleştirmeyle yapılandırılır." },
+      { title: "Denetime Hazır Raporlar", description: "Kampanya geçmişini, tıklama oranı trendlerini ve eğitim tamamlama kayıtlarını tarihli raporlar olarak alın; yöneticinize ya da denetçinize kanıt olarak sunun." },
     ],
   },
   speed: {
-    title: <>Kurulum <span className="text-violet-400">10 dakika</span>. Üç hafta değil.</>,
+    title: <>Kurulum <span className="text-glow">10 dakika</span>. Üç hafta değil.</>,
     sub: <>Geleneksel farkındalık platformları size önce bir demo, ardından bir satın alma süreci ve bir kurulum projesi satar. Burada kaydolur, bir CSV yükler ve ilk simülasyonunuzu kahveniz soğumadan gelen kutularına ulaştırırsınız.</>,
     proof: [
       { stat: "10 dk", label: "kayıttan ilk simülasyonun gönderilmesine" },
@@ -385,12 +404,12 @@ export const HOME_TR: HomeCopy = {
   insurance: {
     kicker: "Siber Sigorta Kanıt Paketi",
     title: <>Tek tık.<br /><span className={GRAD}>Sigortacıya hazır kanıt paketi.</span></>,
-    body: <>Siber sigorta başvurusunda ya da poliçe yenilemesinde güvenlik farkındalığı programınızın kanıtı istendiğinde hazır olun. <strong className="text-foreground">PhishSim AI kanıt PDF'ini otomatik oluşturur</strong>: zaman damgalı kampanya geçmişi, tıklama oranı trendleri, eğitim tamamlama kayıtları ve imzaya hazır bir beyan sayfası.</>,
+    body: <>Siber sigorta başvurusunda ya da poliçe yenilemesinde güvenlik farkındalığı programınızın kanıtı istendiğinde hazır olun. <strong className="text-foam">PhishSim AI kanıt PDF'ini otomatik oluşturur</strong>: zaman damgalı kampanya geçmişi, tıklama oranı trendleri, eğitim tamamlama kayıtları ve imzaya hazır bir beyan sayfası.</>,
     bullets: [
       "Zaman damgalı, eksiksiz kampanya kaydı",
       "Tıklama oranındaki gelişimi gösteren trend",
       "Eğitim tamamlama kayıtları",
-      "MSP markanızla white-label",
+      "Kendi kurumunuzun markasıyla",
       "60 saniyede hazır; elle dışa aktarma ya da Word belgesi yok",
     ],
     cta: "İlk Kanıt Paketinizi Oluşturun",
@@ -407,20 +426,20 @@ export const HOME_TR: HomeCopy = {
     vs: "saatler süren elle çalışma yerine",
   },
   msp: {
-    badge: "MSP / İş Ortağı Programı",
-    title: <>Tüm müşterilerinizi{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">tek bir white-label portaldan</span>{" "}yönetin</>,
-    body: "PhishSim AI, MSP'ler için tasarlandı. Yeni müşteri organizasyonlarını saniyeler içinde oluşturun, kampanyalarını ve raporlarını tek panelden yönetin, hepsini kendi markanızla sunun.",
+    badge: "İş Ortağı / MSSP Programı",
+    title: <>Yalnızca bir ekibi değil, müşterileri mi koruyorsunuz?{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-glow to-glow">Tüm müşterilerinizi tek portaldan yönetin</span></>,
+    body: "MSP ve MSSP'ler, çok sayıda müşteri organizasyonunu tek bir white-label portaldan yönetebilir: yeni kiracıları saniyeler içinde oluşturun, kampanya ve raporlarını tek panelden yürütün, hepsini kendi markanızla sunun. İş ortağı fiyatları ve planları giriş yaptıktan sonra görünür.",
     bullets: [
       "Tam white-label marka: logonuz, renkleriniz ve özel alan adınız",
       "Tek tıkla yeni müşteri organizasyonu oluşturun",
       "Tüm müşterileriniz için birleşik raporlama",
       "Müşterileri anında askıya alın, etkinleştirin veya yükseltin",
-      "Tüm MSP işlemleri için eksiksiz denetim kaydı",
-      "ConnectWise Manage ve Halo için PSA entegrasyonu: entegrasyon açık ve her müşteri eşleştirilmişse, bildirilen gerçek bir phishing e-postası servis masanızda kayıt açabilir; simülasyon bildirimleri asla kayıt açmaz",
-      "MSP hacim fiyatlandırması için bizimle iletişime geçin",
+      "Tüm iş ortağı işlemleri için eksiksiz denetim kaydı",
+      "ConnectWise Manage ve Halo için PSA entegrasyonu: bildirilen gerçek bir phishing e-postası servis masanızda kayıt açabilir; simülasyon bildirimleri asla kayıt açmaz",
+      "İş ortağı fiyatlandırması giriş yaptıktan sonra görünür",
     ],
-    portalCta: "MSP Portalına Girin",
-    learnMore: "Daha Fazla Bilgi",
+    portalCta: "İş Ortağı Portalına Girin",
+    learnMore: "Giriş Yap",
     cards: [
       { title: "Çok Kiracılı Yönetim", desc: "Tek girişle çok sayıda müşteri organizasyonu; kiracılar arasında tam izolasyon." },
       { title: "White-Label Marka", desc: "Müşterileriniz bizim değil, sizin markanızı görür. Özel logo, renkler, destek e-postası ve alan adı." },
@@ -431,9 +450,9 @@ export const HOME_TR: HomeCopy = {
   why: {
     title: "Neden PhishSim AI?",
     items: [
-      { title: "Lisans başına değil: kullanıcı başı $0,60", body: "Çoğu phishing platformu lisans başına ücret alır. $299/ay ile 500 kullanıcıyı kapsarsınız; Pro'da kişi başı 30 sente iner. Yeni müşteri eklediğinizde marjınız küçülmez, büyür." },
+      { title: "Tüm ekibinizi kapsayın", body: "Basit, şirket başına fiyatlandırma, ABD doları cinsinden — tek tek koltuk değil, çalışan sayınıza uygun paketi seçin. Her plan eksiksiz simülasyon motoru, eğitim ve raporlamayı içerir." },
       { title: "10 dakikadan kısa sürede yayında", body: "Güvenlik mühendisi, satın alma incelemesi ya da kurulum toplantısı gerekmez. Listenizi içe aktarın; ilk kampanyanız aynı gün başlasın." },
-      { title: "30 gün ücretsiz, kart gerekmez", body: "Deneme boyunca tam erişim: tüm simülasyonlar, tüm raporlar. Kartınızı yalnızca devam etmeye karar verdiğinizde isteriz, öncesinde değil." },
+      { title: "30 gün ücretsiz, kart gerekmez", body: "Deneme boyunca tam erişim: tüm simülasyonlar, tüm raporlar. Kartınızı yalnızca devam etmeye karar verdiğinizde isteriz, öncesinde değil. İstediğiniz zaman iptal." },
     ],
   },
   faq: {
@@ -442,17 +461,19 @@ export const HOME_TR: HomeCopy = {
   },
   finalCta: {
     title: <>İhlalin olmasını{" "}<span className={GRAD}>beklemeyin.</span></>,
-    body: "Phishing farkındalık programı olmadan geçen her gün, müşterilerinizin açıkta kaldığı bir gündür. PhishSim AI'ı 10 dakikada başlatın: ücretsiz deneme, kredi kartı gerekmez.",
+    body: "Phishing farkındalık programı olmadan geçen her gün, ekibinizin açıkta kaldığı bir gündür. PhishSim AI'ı 10 dakikada başlatın: ücretsiz deneme, kredi kartı gerekmez.",
     cta: "Ücretsiz Denemenizi Başlatın",
-    foot: "Kredi kartı gerekmez · 30 gün ücretsiz deneme",
+    foot: "Kredi kartı gerekmez · 30 gün ücretsiz deneme · İstediğiniz zaman iptal",
   },
   footer: {
-    tagline: "MSP'ler ve BT ekipleri için yapay zekâ destekli phishing simülasyonu ve güvenlik farkındalığı platformu.",
+    tagline: "Şirketler için yapay zekâ destekli phishing simülasyonu ve güvenlik farkındalığı platformu.",
+    address: US_HQ_ADDRESS,
+    phones: [US_PHONE, TR_SUPPORT_PHONE],
     productTitle: "Ürün",
     product: [
       { label: "Özellikler", href: "#features" },
       { label: "Fiyatlandırma", href: "#pricing" },
-      { label: "MSP / İş Ortakları", href: "#msp" },
+      { label: "İş Ortakları", href: "#msp" },
       { label: "Ücretsiz Deneme", href: "/trial" },
       { label: "English", href: "/" },
     ],

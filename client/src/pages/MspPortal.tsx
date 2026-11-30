@@ -23,6 +23,9 @@ import {
 } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import PsaIntegrations from "@/components/PsaIntegrations";
+// PS-RETAIL-01: MSSP plan data is GATED — it renders here (authenticated area) only, never on a
+// public page. Public pricing is retail per-seat (client/src/content/homeCopy.tsx).
+import { MSSP_PLANS, MSSP_PRICING_NOTE } from "@/content/msspPlans";
 
 // ─── Registration Form ────────────────────────────────────────────────────────
 const registerSchema = z.object({
@@ -177,6 +180,41 @@ export default function MspPortal() {
                 <p className="text-xs text-muted-foreground leading-tight">{label}</p>
               </div>
             ))}
+          </div>
+
+          {/* PS-RETAIL-01: partner / MSSP pricing — visible only here, AFTER sign-in. */}
+          <div className="mb-8">
+            <div className="text-center mb-4">
+              <h2 className="text-xl font-bold">Partner (MSSP) Pricing</h2>
+              <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">{MSSP_PRICING_NOTE}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {MSSP_PLANS.map((plan) => (
+                <div key={plan.name} className={"rounded-xl border p-5 relative " + (plan.highlight ? "border-violet-500/50 bg-violet-500/5" : "border-border/60 bg-card")}>
+                  {plan.badge && (
+                    <Badge className="absolute -top-2.5 left-4 bg-violet-600 text-white text-[10px] px-2">{plan.badge}</Badge>
+                  )}
+                  <div className="font-bold text-sm">{plan.name}</div>
+                  <div className="flex items-baseline gap-1 mt-1 mb-1">
+                    <span className="text-2xl font-black">{plan.price}</span>
+                    <span className="text-muted-foreground text-xs">{plan.period}</span>
+                    <span className="text-xs text-violet-400 font-semibold ml-1">{plan.perUser}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>
+                  <ul className="space-y-1.5">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-start gap-1.5 text-xs">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {plan.contactSales && (
+                    <a href="mailto:sales@phishsimai.com?subject=Partner%20Enterprise%20Inquiry" className="inline-block mt-3 text-xs text-violet-400 hover:underline">Contact sales</a>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
 
           <Card className="border-border/60">
