@@ -131,7 +131,7 @@ export default function MspPortal() {
     resolver: zodResolver(brandingSchema),
     defaultValues: {
       brandName: tenant?.brandName ?? "",
-      brandPrimaryColor: tenant?.brandPrimaryColor ?? "#6366f1",
+      brandPrimaryColor: tenant?.brandPrimaryColor ?? "#8FB8FF",
       brandSupportEmail: tenant?.brandSupportEmail ?? "",
       brandCustomDomain: tenant?.brandCustomDomain ?? "",
     },
@@ -473,7 +473,7 @@ export default function MspPortal() {
                       <Label>Primary Brand Color</Label>
                       <div className="flex gap-2">
                         <Input type="color" className="w-12 h-9 p-1 cursor-pointer" {...brandingForm.register("brandPrimaryColor")} />
-                        <Input placeholder="#6366f1" {...brandingForm.register("brandPrimaryColor")} />
+                        <Input placeholder="#8FB8FF" {...brandingForm.register("brandPrimaryColor")} />
                       </div>
                     </div>
                     <div className="space-y-1.5">
@@ -504,7 +504,7 @@ export default function MspPortal() {
                     <div className="flex items-center gap-2 pb-3 border-b border-border/40">
                       <div
                         className="w-6 h-6 rounded flex items-center justify-center"
-                        style={{ background: brandingForm.watch("brandPrimaryColor") ?? "#6366f1" }}
+                        style={{ background: brandingForm.watch("brandPrimaryColor") ?? "#8FB8FF" }}
                       >
                         <Shield className="w-3 h-3 text-white" />
                       </div>

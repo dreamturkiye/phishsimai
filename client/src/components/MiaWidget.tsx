@@ -25,13 +25,13 @@ interface ActivationState {
 }
 
 const RING: Record<RingState, string> = {
-  idle: '#8b5cf6',
+  idle: '#8FB8FF',
   listening: '#ef4444',
   thinking: '#eab308',
   speaking: '#22c55e',
 }
 
-const PRIMARY = '#7c3aed'
+const PRIMARY = '#8FB8FF'
 
 const SUGGESTIONS = [
   'Help me launch my first campaign',
@@ -226,7 +226,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         style={{
           position: 'fixed', bottom: 24, right: 24,
           width: 60, height: 60, borderRadius: '50%',
-          border: `3px solid ${rc}`, background: '#0a0a12',
+          border: `3px solid ${rc}`, background: '#04222A',
           cursor: 'pointer', zIndex: 1000, padding: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: `0 4px 24px ${rc}55`, outline: 'none', userSelect: 'none',
@@ -242,26 +242,26 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         <div style={{
           position: 'fixed', bottom: 96, right: 24,
           width: 380, maxWidth: 'calc(100vw - 32px)', height: 540, maxHeight: 'calc(100vh - 120px)',
-          background: '#0a0a12', borderRadius: 18,
+          background: '#04222A', borderRadius: 18,
           border: '1px solid rgba(139,92,246,0.25)',
           display: 'flex', flexDirection: 'column', zIndex: 999,
           boxShadow: '0 24px 64px rgba(0,0,0,0.6)', overflow: 'hidden',
         }}>
-          <div style={{ padding: '12px 16px', background: '#080810', borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0 }}>
+          <div style={{ padding: '12px 16px', background: '#021519', borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#e4e4ec', flex: 1 }}>Mia · Customer Success</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#E6F4F1', flex: 1 }}>Mia · Customer Success</div>
               <button type="button" onClick={() => setOpen(false)} style={{
                 border: 'none', background: 'transparent', color: '#888', cursor: 'pointer',
               }}>✕</button>
             </div>
             {activation && !activation.activated && (
               <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.3)' }}>
-                <div style={{ fontSize: 10, color: '#a78bfa', marginBottom: 4 }}>
+                <div style={{ fontSize: 10, color: '#8FB8FF', marginBottom: 4 }}>
                   Setup {activation.step}/{activation.totalSteps}: {activation.label}
                 </div>
-                <div style={{ fontSize: 11, color: '#c4b5fd', lineHeight: 1.4 }}>
+                <div style={{ fontSize: 11, color: '#8FB8FF', lineHeight: 1.4 }}>
                   {activation.nextAction}{' '}
-                  <a href={activation.nextLink} style={{ color: '#a78bfa' }}>{activation.nextLink}</a>
+                  <a href={activation.nextLink} style={{ color: '#8FB8FF' }}>{activation.nextLink}</a>
                 </div>
               </div>
             )}
@@ -273,7 +273,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
                 <div style={{
                   maxWidth: '82%', padding: '9px 12px', fontSize: 13, lineHeight: 1.5,
                   borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '4px 14px 14px 14px',
-                  background: m.role === 'user' ? PRIMARY : 'rgba(255,255,255,0.06)', color: '#e4e4ec',
+                  background: m.role === 'user' ? PRIMARY : 'rgba(255,255,255,0.06)', color: '#E6F4F1',
                 }}>{m.text}</div>
               </div>
             ))}
@@ -283,7 +283,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
                 {SUGGESTIONS.map(s => (
                   <button key={s} type="button" onClick={() => send(s, { explicitFeedback: s.includes('feedback') })} style={{
                     padding: '6px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer',
-                    border: '1px solid rgba(124,58,237,0.4)', background: 'rgba(124,58,237,0.1)', color: '#c4b5fd',
+                    border: '1px solid rgba(124,58,237,0.4)', background: 'rgba(124,58,237,0.1)', color: '#8FB8FF',
                   }}>{s}</button>
                 ))}
               </div>
@@ -299,7 +299,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
               placeholder="Ask Mia anything…"
               style={{
                 flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: 10, padding: '9px 12px', color: '#e4e4ec', fontSize: 13, outline: 'none',
+                borderRadius: 10, padding: '9px 12px', color: '#E6F4F1', fontSize: 13, outline: 'none',
               }}
             />
             <button type="button" onClick={() => send()} disabled={loading || !input.trim()} style={{

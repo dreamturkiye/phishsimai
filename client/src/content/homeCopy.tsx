@@ -447,9 +447,9 @@ export const HOME_TR: HomeCopy = {
   msp: {
     badge: "İş Ortağı / MSSP Programı",
     title: <>Yalnızca bir ekibi değil, müşterileri mi koruyorsunuz?{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-glow to-glow">Tüm müşterilerinizi tek portaldan yönetin</span></>,
-    body: "MSP ve MSSP'ler, çok sayıda müşteri organizasyonunu tek bir white-label portaldan yönetebilir: yeni kiracıları saniyeler içinde oluşturun, kampanya ve raporlarını tek panelden yürütün, hepsini kendi markanızla sunun. İş ortağı fiyatları ve planları giriş yaptıktan sonra görünür.",
+    body: "MSP ve MSSP'ler, çok sayıda müşteri organizasyonunu tek bir markaya özel portaldan yönetebilir: yeni kiracıları saniyeler içinde oluşturun, kampanya ve raporlarını tek panelden yürütün, hepsini kendi markanızla sunun. İş ortağı fiyatları ve planları giriş yaptıktan sonra görünür.",
     bullets: [
-      "Tam white-label marka: logonuz, renkleriniz ve özel alan adınız",
+      "Markanıza özel tam görünüm: logonuz, renkleriniz ve özel alan adınız",
       "Tek tıkla yeni müşteri organizasyonu oluşturun",
       "Tüm müşterileriniz için birleşik raporlama",
       "Müşterileri anında askıya alın, etkinleştirin veya yükseltin",
@@ -461,7 +461,7 @@ export const HOME_TR: HomeCopy = {
     learnMore: "Giriş Yap",
     cards: [
       { title: "Çok Kiracılı Yönetim", desc: "Tek girişle çok sayıda müşteri organizasyonu; kiracılar arasında tam izolasyon." },
-      { title: "White-Label Marka", desc: "Müşterileriniz bizim değil, sizin markanızı görür. Özel logo, renkler, destek e-postası ve alan adı." },
+      { title: "Markanıza Özel Görünüm", desc: "Müşterileriniz bizim değil, sizin markanızı görür. Özel logo, renkler, destek e-postası ve alan adı." },
       { title: "Birleşik Raporlama", desc: "Tüm müşterilerinizin kampanya performansını ve risk seviyelerini tek bakışta görün." },
       { title: "Anında Kurulum", desc: "Yeni bir müşteri organizasyonunu 60 saniyeden kısa sürede oluşturun. Bekleme, talep ya da yazışma yok." },
     ],

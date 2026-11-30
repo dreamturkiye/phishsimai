@@ -64,7 +64,7 @@ export function HQSocialTab({ apiBase, secret }: Props) {
     }
   }
 
-  const card = { background: '#0f0f1a', border: '1px solid #1e1e2e', borderRadius: 10, padding: 16, marginBottom: 12 }
+  const card = { background: '#0A3640', border: '1px solid #0E4A54', borderRadius: 10, padding: 16, marginBottom: 12 }
   const btn = (bg: string, color: string) => ({
     padding: '8px 14px', borderRadius: 6, border: 'none', background: bg, color, fontWeight: 600 as const, cursor: 'pointer', fontSize: 12, textDecoration: 'none' as const, display: 'inline-block',
   })
@@ -72,28 +72,28 @@ export function HQSocialTab({ apiBase, secret }: Props) {
   return (
     <div>
       <div style={card}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e2f0', marginBottom: 8 }}>Sarah Mitchell — LinkedIn preview</div>
-        <p style={{ fontSize: 12, color: '#9090aa', margin: '0 0 12px', lineHeight: 1.5 }}>
-          Each draft gets a <strong style={{ color: '#c4c4d4' }}>Safari link</strong> — full post, approve or request changes with comments. Janet gets your feedback instantly.
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#E6F4F1', marginBottom: 8 }}>Sarah Mitchell — LinkedIn preview</div>
+        <p style={{ fontSize: 12, color: '#93B5AF', margin: '0 0 12px', lineHeight: 1.5 }}>
+          Each draft gets a <strong style={{ color: '#E6F4F1' }}>Safari link</strong> — full post, approve or request changes with comments. Janet gets your feedback instantly.
         </p>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <input
             value={topic}
             onChange={e => setTopic(e.target.value)}
             placeholder="Topic (optional)"
-            style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 6, border: '1px solid #2a2a3e', background: '#0a0a12', color: '#e2e2f0', fontSize: 12 }}
+            style={{ flex: 1, minWidth: 200, padding: '8px 10px', borderRadius: 6, border: '1px solid #0E4A54', background: '#04222A', color: '#E6F4F1', fontSize: 12 }}
           />
-          <button type="button" disabled={drafting} onClick={() => void draftNew()} style={{ ...btn('#f5a623', '#000'), opacity: drafting ? 0.6 : 1 }}>
+          <button type="button" disabled={drafting} onClick={() => void draftNew()} style={{ ...btn('#7CF2D8', '#000'), opacity: drafting ? 0.6 : 1 }}>
             {drafting ? 'Generating post + image…' : 'Generate draft + link'}
           </button>
-          <button type="button" onClick={() => void refresh()} style={{ ...btn('transparent', '#9090aa'), border: '1px solid #2a2a3e' }}>
+          <button type="button" onClick={() => void refresh()} style={{ ...btn('transparent', '#93B5AF'), border: '1px solid #0E4A54' }}>
             Refresh
           </button>
         </div>
 
         {preview?.previewUrl && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 11, color: '#6b6b8a', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '.05em' }}>
+            <div style={{ fontSize: 11, color: '#93B5AF', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '.05em' }}>
               Live preview — exactly as it appears on LinkedIn
             </div>
             <iframe
@@ -102,39 +102,39 @@ export function HQSocialTab({ apiBase, secret }: Props) {
               style={{
                 width: '100%',
                 minHeight: 720,
-                border: '1px solid #2a2a3e',
+                border: '1px solid #0E4A54',
                 borderRadius: 8,
-                background: '#f3f2ef',
+                background: '#E6F4F1',
               }}
             />
             <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <a href={preview.previewUrl} target="_blank" rel="noopener noreferrer" style={btn('#0a66c2', '#fff')}>
+              <a href={preview.previewUrl} target="_blank" rel="noopener noreferrer" style={btn('#8FB8FF', '#fff')}>
                 Open in Safari →
               </a>
-              <button type="button" onClick={() => void copyLink()} style={{ ...btn('#1e1e2e', '#e2e2f0'), border: '1px solid #3a3a4e' }}>
+              <button type="button" onClick={() => void copyLink()} style={{ ...btn('#0E4A54', '#E6F4F1'), border: '1px solid #3C6B70' }}>
                 {copied ? 'Copied!' : 'Copy link'}
               </button>
             </div>
             {preview.reviewStatus && preview.reviewStatus !== 'pending_review' && (
-              <div style={{ marginTop: 8, fontSize: 12, color: '#9090aa' }}>Review: {preview.reviewStatus.replace(/_/g, ' ')}</div>
+              <div style={{ marginTop: 8, fontSize: 12, color: '#93B5AF' }}>Review: {preview.reviewStatus.replace(/_/g, ' ')}</div>
             )}
           </div>
         )}
 
-        {loading && <div style={{ color: '#6b6b8a', fontSize: 12 }}>Loading…</div>}
+        {loading && <div style={{ color: '#93B5AF', fontSize: 12 }}>Loading…</div>}
         {preview?.blocker && (
           <div style={{ fontSize: 12, color: '#f87171', marginBottom: 10 }}>⚠ {preview.blocker}</div>
         )}
       </div>
 
       <div style={card}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e2f0', marginBottom: 8 }}>Social queue</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#E6F4F1', marginBottom: 8 }}>Social queue</div>
         {queue.length === 0 ? (
-          <div style={{ fontSize: 12, color: '#6b6b8a' }}>No queued items</div>
+          <div style={{ fontSize: 12, color: '#93B5AF' }}>No queued items</div>
         ) : (
-          <table style={{ width: '100%', fontSize: 11, color: '#9090aa', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', fontSize: 11, color: '#93B5AF', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ textAlign: 'left', color: '#6b6b8a' }}>
+              <tr style={{ textAlign: 'left', color: '#93B5AF' }}>
                 <th style={{ padding: 6 }}>Platform</th>
                 <th style={{ padding: 6 }}>Review</th>
                 <th style={{ padding: 6 }}>Status</th>
@@ -143,13 +143,13 @@ export function HQSocialTab({ apiBase, secret }: Props) {
             </thead>
             <tbody>
               {queue.slice(0, 12).map((row: any) => (
-                <tr key={row.id} style={{ borderTop: '1px solid #1e1e2e' }}>
+                <tr key={row.id} style={{ borderTop: '1px solid #0E4A54' }}>
                   <td style={{ padding: 6 }}>{row.platform}</td>
                   <td style={{ padding: 6 }}>{row.review_status || '—'}</td>
                   <td style={{ padding: 6 }}>{row.status}</td>
                   <td style={{ padding: 6 }}>
                     {row.preview_token ? (
-                      <a href={`/preview/social/${row.preview_token}`} target="_blank" rel="noopener noreferrer" style={{ color: '#60a5fa' }}>Open</a>
+                      <a href={`/preview/social/${row.preview_token}`} target="_blank" rel="noopener noreferrer" style={{ color: '#8FB8FF' }}>Open</a>
                     ) : '—'}
                   </td>
                 </tr>

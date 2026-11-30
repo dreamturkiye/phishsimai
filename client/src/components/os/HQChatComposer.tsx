@@ -116,8 +116,8 @@ export function HQChatComposer({
       }}
       style={{
         padding: '10px 12px',
-        borderTop: '1px solid #1e1e2e',
-        background: dragOver ? '#12122a' : 'transparent',
+        borderTop: '1px solid #0E4A54',
+        background: dragOver ? '#021519' : 'transparent',
       }}
     >
       {attachments.length > 0 && (
@@ -127,8 +127,8 @@ export function HQChatComposer({
               key={a.id}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, fontSize: 11,
-                padding: '4px 8px', borderRadius: 6, background: '#16161f',
-                border: '1px solid #2a2a3e', color: '#c8c8e0',
+                padding: '4px 8px', borderRadius: 6, background: '#021519',
+                border: '1px solid #0E4A54', color: '#E6F4F1',
               }}
             >
               <span>{a.kind === 'image' ? '🖼' : '📎'} {a.filename}</span>
@@ -138,7 +138,7 @@ export function HQChatComposer({
               <button
                 type="button"
                 onClick={() => setAttachments(prev => prev.filter(x => x.id !== a.id))}
-                style={{ border: 'none', background: 'none', color: '#9090aa', cursor: 'pointer', padding: 0, fontSize: 14 }}
+                style={{ border: 'none', background: 'none', color: '#93B5AF', cursor: 'pointer', padding: 0, fontSize: 14 }}
                 aria-label="Remove attachment"
               >×</button>
             </div>
@@ -153,7 +153,7 @@ export function HQChatComposer({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={disabled || uploading}
-          style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #2a2a3e', background: '#0e0e16', color: '#888', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}
+          style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #0E4A54', background: '#021519', color: '#888', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}
           title="Attach CSV, Excel, PDF, Word, text, or image"
         >
           {uploading ? '…' : '📎'}
@@ -173,8 +173,8 @@ export function HQChatComposer({
           placeholder={placeholder}
           rows={1}
           style={{
-            flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #2a2a3e',
-            background: '#0e0e16', color: '#e4e4ec', fontSize: 13, resize: 'none',
+            flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #0E4A54',
+            background: '#021519', color: '#E6F4F1', fontSize: 13, resize: 'none',
             lineHeight: 1.5, fontFamily: 'inherit', minHeight: 42, maxHeight: 280,
           }}
         />
@@ -187,7 +187,7 @@ export function HQChatComposer({
           {disabled ? '…' : 'Send'}
         </button>
       </div>
-      <div style={{ fontSize: 10, color: '#4a4a60', marginTop: 6 }}>
+      <div style={{ fontSize: 10, color: '#3C6B70', marginTop: 6 }}>
         Enter to send · Shift+Enter for new line · Drop files here · CSV/Excel leads auto-import to pipeline
       </div>
     </div>
