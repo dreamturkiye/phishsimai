@@ -10,24 +10,6 @@
   "unreadable": [],
   "claims": [
     {
-      "file": "client/src/content/homeCopy.tsx",
-      "plan": "enterprise",
-      "amountUsd": 1499,
-      "context": "Enterprise\", price: \"$1499"
-    },
-    {
-      "file": "client/src/content/homeCopy.tsx",
-      "plan": "growth",
-      "amountUsd": 299,
-      "context": "Growth\", price: \"$299"
-    },
-    {
-      "file": "client/src/content/homeCopy.tsx",
-      "plan": "starter",
-      "amountUsd": 149,
-      "context": "Starter\", price: \"$149"
-    },
-    {
       "file": "server/os/agents/salesReplies.ts",
       "plan": "enterprise",
       "amountUsd": 1499,
