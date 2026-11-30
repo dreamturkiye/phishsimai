@@ -32,9 +32,14 @@ Last reviewed: 2026-11-30
 | Since | Item | Note |
 |---|---|---|
 | 2026-08-24 | **Follow-up ladder has no touch 2 in the generic loop** | Correct today: touch 2 has its own batch path (`runTouch2Batch`). Post-cutoff T1 ≥5d now get approved T3 copy on that same path (O.32.11). Do not fold T2-price copy into the generic loop. |
-| 2026-11-30 | **Concept A — migrate the app/dashboard pages** | PS-RETAIL-01 applied Concept A (`docs/design/CONCEPT-A-SYSTEM.md`) to the public landing (`/`, `/tr`) only. Dashboard, Campaigns, Templates, Analytics, Gamification, OrgSettings, MspPortal, Login/Trial and the SEO landing pages still use the legacy shadcn violet/blue tokens. Migrate them page-by-page to the Concept A utilities; tokens are already registered so no infra work is needed. |
-| 2026-11-30 | **Turkish template library — grow starter set to 100+** | PS-RETAIL-01 shipped 16 current (2026) Turkish lookalike built-in templates (`server/trLookalikeTemplates.json`) and the rule file (`docs/content/TR-PHISHING-LOOKALIKE-SPEC.md`). Target is 100+. Add the remaining ~84 following the spec (invented lookalike brands, our own graphics, `{{TRACKING_LINK}}`, `learningMoment`). The self-serve generator is already wired to the same lookalike rule. |
-| 2026-11-30 | **Scrub MSSP seat prices from the SEO cluster copy** | PS-RETAIL-01 removed all MSSP pricing from the landing and its meta (home/`/tr`/`/pricing`/`/trial`/`/knowbe4-alternative`). The SEO cluster body copy in `client/src/content/seoLandings.ts` (knowbe4-vs/-pricing/-for-msps, phishing-simulation-software, etc.) still contains "60¢/user, $299/500 seats" style MSSP numbers. Rework that copy to retail USD framing, checking `claims:check` (`scripts/generatePriceClaims.ts`) doesn't trip. Not done in this PR to keep the landing scope tight. |
+| 2026-11-30 | **Scrub MSSP seat prices from the SEO cluster copy** | PS-RETAIL-01 removed all MSSP pricing from the landing and its meta (home/`/tr`/`/pricing`/`/trial`/`/knowbe4-alternative`). The SEO cluster body copy in `client/src/content/seoLandings.ts` (knowbe4-vs/-pricing/-for-msps, phishing-simulation-software, etc.) still contains "60¢/user, $299/500 seats" style MSSP numbers. Rework that copy to retail USD framing, checking `claims:check` (`scripts/generatePriceClaims.ts`) doesn't trip. Not done yet (kept the retail-pricing surface stable while Kaan restructures pricing). |
+
+## Closed this review (2026-11-30)
+
+| Since | Item | Closed how |
+|---|---|---|
+| 2026-11-30 | **Concept A — migrate the app/dashboard pages** | DONE (PS-RETAIL-02) — shadcn design tokens retargeted to Concept A in `client/src/index.css` (reskins every token-driven page: dashboard, auth/signup, settings, SEO, blog), plus a hardcoded-class sweep (violet/purple→glow, indigo/cyan/blue→sky, slate/zinc/gray→reef/trench/kelp/foam, bg-black→abyss) across all `.tsx`. Audit: zero numbered old-theme classes remain. Exceptions (intentional, not app chrome): `Templates.tsx` per-brand swatch hexes; the generated printable compliance certificate CSS in `ComplianceCenter.tsx`. |
+| 2026-11-30 | **Turkish template library — grow to 100+** | DONE (PS-RETAIL-02) — `server/trLookalikeTemplates.json` now holds 102 unique current-2026 Turkish lookalike templates (invented brands, our own CSS graphics, `{{TRACKING_LINK}}`, `learningMoment`); wired into the built-in set + seed. Generator already steered to the same lookalike rule. |
 
 ## Closed this review (2026-09-14)
 

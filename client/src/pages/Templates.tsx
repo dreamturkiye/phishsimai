@@ -45,14 +45,14 @@ const ATTACK_TYPE_META: Record<string, { label: string; icon: React.ReactNode; c
   vishing: {
     label: "Vishing",
     icon: <Phone className="w-3 h-3" />,
-    color: "text-purple-400",
-    bg: "bg-purple-500/10 border-purple-500/20",
+    color: "text-glow",
+    bg: "bg-glow/10 border-glow/20",
   },
   smishing: {
     label: "Smishing",
     icon: <MessageSquare className="w-3 h-3" />,
-    color: "text-blue-400",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    color: "text-sky-glow",
+    bg: "bg-sky-glow/10 border-sky-glow/20",
   },
   pretexting: {
     label: "Pretexting",
@@ -81,7 +81,7 @@ const BRAND_COLORS: Record<string, { bg: string; text: string; abbr: string }> =
   google: { bg: "bg-[#4285f4]/15", text: "text-[#4285f4]", abbr: "G" },
   amazon: { bg: "bg-[#ff9900]/15", text: "text-[#ff9900]", abbr: "AMZ" },
   aws: { bg: "bg-[#ff9900]/15", text: "text-[#ff9900]", abbr: "AWS" },
-  apple: { bg: "bg-[#555]/15", text: "text-slate-300", abbr: "APL" },
+  apple: { bg: "bg-[#555]/15", text: "text-kelp", abbr: "APL" },
   paypal: { bg: "bg-[#003087]/15", text: "text-[#009cde]", abbr: "PP" },
   fedex: { bg: "bg-[#4d148c]/15", text: "text-[#ff6200]", abbr: "FDX" },
   ups: { bg: "bg-[#351c15]/15", text: "text-[#ffb500]", abbr: "UPS" },
@@ -100,8 +100,8 @@ const BRAND_COLORS: Record<string, { bg: string; text: string; abbr: string }> =
   "bank of america": { bg: "bg-[#012169]/15", text: "text-[#e31837]", abbr: "BOA" },
   chase: { bg: "bg-[#117aca]/15", text: "text-[#117aca]", abbr: "JPM" },
   irs: { bg: "bg-[#003366]/15", text: "text-[#003366]", abbr: "IRS" },
-  hr: { bg: "bg-slate-500/15", text: "text-slate-300", abbr: "HR" },
-  it: { bg: "bg-cyan-500/15", text: "text-cyan-400", abbr: "IT" },
+  hr: { bg: "bg-kelp/15", text: "text-kelp", abbr: "HR" },
+  it: { bg: "bg-sky-glow/15", text: "text-sky-glow", abbr: "IT" },
 };
 
 function getBrandMeta(name: string) {
@@ -257,7 +257,7 @@ function TemplateCard({
           <div className="flex items-center justify-between pt-1 border-t border-border/30">
             <div className="flex items-center gap-1.5">
               {template.isBuiltIn && (
-                <span className="inline-flex items-center gap-1 text-[10px] text-cyan-400/80">
+                <span className="inline-flex items-center gap-1 text-[10px] text-sky-glow/80">
                   <CheckCircle2 className="w-2.5 h-2.5" />
                   Built-in
                 </span>
@@ -378,7 +378,7 @@ function PreviewModal({
       {/* Body: preview + metadata */}
       <div className="flex flex-1 overflow-hidden min-h-0">
         {/* Email preview */}
-        <div className="flex-1 bg-white overflow-hidden">
+        <div className="flex-1 bg-foam overflow-hidden">
           <iframe
             srcDoc={template.htmlBody}
             className="w-full h-full border-0"
@@ -435,7 +435,7 @@ function PreviewModal({
               {template.isBuiltIn && (
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Source</p>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-cyan-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-sky-glow">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     PhishGuard Built-in
                   </span>
@@ -622,7 +622,7 @@ export default function Templates() {
       actions={
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setShowAI(true)}>
-            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-violet-400" />
+            <Sparkles className="w-3.5 h-3.5 mr-1.5 text-glow" />
             AI Generate
           </Button>
           <Button size="sm" onClick={() => setShowCreate(true)}>
@@ -887,7 +887,7 @@ export default function Templates() {
         <DialogContent className="sm:max-w-lg bg-card border-border/60">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-violet-400" />
+              <Sparkles className="w-4 h-4 text-glow" />
               AI Template Generator
             </DialogTitle>
           </DialogHeader>
@@ -1018,7 +1018,7 @@ export default function Templates() {
                     className="bg-background border-border/60 font-mono text-xs resize-none h-full"
                     placeholder="Paste HTML from a real email or write your own..."
                   />
-                  <div className="border border-border/60 rounded-lg overflow-hidden bg-white h-full">
+                  <div className="border border-border/60 rounded-lg overflow-hidden bg-foam h-full">
                     <div className="bg-secondary/50 px-3 py-1.5 border-b border-border/60 flex items-center gap-1.5">
                       <Eye className="w-3 h-3 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">Live Preview</span>

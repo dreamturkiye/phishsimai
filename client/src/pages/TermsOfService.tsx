@@ -7,8 +7,8 @@ export default function TermsOfService() {
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-500/30 flex items-center justify-center">
-              <Shield className="w-4 h-4 text-violet-400" />
+            <div className="w-8 h-8 rounded-lg bg-glow/20 border border-glow/30 flex items-center justify-center">
+              <Shield className="w-4 h-4 text-glow" />
             </div>
             <span className="font-bold text-lg tracking-tight">PhishSim AI</span>
           </div>

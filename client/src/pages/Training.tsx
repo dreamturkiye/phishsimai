@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { BookOpen, Clock, CheckCircle2, Lock, Play, Award, Shield } from "lucide-react";
 
 const topicColors: Record<string, string> = {
-  compliance: "bg-blue-500/10 text-blue-400",
-  security: "bg-violet-500/10 text-violet-400",
+  compliance: "bg-sky-glow/10 text-sky-glow",
+  security: "bg-glow/10 text-glow",
   awareness: "bg-emerald-500/10 text-emerald-400",
   technical: "bg-amber-500/10 text-amber-400",
 };
@@ -79,7 +79,7 @@ export default function Training() {
     <AppLayout title="Security Training">
       <div className="space-y-6">
         {/* Progress overview */}
-        <Card className="border-border/60 bg-gradient-to-r from-primary/5 to-violet-500/5">
+        <Card className="border-border/60 bg-gradient-to-r from-primary/5 to-glow/5">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -99,7 +99,7 @@ export default function Training() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {(modules ?? []).map((mod: any) => {
             const isCompleted = completedIds.has(mod.id);
-            const topicColor = topicColors[mod.topic] ?? "bg-slate-500/10 text-slate-400";
+            const topicColor = topicColors[mod.topic] ?? "bg-kelp/10 text-kelp";
 
             return (
               <Card

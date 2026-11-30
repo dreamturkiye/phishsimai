@@ -103,7 +103,7 @@ export default function Login() {
             Don't have an account?{" "}
             <button
               type="button"
-              className="text-violet-400 hover:underline font-medium"
+              className="text-glow hover:underline font-medium"
               onClick={() => { window.location.href = "/trial"; }}
             >
               Start free trial

@@ -25,10 +25,10 @@ const mockTrend = [
 ];
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
-  scheduled: { label: "Scheduled", className: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+  draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
+  scheduled: { label: "Scheduled", className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
   active: { label: "Active", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  completed: { label: "Completed", className: "bg-violet-500/15 text-violet-400 border-violet-500/30" },
+  completed: { label: "Completed", className: "bg-glow/15 text-glow border-glow/30" },
   paused: { label: "Paused", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
 };
 
@@ -83,7 +83,7 @@ export default function Dashboard() {
         </div>
 
         {campaigns && campaigns.length === 0 && (
-          <Card className="border-violet-500/30 bg-violet-500/5">
+          <Card className="border-glow/30 bg-glow/5">
             <CardContent className="p-6">
               <h3 className="text-lg font-bold mb-1">Your trial is live — first value is 3 clicks</h3>
               <p className="text-sm text-muted-foreground mb-4">
@@ -125,7 +125,7 @@ export default function Dashboard() {
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-blue-400", bg: "bg-blue-500/10" },
+            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
             { label: "Avg Click Rate", value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
             { label: "Cred Submissions", value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
             { label: "Security Score", value: analytics?.postureScore == null ? "Not enough data yet" : `${analytics.postureScore}`, icon: Shield, color: "text-primary", bg: "bg-primary/10", suffix: analytics?.postureScore == null ? "" : "/100" },
@@ -186,8 +186,8 @@ export default function Dashboard() {
             <CardContent className="space-y-2">
               {[
                 { label: "Create Campaign", desc: "Launch a new phishing test", icon: Target, path: "/campaigns", color: "text-primary bg-primary/10" },
-                { label: "Add Employees", desc: `${targets?.length ?? 0} employees in system`, icon: Users, path: "/targets", color: "text-blue-400 bg-blue-500/10" },
-                { label: "Browse Templates", desc: "AI-powered template library", icon: Mail, path: "/templates", color: "text-violet-400 bg-violet-500/10" },
+                { label: "Add Employees", desc: `${targets?.length ?? 0} employees in system`, icon: Users, path: "/targets", color: "text-sky-glow bg-sky-glow/10" },
+                { label: "Browse Templates", desc: "AI-powered template library", icon: Mail, path: "/templates", color: "text-glow bg-glow/10" },
                 { label: "View Analytics", desc: "Department risk breakdown", icon: BarChart3, path: "/analytics", color: "text-amber-400 bg-amber-500/10" },
                 { label: "Start Training", desc: "15+ security modules", icon: BookOpen, path: "/training", color: "text-emerald-400 bg-emerald-500/10" },
               ].map((a) => (
@@ -261,8 +261,8 @@ export default function Dashboard() {
           <Card className="border-border/60 border-dashed">
             <CardContent className="p-5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-violet-400" />
+                <div className="w-9 h-9 rounded-lg bg-glow/10 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-glow" />
                 </div>
                 <div>
                   <div className="font-medium text-sm">Load Built-in Content</div>

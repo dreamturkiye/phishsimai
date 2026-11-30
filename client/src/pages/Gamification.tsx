@@ -27,7 +27,7 @@ const riskData = [
   { dept: "Warehouse", score: 45, employees: 42, risk: "high" },
 ];
 
-const rankColors = ["text-yellow-400", "text-slate-300", "text-amber-600"];
+const rankColors = ["text-yellow-400", "text-kelp", "text-amber-600"];
 const rankIcons = [Trophy, Medal, Award];
 
 export default function Gamification() {

@@ -61,7 +61,7 @@ function StatusBadge({ status }: { status: string }) {
     active: { label: "Active", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
     suspended: { label: "Suspended", className: "bg-red-500/15 text-red-400 border-red-500/30" },
     pending: { label: "Pending", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
-    trial: { label: "Trial", className: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+    trial: { label: "Trial", className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
   };
   const s = map[status] ?? { label: status, className: "bg-secondary text-muted-foreground border-border" };
   return <Badge variant="outline" className={`text-xs border ${s.className}`}>{s.label}</Badge>;
@@ -71,7 +71,7 @@ function StatusBadge({ status }: { status: string }) {
 function PlanBadge({ plan }: { plan: string }) {
   const map: Record<string, string> = {
     starter: "bg-secondary text-muted-foreground border-border",
-    professional: "bg-violet-500/15 text-violet-400 border-violet-500/30",
+    professional: "bg-glow/15 text-glow border-glow/30",
     enterprise: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   };
   return (
@@ -142,8 +142,8 @@ export default function MspPortal() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center max-w-md px-6">
-          <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-6">
-            <Building2 className="w-8 h-8 text-violet-400" />
+          <div className="w-16 h-16 rounded-2xl bg-glow/10 border border-glow/20 flex items-center justify-center mx-auto mb-6">
+            <Building2 className="w-8 h-8 text-glow" />
           </div>
           <h1 className="text-2xl font-bold mb-3">MSP Partner Portal</h1>
           <p className="text-muted-foreground mb-6">Sign in to access the PhishSim AI MSP portal and manage your customer organizations.</p>
@@ -159,8 +159,8 @@ export default function MspPortal() {
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="w-full max-w-lg">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-4">
-              <Building2 className="w-8 h-8 text-violet-400" />
+            <div className="w-16 h-16 rounded-2xl bg-glow/10 border border-glow/20 flex items-center justify-center mx-auto mb-4">
+              <Building2 className="w-8 h-8 text-glow" />
             </div>
             <h1 className="text-3xl font-bold mb-2">Become a PhishSim AI Partner</h1>
             <p className="text-muted-foreground">Register as an MSP to provision and manage customer organizations with white-label branding.</p>
@@ -169,8 +169,8 @@ export default function MspPortal() {
           {/* Benefits */}
           <div className="grid grid-cols-3 gap-3 mb-8">
             {[
-              { icon: Users, label: "Manage unlimited customers", color: "text-violet-400", bg: "bg-violet-500/10" },
-              { icon: Palette, label: "Full white-label branding", color: "text-cyan-400", bg: "bg-cyan-500/10" },
+              { icon: Users, label: "Manage unlimited customers", color: "text-glow", bg: "bg-glow/10" },
+              { icon: Palette, label: "Full white-label branding", color: "text-sky-glow", bg: "bg-sky-glow/10" },
               { icon: BarChart3, label: "Consolidated reporting", color: "text-emerald-400", bg: "bg-emerald-500/10" },
             ].map(({ icon: Icon, label, color, bg }) => (
               <div key={label} className="text-center p-4 rounded-xl border border-border/60 bg-card">
@@ -190,15 +190,15 @@ export default function MspPortal() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {MSSP_PLANS.map((plan) => (
-                <div key={plan.name} className={"rounded-xl border p-5 relative " + (plan.highlight ? "border-violet-500/50 bg-violet-500/5" : "border-border/60 bg-card")}>
+                <div key={plan.name} className={"rounded-xl border p-5 relative " + (plan.highlight ? "border-glow/50 bg-glow/5" : "border-border/60 bg-card")}>
                   {plan.badge && (
-                    <Badge className="absolute -top-2.5 left-4 bg-violet-600 text-white text-[10px] px-2">{plan.badge}</Badge>
+                    <Badge className="absolute -top-2.5 left-4 bg-lure text-white text-[10px] px-2">{plan.badge}</Badge>
                   )}
                   <div className="font-bold text-sm">{plan.name}</div>
                   <div className="flex items-baseline gap-1 mt-1 mb-1">
                     <span className="text-2xl font-black">{plan.price}</span>
                     <span className="text-muted-foreground text-xs">{plan.period}</span>
-                    <span className="text-xs text-violet-400 font-semibold ml-1">{plan.perUser}</span>
+                    <span className="text-xs text-glow font-semibold ml-1">{plan.perUser}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mb-3">{plan.description}</p>
                   <ul className="space-y-1.5">
@@ -210,7 +210,7 @@ export default function MspPortal() {
                     ))}
                   </ul>
                   {plan.contactSales && (
-                    <a href="mailto:sales@phishsimai.com?subject=Partner%20Enterprise%20Inquiry" className="inline-block mt-3 text-xs text-violet-400 hover:underline">Contact sales</a>
+                    <a href="mailto:sales@phishsimai.com?subject=Partner%20Enterprise%20Inquiry" className="inline-block mt-3 text-xs text-glow hover:underline">Contact sales</a>
                   )}
                 </div>
               ))}
@@ -268,8 +268,8 @@ export default function MspPortal() {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-40">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-500/30 flex items-center justify-center">
-              <Building2 className="w-4 h-4 text-violet-400" />
+            <div className="w-8 h-8 rounded-lg bg-glow/20 border border-glow/30 flex items-center justify-center">
+              <Building2 className="w-4 h-4 text-glow" />
             </div>
             <div>
               <div className="font-bold text-sm leading-tight">{tenant?.brandName ?? tenant?.companyName ?? "MSP Portal"}</div>
@@ -290,7 +290,7 @@ export default function MspPortal() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: "Total Customers", value: customers.length, icon: Users, color: "text-violet-400", bg: "bg-violet-500/10" },
+            { label: "Total Customers", value: customers.length, icon: Users, color: "text-glow", bg: "bg-glow/10" },
             { label: "Active", value: activeCustomers, icon: CheckCircle2, color: "text-emerald-400", bg: "bg-emerald-500/10" },
             { label: "Suspended", value: suspendedCustomers, icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10" },
             { label: "Customer Limit", value: `${customers.length} / ${tenant?.maxCustomers ?? 10}`, icon: Shield, color: "text-amber-400", bg: "bg-amber-500/10" },
@@ -402,8 +402,8 @@ export default function MspPortal() {
                     <CardContent className="p-5">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center flex-shrink-0">
-                            <Building2 className="w-5 h-5 text-violet-400" />
+                          <div className="w-10 h-10 rounded-xl bg-glow/10 border border-glow/20 flex items-center justify-center flex-shrink-0">
+                            <Building2 className="w-5 h-5 text-glow" />
                           </div>
                           <div>
                             <div className="font-semibold text-sm">{org?.name ?? "Unknown Org"}</div>
@@ -458,7 +458,7 @@ export default function MspPortal() {
               <Card className="border-border/60">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Palette className="w-4 h-4 text-violet-400" />
+                    <Palette className="w-4 h-4 text-glow" />
                     Brand Identity
                   </CardTitle>
                 </CardHeader>
@@ -711,7 +711,7 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
                       onChange: (e) => setLiveHtml(e.target.value),
                     })}
                   />
-                  <div className="border border-border/60 rounded-lg overflow-hidden bg-white">
+                  <div className="border border-border/60 rounded-lg overflow-hidden bg-foam">
                     <div className="bg-secondary/50 px-3 py-1.5 border-b border-border/60 flex items-center gap-1.5">
                       <Eye className="w-3 h-3 text-muted-foreground" />
                       <span className="text-xs text-muted-foreground">Live Preview</span>
@@ -807,7 +807,7 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
           <DialogHeader>
             <DialogTitle>{previewTemplate?.name}</DialogTitle>
           </DialogHeader>
-          <div className="border border-border/60 rounded-lg overflow-hidden bg-white h-96">
+          <div className="border border-border/60 rounded-lg overflow-hidden bg-foam h-96">
             <iframe
               srcDoc={previewTemplate?.htmlBody ?? ""}
               className="w-full h-full border-0"

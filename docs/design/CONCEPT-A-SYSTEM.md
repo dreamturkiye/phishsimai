@@ -4,10 +4,14 @@
 **Source of truth for tokens:** `client/src/index.css` (`:root` + `@theme inline`).
 **Design origin:** `phishsim-tasarim-v2/a/index.html` ("Concept A", dark abyss-teal / mint-green).
 
-Concept A is the public landing design and the forward design language for the whole app. It is
-applied to the landing now (both languages). Dashboard / app pages are migrated separately (see
-`docs/OPEN-COMMITMENTS.md`). Nothing here forks a component per language or per country — the TR and
-EN landings are the same components with injected copy.
+Concept A is the design language for the **whole app**. As of PS-RETAIL-02 (2026-11-30) it is
+applied app-wide: the shadcn design tokens in `client/src/index.css` are retargeted to the Concept A
+palette, so every token-driven page (dashboard, auth/signup, settings, campaigns, templates,
+analytics, SEO, blog) renders on abyss-teal + mint-green; a one-pass sweep converted the remaining
+hardcoded brand/neutral classes to Concept A tokens. No page is left on the old near-black/violet
+theme (intentional exceptions: per-brand swatch hexes in the template picker, and the generated
+printable compliance certificate's own print CSS). The landing (both languages) uses the same
+components with injected copy — no per-language or per-country fork.
 
 ## 1. Color
 
