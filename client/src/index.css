@@ -74,74 +74,80 @@
   --ca-amber: #FFB547;
   --ca-sky: #8FB8FF;
   /* PhishSim AI Dark Theme (always dark) */
-  --background: oklch(0.10 0.01 260);
-  --foreground: oklch(0.95 0.01 260);
-  --card: oklch(0.13 0.015 260);
-  --card-foreground: oklch(0.95 0.01 260);
-  --popover: oklch(0.13 0.015 260);
-  --popover-foreground: oklch(0.95 0.01 260);
-  --primary: oklch(0.62 0.22 265);
-  --primary-foreground: oklch(0.98 0.005 260);
-  --secondary: oklch(0.18 0.02 260);
-  --secondary-foreground: oklch(0.85 0.01 260);
-  --muted: oklch(0.17 0.015 260);
-  --muted-foreground: oklch(0.55 0.02 260);
-  --accent: oklch(0.20 0.03 265);
-  --accent-foreground: oklch(0.90 0.01 260);
-  --destructive: oklch(0.60 0.22 25);
-  --destructive-foreground: oklch(0.98 0.005 260);
-  --border: oklch(0.22 0.02 260);
-  --input: oklch(0.18 0.02 260);
-  --ring: oklch(0.62 0.22 265);
-  --chart-1: oklch(0.62 0.22 265);
-  --chart-2: oklch(0.65 0.18 180);
-  --chart-3: oklch(0.70 0.18 145);
-  --chart-4: oklch(0.68 0.20 35);
-  --chart-5: oklch(0.60 0.22 25);
-  --sidebar: oklch(0.09 0.01 260);
-  --sidebar-foreground: oklch(0.90 0.01 260);
-  --sidebar-primary: oklch(0.62 0.22 265);
-  --sidebar-primary-foreground: oklch(0.98 0.005 260);
-  --sidebar-accent: oklch(0.16 0.02 260);
-  --sidebar-accent-foreground: oklch(0.90 0.01 260);
-  --sidebar-border: oklch(0.18 0.02 260);
-  --sidebar-ring: oklch(0.62 0.22 265);
+  /* PS-RETAIL-01 app reskin (2026-11-30): shadcn tokens retargeted to the Concept A palette so
+     EVERY page (dashboard, auth, settings, SEO, blog) renders on abyss-teal + mint-green, not the
+     old near-black/violet theme. Semantic red kept for destructive. See CONCEPT-A-SYSTEM.md. */
+  --background: #04222A;
+  --foreground: #E6F4F1;
+  --card: #0A3640;
+  --card-foreground: #E6F4F1;
+  --popover: #0A3640;
+  --popover-foreground: #E6F4F1;
+  --primary: #7CF2D8;
+  --primary-foreground: #04222A;
+  --secondary: #0A3640;
+  --secondary-foreground: #E6F4F1;
+  --muted: #0A3640;
+  --muted-foreground: #93B5AF;
+  --accent: #0E4A54;
+  --accent-foreground: #E6F4F1;
+  --destructive: oklch(0.62 0.21 18);
+  --destructive-foreground: #E6F4F1;
+  --border: rgba(230, 244, 241, 0.14);
+  --input: rgba(230, 244, 241, 0.16);
+  --ring: #7CF2D8;
+  --chart-1: #7CF2D8;
+  --chart-2: #8FB8FF;
+  --chart-3: #FF3D7F;
+  --chart-4: #FFB547;
+  --chart-5: #5BE0C0;
+  --sidebar: #021519;
+  --sidebar-foreground: #E6F4F1;
+  --sidebar-primary: #7CF2D8;
+  --sidebar-primary-foreground: #04222A;
+  --sidebar-accent: #0A3640;
+  --sidebar-accent-foreground: #E6F4F1;
+  --sidebar-border: rgba(230, 244, 241, 0.12);
+  --sidebar-ring: #7CF2D8;
 }
 
 /* Dark class mirrors root — always dark theme */
 .dark {
-  --background: oklch(0.10 0.01 260);
-  --foreground: oklch(0.95 0.01 260);
-  --card: oklch(0.13 0.015 260);
-  --card-foreground: oklch(0.95 0.01 260);
-  --popover: oklch(0.13 0.015 260);
-  --popover-foreground: oklch(0.95 0.01 260);
-  --primary: oklch(0.62 0.22 265);
-  --primary-foreground: oklch(0.98 0.005 260);
-  --secondary: oklch(0.18 0.02 260);
-  --secondary-foreground: oklch(0.85 0.01 260);
-  --muted: oklch(0.17 0.015 260);
-  --muted-foreground: oklch(0.55 0.02 260);
-  --accent: oklch(0.20 0.03 265);
-  --accent-foreground: oklch(0.90 0.01 260);
-  --destructive: oklch(0.60 0.22 25);
-  --destructive-foreground: oklch(0.98 0.005 260);
-  --border: oklch(0.22 0.02 260);
-  --input: oklch(0.18 0.02 260);
-  --ring: oklch(0.62 0.22 265);
-  --chart-1: oklch(0.62 0.22 265);
-  --chart-2: oklch(0.65 0.18 180);
-  --chart-3: oklch(0.70 0.18 145);
-  --chart-4: oklch(0.68 0.20 35);
-  --chart-5: oklch(0.60 0.22 25);
-  --sidebar: oklch(0.09 0.01 260);
-  --sidebar-foreground: oklch(0.90 0.01 260);
-  --sidebar-primary: oklch(0.62 0.22 265);
-  --sidebar-primary-foreground: oklch(0.98 0.005 260);
-  --sidebar-accent: oklch(0.16 0.02 260);
-  --sidebar-accent-foreground: oklch(0.90 0.01 260);
-  --sidebar-border: oklch(0.18 0.02 260);
-  --sidebar-ring: oklch(0.62 0.22 265);
+  /* PS-RETAIL-01 app reskin (2026-11-30): shadcn tokens retargeted to the Concept A palette so
+     EVERY page (dashboard, auth, settings, SEO, blog) renders on abyss-teal + mint-green, not the
+     old near-black/violet theme. Semantic red kept for destructive. See CONCEPT-A-SYSTEM.md. */
+  --background: #04222A;
+  --foreground: #E6F4F1;
+  --card: #0A3640;
+  --card-foreground: #E6F4F1;
+  --popover: #0A3640;
+  --popover-foreground: #E6F4F1;
+  --primary: #7CF2D8;
+  --primary-foreground: #04222A;
+  --secondary: #0A3640;
+  --secondary-foreground: #E6F4F1;
+  --muted: #0A3640;
+  --muted-foreground: #93B5AF;
+  --accent: #0E4A54;
+  --accent-foreground: #E6F4F1;
+  --destructive: oklch(0.62 0.21 18);
+  --destructive-foreground: #E6F4F1;
+  --border: rgba(230, 244, 241, 0.14);
+  --input: rgba(230, 244, 241, 0.16);
+  --ring: #7CF2D8;
+  --chart-1: #7CF2D8;
+  --chart-2: #8FB8FF;
+  --chart-3: #FF3D7F;
+  --chart-4: #FFB547;
+  --chart-5: #5BE0C0;
+  --sidebar: #021519;
+  --sidebar-foreground: #E6F4F1;
+  --sidebar-primary: #7CF2D8;
+  --sidebar-primary-foreground: #04222A;
+  --sidebar-accent: #0A3640;
+  --sidebar-accent-foreground: #E6F4F1;
+  --sidebar-border: rgba(230, 244, 241, 0.12);
+  --sidebar-ring: #7CF2D8;
 }
 
 @layer base {

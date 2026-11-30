@@ -62,8 +62,8 @@ export default function Analytics() {
         {/* Top stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-blue-400", bg: "bg-blue-500/10" },
-            { label: "Open Rate", value: `${openRate}%`, icon: Mail, color: "text-violet-400", bg: "bg-violet-500/10" },
+            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: "Open Rate", value: `${openRate}%`, icon: Mail, color: "text-glow", bg: "bg-glow/10" },
             { label: "Click Rate", value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10", trend: "down" },
             { label: "Credential Submit", value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10", trend: "down" },
           ].map((s) => (

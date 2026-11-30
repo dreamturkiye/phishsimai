@@ -22,7 +22,7 @@ export default function BlogIndex() {
           Phishing training, KnowBe4 alternatives, and compliance — practical guides for MSPs and IT teams.
         </p>
         <p className="text-sm text-muted-foreground mb-10">
-          <a href="/trial?utm_source=seo&utm_medium=web&utm_campaign=blog_index" className="text-violet-400 hover:underline">Start a 30-day free trial</a>
+          <a href="/trial?utm_source=seo&utm_medium=web&utm_campaign=blog_index" className="text-glow hover:underline">Start a 30-day free trial</a>
           {" · "}
           <a href="/knowbe4-alternative" className="hover:underline">KnowBe4 alternative</a>
           {" · "}

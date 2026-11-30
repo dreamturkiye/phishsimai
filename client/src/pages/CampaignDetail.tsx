@@ -11,10 +11,10 @@ import { ArrowLeft, Mail, MousePointer, KeyRound, AlertCircle, Play, CheckCircle
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
-  scheduled: { label: "Scheduled", className: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+  draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
+  scheduled: { label: "Scheduled", className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
   active: { label: "Active", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  completed: { label: "Completed", className: "bg-violet-500/15 text-violet-400 border-violet-500/30" },
+  completed: { label: "Completed", className: "bg-glow/15 text-glow border-glow/30" },
   paused: { label: "Paused", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
 };
 
@@ -127,8 +127,8 @@ export default function CampaignDetail() {
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent, icon: Mail, color: "text-blue-400", bg: "bg-blue-500/10" },
-            { label: "Opened", value: `${sent > 0 ? ((opened / sent) * 100).toFixed(0) : 0}%`, icon: Eye, color: "text-violet-400", bg: "bg-violet-500/10" },
+            { label: "Emails Sent", value: sent, icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: "Opened", value: `${sent > 0 ? ((opened / sent) * 100).toFixed(0) : 0}%`, icon: Eye, color: "text-glow", bg: "bg-glow/10" },
             { label: "Clicked Link", value: `${sent > 0 ? ((clicked / sent) * 100).toFixed(0) : 0}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
             { label: "Submitted Creds", value: `${sent > 0 ? ((submitted / sent) * 100).toFixed(0) : 0}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
           ].map((s) => (
@@ -262,7 +262,7 @@ export default function CampaignDetail() {
                         <td className="py-2 px-3 text-center">{r.emailOpenedAt ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : "—"}</td>
                         <td className="py-2 px-3 text-center">{r.linkClickedAt ? <AlertCircle className="w-3.5 h-3.5 text-amber-400 mx-auto" /> : "—"}</td>
                         <td className="py-2 px-3 text-center">{r.credentialSubmittedAt ? <AlertCircle className="w-3.5 h-3.5 text-red-400 mx-auto" /> : "—"}</td>
-                        <td className="py-2 px-3 text-center">{r.reportedAt ? <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 mx-auto" /> : "—"}</td>
+                        <td className="py-2 px-3 text-center">{r.reportedAt ? <CheckCircle2 className="w-3.5 h-3.5 text-sky-glow mx-auto" /> : "—"}</td>
                       </tr>
                     ))}
                   </tbody>

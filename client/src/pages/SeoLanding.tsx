@@ -36,17 +36,17 @@ export default function SeoLanding() {
           <div className="flex items-center gap-4 text-sm">
             <a href="/pricing" className="text-muted-foreground hover:text-foreground">Pricing</a>
             <a href="/blog" className="text-muted-foreground hover:text-foreground">Blog</a>
-            <a href={trial} className="text-violet-400 hover:text-violet-300 font-medium">Free trial</a>
+            <a href={trial} className="text-glow hover:text-glow font-medium">Free trial</a>
           </div>
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-6 py-12">
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-400 mb-3">{page.eyebrow}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-glow mb-3">{page.eyebrow}</p>
         <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-4">{page.h1}</h1>
         <p className="text-muted-foreground leading-relaxed mb-8">{page.lede}</p>
 
-        <Button asChild className="h-11 bg-violet-600 hover:bg-violet-500 mb-10">
+        <Button asChild className="h-11 bg-lure hover:bg-lure mb-10">
           <a href={trial}>
             Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
           </a>
@@ -107,10 +107,10 @@ export default function SeoLanding() {
           </dl>
         </section>
 
-        <section className="rounded-xl border border-violet-500/30 bg-violet-950/20 p-6 mb-10">
+        <section className="rounded-xl border border-glow/30 bg-reef/20 p-6 mb-10">
           <h2 className="text-lg font-semibold mb-2">Try the product, not a demo theater</h2>
           <p className="text-sm text-muted-foreground mb-4">{TRIAL_OFFER}</p>
-          <Button asChild className="h-11 bg-violet-600 hover:bg-violet-500">
+          <Button asChild className="h-11 bg-lure hover:bg-lure">
             <a href={trial}>
               Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
             </a>

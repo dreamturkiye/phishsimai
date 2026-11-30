@@ -51,7 +51,7 @@ function BillingTabContent({ orgId }: { orgId?: number }) {
       <div className='flex items-center gap-3'>
         <span className={`text-xs font-medium ${!annual ? 'text-foreground' : 'text-muted-foreground'}`}>Monthly</span>
         <button onClick={() => setAnnual(a => !a)} className={`relative w-10 h-5 rounded-full transition-colors ${annual ? 'bg-primary' : 'bg-muted'}`}>
-          <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${annual ? 'left-5' : 'left-0.5'}`} />
+          <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-foam transition-all ${annual ? 'left-5' : 'left-0.5'}`} />
         </button>
         <span className={`text-xs font-medium ${annual ? 'text-foreground' : 'text-muted-foreground'}`}>Annual <span className='text-green-500 font-bold'>Save 17%</span></span>
       </div>

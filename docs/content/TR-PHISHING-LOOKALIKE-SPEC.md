@@ -4,10 +4,10 @@
 **Scope:** every Turkish (`language: "tr"`) built-in phishing-simulation template AND every
 Turkish template the self-serve AI generator produces.
 
-This is the **rule file** for the Turkish template library. The starter set lives in
-`server/trLookalikeTemplates.json` (shipped: 16 scenarios). Target is **100+**; the remaining
-~84 follow this spec exactly. The AI generator (`server/routers.ts` → `templates.generate`) is
-wired to the same rule so user-generated Turkish templates stay compliant.
+This is the **rule file** for the Turkish template library. The library lives in
+`server/trLookalikeTemplates.json` (shipped: **102 scenarios** — the 100+ target is met). Any
+further additions follow this spec exactly. The AI generator (`server/routers.ts` →
+`templates.generate`) is wired to the same rule so user-generated Turkish templates stay compliant.
 
 ---
 

@@ -118,7 +118,7 @@ export default function TrialStart() {
             <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-8 w-auto" />
           </a>
           <h1 className="text-3xl font-black tracking-tight mb-3">Start your 30-day free trial</h1>
-          <p className="rounded-lg border border-violet-500/30 bg-violet-950/40 px-3 py-2 text-sm font-semibold text-violet-100 leading-snug">
+          <p className="rounded-lg border border-glow/30 bg-reef/40 px-3 py-2 text-sm font-semibold text-glow leading-snug">
             60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.
           </p>
           <p className="text-muted-foreground text-sm leading-relaxed mt-3">
@@ -184,7 +184,7 @@ export default function TrialStart() {
           {error && (
             <p className="text-sm text-red-500">{error}</p>
           )}
-          <Button type="submit" className="w-full h-11 bg-violet-600 hover:bg-violet-500" disabled={loading}>
+          <Button type="submit" className="w-full h-11 bg-lure hover:bg-lure" disabled={loading}>
             {loading ? "Starting your trial…" : (
               <>Start 30-day trial <ArrowRight className="w-4 h-4 ml-2" /></>
             )}
@@ -200,7 +200,7 @@ export default function TrialStart() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <a href="/login" className="text-violet-400 hover:underline font-medium">Sign in</a>
+          <a href="/login" className="text-glow hover:underline font-medium">Sign in</a>
         </p>
       </div>
     </div>

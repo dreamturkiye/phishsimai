@@ -31,7 +31,7 @@ export default function KnowBe4Alternative() {
       <Seo title={seo.title} description={seo.description} path={seo.path} />
       <SeoTrialHeader campaign="knowbe4_alternative" />
       <main className="max-w-3xl mx-auto px-6 py-12">
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-400 mb-3">KnowBe4 alternative</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-glow mb-3">KnowBe4 alternative</p>
         <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-3">
           A KnowBe4 alternative for MSPs and small teams
         </h1>
@@ -42,7 +42,7 @@ export default function KnowBe4Alternative() {
           leaner path: 60¢/user, $299/mo for 500 seats, 30-day trial, no credit card.
         </p>
 
-        <Button asChild className="h-11 bg-violet-600 hover:bg-violet-500 mb-8">
+        <Button asChild className="h-11 bg-lure hover:bg-lure mb-8">
           <a href={TRIAL}>
             Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
           </a>
@@ -94,11 +94,11 @@ export default function KnowBe4Alternative() {
         <section className="mb-10">
           <h2 className="text-xl font-semibold mb-3">Go deeper on the query you actually typed</h2>
           <ul className="space-y-2 text-sm">
-            <li><a href="/knowbe4-vs" className="text-violet-400 hover:underline">KnowBe4 vs PhishSim AI</a> — side-by-side fit, tenancy, time-to-value.</li>
-            <li><a href="/knowbe4-pricing" className="text-violet-400 hover:underline">KnowBe4 pricing</a> — why “cheaper than KnowBe4” is a seat-tax structure, not a fake invoice.</li>
-            <li><a href="/knowbe4-for-msps" className="text-violet-400 hover:underline">KnowBe4 for MSPs</a> — multi-tenant books vs a single-enterprise SAT.</li>
-            <li><a href="/phishing-training-for-msps" className="text-violet-400 hover:underline">Phishing training for MSPs</a> — packaging the service for larger client books.</li>
-            <li><a href="/blog/knowbe4-alternative-small-teams-msps" className="text-violet-400 hover:underline">Long-form comparison</a> — the original honest write-up.</li>
+            <li><a href="/knowbe4-vs" className="text-glow hover:underline">KnowBe4 vs PhishSim AI</a> — side-by-side fit, tenancy, time-to-value.</li>
+            <li><a href="/knowbe4-pricing" className="text-glow hover:underline">KnowBe4 pricing</a> — why “cheaper than KnowBe4” is a seat-tax structure, not a fake invoice.</li>
+            <li><a href="/knowbe4-for-msps" className="text-glow hover:underline">KnowBe4 for MSPs</a> — multi-tenant books vs a single-enterprise SAT.</li>
+            <li><a href="/phishing-training-for-msps" className="text-glow hover:underline">Phishing training for MSPs</a> — packaging the service for larger client books.</li>
+            <li><a href="/blog/knowbe4-alternative-small-teams-msps" className="text-glow hover:underline">Long-form comparison</a> — the original honest write-up.</li>
           </ul>
         </section>
 
@@ -114,7 +114,7 @@ export default function KnowBe4Alternative() {
           </dl>
         </section>
 
-        <Button asChild className="h-11 bg-violet-600 hover:bg-violet-500">
+        <Button asChild className="h-11 bg-lure hover:bg-lure">
           <a href={TRIAL}>
             Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
           </a>
@@ -125,22 +125,22 @@ export default function KnowBe4Alternative() {
           <h2 className="text-xl font-bold mb-3">Related phishing training guides</h2>
           <ul className="space-y-2 text-sm">
             <li>
-              <a className="text-violet-300 hover:underline" href="/blog/knowbe4-alternative-small-teams-msps">
+              <a className="text-glow hover:underline" href="/blog/knowbe4-alternative-small-teams-msps">
                 Honest KnowBe4 alternative comparison for small teams and MSPs
               </a>
             </li>
             <li>
-              <a className="text-violet-300 hover:underline" href="/blog/hipaa-phishing-simulation-healthcare-msp-2026">
+              <a className="text-glow hover:underline" href="/blog/hipaa-phishing-simulation-healthcare-msp-2026">
                 Phishing training for HIPAA compliance
               </a>
             </li>
             <li>
-              <a className="text-violet-300 hover:underline" href="/blog/cyber-insurance-phishing-simulation-requirement-2026">
+              <a className="text-glow hover:underline" href="/blog/cyber-insurance-phishing-simulation-requirement-2026">
                 Does cyber insurance require phishing simulations?
               </a>
             </li>
             <li>
-              <a className="text-violet-300 hover:underline" href="/blog/allowlist-phishing-simulation-microsoft-365">
+              <a className="text-glow hover:underline" href="/blog/allowlist-phishing-simulation-microsoft-365">
                 Allowlist phishing simulations in Microsoft 365
               </a>
             </li>

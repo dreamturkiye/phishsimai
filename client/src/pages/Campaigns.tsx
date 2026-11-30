@@ -20,10 +20,10 @@ import {
 } from "lucide-react";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-slate-500/15 text-slate-400 border-slate-500/30" },
-  scheduled: { label: "Scheduled", className: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+  draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
+  scheduled: { label: "Scheduled", className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
   active: { label: "Active", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  completed: { label: "Completed", className: "bg-violet-500/15 text-violet-400 border-violet-500/30" },
+  completed: { label: "Completed", className: "bg-glow/15 text-glow border-glow/30" },
   paused: { label: "Paused", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
 };
 
