@@ -21,7 +21,7 @@ type ActiveConversation = Awaited<ReturnType<typeof Conversation.startSession>>
 export function JanetConvaiPanel({
   secret,
   signedUrlPath = '/api/janet/signed-url',
-  accentColor = '#f5a623',
+  accentColor = '#7CF2D8',
   productLabel = 'ScrollFuel',
   onUserMessage,
   onJanetMessage,
@@ -135,7 +135,7 @@ export function JanetConvaiPanel({
   return (
     <div style={{
       padding: '14px 16px', marginBottom: 10,
-      background: '#0f0f1a', border: '1px solid #1e1e2e', borderRadius: 10,
+      background: '#0A3640', border: '1px solid #0E4A54', borderRadius: 10,
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
     }}>
       {errorMsg && (
@@ -144,7 +144,7 @@ export function JanetConvaiPanel({
           padding: '8px 14px', borderRadius: 8, textAlign: 'center', maxWidth: 420, lineHeight: 1.5,
         }}>{errorMsg}</div>
       )}
-      <div style={{ fontSize: 12, color: '#9090aa', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ fontSize: 12, color: '#93B5AF', display: 'flex', alignItems: 'center', gap: 8 }}>
         {isActive && (
           <div style={{
             width: 7, height: 7, borderRadius: '50%',
@@ -171,7 +171,7 @@ export function JanetConvaiPanel({
       >
         {status === 'idle' || status === 'error' ? <MicIcon /> : status === 'speaking' ? <WaveIcon /> : status === 'connecting' ? <Spinner /> : <MicIcon active />}
       </button>
-      <div style={{ fontSize: 11, color: '#6b6b8a' }}>
+      <div style={{ fontSize: 11, color: '#93B5AF' }}>
         {isActive ? 'Tap to end call' : 'No push-to-talk — like Notya'}
       </div>
       <style>{`@keyframes janet-spin{to{transform:rotate(360deg)}}@keyframes janet-wave1{0%,100%{transform:scaleY(0.5)}50%{transform:scaleY(1)}}@keyframes janet-wave2{0%,100%{transform:scaleY(1)}50%{transform:scaleY(0.4)}}`}</style>

@@ -3,13 +3,13 @@
 import { useJanetVoiceCall, type JanetConvState } from './useJanetVoiceCall'
 
 const DOT_COLOR: Record<JanetConvState, string> = {
-  off: '#6b6b8a',
-  connecting: '#f5a623',
+  off: '#93B5AF',
+  connecting: '#7CF2D8',
   listening: '#4ade80',
-  thinking: '#6366f1',
+  thinking: '#8FB8FF',
   speaking: '#10b981',
   error: '#ef4444',
-  reconnecting: '#f5a623',
+  reconnecting: '#7CF2D8',
 }
 
 type Props = {
@@ -38,8 +38,8 @@ export function JanetVoiceBar({
   return (
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      gap: 10, padding: '10px 14px', background: '#0f0f1a',
-      border: '1px solid #1e1e2e', borderRadius: 10, marginBottom: 10,
+      gap: 10, padding: '10px 14px', background: '#0A3640',
+      border: '1px solid #0E4A54', borderRadius: 10, marginBottom: 10,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         <div style={{
@@ -48,13 +48,13 @@ export function JanetVoiceBar({
           animation: ['listening', 'speaking'].includes(voice.convState) ? 'pulse 1.2s infinite' : undefined,
         }} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 12, color: '#c8c8d8', fontWeight: 600 }}>{voice.label}</div>
+          <div style={{ fontSize: 12, color: '#E6F4F1', fontWeight: 600 }}>{voice.label}</div>
           {voice.partial ? (
-            <div style={{ fontSize: 11, color: '#9090aa', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: 11, color: '#93B5AF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {voice.partial}
             </div>
           ) : (
-            <div style={{ fontSize: 11, color: '#6b6b8a' }}>
+            <div style={{ fontSize: 11, color: '#93B5AF' }}>
               {voice.active ? 'Natural 2-way — no button needed' : 'Click Start Voice for hands-free call'}
             </div>
           )}
@@ -62,7 +62,7 @@ export function JanetVoiceBar({
       </div>
       <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
         {voice.convState === 'speaking' && (
-          <button type="button" onClick={voice.interrupt} style={btnStyle('#2a1f05', '#f5a623')}>
+          <button type="button" onClick={voice.interrupt} style={btnStyle('#2a1f05', '#7CF2D8')}>
             Interrupt
           </button>
         )}
@@ -83,7 +83,7 @@ export function JanetVoiceBar({
 
 function btnStyle(bg: string, color: string): React.CSSProperties {
   return {
-    padding: '6px 12px', borderRadius: 7, border: '1px solid #2a2a3e',
+    padding: '6px 12px', borderRadius: 7, border: '1px solid #0E4A54',
     background: bg, color, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
   }
 }

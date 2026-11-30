@@ -33,23 +33,23 @@ type Filter = 'action' | 'activity' | 'new' | 'sequence' | 'engaged' | 'all'
 
 const TONE: Record<PipelineLeadView['statusTone'], { bg: string; color: string; border: string }> = {
   green: { bg: '#0d2b1a', color: '#4ade80', border: '#166534' },
-  amber: { bg: '#2a1f05', color: '#f5a623', border: '#854d0e' },
-  blue: { bg: '#0c1a2e', color: '#60a5fa', border: '#1e3a5f' },
+  amber: { bg: '#2a1f05', color: '#7CF2D8', border: '#854d0e' },
+  blue: { bg: '#0A3640', color: '#8FB8FF', border: '#0E4A54' },
   red: { bg: '#2a0d0d', color: '#f87171', border: '#991b1b' },
-  gray: { bg: '#1a1a2e', color: '#9090aa', border: '#2e2e42' },
+  gray: { bg: '#0A3640', color: '#93B5AF', border: '#0E4A54' },
 }
 
 const s = {
-  card: { background: '#0f0f1a', border: '1px solid #1e1e2e', borderRadius: 10, padding: '14px 16px', marginBottom: 10 } as const,
-  cardTitle: { fontSize: 11, fontWeight: 700, color: '#9090aa', textTransform: 'uppercase' as const, letterSpacing: 1, marginBottom: 10 },
+  card: { background: '#0A3640', border: '1px solid #0E4A54', borderRadius: 10, padding: '14px 16px', marginBottom: 10 } as const,
+  cardTitle: { fontSize: 11, fontWeight: 700, color: '#93B5AF', textTransform: 'uppercase' as const, letterSpacing: 1, marginBottom: 10 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(100px,1fr))', gap: 8, marginBottom: 12 },
-  metricCard: { background: '#0a0a14', border: '1px solid #1e1e2e', borderRadius: 8, padding: '10px 12px' },
-  metricLabel: { fontSize: 9, color: '#6b6b8a', marginBottom: 4, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  metricCard: { background: '#04222A', border: '1px solid #0E4A54', borderRadius: 8, padding: '10px 12px' },
+  metricLabel: { fontSize: 9, color: '#93B5AF', marginBottom: 4, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   metricValue: { fontSize: 20, fontWeight: 600, lineHeight: 1 },
   pill: { fontSize: 10, padding: '2px 8px', borderRadius: 99, fontWeight: 700, display: 'inline-block' } as const,
-  chip: { padding: '5px 11px', borderRadius: 99, fontSize: 11, fontWeight: 600, cursor: 'pointer', border: '1px solid #2e2e42', background: '#1a1a2e', color: '#9090aa', fontFamily: 'inherit' } as const,
-  chipActive: { background: '#f5a623', color: '#0a0a0f', borderColor: '#f5a623' },
-  row: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, padding: '10px 0', borderBottom: '1px solid #12121e' } as const,
+  chip: { padding: '5px 11px', borderRadius: 99, fontSize: 11, fontWeight: 600, cursor: 'pointer', border: '1px solid #0E4A54', background: '#0A3640', color: '#93B5AF', fontFamily: 'inherit' } as const,
+  chipActive: { background: '#7CF2D8', color: '#04222A', borderColor: '#7CF2D8' },
+  row: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, padding: '10px 0', borderBottom: '1px solid #021519' } as const,
 }
 
 function relTime(iso: string): string {
@@ -66,17 +66,17 @@ function LeadRow({ lead, showReason }: { lead: PipelineLeadView; showReason?: bo
   return (
     <div style={s.row}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#e8e8f0' }}>
-          {lead.name} <span style={{ fontWeight: 400, color: '#9090aa' }}>· {lead.company}</span>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#E6F4F1' }}>
+          {lead.name} <span style={{ fontWeight: 400, color: '#93B5AF' }}>· {lead.company}</span>
         </div>
-        <div style={{ fontSize: 11, color: '#6b6b8a', marginTop: 2 }}>{lead.lastEvent}</div>
+        <div style={{ fontSize: 11, color: '#93B5AF', marginTop: 2 }}>{lead.lastEvent}</div>
         {showReason && lead.actionReason && (
-          <div style={{ fontSize: 10, color: '#f5a623', marginTop: 4 }}>→ {lead.actionReason}</div>
+          <div style={{ fontSize: 10, color: '#7CF2D8', marginTop: 4 }}>→ {lead.actionReason}</div>
         )}
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
         <span style={{ ...s.pill, background: tone.bg, color: tone.color, border: `1px solid ${tone.border}` }}>{lead.status}</span>
-        <div style={{ fontSize: 10, color: '#4a4a60', marginTop: 4 }}>{relTime(lead.lastEventAt)}</div>
+        <div style={{ fontSize: 10, color: '#3C6B70', marginTop: 4 }}>{relTime(lead.lastEventAt)}</div>
       </div>
     </div>
   )
@@ -133,13 +133,13 @@ export function HQPipelineTab({ pipelineView: pv, founderOneToOne }: Props) {
         <div style={s.cardTitle}>Pipeline queue</div>
         <div style={s.grid}>
           {[
-            ['Awaiting T1', view.buckets.awaitingT1, '#9090aa'],
-            ['Stalled', view.buckets.stalled, view.buckets.stalled > 0 ? '#f5a623' : '#9090aa'],
-            ['In sequence', view.buckets.inSequence, '#60a5fa'],
-            ['Due touch', view.buckets.dueNextTouch, view.buckets.dueNextTouch > 0 ? '#f5a623' : '#9090aa'],
+            ['Awaiting T1', view.buckets.awaitingT1, '#93B5AF'],
+            ['Stalled', view.buckets.stalled, view.buckets.stalled > 0 ? '#7CF2D8' : '#93B5AF'],
+            ['In sequence', view.buckets.inSequence, '#8FB8FF'],
+            ['Due touch', view.buckets.dueNextTouch, view.buckets.dueNextTouch > 0 ? '#7CF2D8' : '#93B5AF'],
             ['Engaged', view.buckets.engaged, '#4ade80'],
             ['Customers', view.buckets.customers, '#4ade80'],
-            ['Bounced', view.buckets.bounced, view.buckets.bounced > 0 ? '#f87171' : '#9090aa'],
+            ['Bounced', view.buckets.bounced, view.buckets.bounced > 0 ? '#f87171' : '#93B5AF'],
           ].map(([label, val, color]) => (
             <div key={label as string} style={s.metricCard}>
               <div style={s.metricLabel}>{label as string}</div>
@@ -147,26 +147,26 @@ export function HQPipelineTab({ pipelineView: pv, founderOneToOne }: Props) {
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 11, color: '#6b6b8a', lineHeight: 1.5 }}>
-          ARIA sends T1 oldest-first. New imports show as <strong style={{ color: '#9090aa' }}>Awaiting T1</strong> until the daily run — not empty T1/T2 columns.
+        <div style={{ fontSize: 11, color: '#93B5AF', lineHeight: 1.5 }}>
+          ARIA sends T1 oldest-first. New imports show as <strong style={{ color: '#93B5AF' }}>Awaiting T1</strong> until the daily run — not empty T1/T2 columns.
         </div>
       </div>
 
       {Array.isArray(founderOneToOne) && founderOneToOne.length > 0 && (
         <div style={s.card}>
           <div style={s.cardTitle}>Founder 1:1 — exhausted warm (NOT email, not touch 93)</div>
-          <div style={{ fontSize: 11, color: '#6b6b8a', marginBottom: 10, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 11, color: '#93B5AF', marginBottom: 10, lineHeight: 1.5 }}>
             These people already got CTA 90+91+92. Send a personal note, call, or LinkedIn DM. Do not re-blast the sequence.
           </div>
           {founderOneToOne.slice(0, 8).map((item) => (
             <div key={item.id} style={s.row}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#e8e8f0' }}>
-                  {item.name || item.email} <span style={{ fontWeight: 400, color: '#9090aa' }}>· {item.company || '—'}</span>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#E6F4F1' }}>
+                  {item.name || item.email} <span style={{ fontWeight: 400, color: '#93B5AF' }}>· {item.company || '—'}</span>
                 </div>
-                <div style={{ fontSize: 11, color: '#6b6b8a', marginTop: 2 }}>{item.email}</div>
+                <div style={{ fontSize: 11, color: '#93B5AF', marginTop: 2 }}>{item.email}</div>
                 {item.snippet && (
-                  <div style={{ fontSize: 10, color: '#f5a623', marginTop: 4 }}>“{item.snippet.slice(0, 160)}”</div>
+                  <div style={{ fontSize: 10, color: '#7CF2D8', marginTop: 4 }}>“{item.snippet.slice(0, 160)}”</div>
                 )}
               </div>
             </div>
@@ -198,7 +198,7 @@ export function HQPipelineTab({ pipelineView: pv, founderOneToOne }: Props) {
           </div>
         </div>
         {list.length === 0
-          ? <div style={{ fontSize: 13, color: '#6b6b8a' }}>No leads in this view yet.</div>
+          ? <div style={{ fontSize: 13, color: '#93B5AF' }}>No leads in this view yet.</div>
           : list.map(lead => <LeadRow key={`${filter}-${lead.id}`} lead={lead} showReason={filter === 'action'} />)
         }
       </div>

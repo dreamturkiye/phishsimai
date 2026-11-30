@@ -116,9 +116,9 @@
     "tags": [
       "tr",
       "lookalike",
-      "gumruk",
+      "gümrük",
       "kargo",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -138,9 +138,9 @@
     "tags": [
       "tr",
       "lookalike",
-      "gumruk",
+      "gümrük",
       "kargo",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -160,9 +160,9 @@
     "tags": [
       "tr",
       "lookalike",
-      "gumruk",
+      "gümrük",
       "kargo",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -182,9 +182,9 @@
     "tags": [
       "tr",
       "lookalike",
-      "gumruk",
+      "gümrük",
       "kargo",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -507,7 +507,7 @@
       "lookalike",
       "banka",
       "kart",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -529,7 +529,7 @@
       "lookalike",
       "banka",
       "kart",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -551,7 +551,7 @@
       "lookalike",
       "banka",
       "kart",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -573,7 +573,7 @@
       "lookalike",
       "banka",
       "kart",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -594,7 +594,7 @@
       "tr",
       "lookalike",
       "banka",
-      "sifre",
+      "şifre",
       "otp"
     ],
     "isBuiltIn": true,
@@ -616,7 +616,7 @@
       "tr",
       "lookalike",
       "banka",
-      "sifre",
+      "şifre",
       "otp"
     ],
     "isBuiltIn": true,
@@ -638,7 +638,7 @@
       "tr",
       "lookalike",
       "banka",
-      "sifre",
+      "şifre",
       "otp"
     ],
     "isBuiltIn": true,
@@ -727,7 +727,7 @@
       "lookalike",
       "devlet",
       "ceza",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -749,7 +749,7 @@
       "lookalike",
       "devlet",
       "ceza",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -771,7 +771,7 @@
       "lookalike",
       "devlet",
       "ceza",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1050,8 +1050,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "cekilis",
-      "odul"
+      "çekiliş",
+      "ödül"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1071,8 +1071,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "cekilis",
-      "odul"
+      "çekiliş",
+      "ödül"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1092,8 +1092,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "cekilis",
-      "odul"
+      "çekiliş",
+      "ödül"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1114,7 +1114,7 @@
       "tr",
       "lookalike",
       "email",
-      "askiya-alma"
+      "askıya-alma"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1135,7 +1135,7 @@
       "tr",
       "lookalike",
       "email",
-      "askiya-alma"
+      "askıya-alma"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1156,7 +1156,7 @@
       "tr",
       "lookalike",
       "email",
-      "askiya-alma"
+      "askıya-alma"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1177,7 +1177,7 @@
       "tr",
       "lookalike",
       "email",
-      "askiya-alma"
+      "askıya-alma"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1261,7 +1261,7 @@
       "tr",
       "lookalike",
       "mfa",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1282,7 +1282,7 @@
       "tr",
       "lookalike",
       "mfa",
-      "dogrulama"
+      "doğrulama"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1302,8 +1302,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "toplanti",
-      "paylasim"
+      "toplantı",
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1323,8 +1323,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "toplanti",
-      "paylasim"
+      "toplantı",
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1344,8 +1344,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "toplanti",
-      "paylasim"
+      "toplantı",
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1366,7 +1366,7 @@
       "tr",
       "lookalike",
       "dosya",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1387,7 +1387,7 @@
       "tr",
       "lookalike",
       "dosya",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1408,7 +1408,7 @@
       "tr",
       "lookalike",
       "dosya",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1429,7 +1429,7 @@
       "tr",
       "lookalike",
       "dosya",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1493,7 +1493,7 @@
       "lookalike",
       "ik",
       "bordro",
-      "maas"
+      "maaş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1515,7 +1515,7 @@
       "lookalike",
       "ik",
       "bordro",
-      "maas"
+      "maaş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1537,7 +1537,7 @@
       "lookalike",
       "ik",
       "bordro",
-      "maas"
+      "maaş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1602,7 +1602,7 @@
       "tr",
       "lookalike",
       "abonelik",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1623,7 +1623,7 @@
       "tr",
       "lookalike",
       "abonelik",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1644,7 +1644,7 @@
       "tr",
       "lookalike",
       "abonelik",
-      "odeme"
+      "ödeme"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1794,8 +1794,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "is",
-      "mulakat"
+      "iş",
+      "mülakat"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1815,8 +1815,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "is",
-      "mulakat"
+      "iş",
+      "mülakat"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1836,8 +1836,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "is",
-      "mulakat"
+      "iş",
+      "mülakat"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1858,7 +1858,7 @@
       "tr",
       "lookalike",
       "vpn",
-      "erisim",
+      "erişim",
       "it"
     ],
     "isBuiltIn": true,
@@ -1880,7 +1880,7 @@
       "tr",
       "lookalike",
       "vpn",
-      "erisim",
+      "erişim",
       "it"
     ],
     "isBuiltIn": true,
@@ -1901,7 +1901,7 @@
     "tags": [
       "tr",
       "lookalike",
-      "antivirus",
+      "antivirüs",
       "lisans"
     ],
     "isBuiltIn": true,
@@ -1922,7 +1922,7 @@
     "tags": [
       "tr",
       "lookalike",
-      "antivirus",
+      "antivirüs",
       "lisans"
     ],
     "isBuiltIn": true,
@@ -1943,8 +1943,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "eticaret",
-      "siparis"
+      "e-ticaret",
+      "sipariş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1964,8 +1964,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "eticaret",
-      "siparis"
+      "e-ticaret",
+      "sipariş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -1985,8 +1985,8 @@
     "tags": [
       "tr",
       "lookalike",
-      "eticaret",
-      "siparis"
+      "e-ticaret",
+      "sipariş"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -2048,7 +2048,7 @@
     "tags": [
       "tr",
       "lookalike",
-      "yazici",
+      "yazıcı",
       "belge"
     ],
     "isBuiltIn": true,
@@ -2069,7 +2069,7 @@
     "tags": [
       "tr",
       "lookalike",
-      "yazici",
+      "yazıcı",
       "belge"
     ],
     "isBuiltIn": true,
@@ -2092,7 +2092,7 @@
       "lookalike",
       "bulut",
       "ofis",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -2114,7 +2114,7 @@
       "lookalike",
       "bulut",
       "ofis",
-      "paylasim"
+      "paylaşım"
     ],
     "isBuiltIn": true,
     "isShared": false,
@@ -2179,7 +2179,7 @@
       "tr",
       "lookalike",
       "kurumsal",
-      "egitim"
+      "eğitim"
     ],
     "isBuiltIn": true,
     "isShared": false,
