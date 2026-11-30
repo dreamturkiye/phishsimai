@@ -65,12 +65,13 @@ export const HOME_EN: HomeCopy = {
   startTrial: "Start Free Trial",
   hero: {
     // PS-NOFAKE-01: "Trusted by MSPs" removed — 0 paying customers, so it is untrue on the most
-    // prominent line of the page. "Cancel Anytime" removed separately: there are ZERO Stripe
-    // billing-portal configurations in the live account, so billingPortal.sessions.create()
-    // throws and a customer currently CANNOT cancel in-product. Restore that phrase only once the
-    // portal is configured. The two remaining claims are verified: 10-minute setup, and
+    // prominent line of the page. "Cancel Anytime" is TRUE and restored (PS-STRIPE-LIFECYCLE-01,
+    // verified 2026-11-30): the live Stripe account has a default billing-portal configuration with
+    // subscription_cancel enabled (at period end); Settings > Billing > "Manage existing
+    // subscription" opens it (billing.getBillingPortalUrl); and the webhook now reverts the org to
+    // free when the subscription ends. The other claims are verified: 10-minute setup, and
     // TRIAL_DAYS=30 with no Stripe call at signup.
-    badge: "30-Day Free Trial · No Credit Card · Launch in 10 Min",
+    badge: "30-Day Free Trial · No Credit Card · Cancel Anytime · Launch in 10 Min",
     title: <>Your clients are{" "}<span className={GRAD}>one click away</span>{" "}from a breach.</>,
     sub: "PhishSim AI finds your clients' vulnerable employees before attackers do — then fixes the problem automatically. Add a recurring compliance revenue line. Retain clients who ask about security. Set up in 10 minutes.",
     badges: ["HIPAA Required", "GLBA Required", "CMMC Required", "NY DFS Required"],
@@ -286,7 +287,7 @@ export const HOME_EN: HomeCopy = {
 //  • cyber-insurance block keeps the real feature (white-label evidence PDF, server/reports/
 //    insurancePack.ts) but drops the US carrier names and "accepted by"/"satisfies" claims;
 //  • stats bar drops "3× retention" and "67% click" (no source in-repo) for product facts;
-//  • no "cancel anytime" (no Stripe billing portal yet — see hero note in HOME_EN);
+//  • "İstediğiniz zaman iptal" is stated as in EN (billing portal verified — see hero note in HOME_EN);
 //  • "95%+ inbox delivery" and "community library" dropped (not measurable / not verified);
 //  • prices stay USD (Stripe); signup and the app are English, and the page says so.
 export const HOME_TR: HomeCopy = {
@@ -302,7 +303,7 @@ export const HOME_TR: HomeCopy = {
   signIn: "Giriş Yap",
   startTrial: "Ücretsiz Deneyin",
   hero: {
-    badge: "30 Gün Ücretsiz · Kredi Kartı Gerekmez · 10 Dakikada Başlayın",
+    badge: "30 Gün Ücretsiz · Kredi Kartı Gerekmez · İstediğiniz Zaman İptal · 10 Dakikada Başlayın",
     title: <>Bir veri ihlali, yalnızca{" "}<span className={GRAD}>tek bir tık</span>{" "}uzakta.</>,
     sub: "PhishSim AI, müşterilerinizin oltalama (phishing) saldırılarına açık çalışanlarını saldırganlardan önce bulur; riskli çalışanları otomatik olarak doğru eğitime yönlendirir. Hizmet portföyünüze düzenli gelir getiren bir güvenlik farkındalığı hizmeti ekleyin, güvenliği soran müşterilerinizi elinizde tutun. Kurulum 10 dakika.",
     badges: null,
@@ -322,7 +323,7 @@ export const HOME_TR: HomeCopy = {
   },
   pricing: {
     title: <>Kullanıcı başına <span className="text-violet-400">15 sentten</span> başlayan fiyatlar.</>,
-    sub: <>MSP başına sabit aylık ücret; lisans başına değil. Müşteri listeniz büyüdükçe marjınız da büyür. Starter'da 100 kullanıcı için kişi başı <strong className="text-foreground">1,49 dolar</strong>, Pro'da 2.500 kullanıcı için kişi başı <strong className="text-foreground">30 sent</strong>. Tüm planlarda 30 gün ücretsiz deneme, kredi kartı gerekmez. Fiyatlar ABD doları (USD) cinsindendir. <span className="text-green-500 font-medium">Yıllık ödemede %17 tasarruf.</span></>,
+    sub: <>MSP başına sabit aylık ücret; lisans başına değil. Müşteri listeniz büyüdükçe marjınız da büyür. Starter'da 100 kullanıcı için kişi başı <strong className="text-foreground">1,49 dolar</strong>, Pro'da 2.500 kullanıcı için kişi başı <strong className="text-foreground">30 sent</strong>. Tüm planlarda 30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal. Fiyatlar ABD doları (USD) cinsindendir. <span className="text-green-500 font-medium">Yıllık ödemede %17 tasarruf.</span></>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
     moreOrgs: "20'den fazla müşteri organizasyonu mu yönetiyorsunuz?",
@@ -444,7 +445,7 @@ export const HOME_TR: HomeCopy = {
     title: <>İhlalin olmasını{" "}<span className={GRAD}>beklemeyin.</span></>,
     body: "Phishing farkındalık programı olmadan geçen her gün, müşterilerinizin açıkta kaldığı bir gündür. PhishSim AI'ı 10 dakikada başlatın: ücretsiz deneme, kredi kartı gerekmez.",
     cta: "Ücretsiz Denemenizi Başlatın",
-    foot: "Kredi kartı gerekmez · 30 gün ücretsiz deneme",
+    foot: "Kredi kartı gerekmez · 30 gün ücretsiz deneme · İstediğiniz zaman iptal",
   },
   footer: {
     tagline: "MSP'ler ve BT ekipleri için yapay zekâ destekli phishing simülasyonu ve güvenlik farkındalığı platformu.",

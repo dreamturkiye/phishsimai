@@ -1891,6 +1891,9 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
           payment_method_types: ["card"],
           line_items: [{ price: input.priceId, quantity: 1 }],
           metadata: { org_id: String(input.orgId), price_id: input.priceId },
+          // PS-STRIPE-LIFECYCLE-01: also on the SUBSCRIPTION, so its later updated/deleted events
+          // (portal cancellation, plan change, failed renewal) can find the org.
+          subscription_data: { metadata: { org_id: String(input.orgId), price_id: input.priceId } },
           success_url: `${appUrl}/settings?upgrade=success`,
           cancel_url: `${appUrl}/settings?upgrade=cancelled`,
           customer_email: ctx.user.email ?? undefined,

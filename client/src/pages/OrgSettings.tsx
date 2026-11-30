@@ -17,11 +17,13 @@ import { toast } from "sonner";
 import { Settings, Users, Mail, Shield, Plus, Trash2, Crown, UserCheck, Copy, CheckCheck, Clock, CreditCard, Check, Globe } from "lucide-react";
 
 
+// PS-STRIPE-LIFECYCLE-01: plan lists mirror the homepage plans (client/src/content/homeCopy.tsx, HOME_EN.plans:
+// 100 / 500 / 2,500 / 10,000 users). Change both together; Stripe product descriptions say the same.
 const PS_PLANS = [
-  { id: 'starter', name: 'Starter', mo: 149, yr: 1490, mid: 'price_1Tnerf2LZ4pKabuO9rvqy2YI', yid: 'price_1Tnerg2LZ4pKabuOLZFS26Bx', desc: 'Perfect for small MSPs', hot: false, features: ['1 client org', '25 users', '5 phishing templates/mo', 'AI template generator', 'Basic analytics', 'Email support'] },
-  { id: 'growth', name: 'Growth', mo: 299, yr: 2990, mid: 'price_1Tnerg2LZ4pKabuOJxHALY09', yid: 'price_1Tnerg2LZ4pKabuOz9QIeU9Q', desc: 'MSP-ready for growing teams', hot: true, badge: 'Most Popular', features: ['5 client orgs', '100 users', '15 templates/mo', 'ConnectWise CSV import', 'Click + open tracking', 'Outlook add-in', 'Priority support'] },
-  { id: 'pro', name: 'Pro', mo: 749, yr: 7490, mid: 'price_1Tnerg2LZ4pKabuOV7I9j3Y3', yid: 'price_1Tnerg2LZ4pKabuOHP33vjg5', desc: 'Unlimited scale for MSPs', hot: false, features: ['20 client orgs', '500 users', 'Unlimited templates', 'HIPAA/SOC2/PCI reporting', 'CRM integration', 'Dedicated CSM'] },
-  { id: 'enterprise', name: 'Enterprise', mo: 1499, yr: 14990, mid: 'price_1Tnerh2LZ4pKabuOLn8Y4Y2t', yid: 'price_1Tnerh2LZ4pKabuOFGxflEVj', desc: 'Unlimited everything', hot: false, features: ['Unlimited client orgs', 'Unlimited users', 'White-label portal', 'Custom domain', 'API access', 'SLA guarantee'] },
+  { id: 'starter', name: 'Starter', mo: 149, yr: 1490, mid: 'price_1Tnerf2LZ4pKabuO9rvqy2YI', yid: 'price_1Tnerg2LZ4pKabuOLZFS26Bx', desc: 'Your first managed client, live this afternoon.', hot: false, features: ['1 client organization', '100 users', '100 phishing simulations/mo', 'Basic training modules', 'Basic compliance reporting', 'Email support'] },
+  { id: 'growth', name: 'Growth', mo: 299, yr: 2990, mid: 'price_1Tnerg2LZ4pKabuOJxHALY09', yid: 'price_1Tnerg2LZ4pKabuOz9QIeU9Q', desc: 'Five clients, one dashboard, zero spreadsheets.', hot: true, badge: 'Most Popular', features: ['5 client organizations', '500 users', '500 phishing simulations/mo', 'Standard training modules', 'Full compliance reporting', 'Risk scoring & analytics', 'Multi-framework (NIST, ISO)'] },
+  { id: 'pro', name: 'Pro', mo: 749, yr: 7490, mid: 'price_1Tnerg2LZ4pKabuOV7I9j3Y3', yid: 'price_1Tnerg2LZ4pKabuOHP33vjg5', desc: 'Run 20 clients without adding headcount.', hot: false, features: ['20 client organizations', '2,500 users', 'Unlimited simulations', 'Advanced training + risk scoring', 'Compliance automation', 'MSP multi-tenant dashboard', 'Custom branding + API access', 'Chat + email support'] },
+  { id: 'enterprise', name: 'Enterprise', mo: 1499, yr: 14990, mid: 'price_1Tnerh2LZ4pKabuOLn8Y4Y2t', yid: 'price_1Tnerh2LZ4pKabuOFGxflEVj', desc: 'Ten thousand seats, under your own brand.', hot: false, features: ['Unlimited client organizations', '10,000 users', 'All + custom training modules', 'White-label compliance reporting', 'Enterprise risk scoring', 'Custom frameworks', 'Dedicated account manager', '24/7 phone + chat support'] },
 ] as const
 
 function BillingTabContent({ orgId }: { orgId?: number }) {
