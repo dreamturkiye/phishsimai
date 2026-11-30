@@ -1,8 +1,9 @@
 import type { Express } from "express";
 import express from "express";
-import { updateOrgStripeSubscription } from "../db";
+import { getOrgById, getOrgByStripeCustomerId, getOrgByStripeSubscriptionId, updateOrgStripeSubscription } from "../db";
 import { linkStripeCustomerToLead } from "../os/crmLink";
 import { planForPriceId } from "./prices";
+import { handleSubscriptionEvent, type SubscriptionLike } from "./subscriptionLifecycle";
 
 type StripePlan = "free" | "starter" | "growth" | "pro" | "unlimited" | "enterprise";
 
@@ -162,16 +163,24 @@ export function registerStripeWebhook(app: Express): void {
           } else {
             console.error("[Webhook] CRM: no payer email on session -- cannot attribute this customer");
           }
-        } else if (event.type === "customer.subscription.deleted") {
-          const sub = event.data.object as { metadata?: { org_id?: string } };
-          const orgId = sub.metadata?.org_id;
-          if (orgId) {
-            await updateOrgStripeSubscription(parseInt(orgId, 10), {
-              plan: "free",
-              stripeSubscriptionId: "",
-            });
-            console.log(`[Webhook] Reverted org ${orgId} to free plan`);
+        } else if (event.type === "customer.subscription.deleted" || event.type === "customer.subscription.updated") {
+          // PS-STRIPE-LIFECYCLE-01: the old branch read sub.metadata.org_id, which no checkout ever set,
+          // so a portal cancellation never reverted the org. See server/stripe/subscriptionLifecycle.ts.
+          const result = await handleSubscriptionEvent(event.type, event.data.object as unknown as SubscriptionLike, {
+            getOrgById: async (id) => {
+              const org = await getOrgById(id);
+              return org ? { id: org.id, stripeSubscriptionId: org.stripeSubscriptionId ?? null } : null;
+            },
+            getOrgByStripeSubscriptionId,
+            getOrgByStripeCustomerId,
+            planForPriceId,
+            updateOrg: (orgId, data) => updateOrgStripeSubscription(orgId, data),
+          });
+          if (result.action === "error") {
+            console.error(`[Webhook] PS-STRIPE-LIFECYCLE-01: org ${result.orgId}: ${result.reason} — REFUSING to guess; Stripe will retry.`);
+            return res.status(400).json({ error: "unknown_price_id", reason: result.reason });
           }
+          if (result.action !== "updated") console.log(`[Webhook] ${event.type} ${(event.data.object as { id?: string }).id ?? "?"}: ${result.action} (${result.reason})`);
         }
 
         // PS-STRIPE-IDEMPOTENCY-01: processing SUCCEEDED — record the event so a Stripe retry is a

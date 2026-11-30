@@ -89,6 +89,10 @@ export async function checkoutRedirect(req: Request, res: Response) {
       line_items: [{ price: priceId, quantity: 1 }],
       // The webhook reads these to link the payment back to the lead it came from.
       metadata: { lead_id: String(lead.id), plan, price_id: priceId },
+      // PS-STRIPE-LIFECYCLE-01: the subscription carries the same ids as the session. There is no
+      // org_id to add: a magic-link buyer has no org yet (PS-CHECKOUT-PROVISION-01, see
+      // docs/OPEN-COMMITMENTS.md). Whatever provisions that org must also set org_id here.
+      subscription_data: { metadata: { lead_id: String(lead.id), plan, price_id: priceId } },
       customer_email: lead.email ?? undefined,
       success_url: `${appUrl}/welcome?checkout=success`,
       cancel_url: `${appUrl}/?checkout=cancelled`,

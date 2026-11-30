@@ -794,12 +794,38 @@ export async function updateOrgStripeSubscription(
     stripePriceId?: string;
     plan: "free" | "starter" | "growth" | "pro" | "unlimited" | "enterprise";
     planActivatedAt?: Date;
-    planExpiresAt?: Date;
+    planExpiresAt?: Date | null;
   }
 ): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
   await db.update(organizations).set(data).where(eq(organizations.id, orgId));
+}
+
+/** PS-STRIPE-LIFECYCLE-01: find the org a Stripe subscription belongs to when metadata lacks org_id. */
+export async function getOrgByStripeSubscriptionId(subscriptionId: string): Promise<{ id: number; stripeSubscriptionId: string | null } | null> {
+  if (!subscriptionId) return null;
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const [org] = await db
+    .select({ id: organizations.id, stripeSubscriptionId: organizations.stripeSubscriptionId })
+    .from(organizations)
+    .where(eq(organizations.stripeSubscriptionId, subscriptionId))
+    .limit(1);
+  return org ?? null;
+}
+
+/** PS-STRIPE-LIFECYCLE-01: last-resort lookup by Stripe customer id. */
+export async function getOrgByStripeCustomerId(customerId: string): Promise<{ id: number; stripeSubscriptionId: string | null } | null> {
+  if (!customerId) return null;
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const [org] = await db
+    .select({ id: organizations.id, stripeSubscriptionId: organizations.stripeSubscriptionId })
+    .from(organizations)
+    .where(eq(organizations.stripeCustomerId, customerId))
+    .limit(1);
+  return org ?? null;
 }
 
 // ─── PS-DELIVER-ALLOWLIST-01 — allowlist onboarding state ────────────────────
