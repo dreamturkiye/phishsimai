@@ -142,8 +142,8 @@ describe('PS-SEO-05 KnowBe4 / MSP / seat-tax cluster', () => {
   })
 
   it('internally links home + blog surfaces to the cluster and /trial', () => {
-    const home = readFileSync('client/src/pages/Home.tsx', 'utf8')
-    expect(home).toContain('href="/blog"')
+    const home = readFileSync('client/src/content/homeCopy.tsx', 'utf8') // PS-TR-01: homepage copy
+    expect(home).toContain('href: "/blog"')
     expect(home).toContain('"/knowbe4-vs"')
     expect(home).toContain('"/knowbe4-pricing"')
     expect(home).toContain('"/phishing-simulation-software"')

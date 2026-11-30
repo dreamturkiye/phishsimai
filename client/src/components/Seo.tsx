@@ -13,15 +13,19 @@ export function Seo({
   description,
   path,
   ogImage = DEFAULT_OG,
+  lang,
+  alternates,
 }: {
   title: string;
   description: string;
   path: string; // canonical path, e.g. "/" or "/pricing"
   ogImage?: string;
+  lang?: "en" | "tr"; // PS-TR-01: sets <html lang> client-side (prerender sets it in the raw HTML)
+  alternates?: { hreflang: string; path: string }[];
 }) {
   const url = `${SITE}${path === "/" ? "" : path}`;
   return (
-    <Helmet prioritizeSeoTags>
+    <Helmet prioritizeSeoTags htmlAttributes={lang ? { lang } : undefined}>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
@@ -34,6 +38,10 @@ export function Seo({
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
+      {lang === "tr" && <meta property="og:locale" content="tr_TR" />}
+      {(alternates ?? []).map((a) => (
+        <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={`${SITE}${a.path === "/" ? "" : a.path}`} />
+      ))}
     </Helmet>
   );
 }
