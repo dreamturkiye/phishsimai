@@ -107,7 +107,7 @@ export const HOME_EN: HomeCopy = {
     { name: "Starter", price: "$149", period: "/mo", perUser: "$1.49/user", description: "Your first managed client, live this afternoon.", features: ["1 client organization", "100 users", "100 phishing simulations/mo", "Basic training modules", "Basic compliance reporting", "Email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
     { name: "Growth", price: "$299", period: "/mo", perUser: "$0.60/user", description: "Five clients, one dashboard, zero spreadsheets.", features: ["5 client organizations", "500 users", "500 phishing simulations/mo", "Standard training modules", "Full compliance reporting", "Risk scoring & analytics", "Multi-framework (NIST, ISO)"], cta: "Start Free Trial", contactSales: false, highlight: true, badge: "Most Popular" },
     { name: "Pro", price: "$749", period: "/mo", perUser: "$0.30/user", description: "Run 20 clients without adding headcount.", features: ["20 client organizations", "2,500 users", "Unlimited simulations", "Advanced training + risk scoring", "Compliance automation", "MSP multi-tenant dashboard", "Custom branding + API access", "Chat + email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
-    { name: "Enterprise", price: "$1,499", period: "/mo", perUser: "$0.15/user", description: "Ten thousand seats, under your own brand.", features: ["Unlimited client organizations", "10,000 users", "All + custom training modules", "White-label compliance reporting", "Enterprise risk scoring", "Custom frameworks", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", contactSales: true, highlight: false },
+    { name: "Enterprise", price: "$1499", period: "/mo", perUser: "$0.15/user", description: "Ten thousand seats, under your own brand.", features: ["Unlimited client organizations", "10,000 users", "All + custom training modules", "White-label compliance reporting", "Enterprise risk scoring", "Custom frameworks", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", contactSales: true, highlight: false },
   ],
   // PS-PRICE-04: founder feature matrix, 2026-07-16. Capability, not seat quantity -- Stripe is
   // the source of truth for prices and seats.
@@ -322,7 +322,7 @@ export const HOME_TR: HomeCopy = {
   },
   pricing: {
     title: <>Kullanıcı başına <span className="text-violet-400">15 sentten</span> başlayan fiyatlar.</>,
-    sub: <>MSP başına sabit aylık ücret; lisans başına değil. Müşteri listeniz büyüdükçe marjınız da büyür. Starter 100 kullanıcıyı <strong className="text-foreground">kişi başı $1,49</strong>, Pro 2.500 kullanıcıyı <strong className="text-foreground">kişi başı $0,30</strong> ile kapsar. Tüm planlarda 30 gün ücretsiz deneme, kredi kartı gerekmez. Fiyatlar ABD doları (USD) cinsindendir. <span className="text-green-500 font-medium">Yıllık ödemede %17 tasarruf.</span></>,
+    sub: <>MSP başına sabit aylık ücret; lisans başına değil. Müşteri listeniz büyüdükçe marjınız da büyür. Starter'da 100 kullanıcı için kişi başı <strong className="text-foreground">1,49 dolar</strong>, Pro'da 2.500 kullanıcı için kişi başı <strong className="text-foreground">30 sent</strong>. Tüm planlarda 30 gün ücretsiz deneme, kredi kartı gerekmez. Fiyatlar ABD doları (USD) cinsindendir. <span className="text-green-500 font-medium">Yıllık ödemede %17 tasarruf.</span></>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
     moreOrgs: "20'den fazla müşteri organizasyonu mu yönetiyorsunuz?",
@@ -332,7 +332,7 @@ export const HOME_TR: HomeCopy = {
     { name: "Starter", price: "$149", period: "/ay", perUser: "$1,49/kullanıcı", description: "İlk yönetilen müşteriniz, bugün öğleden sonra yayında.", features: ["1 müşteri organizasyonu", "100 kullanıcı", "Ayda 100 phishing simülasyonu", "Temel eğitim modülleri", "Temel raporlama", "E-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
     { name: "Growth", price: "$299", period: "/ay", perUser: "$0,60/kullanıcı", description: "Beş müşteri, tek panel, sıfır Excel tablosu.", features: ["5 müşteri organizasyonu", "500 kullanıcı", "Ayda 500 phishing simülasyonu", "Standart eğitim modülleri", "Tam raporlama", "Risk puanlama ve analitik", "Çoklu çerçeve (NIST, ISO)"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: true, badge: "En Çok Tercih Edilen" },
     { name: "Pro", price: "$749", period: "/ay", perUser: "$0,30/kullanıcı", description: "Ekibinizi büyütmeden 20 müşteriyi yönetin.", features: ["20 müşteri organizasyonu", "2.500 kullanıcı", "Sınırsız simülasyon", "Gelişmiş eğitim + risk puanlama", "Rapor otomasyonu", "MSP çok kiracılı (multi-tenant) panel", "Özel marka + API erişimi", "Sohbet + e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
-    { name: "Enterprise", price: "$1.499", period: "/ay", perUser: "$0,15/kullanıcı", description: "On bin kullanıcı, kendi markanız altında.", features: ["Sınırsız müşteri organizasyonu", "10.000 kullanıcı", "Tüm modüller + özel eğitim modülleri", "White-label raporlama", "Kurumsal risk puanlama", "Özel çerçeveler", "Özel müşteri temsilcisi", "7/24 telefon + sohbet desteği"], cta: "Satışla İletişime Geçin", contactSales: true, highlight: false },
+    { name: "Enterprise", price: "$1499", period: "/ay", perUser: "$0,15/kullanıcı", description: "On bin kullanıcı, kendi markanız altında.", features: ["Sınırsız müşteri organizasyonu", "10.000 kullanıcı", "Tüm modüller + özel eğitim modülleri", "White-label raporlama", "Kurumsal risk puanlama", "Özel çerçeveler", "Özel müşteri temsilcisi", "7/24 telefon + sohbet desteği"], cta: "Satışla İletişime Geçin", contactSales: true, highlight: false },
   ],
   matrix: [
     { feature: "Phishing simülasyonları", starter: "100/ay", growth: "500/ay", pro: "Sınırsız", enterprise: "Sınırsız" },
@@ -431,7 +431,7 @@ export const HOME_TR: HomeCopy = {
   why: {
     title: "Neden PhishSim AI?",
     items: [
-      { title: "Lisans başına değil: kullanıcı başı $0,60", body: "Çoğu phishing platformu lisans başına ücret alır. $299/ay ile 500 kullanıcıyı kapsarsınız; Pro'da kişi başı $0,30'a iner. Yeni müşteri eklediğinizde marjınız küçülmez, büyür." },
+      { title: "Lisans başına değil: kullanıcı başı $0,60", body: "Çoğu phishing platformu lisans başına ücret alır. $299/ay ile 500 kullanıcıyı kapsarsınız; Pro'da kişi başı 30 sente iner. Yeni müşteri eklediğinizde marjınız küçülmez, büyür." },
       { title: "10 dakikadan kısa sürede yayında", body: "Güvenlik mühendisi, satın alma incelemesi ya da kurulum toplantısı gerekmez. Listenizi içe aktarın; ilk kampanyanız aynı gün başlasın." },
       { title: "30 gün ücretsiz, kart gerekmez", body: "Deneme boyunca tam erişim: tüm simülasyonlar, tüm raporlar. Kartınızı yalnızca devam etmeye karar verdiğinizde isteriz, öncesinde değil." },
     ],
