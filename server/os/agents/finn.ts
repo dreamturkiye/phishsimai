@@ -124,6 +124,7 @@ export async function readStripeTruth(): Promise<StripeTruth> {
 /** Files that state a plan price to a customer or to an agent that will quote it. */
 export const PRICE_CLAIM_SURFACES = [
   'client/src/pages/Home.tsx',
+  'client/src/content/homeCopy.tsx', // PS-TR-01: homepage copy (EN + TR) moved here
   'server/os/agents/salesReplies.ts',
   'server/os/janet.ts',
   'server/os/abTest.ts',

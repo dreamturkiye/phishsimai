@@ -3,6 +3,7 @@
 // prerender bakes headTags() into the served <head>; helmet re-applies the same values client-side.
 import { getPost } from "@/content/blog";
 import { getLanding, HOME_FAQS, type SeoFaq } from "@/content/seoLandings";
+import { HOME_TR_FAQS } from "@/content/homeFaqTr";
 
 const SITE = "https://phishsimai.com";
 const OG = `${SITE}/brand/phishsim-og-1200x630.png`;
@@ -12,7 +13,18 @@ export interface RouteMeta {
   title: string;
   description: string;
   path: string;
+  /** PS-TR-01: page language (default "en"); drives <html lang> and og:locale. */
+  lang?: "en" | "tr";
+  /** PS-TR-01: hreflang alternates (each language version lists all of them, itself included). */
+  alternates?: { hreflang: string; path: string }[];
 }
+
+// PS-TR-01: the homepage exists in English (/) and Turkish (/tr).
+const HOME_ALTERNATES = [
+  { hreflang: "en", path: "/" },
+  { hreflang: "tr", path: "/tr" },
+  { hreflang: "x-default", path: "/" },
+];
 
 function blogSlug(pathname: string): string | null {
   if (!pathname.startsWith("/blog/")) return null;
@@ -20,6 +32,15 @@ function blogSlug(pathname: string): string | null {
 }
 
 export function seoForPath(pathname: string): RouteMeta {
+  if (pathname === "/tr" || pathname === "/tr/") {
+    return {
+      title: "Phishing Simülasyonu ve Farkındalık Eğitimi | MSP'ler için PhishSim AI",
+      description: "MSP'ler ve BT ekipleri için yapay zekâ destekli phishing (oltalama) simülasyonu ve güvenlik farkındalığı eğitimi. Türkçe şablonlar, 10 dakikada kurulum, 30 gün ücretsiz deneme, kredi kartı gerekmez.",
+      path: "/tr",
+      lang: "tr",
+      alternates: HOME_ALTERNATES,
+    };
+  }
   const slug = blogSlug(pathname);
   if (slug) {
     const post = getPost(slug);
@@ -75,6 +96,7 @@ export function seoForPath(pathname: string): RouteMeta {
     title: "Phishing Training & Simulation for MSPs — PhishSim AI",
     description: "Phishing training and AI simulations for MSPs. KnowBe4 alternative for small teams: 60¢/user, $299/500, 30-day free trial, no card. Live in 10 minutes.",
     path: "/",
+    ...(pathname === "/" ? { lang: "en" as const, alternates: HOME_ALTERNATES } : {}),
   };
 }
 
@@ -97,6 +119,10 @@ export function headTags(m: RouteMeta, ogImage: string = OG): string {
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
     `<meta name="twitter:image" content="${ogImage}" />`,
+    ...(m.lang === "tr" ? [`<meta property="og:locale" content="tr_TR" />`, `<meta property="og:locale:alternate" content="en_US" />`] : []),
+    ...(m.alternates ?? []).map(
+      (a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${SITE}${a.path === "/" ? "" : a.path}" />`,
+    ),
   ].join("\n    ");
 }
 
@@ -209,6 +235,9 @@ export function jsonLdFor(pathname: string): string {
 
   if (pathname === "/" || pathname.startsWith("/pricing")) {
     tags.push(script(faqLd(HOME_FAQS)));
+  }
+  if (pathname === "/tr") {
+    tags.push(script(faqLd(HOME_TR_FAQS)));
   }
 
   if (pathname === "/knowbe4-alternative" || pathname === "/knowbe4") {

@@ -74,12 +74,16 @@ describe('trial-start paths', () => {
   })
 
   it('homepage header/hero/footer trial CTAs are crawlable <a href> not onClick-only', () => {
-    const home = readFileSync('client/src/pages/Home.tsx', 'utf8')
+    const page = readFileSync('client/src/pages/Home.tsx', 'utf8')
+    // PS-TR-01: the homepage's words (nav/footer links included) live in content/homeCopy.tsx.
+    const copy = readFileSync('client/src/content/homeCopy.tsx', 'utf8')
+    const home = page + copy
     expect(home).not.toMatch(/onClick=\{[^}]*getSignupUrl\(\)/)
-    expect(home).toContain('href={getSignupUrl()}')
-    expect(home).toContain('href="/trial"')
-    expect(home).toContain('{ label: "Free Trial", href: "/trial" }')
-    const signupAnchors = home.match(/getSignupUrl\(\)/g) ?? []
+    expect(page).toContain('href={getSignupUrl()}')
+    expect(page).toContain('<a key={label} href={href}') // nav links render as real anchors
+    expect(copy).toContain('{ label: "Free Trial", href: "/trial" }')
+    expect(copy).toContain('{ label: "Ücretsiz Deneme", href: "/trial" }')
+    const signupAnchors = page.match(/getSignupUrl\(\)/g) ?? []
     expect(signupAnchors.length).toBeGreaterThanOrEqual(7)
     const constSrc = readFileSync('client/src/const.ts', 'utf8')
     expect(constSrc).toContain('export const getTrialUrl')
@@ -140,9 +144,9 @@ describe('trial-start paths', () => {
     expect(kb4).toContain('KnowBe4 alternative FAQ')
     expect(kb4).toContain('/blog/knowbe4-alternative-small-teams-msps')
     expect(kb4).toContain('/blog/hipaa-phishing-simulation-healthcare-msp-2026')
-    const home = readFileSync('client/src/pages/Home.tsx', 'utf8')
-    expect(home).toContain('href="/knowbe4-alternative"')
-    expect(home).toContain('href="/blog"')
+    const home = readFileSync('client/src/content/homeCopy.tsx', 'utf8') // PS-TR-01: homepage copy
+    expect(home).toContain('href: "/knowbe4-alternative"')
+    expect(home).toContain('href: "/blog"')
     expect(home).toContain('Phishing training')
     const blog = readFileSync('client/src/pages/BlogIndex.tsx', 'utf8')
     expect(blog).toContain('Phishing training & simulation guides')

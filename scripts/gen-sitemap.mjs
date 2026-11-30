@@ -16,8 +16,8 @@ const today = new Date().toISOString().slice(0, 10);
 const cluster = (r) =>
   r.startsWith("/knowbe4") || r.includes("phishing") || r.includes("security-awareness");
 const priority = (r) =>
-  r === "/" ? "1.0" : r === "/trial" ? "0.9" : r.startsWith("/blog/") || cluster(r) ? "0.8" : r === "/blog" || r === "/pricing" ? "0.7" : "0.6";
-const changefreq = (r) => (r === "/" || r === "/trial" || r === "/blog" ? "weekly" : "monthly");
+  r === "/" ? "1.0" : r === "/trial" || r === "/tr" ? "0.9" : r.startsWith("/blog/") || cluster(r) ? "0.8" : r === "/blog" || r === "/pricing" ? "0.7" : "0.6";
+const changefreq = (r) => (r === "/" || r === "/tr" || r === "/trial" || r === "/blog" ? "weekly" : "monthly");
 
 const body = PRERENDER_ROUTES
   .map((r) =>

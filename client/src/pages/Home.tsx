@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Seo } from "@/components/Seo";
 import { seoForPath } from "@/lib/seoMeta";
+import { homeCopyFor, type HomeLang } from "@/content/homeCopy";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,136 +30,83 @@ const RECOMMENDED_FRAMEWORKS = [
   { name: "SEC Cybersecurity Rules (2023)", note: "Requires disclosure of risk management programs; phishing training is a common cited control" },
 ];
 
-const FEATURES = [
-  { icon: Brain, title: "AI-Powered Template Engine", description: "Generate unlimited realistic phishing templates in English, Spanish, and Turkish. Industry-specific attack types across Finance, Healthcare, HR, and more.", color: "text-violet-400", bg: "bg-violet-500/10" },
-  { icon: Target, title: "Department-Based Targeting", description: "Organize employees by Finance, Sales, Management, Operations, Warehouse, or custom departments. Run targeted campaigns that mirror real-world attack patterns.", color: "text-cyan-400", bg: "bg-cyan-500/10" },
-  { icon: BarChart3, title: "Real-Time Analytics", description: "Track open rates, click rates, credential submission rates, and improvement trends per department. Identify your highest-risk employees instantly.", color: "text-emerald-400", bg: "bg-emerald-500/10" },
-  { icon: BookOpen, title: "15+ Training Modules", description: "Short-form security awareness courses (90% under 5 minutes) covering HIPAA, PCI DSS, GDPR, password hygiene, social engineering, and more.", color: "text-amber-400", bg: "bg-amber-500/10" },
-  { icon: Award, title: "Compliance Certificates", description: "Auto-generate regulatory compliance certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and 5 more frameworks with specific legal citations.", color: "text-rose-400", bg: "bg-rose-500/10" },
-  { icon: Layers, title: "MSP White Label Portal", description: "Manage multiple customer organizations from a single dashboard. Full white-label branding with your logo, colors, and custom domain.", color: "text-indigo-400", bg: "bg-indigo-500/10" },
-  { icon: Ticket, title: "PSA ticketing (ConnectWise Manage & Halo)", description: "Connect PhishSim to ConnectWise Manage or Halo PSA. When a user reports a real suspicious email, PhishSim can open a service-desk ticket with the details your team needs. Simulation reports are scored only and never create tickets, so training noise stays out of your queue. Configured in the MSP admin area, with a per-client company mapping.", color: "text-sky-400", bg: "bg-sky-500/10" },
+// Icons/colours per slot; the words come from HOME_EN / HOME_TR (content/homeCopy.tsx).
+const FEATURE_STYLE = [
+  { icon: Brain, color: "text-violet-400", bg: "bg-violet-500/10" },
+  { icon: Target, color: "text-cyan-400", bg: "bg-cyan-500/10" },
+  { icon: BarChart3, color: "text-emerald-400", bg: "bg-emerald-500/10" },
+  { icon: BookOpen, color: "text-amber-400", bg: "bg-amber-500/10" },
+  { icon: Award, color: "text-rose-400", bg: "bg-rose-500/10" },
+  { icon: Layers, color: "text-indigo-400", bg: "bg-indigo-500/10" },
+  { icon: Ticket, color: "text-sky-400", bg: "bg-sky-500/10" },
+];
+const STEP_STYLE = [
+  { step: "01", icon: Users, color: "text-violet-400", bg: "bg-violet-500/10 border-violet-500/20" },
+  { step: "02", icon: Brain, color: "text-cyan-400", bg: "bg-cyan-500/10 border-cyan-500/20" },
+  { step: "03", icon: TrendingUp, color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
+  { step: "04", icon: Award, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" },
+];
+const MSP_CARD_STYLE = [
+  { icon: Users, color: "text-indigo-400", bg: "bg-indigo-500/10" },
+  { icon: Palette, color: "text-violet-400", bg: "bg-violet-500/10" },
+  { icon: BarChart3, color: "text-cyan-400", bg: "bg-cyan-500/10" },
+  { icon: Zap, color: "text-amber-400", bg: "bg-amber-500/10" },
 ];
 
-// PS-PRICE-05: the KnowBe4/Proofpoint/Cofense comparison table was REMOVED (founder decision
-// 2026-07-16). Naming competitors on your own pricing page fights on their axis and dates the
-// moment any of them discounts. What replaced it is the claim they structurally cannot match:
-// setup measured in minutes, not weeks.
-const SPEED_PROOF = [
-  { stat: "10 min", label: "from signup to first simulation sent" },
-  { stat: "0", label: "onboarding calls, demos, or sales gates required" },
-  { stat: "30 days", label: "free trial, no credit card" },
-];
-
-// PS-NOFAKE-01 (2026-08-02, founder directive) — the three testimonials that stood here were
-// INVENTED. "Director of IT, Regional Healthcare Network, 340 employees", "VP of Managed Services,
-// Mid-Atlantic MSP, 47 client organizations" and "IT Manager, Manufacturing Company" are not
-// anonymised real customers; they are fictional people attributed with fictional outcomes
-// ("passed our audit with zero findings", "$4,200/mo in recurring revenue"). PhishSim has 0 paying
-// customers and 0 orgs that have ever activated a paid plan — so there is nobody these could be.
-//
-// This is the same fabrication class removed from the backend today (invented MRR, a 0% credential
-// rate reported as a failure, a "43% -> 4%" case study deleted from the outreach copy), sitting on
-// the most public surface we own. A prospect who verifies one of these names finds nothing.
-//
-// Replaced with claims that are TRUE and independently checkable, not with softer fiction:
-//   • the price and seat count are read from live Stripe (Growth $299 / 500 users);
-//   • the 10-minute setup is the product's actual first-campaign path;
-//   • the trial is TRIAL_DAYS=30 with no Stripe call at signup (server/db.ts:118).
-// When a real customer says something quotable and agrees to be named, it goes here. Not before.
-const VALUE_PROPS = [
-  {
-    title: "60¢ per user, not per seat",
-    body: "Most phishing platforms bill per seat. $299/mo covers 500 users, and drops to 30¢ on Pro. Add a client and your margin grows instead of shrinking.",
-  },
-  {
-    title: "Live in under 10 minutes",
-    body: "No security engineer, no procurement review, no implementation call. Import your list and your first campaign runs the same afternoon.",
-  },
-  {
-    title: "30 days free, no card",
-    body: "Full access for the whole trial — every simulation, every report, every compliance certificate. We ask for a card when you decide to keep it, not before.",
-  },
-];
-
-const PLANS = [
-  // PS-PRICE-05: prices are Stripe's and unchanged ($149/$299/$749/$1499, live price_1Tner
-  // IDs in OrgSettings.tsx). SEATS are the founder matrix of 2026-07-16: 100/500/2500/10000,
-  // a 4x increase at the same price. perUser is DERIVED (price / seats), never typed -- the
-  // reason this page advertised $2/user for months is that a claim was asserted and never
-  // checked against the thing it described.
-  //
-  // Competitor names deliberately absent. A page that argues on price invites a price war it
-  // cannot win against a funded incumbent; setup speed is the wedge nobody can copy quickly.
-  { name: "Starter", price: "$149", period: "/mo", perUser: "$1.49/user", description: "Your first managed client, live this afternoon.", features: ["1 client organization", "100 users", "100 phishing simulations/mo", "Basic training modules", "Basic compliance reporting", "Email support"], cta: "Start Free Trial", highlight: false },
-  { name: "Growth", price: "$299", period: "/mo", perUser: "$0.60/user", description: "Five clients, one dashboard, zero spreadsheets.", features: ["5 client organizations", "500 users", "500 phishing simulations/mo", "Standard training modules", "Full compliance reporting", "Risk scoring & analytics", "Multi-framework (NIST, ISO)"], cta: "Start Free Trial", highlight: true, badge: "Most Popular" },
-  { name: "Pro", price: "$749", period: "/mo", perUser: "$0.30/user", description: "Run 20 clients without adding headcount.", features: ["20 client organizations", "2,500 users", "Unlimited simulations", "Advanced training + risk scoring", "Compliance automation", "MSP multi-tenant dashboard", "Custom branding + API access", "Chat + email support"], cta: "Start Free Trial", highlight: false },
-  { name: "Enterprise", price: "$1,499", period: "/mo", perUser: "$0.15/user", description: "Ten thousand seats, under your own brand.", features: ["Unlimited client organizations", "10,000 users", "All + custom training modules", "White-label compliance reporting", "Enterprise risk scoring", "Custom frameworks", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", highlight: false },
-];
-
-// PS-PRICE-04: founder feature matrix, 2026-07-16. Seat counts are NOT from this matrix --
-// they stay as Stripe sells them (25/100/500/unlimited), because pricing is a section-5
-// hard stop and Stripe is the source of truth. Everything below is capability, not quantity
-// of seats, so the two do not collide.
-const FEATURE_MATRIX = [
-  { feature: "Phishing simulations", starter: "100/mo", growth: "500/mo", pro: "Unlimited", enterprise: "Unlimited" },
-  { feature: "Client organizations", starter: "1", growth: "5", pro: "20", enterprise: "Unlimited" },
-  { feature: "Users included", starter: "100", growth: "500", pro: "2,500", enterprise: "10,000" },
-  { feature: "Training modules", starter: "Basic", growth: "Standard", pro: "Advanced", enterprise: "All + Custom" },
-  { feature: "Compliance reporting", starter: "Basic", growth: "Full", pro: "Full + Automation", enterprise: "Full + White Label" },
-  { feature: "Risk scoring & analytics", starter: false, growth: "Basic", pro: "Advanced", enterprise: "Enterprise" },
-  { feature: "Multi-framework (NIST, ISO, etc.)", starter: false, growth: true, pro: true, enterprise: "Yes + Custom" },
-  { feature: "MSP / multi-tenant dashboard", starter: false, growth: false, pro: true, enterprise: true },
-  { feature: "Custom branding", starter: false, growth: false, pro: true, enterprise: true },
-  { feature: "API access", starter: false, growth: false, pro: true, enterprise: true },
-  { feature: "Dedicated account manager", starter: false, growth: false, pro: false, enterprise: true },
-  { feature: "Priority support", starter: "Email", growth: "Email", pro: "Chat + Email", enterprise: "24/7 Phone + Chat" },
-]
-
-const FAQS = [
-  { q: "How quickly can we get started?", a: "Most organizations are running their first phishing campaign within 10 minutes of signing up. Create your org, import your employee list (CSV or manual), pick an AI-generated template, and launch." },
-  { q: "Do we need technical expertise to use PhishSim AI?", a: "No. The platform is designed for IT generalists and HR teams, not security engineers. The AI handles template creation, scheduling is automated, and reports are generated with one click." },
-  { q: "Will the phishing emails actually be delivered to inboxes?", a: "Yes. We provide SPF/DKIM/DMARC configuration guidance to whitelist our sending infrastructure. Most organizations achieve 95%+ inbox delivery rates." },
-  { q: "Can we use our own phishing templates?", a: "Absolutely. You can create custom templates, import from real phishing emails you have received, and share templates with other organizations in the community library." },
-  { q: "How do the compliance certificates work?", a: "After completing the required checklist items for a framework (e.g., HIPAA), you can generate a dated compliance certificate with your organization name, completion percentage, and the specific regulatory citation. These are accepted by most auditors as evidence of a phishing awareness program." },
-  { q: "Is there a free trial?", a: "Yes — all plans include a 30-day free trial with no credit card required. You get full access to all features during the trial." },
-];
+// PS-TR-01: EN / TR switch. Plain <a> links (full page loads) so each language is its own
+// prerendered, crawlable URL with its own <html lang> and hreflang pair.
+function LangSwitch({ lang }: { lang: HomeLang }) {
+  const item = (code: HomeLang, href: string, label: string) => (
+    <a
+      href={href}
+      hrefLang={code}
+      lang={code}
+      aria-current={lang === code ? "page" : undefined}
+      className={"px-2 py-1 transition-colors " + (lang === code ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}
+    >
+      {label}
+    </a>
+  );
+  return (
+    <div role="group" aria-label="Language / Dil" className="flex items-center rounded-md border border-border/60 text-xs font-semibold overflow-hidden">
+      {item("en", "/", "EN")}
+      {item("tr", "/tr", "TR")}
+    </div>
+  );
+}
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [location] = useLocation();
   const seo = seoForPath(location); // PS-SEO-02: shared with the prerender so raw HTML == hydrated
+  const t = homeCopyFor(location); // PS-TR-01: "/" -> EN, "/tr" -> TR. Same layout, injected words.
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Seo title={seo.title} description={seo.description} path={seo.path} />
+      <Seo title={seo.title} description={seo.description} path={seo.path} lang={seo.lang} alternates={seo.alternates} />
       {/* Navigation */}
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-16">
           <div className="flex items-center gap-2.5">
-            <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-8 w-auto" />
+            <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={168} height={32} className="h-8 w-auto" />
           </div>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#compliance" className="hover:text-foreground transition-colors">Compliance</a>
-            <a href="#msp" className="hover:text-foreground transition-colors">MSP / Partners</a>
-            <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-            <a href="/knowbe4-alternative" className="hover:text-foreground transition-colors">KnowBe4 alternative</a>
-            <a href="/blog" className="hover:text-foreground transition-colors">Phishing training</a>
-            <a href="/trial" className="hover:text-foreground transition-colors">Free Trial</a>
-            <a href="/blog" className="hover:text-foreground transition-colors">Blog</a>
-            <a href="/msp" className="hover:text-foreground transition-colors">Partner Portal</a>
+            {t.nav.map(({ label, href }) => (
+              <a key={label} href={href} className="hover:text-foreground transition-colors">{label}</a>
+            ))}
           </nav>
           <div className="flex items-center gap-3">
+            <LangSwitch lang={t.lang} />
             <div className="hidden md:flex items-center gap-3">
-              <Button variant="ghost" size="sm" onClick={() => window.location.href = getLoginUrl()}>Sign In</Button>
+              <Button variant="ghost" size="sm" onClick={() => window.location.href = getLoginUrl()}>{t.signIn}</Button>
               <Button asChild size="sm">
                 <a href={getSignupUrl()}>
-                  Start Free Trial <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                  {t.startTrial} <ChevronRight className="w-3.5 h-3.5 ml-1" />
                 </a>
               </Button>
             </div>
-            <Button variant="ghost" size="sm" className="md:hidden p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            <Button variant="ghost" size="sm" className="md:hidden p-2" aria-label="Menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
           </div>
@@ -166,25 +114,15 @@ export default function Home() {
         {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-sm px-4 py-4 flex flex-col gap-1">
-            {[
-              { label: "Features", href: "#features" },
-              { label: "Compliance", href: "#compliance" },
-              { label: "MSP / Partners", href: "#msp" },
-              { label: "Pricing", href: "#pricing" },
-              { label: "KnowBe4 alternative", href: "/knowbe4-alternative" },
-              { label: "Phishing training", href: "/blog" },
-              { label: "Free Trial", href: "/trial" },
-              { label: "Blog", href: "/blog" },
-              { label: "Partner Portal", href: "/msp" },
-            ].map(({ label, href }) => (
+            {t.nav.map(({ label, href }) => (
               <a key={label} href={href} className="text-sm text-muted-foreground hover:text-foreground transition-colors py-3 border-b border-border/40 last:border-0"
                 onClick={() => setMobileMenuOpen(false)}>{label}</a>
             ))}
             <div className="flex flex-col gap-2 pt-3">
-              <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => window.location.href = getLoginUrl()}>Sign In</Button>
+              <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => window.location.href = getLoginUrl()}>{t.signIn}</Button>
               <Button asChild size="sm" className="w-full bg-violet-600 hover:bg-violet-500">
                 <a href={getSignupUrl()}>
-                  Start Free Trial <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                  {t.startTrial} <ChevronRight className="w-3.5 h-3.5 ml-1" />
                 </a>
               </Button>
             </div>
@@ -198,44 +136,39 @@ export default function Home() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-violet-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="container relative py-24 md:py-32">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="outline" className="mb-6 border-violet-500/30 bg-violet-500/10 text-violet-300 text-xs px-3 py-1">
+            <Badge variant="outline" className="mb-6 border-violet-500/30 bg-violet-500/10 text-violet-300 text-xs px-3 py-1 whitespace-normal">
               <Zap className="w-3 h-3 mr-1.5" />
-              {/* PS-NOFAKE-01: "Trusted by MSPs" removed — 0 paying customers, so it is untrue on
-                  the most prominent line of the page. "Cancel Anytime" removed separately: there
-                  are ZERO Stripe billing-portal configurations in the live account, so
-                  billingPortal.sessions.create() throws and a customer currently CANNOT cancel
-                  in-product. Restore that phrase only once the portal is configured. The two
-                  remaining claims are verified: 10-minute setup, and TRIAL_DAYS=30 with no Stripe
-                  call at signup. */}
-              30-Day Free Trial · No Credit Card · Launch in 10 Min
+              {t.hero.badge}
             </Badge>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-[1.05]">
-              Your clients are{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">one click away</span>{" "}
-              from a breach.
+              {t.hero.title}
             </h1>
             <p className="text-xl text-muted-foreground mb-4 max-w-2xl mx-auto leading-relaxed">
-              PhishSim AI finds your clients' vulnerable employees before attackers do — then fixes the problem automatically. Add a recurring compliance revenue line. Retain clients who ask about security. Set up in 10 minutes.
+              {t.hero.sub}
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-10 text-sm">
-              {["HIPAA Required", "GLBA Required", "CMMC Required", "NY DFS Required"].map(label => (
-                <Badge key={label} variant="outline" className="border-red-500/30 bg-red-500/10 text-red-400">
-                  <AlertTriangle className="w-3 h-3 mr-1" />{label}
-                </Badge>
-              ))}
-            </div>
+            {t.hero.badges && (
+              <div className="flex flex-wrap items-center justify-center gap-2 mb-10 text-sm">
+                {t.hero.badges.map(label => (
+                  <Badge key={label} variant="outline" className="border-red-500/30 bg-red-500/10 text-red-400">
+                    <AlertTriangle className="w-3 h-3 mr-1" />{label}
+                  </Badge>
+                ))}
+              </div>
+            )}
+            {!t.hero.badges && <div className="mb-10" />}
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
               <Button asChild size="lg" className="text-base px-8 h-12 bg-violet-600 hover:bg-violet-500">
                 <a href={getSignupUrl()}>
-                  Start Free 30-Day Trial <ArrowRight className="w-4 h-4 ml-2" />
+                  {t.hero.cta} <ArrowRight className="w-4 h-4 ml-2" />
                 </a>
               </Button>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-muted-foreground">
-              {["No credit card required", "Setup in under 10 minutes", "30-day free trial", "60¢/user · $299/500 seats"].map(t => (
-                <span key={t} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />{t}</span>
+              {t.hero.checks.map(c => (
+                <span key={c} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />{c}</span>
               ))}
             </div>
+            {t.hero.note && <p className="mt-6 text-xs text-muted-foreground/80 max-w-xl mx-auto">{t.hero.note}</p>}
           </div>
         </div>
       </section>
@@ -244,12 +177,7 @@ export default function Home() {
       <section className="border-y border-border/40 bg-secondary/20">
         <div className="container py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {[
-              { value: "10 min", label: "from signup to first campaign live" },
-              { value: "$4.9M", label: "average cost of a phishing breach" },
-              { value: "3×", label: "client retention uplift vs no program" },
-              { value: "67%", label: "of employees click without training" },
-            ].map(({ value, label }) => (
+            {t.stats.map(({ value, label }) => (
               <div key={label}>
                 <div className="text-3xl font-black text-foreground mb-1">{value}</div>
                 <div className="text-xs text-muted-foreground">{label}</div>
@@ -259,18 +187,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PS-NOFAKE-01: this slot held an invented "Real MSP Result" — a fictional VP claiming
-          $4,200/mo, 3 retained clients and a passed HIPAA audit. We have 0 paying customers, so no
-          such result exists. Replaced with the pricing comparison, which is checkable against live
-          Stripe (Growth = $299/mo, 500 users). No competitor is named and no savings figure or
-          "MSPs who switched" claim appears — nobody has switched from anything. */}
+      {/* PS-NOFAKE-01: this slot held an invented "Real MSP Result". Replaced with the pricing
+          comparison, which is checkable against live Stripe (Growth = $299/mo, 500 users). */}
       <section className="bg-violet-950/30 border-y border-violet-500/20 py-10">
         <div className="container max-w-4xl mx-auto text-center">
-          <p className="text-sm text-violet-300 font-semibold uppercase tracking-widest mb-4">How our pricing works</p>
+          <p className="text-sm text-violet-300 font-semibold uppercase tracking-widest mb-4">{t.pricingBand.kicker}</p>
           <p className="text-xl md:text-2xl font-medium text-foreground leading-relaxed">
-            {"Most phishing platforms bill per seat. We don't. "}
-            <span className="text-violet-400 font-bold">$299 covers 500 users — 60¢ each.</span>
-            {" Add a client, your margin grows instead of shrinking."}
+            {t.pricingBand.body}
           </p>
         </div>
       </section>
@@ -279,11 +202,11 @@ export default function Home() {
       <section id="pricing" className="py-20 border-t border-border/40 bg-secondary/10">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black mb-4">The best price in the industry. From <span className="text-violet-400">15 cents per user</span>.</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">Flat monthly pricing per MSP — never per seat, so your margin grows as your client list does. Starter covers 100 users at <strong className="text-foreground">$1.49 each</strong>. Pro covers 2,500 at <strong className="text-foreground">30 cents</strong>. Every plan: 30-day free trial, no credit card, cancel anytime. <span className="text-green-500 font-medium">Save 17% annually.</span></p>
+            <h2 className="text-4xl font-black mb-4">{t.pricing.title}</h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{t.pricing.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
-            {PLANS.map((plan) => (
+            {t.plans.map((plan) => (
               <div key={plan.name} className={"rounded-2xl border p-7 flex flex-col relative " + (plan.highlight ? "border-violet-500/50 bg-violet-500/5 shadow-lg shadow-violet-500/10" : "border-border/60 bg-card")}>
                 {plan.badge && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -308,23 +231,21 @@ export default function Home() {
                   ))}
                 </ul>
                 <Button asChild className={"w-full " + (plan.highlight ? "bg-violet-600 hover:bg-violet-500" : "")} variant={plan.highlight ? "default" : "outline"}>
-                  <a href={plan.cta === "Contact Sales" ? "mailto:sales@phishsimai.com?subject=Enterprise%20Inquiry" : getSignupUrl()}>
+                  <a href={plan.contactSales ? "mailto:sales@phishsimai.com?subject=Enterprise%20Inquiry" : getSignupUrl()}>
                     {plan.cta}
                   </a>
                 </Button>
               </div>
             ))}
           </div>
-          {/* PS-PRICE-04: full capability matrix. The cards carry the 6-8 differentiators a
-              buyer scans; this is the row-by-row for the buyer who is comparing seriously.
-              Same data source either way -- a card and this table can never disagree. */}
+          {/* PS-PRICE-04: full capability matrix. Same data source as the cards -- they can never disagree. */}
           <div className="max-w-6xl mx-auto mt-14">
-            <h3 className="text-center text-lg font-bold mb-6">Compare every feature</h3>
+            <h3 className="text-center text-lg font-bold mb-6">{t.pricing.compareTitle}</h3>
             <div className="overflow-x-auto rounded-2xl border border-border/60">
               <table className="w-full text-sm min-w-[640px]">
                 <thead>
                   <tr className="border-b border-border/60 bg-secondary/30">
-                    <th className="text-left p-4 font-semibold">Feature</th>
+                    <th className="text-left p-4 font-semibold">{t.pricing.featureCol}</th>
                     <th className="p-4 font-semibold">Starter</th>
                     <th className="p-4 font-semibold text-violet-400">Growth</th>
                     <th className="p-4 font-semibold">Pro</th>
@@ -332,7 +253,7 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody>
-                  {FEATURE_MATRIX.map((row, i) => (
+                  {t.matrix.map((row, i) => (
                     <tr key={row.feature} className={"border-b border-border/40 last:border-0 " + (i % 2 ? "bg-secondary/10" : "")}>
                       <td className="p-4 text-muted-foreground">{row.feature}</td>
                       {([row.starter, row.growth, row.pro, row.enterprise] as (string | boolean)[]).map((cell, j) => (
@@ -354,13 +275,15 @@ export default function Home() {
           </div>
 
           <p className="text-center text-xs text-muted-foreground mt-6">
-            Managing more than 20 client organizations?{" "}
-            <a href="mailto:sales@phishsimai.com" className="text-violet-400 hover:underline">Contact our sales team</a>
+            {t.pricing.moreOrgs}{" "}
+            <a href="mailto:sales@phishsimai.com" className="text-violet-400 hover:underline">{t.pricing.contactSales}</a>
           </p>
         </div>
       </section>
 
-      {/* Mandatory Compliance */}
+      {/* Mandatory Compliance — US federal/state frameworks. EN only (PS-TR-01: meaningless for
+          the Turkish market, and no Turkish regulatory claim is proven to replace it). */}
+      {t.compliance && (
       <section id="compliance" className="py-20 bg-red-950/10">
         <div className="container">
           <div className="max-w-3xl mx-auto text-center mb-12">
@@ -422,30 +345,29 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* How It Works */}
       <section className="py-20 border-t border-border/40">
         <div className="container">
           <div className="text-center mb-14">
-            <h2 className="text-4xl font-black mb-4">Up and running in under 10 minutes</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">No IT team required. No weeks of onboarding. Sign up, import your team, and launch your first campaign.</p>
+            <h2 className="text-4xl font-black mb-4">{t.how.title}</h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{t.how.sub}</p>
           </div>
           <div className="grid md:grid-cols-4 gap-8">
-            {[
-              { step: "01", icon: Users, title: "Import Your Team", desc: "Upload a CSV or add employees manually. Organize by department — Finance, Sales, Management, Operations, Warehouse, or custom.", color: "text-violet-400", bg: "bg-violet-500/10 border-violet-500/20" },
-              { step: "02", icon: Brain, title: "Launch AI Campaigns", desc: "Choose from 100+ built-in templates or generate new ones with AI. Schedule recurring campaigns with automatic target rotation.", color: "text-cyan-400", bg: "bg-cyan-500/10 border-cyan-500/20" },
-              { step: "03", icon: TrendingUp, title: "Track and Train", desc: "See who clicked, who submitted credentials, and who reported the email. Auto-enroll at-risk employees in targeted training modules.", color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
-              { step: "04", icon: Award, title: "Prove Compliance", desc: "Generate compliance reports and certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and more with one click.", color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" },
-            ].map(({ step, icon: Icon, title, desc, color, bg }) => (
-              <div key={step} className="text-center">
-                <div className={"w-16 h-16 rounded-2xl border " + bg + " flex items-center justify-center mx-auto mb-4"}>
-                  <Icon className={"w-7 h-7 " + color} />
+            {t.how.steps.map(({ title, desc }, i) => {
+              const { step, icon: Icon, color, bg } = STEP_STYLE[i];
+              return (
+                <div key={step} className="text-center">
+                  <div className={"w-16 h-16 rounded-2xl border " + bg + " flex items-center justify-center mx-auto mb-4"}>
+                    <Icon className={"w-7 h-7 " + color} />
+                  </div>
+                  <div className="text-xs font-mono text-muted-foreground mb-2">{step}</div>
+                  <h3 className="font-bold mb-2">{title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
                 </div>
-                <div className="text-xs font-mono text-muted-foreground mb-2">{step}</div>
-                <h3 className="font-bold mb-2">{title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -454,21 +376,24 @@ export default function Home() {
       <section id="features" className="py-20 border-t border-border/40 bg-secondary/10">
         <div className="container">
           <div className="text-center mb-14">
-            <h2 className="text-4xl font-black mb-4">The complete phishing simulation platform</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">Every feature you need to run a world-class security awareness program — all in one place, at a fraction of the cost.</p>
+            <h2 className="text-4xl font-black mb-4">{t.features.title}</h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{t.features.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FEATURES.map((f) => (
-              <Card key={f.title} className="border-border/60 bg-card hover:border-border transition-colors">
-                <CardContent className="p-6">
-                  <div className={"w-10 h-10 rounded-xl " + f.bg + " flex items-center justify-center mb-4"}>
-                    <f.icon className={"w-5 h-5 " + f.color} />
-                  </div>
-                  <h3 className="font-bold mb-2">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
-                </CardContent>
-              </Card>
-            ))}
+            {t.features.items.map((f, i) => {
+              const { icon: Icon, color, bg } = FEATURE_STYLE[i];
+              return (
+                <Card key={f.title} className="border-border/60 bg-card hover:border-border transition-colors">
+                  <CardContent className="p-6">
+                    <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center mb-4"}>
+                      <Icon className={"w-5 h-5 " + color} />
+                    </div>
+                    <h3 className="font-bold mb-2">{f.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -477,14 +402,13 @@ export default function Home() {
       <section className="py-20 border-t border-border/40">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black mb-4">Live in <span className="text-violet-400">10 minutes</span>. Not three weeks.</h2>
+            <h2 className="text-4xl font-black mb-4">{t.speed.title}</h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Legacy awareness platforms sell you a demo, a procurement cycle, and an onboarding project.
-              You sign up, import a CSV, and your first simulation is in inboxes before the coffee goes cold.
+              {t.speed.sub}
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {SPEED_PROOF.map((s) => (
+            {t.speed.proof.map((s) => (
               <div key={s.label} className="rounded-2xl border border-border/60 bg-card p-8 text-center">
                 <div className="text-4xl font-black text-violet-400 mb-2">{s.stat}</div>
                 <div className="text-sm text-muted-foreground leading-relaxed">{s.label}</div>
@@ -492,8 +416,7 @@ export default function Home() {
             ))}
           </div>
           <p className="text-center text-sm text-muted-foreground mt-8 max-w-2xl mx-auto">
-            No sales call. No implementation fee. No annual lock-in.
-            If it takes longer than 10 minutes to send your first simulation, we want to hear about it.
+            {t.speed.foot}
           </p>
         </div>
       </section>
@@ -504,23 +427,16 @@ export default function Home() {
           <div className="flex flex-col md:flex-row gap-12 items-center">
             <div className="flex-1">
               <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/30 rounded-full px-4 py-1.5 mb-6">
-                <span className="text-violet-400 font-bold text-xs uppercase tracking-widest">Industry First</span>
+                <span className="text-violet-400 font-bold text-xs uppercase tracking-widest">{t.insurance.kicker}</span>
               </div>
               <h2 className="text-4xl font-black mb-4 leading-tight">
-                One click.<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">Broker-ready evidence package.</span>
+                {t.insurance.title}
               </h2>
               <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                Coalition, At-Bay, Travelers, Chubb, and Beazley now require documented phishing simulation data at renewal. Most MSPs cannot produce it. <strong className="text-foreground">PhishSim AI generates the complete carrier supplemental evidence PDF automatically</strong> — timestamped campaign history, click-rate trends, training completion records, and an attestation signature page.
+                {t.insurance.body}
               </p>
               <div className="space-y-3 mb-8">
-                {[
-                  "Satisfies all 5 carrier supplemental security awareness questions",
-                  "Timestamped campaign log accepted by Coalition, At-Bay, Travelers, Chubb and Beazley",
-                  "Demonstrates click-rate improvement trend — lower premiums for your clients",
-                  "White-labeled under your MSP brand",
-                  "Generated in 60 seconds. No manual export, no Word docs",
-                ].map(item => (
+                {t.insurance.bullets.map(item => (
                   <div key={item} className="flex items-start gap-3">
                     <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
                       <Check className="w-3 h-3 text-green-400" />
@@ -529,9 +445,9 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <Button asChild size="lg" className="bg-violet-600 hover:bg-violet-500 text-base px-8 h-12">
+              <Button asChild size="lg" className="bg-violet-600 hover:bg-violet-500 text-base px-8 h-12 whitespace-normal">
                 <a href={getSignupUrl()}>
-                  Generate Your First Evidence Pack <ArrowRight className="w-4 h-4 ml-2" />
+                  {t.insurance.cta} <ArrowRight className="w-4 h-4 ml-2" />
                 </a>
               </Button>
             </div>
@@ -539,16 +455,10 @@ export default function Home() {
               <div className="bg-card border border-border rounded-2xl p-6 shadow-2xl">
                 <div className="bg-slate-900 rounded-xl p-4 mb-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs text-slate-400 font-mono">ACME Corp — Insurance Pack</span>
+                    <span className="text-xs text-slate-400 font-mono">{t.insurance.mockTitle}</span>
                     <span className="text-xs text-green-400 font-bold">PDF</span>
                   </div>
-                  {[
-                    { page: "Cover", desc: "Carrier-addressed evidence header" },
-                    { page: "Controls", desc: "All 5 checkpoints: PASS" },
-                    { page: "Summary", desc: "Click rate: 34% to 8% improvement" },
-                    { page: "Campaign Log", desc: "12 campaigns, timestamped" },
-                    { page: "Attestation", desc: "Signature-ready for broker" },
-                  ].map(({ page, desc }) => (
+                  {t.insurance.mockRows.map(({ page, desc }) => (
                     <div key={page} className="flex items-center gap-3 py-2 border-b border-slate-700/50 last:border-0">
                       <div className="w-6 h-6 rounded bg-violet-500/20 flex items-center justify-center flex-shrink-0">
                         <FileText className="w-3 h-3 text-violet-400" />
@@ -561,9 +471,9 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground mb-2">Generated in</p>
-                  <p className="text-2xl font-black text-violet-400">60 sec</p>
-                  <p className="text-xs text-muted-foreground">vs. hours of manual work</p>
+                  <p className="text-xs text-muted-foreground mb-2">{t.insurance.generatedIn}</p>
+                  <p className="text-2xl font-black text-violet-400">{t.insurance.seconds}</p>
+                  <p className="text-xs text-muted-foreground">{t.insurance.vs}</p>
                 </div>
               </div>
             </div>
@@ -577,71 +487,59 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Badge variant="outline" className="mb-4 border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs">
-                MSP / Partner Program
+                {t.msp.badge}
               </Badge>
               <h2 className="text-4xl font-black mb-4">
-                Manage all your customers from{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">one white-label portal</span>
+                {t.msp.title}
               </h2>
               <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
-                PhishSim AI is built for MSPs. Provision new customer organizations in seconds, manage their campaigns and compliance from a single dashboard, and present everything under your own brand.
+                {t.msp.body}
               </p>
               <div className="space-y-3 mb-8">
-                {[
-                  "Full white-label branding — your logo, colors, and custom domain",
-                  "Provision unlimited customer organizations with one click",
-                  "Consolidated compliance reporting across all customers",
-                  "Suspend, activate, or upgrade customers instantly",
-                  "Complete audit trail of all MSP actions",
-                  "PSA ticketing for ConnectWise Manage & Halo — a reported real phishing email can open a ticket in your service desk when the integration is enabled and each client org is mapped; simulation reports are scored only and never create tickets",
-                  "MSP volume pricing available — contact us",
-                ].map((item) => (
+                {t.msp.bullets.map((item) => (
                   <div key={item} className="flex items-start gap-2.5 text-sm">
                     <CheckCircle2 className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
                     <span className="text-muted-foreground">{item}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Button onClick={() => window.location.href = "/msp"} className="bg-indigo-600 hover:bg-indigo-500">
-                  <Building2 className="w-4 h-4 mr-2" /> Access MSP Portal
+                  <Building2 className="w-4 h-4 mr-2" /> {t.msp.portalCta}
                 </Button>
-                <Button variant="outline" onClick={() => window.location.href = getLoginUrl()}>Learn More</Button>
+                <Button variant="outline" onClick={() => window.location.href = getLoginUrl()}>{t.msp.learnMore}</Button>
               </div>
             </div>
             <div className="space-y-4">
-              {[
-                { icon: Users, title: "Multi-Tenant Management", desc: "Manage 10 to 1,000+ customer organizations from a single login with full isolation between tenants.", color: "text-indigo-400", bg: "bg-indigo-500/10" },
-                { icon: Palette, title: "White-Label Branding", desc: "Your customers see your brand, not ours. Custom logo, colors, support email, and domain.", color: "text-violet-400", bg: "bg-violet-500/10" },
-                { icon: BarChart3, title: "Consolidated Reporting", desc: "See compliance scores, campaign performance, and risk levels across all customers at a glance.", color: "text-cyan-400", bg: "bg-cyan-500/10" },
-                { icon: Zap, title: "Instant Provisioning", desc: "Create a new customer org in under 60 seconds. No waiting, no tickets, no back-and-forth.", color: "text-amber-400", bg: "bg-amber-500/10" },
-              ].map(({ icon: Icon, title, desc, color, bg }) => (
-                <div key={title} className="flex items-start gap-4 p-4 rounded-xl border border-border/60 bg-card">
-                  <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center flex-shrink-0"}>
-                    <Icon className={"w-4 h-4 " + color} />
+              {t.msp.cards.map(({ title, desc }, i) => {
+                const { icon: Icon, color, bg } = MSP_CARD_STYLE[i];
+                return (
+                  <div key={title} className="flex items-start gap-4 p-4 rounded-xl border border-border/60 bg-card">
+                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center flex-shrink-0"}>
+                      <Icon className={"w-4 h-4 " + color} />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm mb-1">{title}</div>
+                      <div className="text-xs text-muted-foreground leading-relaxed">{desc}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-semibold text-sm mb-1">{title}</div>
-                    <div className="text-xs text-muted-foreground leading-relaxed">{desc}</div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
       {/* PS-NOFAKE-01: was "Trusted by security-conscious teams" over three invented testimonials.
-          The heading was itself a claim we cannot support at 0 customers, so it went with them.
-          Same layout, same components — only the content changed. Star ratings are gone: a rating
-          with no rater is the fabrication in its purest form. */}
+          Same layout, same components — only the content changed. No star ratings: a rating with
+          no rater is the fabrication in its purest form. */}
       <section className="py-20 border-t border-border/40">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black mb-4">Why MSPs pick us</h2>
+            <h2 className="text-4xl font-black mb-4">{t.why.title}</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {VALUE_PROPS.map((v) => (
+            {t.why.items.map((v) => (
               <Card key={v.title} className="border-border/60 bg-card">
                 <CardContent className="p-6">
                   <div className="font-semibold text-base mb-3">{v.title}</div>
@@ -654,13 +552,13 @@ export default function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="py-20 border-t border-border/40">
+      <section id="faq" className="py-20 border-t border-border/40">
         <div className="container max-w-3xl">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-black mb-4">Frequently Asked Questions</h2>
+            <h2 className="text-4xl font-black mb-4">{t.faq.title}</h2>
           </div>
           <div className="space-y-3">
-            {FAQS.map((faq, i) => (
+            {t.faq.items.map((faq, i) => (
               <div key={i} className="rounded-xl border border-border/60 bg-card overflow-hidden">
                 <button className="w-full flex items-center justify-between p-5 text-left hover:bg-secondary/30 transition-colors" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
                   <span className="font-semibold text-sm pr-4">{faq.q}</span>
@@ -679,28 +577,27 @@ export default function Home() {
       <section className="py-24 border-t border-border/40 bg-gradient-to-br from-violet-950/30 via-background to-background">
         <div className="container text-center max-w-3xl">
           <h2 className="text-5xl font-black mb-4">
-            Stop waiting for a breach{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">to happen.</span>
+            {t.finalCta.title}
           </h2>
-          <p className="text-xl text-muted-foreground mb-8">Every day without a phishing training program is a day your clients are exposed. Launch PhishSim AI in 10 minutes — free trial, no credit card.</p>
+          <p className="text-xl text-muted-foreground mb-8">{t.finalCta.body}</p>
           <Button asChild size="lg" className="text-base px-10 h-12 bg-violet-600 hover:bg-violet-500">
             <a href={getSignupUrl()}>
-              Start Your Free Trial <ArrowRight className="w-4 h-4 ml-2" />
+              {t.finalCta.cta} <ArrowRight className="w-4 h-4 ml-2" />
             </a>
           </Button>
-          <p className="text-xs text-muted-foreground mt-4">No credit card required · 30-day free trial · Cancel anytime</p>
+          <p className="text-xs text-muted-foreground mt-4">{t.finalCta.foot}</p>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="border-t border-border/40 bg-secondary/10">
         <div className="container py-12">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10">
+          <div className={"grid grid-cols-2 gap-8 mb-10 " + (t.compliance ? "md:grid-cols-5" : "md:grid-cols-4")}>
             <div className="col-span-2">
               <div className="flex items-center gap-2.5 mb-4">
-                <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-6 w-auto" />
+                <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={126} height={24} className="h-6 w-auto" />
               </div>
-              <p className="text-sm text-muted-foreground mb-4 leading-relaxed max-w-xs">The AI-powered phishing simulation platform that keeps your organization secure and compliant.</p>
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed max-w-xs">{t.footer.tagline}</p>
               <div className="space-y-1.5 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2"><Globe className="w-3.5 h-3.5" /><a href="https://www.phishsimai.com" className="hover:text-foreground transition-colors">www.phishsimai.com</a></div>
                 <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5" /><a href="tel:4435941184" className="hover:text-foreground transition-colors">443-594-1184</a></div>
@@ -708,57 +605,38 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <div className="font-semibold text-sm mb-3">Product</div>
+              <div className="font-semibold text-sm mb-3">{t.footer.productTitle}</div>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                {[
-                  { label: "Features", href: "#features" },
-                  { label: "Pricing", href: "#pricing" },
-                  { label: "Free Trial", href: "/trial" },
-                  { label: "KnowBe4 alternative", href: "/knowbe4-alternative" },
-                  { label: "Phishing training", href: "/blog" },
-                  { label: "Phishing simulation software", href: "/phishing-simulation-software" },
-                  { label: "Security awareness training", href: "/security-awareness-training" },
-                  { label: "Phishing training for MSPs", href: "/phishing-training-for-msps" },
-                  { label: "Compliance Center", href: "#compliance" },
-                ].map(({ label, href }) => (
+                {t.footer.product.map(({ label, href }) => (
                   <li key={label}><a href={href} className="hover:text-foreground transition-colors">{label}</a></li>
                 ))}
               </ul>
             </div>
+            {t.compliance && (
             <div>
-              <div className="font-semibold text-sm mb-3">Compliance</div>
+              <div className="font-semibold text-sm mb-3">{t.footer.complianceTitle}</div>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                {["HIPAA", "GLBA", "NERC CIP", "CMMC / DFARS", "NY DFS Part 500", "SOC 2", "PCI DSS", "NIST CSF"].map(item => (
+                {t.footer.compliance.map(item => (
                   <li key={item}><a href="#compliance" className="hover:text-foreground transition-colors">{item}</a></li>
                 ))}
               </ul>
             </div>
+            )}
             <div>
-              <div className="font-semibold text-sm mb-3">Company</div>
+              <div className="font-semibold text-sm mb-3">{t.footer.companyTitle}</div>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                {[
-                  { label: "KnowBe4 alternative", href: "/knowbe4-alternative" },
-                  { label: "KnowBe4 vs PhishSim", href: "/knowbe4-vs" },
-                  { label: "KnowBe4 pricing", href: "/knowbe4-pricing" },
-                  { label: "KnowBe4 for MSPs", href: "/knowbe4-for-msps" },
-                  { label: "MSP Partner Portal", href: "/msp" },
-                  { label: "About Us", href: "mailto:info@phishsimai.com" },
-                  { label: "Contact Sales", href: "mailto:sales@phishsimai.com" },
-                  { label: "Support", href: "mailto:support@phishsimai.com" },
-                  { label: "Privacy Policy", href: "/privacy" },
-                  { label: "Terms of Service", href: "/terms" },
-                ].map(({ label, href }) => (
+                {t.footer.company.map(({ label, href }) => (
                   <li key={label}><a href={href} className="hover:text-foreground transition-colors">{label}</a></li>
                 ))}
               </ul>
             </div>
           </div>
           <div className="border-t border-border/40 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} PhishSim AI. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} {t.footer.rights}</span>
             <div className="flex items-center gap-4">
-              <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</a>
-              <a href="/terms" className="hover:text-foreground transition-colors">Terms of Service</a>
-              <a href="mailto:support@phishsimai.com" className="hover:text-foreground transition-colors">Support</a>
+              <a href="/privacy" className="hover:text-foreground transition-colors">{t.footer.privacy}</a>
+              <a href="/terms" className="hover:text-foreground transition-colors">{t.footer.terms}</a>
+              <a href="mailto:support@phishsimai.com" className="hover:text-foreground transition-colors">{t.footer.support}</a>
             </div>
           </div>
         </div>

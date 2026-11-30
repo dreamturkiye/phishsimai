@@ -22,6 +22,7 @@ import { PRERENDER_LANDING_PATHS } from "./content/seoLandings";
 // come from seoForPath("/trial") instead of the generic SPA shell.
 const ROUTES: Record<string, React.ComponentType> = {
   "/": Home,
+  "/tr": Home, // PS-TR-01: Turkish homepage — same component, HOME_TR copy
   "/pricing": Home,
   "/privacy": PrivacyPolicy,
   "/terms": TermsOfService,
@@ -35,7 +36,7 @@ for (const p of BLOG_POSTS) ROUTES[`/blog/${p.slug}`] = BlogPost;
 
 export const PRERENDER_ROUTES = Object.keys(ROUTES);
 
-export function render(route: string): { html: string; head: string } {
+export function render(route: string): { html: string; head: string; lang: string } {
   const Comp = ROUTES[route];
   if (!Comp) throw new Error(`No prerender component registered for ${route}`);
   const html = renderToString(
@@ -49,5 +50,5 @@ export function render(route: string): { html: string; head: string } {
   // brittle). Same source the client <Seo> uses, so raw HTML and hydrated DOM agree. JSON-LD
   // (BlogPosting/FAQPage) is appended so it lands in the raw HTML too.
   const head = [headTags(seoForPath(route)), jsonLdFor(route)].filter(Boolean).join("\n    ");
-  return { html, head };
+  return { html, head, lang: seoForPath(route).lang ?? "en" }; // PS-TR-01: <html lang> per route
 }

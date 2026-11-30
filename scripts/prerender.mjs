@@ -26,8 +26,10 @@ assertPrerenderRewrites(vercel, PRERENDER_ROUTES);
 
 let written = 0;
 for (const route of PRERENDER_ROUTES) {
-  const { html, head } = render(route);
+  const { html, head, lang } = render(route);
   let out = stripStaticHead(shell);
+  // PS-TR-01: the shell is <html lang="en">; a Turkish route must say so in the raw HTML.
+  if (lang && lang !== "en") out = out.replace(/<html lang="en">/, `<html lang="${lang}">`);
   // Inject per-route head just before </head>
   out = out.replace("</head>", `    ${head}\n  </head>`);
   // Inject the prerendered body into the root div (hydration replaces it client-side)
