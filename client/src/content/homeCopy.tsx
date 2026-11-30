@@ -18,6 +18,7 @@
 // (KVKK, BDDK, ISO) replaces it: none is proven in-repo, and PhishSim has NO Turkey entity.
 import type { ReactNode } from "react";
 import { HOME_TR_FAQS } from "./homeFaqTr";
+import { RETAIL_TIERS } from "./retailPricing";
 
 export type HomeLang = "en" | "tr";
 export interface HomeLink { label: string; href: string }
@@ -74,55 +75,73 @@ const US_PHONE: HomePhone = { label: "443-594-1184", href: "tel:4435941184" };
 const TR_SUPPORT_PHONE: HomePhone = { label: "+90 538 655 0376 (Türkçe destek)", href: "tel:+905386550376" };
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// RETAIL PRICING — DRAFT / PLACEHOLDER (founder decision 2026-11-30).
-// ⚠️ DRAFT prices. Kaan will restructure the actual retail tiers and prices after the rest of the
-// retail pivot lands. The SHAPE is correct and final: retail = a company licenses its OWN employees,
-// priced by per-seat tier (up to 100 / 250 / 500 / enterprise), USD, 30-day free trial, cancel
-// anytime. As a deliberate PLACEHOLDER, the numbers MIRROR the current live Stripe plan prices
-// (starter $149, growth $299, "pro" $749 shown as Business, enterprise $1499). That keeps the
-// price-integrity guard green (server/os/agents/finn.ts audits these claims against live Stripe —
-// a public price that does not match Stripe is a flagged defect) until Kaan sets the real retail
-// numbers. When he does, update BOTH this file and Stripe together. The old MSSP "manage N client
-// organizations" plans are NOT deleted — they live in client/src/content/msspPlans.ts, gated behind
-// sign-in. No MSSP numbers appear on any public page.
+// RETAIL PRICING (PS-PRICE-RETAIL, 2026-11-30) — competitor-aligned, Kaan-approved, DISPLAY-ONLY.
+// The numbers live in ONE source of truth: client/src/content/retailPricing.ts (RETAIL_TIERS). The
+// plans + matrix below are BUILT from it, so the on-page price can never drift from the SOT.
+//
+// ⚠️ Stripe is NOT changed by this. Stripe still holds the old prices; these display prices are NOT
+// wired to a live paid checkout — every priced tier's CTA is the 30-day free trial (no card), and
+// the 250+ tier is contact-only (no number). See retailPricing.ts for how the Finn/claims guard is
+// kept honest (Stripe-match still enforced on charge-wired surfaces; these display prices are
+// guarded by server/os/agents/retailDisplayPricing.test.ts). Stripe sync: PS-PRICE-RETAIL-SYNC in
+// docs/OPEN-COMMITMENTS.md. MSSP plans remain gated in client/src/content/msspPlans.ts.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-const RETAIL_PLANS_EN: HomePlan[] = [
-  { name: "Starter", price: "$149", period: "/mo", perUser: "up to 100 employees", description: "Protect a small team — live this afternoon.", features: ["Up to 100 employees", "100 simulations / month", "100+ ready-to-send templates", "Core training modules", "Real-time click & report analytics", "Email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
-  { name: "Growth", price: "$299", period: "/mo", perUser: "up to 250 employees", description: "The right fit for a growing company.", features: ["Up to 250 employees", "Unlimited simulations", "AI template generator (EN / TR / ES)", "Full training library", "Department risk scoring", "Compliance reporting", "Priority email support"], cta: "Start Free Trial", contactSales: false, highlight: true, badge: "Most Popular" },
-  { name: "Business", price: "$749", period: "/mo", perUser: "up to 500 employees", description: "Full program for a mid-size organization.", features: ["Up to 500 employees", "Unlimited simulations", "Advanced analytics & trends", "Compliance automation", "Cyber-insurance evidence pack", "SSO & role-based access", "Chat + email support"], cta: "Start Free Trial", contactSales: false, highlight: false },
-  { name: "Enterprise", price: "$1499", period: "/mo", perUser: "up to 5,000 employees", description: "Scale across every department, your way.", features: ["Up to 5,000 employees", "All Business features", "Custom training modules", "Custom frameworks & SSO/SCIM", "Dedicated account manager", "24/7 phone + chat support"], cta: "Contact Sales", contactSales: true, highlight: false },
-];
-const RETAIL_MATRIX_EN: HomeMatrixRow[] = [
-  { feature: "Employees included", starter: "100", growth: "250", business: "500", enterprise: "Unlimited" },
-  { feature: "Phishing simulations", starter: "100/mo", growth: "Unlimited", business: "Unlimited", enterprise: "Unlimited" },
-  { feature: "Template library", starter: "100+", growth: "100+", business: "100+", enterprise: "100+ + Custom" },
-  { feature: "AI template generator", starter: false, growth: true, business: true, enterprise: true },
-  { feature: "Training modules", starter: "Core", growth: "Full", business: "Full", enterprise: "All + Custom" },
-  { feature: "Risk scoring & analytics", starter: "Basic", growth: "Department", business: "Advanced", enterprise: "Enterprise" },
-  { feature: "Compliance reporting", starter: "Basic", growth: "Full", business: "Full + Automation", enterprise: "Full + Custom" },
-  { feature: "Cyber-insurance evidence pack", starter: false, growth: false, business: true, enterprise: true },
-  { feature: "SSO & role-based access", starter: false, growth: false, business: true, enterprise: "Yes + SCIM" },
-  { feature: "Support", starter: "Email", growth: "Priority email", business: "Chat + Email", enterprise: "24/7 Phone + Chat" },
-];
+const EN_TIER_LABEL = ["50 Users", "100 Users", "250 Users", "250+ Users"];
+const EN_TIER_DESC = ["Small team", "Growing company", "Larger organization", "Enterprise / custom volume"];
+const TR_TIER_LABEL = ["50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"];
+const TR_TIER_DESC = ["Küçük ekip", "Büyüyen şirket", "Daha büyük kurum", "Kurumsal / özel hacim"];
+// Every tier is all-inclusive — only the seat count (and the contact tier) differs.
+const EN_FEATURES = ["Unlimited phishing simulations", "100+ Turkish & English templates + AI generator", "All training modules", "Audit-ready reporting", "30-day free trial, no credit card", "Cancel anytime"];
+const TR_FEATURES = ["Sınırsız phishing simülasyonu", "100+ Türkçe ve İngilizce şablon + yapay zekâ üreticisi", "Tüm eğitim modülleri", "Denetime hazır raporlama", "30 gün ücretsiz deneme, kredi kartı gerekmez", "İstediğiniz zaman iptal"];
 
-const RETAIL_PLANS_TR: HomePlan[] = [
-  { name: "Starter", price: "$149", period: "/ay", perUser: "100 çalışana kadar", description: "Küçük bir ekibi koruyun — bugün öğleden sonra yayında.", features: ["100 çalışana kadar", "Ayda 100 simülasyon", "100+ hazır şablon", "Temel eğitim modülleri", "Gerçek zamanlı tıklama ve bildirim analitiği", "E-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
-  { name: "Growth", price: "$299", period: "/ay", perUser: "250 çalışana kadar", description: "Büyüyen bir şirket için doğru seçim.", features: ["250 çalışana kadar", "Sınırsız simülasyon", "Yapay zekâ şablon üreticisi (TR / EN / ES)", "Tüm eğitim kütüphanesi", "Departman bazlı risk puanlama", "Denetime hazır raporlama", "Öncelikli e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: true, badge: "En Çok Tercih Edilen" },
-  { name: "Business", price: "$749", period: "/ay", perUser: "500 çalışana kadar", description: "Orta ölçekli bir kurum için eksiksiz program.", features: ["500 çalışana kadar", "Sınırsız simülasyon", "Gelişmiş analitik ve trendler", "Rapor otomasyonu", "Siber sigorta kanıt paketi", "SSO ve rol bazlı erişim", "Sohbet + e-posta desteği"], cta: "Ücretsiz Deneyin", contactSales: false, highlight: false },
-  { name: "Enterprise", price: "$1499", period: "/ay", perUser: "5.000 çalışana kadar", description: "Her departmana, kendi kurallarınızla ölçeklenin.", features: ["5.000 çalışana kadar", "Tüm Business özellikleri", "Özel eğitim modülleri", "Özel çerçeveler ve SSO/SCIM", "Özel müşteri temsilcisi", "7/24 telefon + sohbet desteği"], cta: "Satışla İletişime Geçin", contactSales: true, highlight: false },
-];
-const RETAIL_MATRIX_TR: HomeMatrixRow[] = [
-  { feature: "Dahil çalışan", starter: "100", growth: "250", business: "500", enterprise: "Sınırsız" },
-  { feature: "Phishing simülasyonları", starter: "100/ay", growth: "Sınırsız", business: "Sınırsız", enterprise: "Sınırsız" },
-  { feature: "Şablon kütüphanesi", starter: "100+", growth: "100+", business: "100+", enterprise: "100+ + Özel" },
-  { feature: "Yapay zekâ şablon üreticisi", starter: false, growth: true, business: true, enterprise: true },
-  { feature: "Eğitim modülleri", starter: "Temel", growth: "Tam", business: "Tam", enterprise: "Tümü + Özel" },
-  { feature: "Risk puanlama ve analitik", starter: "Temel", growth: "Departman", business: "Gelişmiş", enterprise: "Kurumsal" },
-  { feature: "Denetime hazır raporlama", starter: "Temel", growth: "Tam", business: "Tam + Otomasyon", enterprise: "Tam + Özel" },
-  { feature: "Siber sigorta kanıt paketi", starter: false, growth: false, business: true, enterprise: true },
-  { feature: "SSO ve rol bazlı erişim", starter: false, growth: false, business: true, enterprise: "Evet + SCIM" },
-  { feature: "Destek", starter: "E-posta", growth: "Öncelikli e-posta", business: "Sohbet + E-posta", enterprise: "7/24 Telefon + Sohbet" },
-];
+function buildRetailPlans(labels: string[], descs: string[], features: string[], lang: HomeLang): HomePlan[] {
+  const period = lang === "tr" ? "/ay" : "/mo";
+  const trialCta = lang === "tr" ? "Ücretsiz Deneyin" : "Start Free Trial";
+  const contactCta = lang === "tr" ? "İletişime Geçin" : "Contact Us";
+  const customWord = lang === "tr" ? "Özel" : "Custom";
+  const contactDesc = lang === "tr" ? "Özel fiyat için iletişime geçin" : "Contact us for custom pricing";
+  return RETAIL_TIERS.map((t, i) => {
+    const contact = t.cta === "contact";
+    return {
+      name: labels[i],
+      // price string comes straight from the SOT (retailPricing.ts) — never a literal here.
+      price: contact ? customWord : t.priceLabel,
+      period: contact ? "" : period,
+      perUser: descs[i],
+      description: contact ? contactDesc : descs[i],
+      features,
+      cta: contact ? contactCta : trialCta,
+      contactSales: contact, // true -> mailto:sales (Home.tsx); false -> getSignupUrl() = free trial
+      highlight: t.highlight,
+      ...(t.highlight ? { badge: lang === "tr" ? "En Çok Tercih Edilen" : "Most Popular" } : {}),
+    };
+  });
+}
+
+// All-inclusive comparison: a "monthly price" row (sourced from the SOT) + the seat counts, then the
+// included-everywhere capabilities. The price cells can never disagree with the cards.
+function buildRetailMatrix(priceRow: string, usersRow: string, rows: [string, boolean[]][]): HomeMatrixRow[] {
+  const col = (vals: (string | boolean)[]): Omit<HomeMatrixRow, "feature"> =>
+    ({ starter: vals[0], growth: vals[1], business: vals[2], enterprise: vals[3] });
+  const price = RETAIL_TIERS.map((t) => (t.cta === "contact" ? (priceRow === "Aylık fiyat (USD)" ? "Özel" : "Custom") : t.priceLabel));
+  const users = RETAIL_TIERS.map((t) => (t.users === null ? "250+" : String(t.users)));
+  return [
+    { feature: priceRow, ...col(price) },
+    { feature: usersRow, ...col(users) },
+    ...rows.map(([feature, v]) => ({ feature, ...col(v) })),
+  ];
+}
+const ALL = [true, true, true, true] as boolean[];
+const RETAIL_PLANS_EN: HomePlan[] = buildRetailPlans(EN_TIER_LABEL, EN_TIER_DESC, EN_FEATURES, "en");
+const RETAIL_MATRIX_EN: HomeMatrixRow[] = buildRetailMatrix("Monthly price (USD)", "Users included", [
+  ["Unlimited phishing simulations", ALL], ["100+ templates + AI generator", ALL], ["All training modules", ALL],
+  ["Audit-ready reporting", ALL], ["30-day free trial, no card", ALL], ["Cancel anytime", ALL],
+]);
+const RETAIL_PLANS_TR: HomePlan[] = buildRetailPlans(TR_TIER_LABEL, TR_TIER_DESC, TR_FEATURES, "tr");
+const RETAIL_MATRIX_TR: HomeMatrixRow[] = buildRetailMatrix("Aylık fiyat (USD)", "Dahil kullanıcı", [
+  ["Sınırsız phishing simülasyonu", ALL], ["100+ şablon + yapay zekâ üreticisi", ALL], ["Tüm eğitim modülleri", ALL],
+  ["Denetime hazır raporlama", ALL], ["30 gün ücretsiz deneme, kart gerekmez", ALL], ["İstediğiniz zaman iptal", ALL],
+]);
 
 export const HOME_EN: HomeCopy = {
   lang: "en",
@@ -158,8 +177,8 @@ export const HOME_EN: HomeCopy = {
     body: <>{"Simple, per-company pricing in US dollars. "}<span className="text-glow font-bold">License your whole team, not one seat at a time.</span>{" Every plan starts with a 30-day free trial — no credit card, cancel anytime."}</>,
   },
   pricing: {
-    title: <>Straightforward pricing. <span className="text-glow">Protect your whole team.</span></>,
-    sub: <>Pick the tier that matches your headcount. Every plan includes the full simulation engine, the template library, training and reporting. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
+    title: <>Straightforward pricing — <span className="text-glow">protect your whole team.</span></>,
+    sub: <>Every plan is all-inclusive: unlimited simulations, 100+ templates, training and reporting. Pick the tier that matches your team size. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
     compareTitle: "Compare every feature",
     featureCol: "Feature",
     moreOrgs: "Managing security for several companies, or reselling to clients?",
@@ -167,7 +186,7 @@ export const HOME_EN: HomeCopy = {
   },
   plans: RETAIL_PLANS_EN,
   matrix: RETAIL_MATRIX_EN,
-  tierNames: { starter: "Starter", growth: "Growth", business: "Business", enterprise: "Enterprise" },
+  tierNames: { starter: "50 Users", growth: "100 Users", business: "250 Users", enterprise: "250+ Users" },
   compliance: true,
   how: {
     title: "Up and running in under 10 minutes",
@@ -358,8 +377,8 @@ export const HOME_TR: HomeCopy = {
     body: <>{"Basit, şirket başına fiyatlandırma, ABD doları cinsinden. "}<span className="text-glow font-bold">Tek tek lisans değil, tüm ekibinizi kapsayın.</span>{" Her planda 30 gün ücretsiz deneme — kredi kartı gerekmez, istediğiniz zaman iptal."}</>,
   },
   pricing: {
-    title: <>Anlaşılır fiyatlandırma. <span className="text-glow">Tüm ekibinizi koruyun.</span></>,
-    sub: <>Çalışan sayınıza uygun paketi seçin. Her planda eksiksiz simülasyon motoru, şablon kütüphanesi, eğitim ve raporlama vardır. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
+    title: <>Anlaşılır fiyatlandırma — <span className="text-glow">Tüm ekibinizi koruyun.</span></>,
+    sub: <>Her plan her şeyi içerir: sınırsız simülasyon, 100+ şablon, eğitim ve raporlama. Ekibinizin büyüklüğüne uygun paketi seçin. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
     moreOrgs: "Birden çok şirketin güvenliğini mi yönetiyorsunuz ya da müşterilerinize mi sunuyorsunuz?",
@@ -367,7 +386,7 @@ export const HOME_TR: HomeCopy = {
   },
   plans: RETAIL_PLANS_TR,
   matrix: RETAIL_MATRIX_TR,
-  tierNames: { starter: "Starter", growth: "Growth", business: "Business", enterprise: "Enterprise" },
+  tierNames: { starter: "50 Kullanıcı", growth: "100 Kullanıcı", business: "250 Kullanıcı", enterprise: "250+ Kullanıcı" },
   compliance: false,
   how: {
     title: "10 dakikadan kısa sürede kullanıma hazır",

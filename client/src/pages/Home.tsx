@@ -243,7 +243,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <Button asChild className={"w-full " + (plan.highlight ? BTN_LURE : BTN_GHOST)} variant={plan.highlight ? "default" : "outline"}>
-                  <a href={plan.contactSales ? "mailto:sales@phishsimai.com?subject=Enterprise%20Inquiry" : getSignupUrl()}>
+                  <a href={plan.contactSales ? "mailto:sales@phishsimai.com?subject=Custom%20Pricing%20Inquiry" : getSignupUrl()}>
                     {plan.cta}
                   </a>
                 </Button>
