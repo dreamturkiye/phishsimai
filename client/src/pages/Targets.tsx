@@ -10,10 +10,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Search, Users, Building2, Trash2, UserCheck, UserX, Upload } from "lucide-react";
-import { useT } from "@/i18n";
+import { Plus, Search, Users, Building2, Trash2, UserCheck, UserX, Upload, Download, AlertTriangle, FileText } from "lucide-react";
+import { useLocale, useT } from "@/i18n";
+import { parseTargetsCsv } from "@shared/csvImport";
 
 export default function Targets() {
   const t = useT();
@@ -51,6 +52,78 @@ export default function Targets() {
     onError: (e) => toast.error(e.message),
   });
 
+  // ── PS-TRIAL-UNBLOCK-01: CSV import ────────────────────────────────────────
+  // Parse + validate in the browser (shared/csvImport), screen against existing
+  // targets and the org's verified domains, show a per-row error summary, then
+  // import via targets.bulkImport (which re-enforces the compliance floor).
+  const { locale } = useLocale();
+  const [showCsv, setShowCsv] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  type CsvIssue = { line: number; email?: string; reasonKey: string };
+  type CsvReview = {
+    fileName: string;
+    importable: { firstName: string; lastName: string; email: string; title?: string; departmentId?: number }[];
+    issues: CsvIssue[];
+    unknownDeptCount: number;
+    totalDataLines: number;
+  };
+  const [csvReview, setCsvReview] = useState<CsvReview | null>(null);
+  const { data: verifiedDomains } = trpc.orgs.listVerifiedDomains.useQuery({ orgId: orgId! }, { enabled: !!orgId && showCsv });
+
+  const bulkImportMutation = trpc.targets.bulkImport.useMutation({
+    onSuccess: (res) => {
+      toast.success(t("tg.csvImported", { n: res.count }));
+      setShowCsv(false); setCsvReview(null); refetchTargets();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const foldName = (s: string) =>
+    s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
+
+  const handleCsvFile = async (file: File) => {
+    const parsed = parseTargetsCsv(await file.text());
+    if (!parsed.ok || !parsed.emailColumnFound) { toast.error(t("tg.csvNoEmailCol")); return; }
+    if (parsed.totalDataLines === 0) { toast.error(t("tg.csvEmpty")); return; }
+    const existing = new Set((targets ?? []).map(x => x.email.toLowerCase()));
+    const enrolledDomains = (verifiedDomains ?? []).map(d => String(d).toLowerCase().replace(/^@/, "").trim()).filter(Boolean);
+    // same semantics as server/lib/complianceGuard.domainEnrolled (exact or subdomain)
+    const domainOk = (dom: string) => enrolledDomains.some(v => dom === v || dom.endsWith("." + v));
+    const deptByName = new Map((departments ?? []).map(d => [foldName(d.name), d.id]));
+
+    const issues: CsvIssue[] = parsed.errors.map(e => ({
+      line: e.line, email: e.email,
+      reasonKey: e.reason === "missingEmail" ? "tg.csvErrMissingEmail" : e.reason === "invalidEmail" ? "tg.csvErrInvalidEmail" : "tg.csvErrDuplicateInFile",
+    }));
+    const importable: CsvReview["importable"] = [];
+    let unknownDeptCount = 0;
+    for (const row of parsed.rows) {
+      if (existing.has(row.email)) { issues.push({ line: row.line, email: row.email, reasonKey: "tg.csvErrAlreadyExists" }); continue; }
+      const dom = row.email.split("@")[1] ?? "";
+      if (!domainOk(dom)) { issues.push({ line: row.line, email: row.email, reasonKey: "tg.csvErrUnverifiedDomain" }); continue; }
+      let departmentId: number | undefined;
+      if (row.departmentName) {
+        departmentId = deptByName.get(foldName(row.departmentName));
+        if (departmentId === undefined) unknownDeptCount++;
+      }
+      importable.push({ firstName: row.firstName, lastName: row.lastName, email: row.email, title: row.title, departmentId });
+    }
+    issues.sort((a, b) => a.line - b.line);
+    setCsvReview({ fileName: file.name, importable, issues, unknownDeptCount, totalDataLines: parsed.totalDataLines });
+  };
+
+  const downloadCsvTemplate = () => {
+    const content = locale === "tr"
+      ? "﻿E-posta;Ad;Soyad;Unvan;Departman\nayse.yilmaz@sirketiniz.com;Ayşe;Yılmaz;Uzman;Finans\n"
+      : "﻿Email,First Name,Last Name,Title,Department\njane.doe@yourcompany.com,Jane,Doe,Analyst,Finance\n";
+    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = locale === "tr" ? "phishsim-calisan-sablonu.csv" : "phishsim-employee-template.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const filteredTargets = (targets ?? []).filter(t =>
     `${t.firstName} ${t.lastName} ${t.email}`.toLowerCase().includes(search.toLowerCase())
   );
@@ -63,7 +136,7 @@ export default function Targets() {
       actions={
         tab === "employees" ? (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => toast.info(t("tg.csvSoon"))}>
+            <Button size="sm" variant="outline" onClick={() => { setCsvReview(null); setShowCsv(true); }}>
               <Upload className="w-3.5 h-3.5 mr-1.5" />
               {t("tg.importCsv")}
             </Button>
@@ -206,6 +279,71 @@ export default function Targets() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Import CSV dialog (PS-TRIAL-UNBLOCK-01) */}
+      <Dialog open={showCsv} onOpenChange={(o) => { setShowCsv(o); if (!o) setCsvReview(null); }}>
+        <DialogContent className="sm:max-w-lg bg-card border-border/60">
+          <DialogHeader><DialogTitle>{t("tg.csvDialogTitle")}</DialogTitle></DialogHeader>
+          <div className="space-y-3 py-2">
+            <p className="text-xs text-muted-foreground">{t("tg.csvDialogDesc")}</p>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={downloadCsvTemplate}>
+                <Download className="w-3.5 h-3.5 mr-1.5" />
+                {t("tg.csvDownloadTemplate")}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                <FileText className="w-3.5 h-3.5 mr-1.5" />
+                {t("tg.csvChooseFile")}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,text/csv,text/plain"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCsvFile(f); e.target.value = ""; }}
+              />
+            </div>
+            {csvReview && (
+              <div className="space-y-2">
+                <div className="text-xs text-muted-foreground">{csvReview.fileName}</div>
+                <div className="rounded-lg border border-border/60 bg-background p-3 text-sm">
+                  {t("tg.csvSummary", { valid: csvReview.importable.length, total: csvReview.totalDataLines })}
+                </div>
+                {csvReview.unknownDeptCount > 0 && (
+                  <div className="flex items-start gap-2 text-xs text-amber-500">
+                    <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                    <span>{t("tg.csvWarnUnknownDept", { n: csvReview.unknownDeptCount })}</span>
+                  </div>
+                )}
+                {csvReview.issues.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-xs font-medium text-destructive">{t("tg.csvErrorsTitle", { n: csvReview.issues.length })}</div>
+                    <div className="max-h-36 overflow-y-auto rounded-lg border border-border/60 bg-background p-2 space-y-0.5">
+                      {csvReview.issues.slice(0, 50).map((iss, i) => (
+                        <div key={i} className="text-xs text-muted-foreground font-mono">
+                          {t("tg.csvRowLine", { line: iss.line })}{iss.email ? ` · ${iss.email}` : ""} — {t(iss.reasonKey)}
+                        </div>
+                      ))}
+                      {csvReview.issues.length > 50 && (
+                        <div className="text-xs text-muted-foreground">…</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCsv(false)}>{t("common.cancel")}</Button>
+            <Button
+              disabled={!csvReview || csvReview.importable.length === 0 || bulkImportMutation.isPending}
+              onClick={() => csvReview && bulkImportMutation.mutate({ orgId: orgId!, targets: csvReview.importable })}
+            >
+              {bulkImportMutation.isPending ? t("tg.csvImporting") : t("tg.csvImportBtn", { n: csvReview?.importable.length ?? 0 })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Employee dialog */}
       <Dialog open={showAddEmployee} onOpenChange={setShowAddEmployee}>

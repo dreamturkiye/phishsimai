@@ -457,7 +457,28 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
-        const rows = input.targets.map(t => ({ ...t, orgId: input.orgId, isActive: true }));
+        const rows = input.targets.map(t => ({ ...t, email: t.email.toLowerCase().trim(), orgId: input.orgId, isActive: true }));
+        // PS-TRIAL-UNBLOCK-01: the CSV import UI now calls this procedure, so it carries the
+        // SAME compliance floor and plan cap as orgs.bulkImportCSV (anything less is a bypass).
+        // COMPLIANCE FLOOR (mandatory): every imported target's domain must be VERIFIED.
+        const verifiedDomains = await getVerifiedDomains(input.orgId);
+        const { domainEnrolled } = await import("./lib/complianceGuard");
+        const blocked = rows.filter((r: any) => {
+          const domain = r.email.split("@")[1]?.toLowerCase();
+          return !domain || !domainEnrolled(domain, verifiedDomains);
+        });
+        if (blocked.length > 0) {
+          const badDomains = Array.from(new Set(blocked.map((r: any) => r.email.split("@")[1]))).join(", ");
+          throw new TRPCError({ code: "BAD_REQUEST", message: `Cannot import: ${blocked.length} target(s) on unverified domains: ${badDomains}. Verify domain ownership (Settings → Verified Domains) first.` });
+        }
+        // PS-GATE-01: expired-free target cap applies here too.
+        const impEnt = entitlementsFor((await getOrgById(input.orgId)) ?? ({ plan: "free", planExpiresAt: null } as any));
+        if (!impEnt.full) {
+          const current = (await getTargets(input.orgId)).length;
+          if (current + rows.length > impEnt.limits.targets) {
+            throw new TRPCError({ code: "FORBIDDEN", message: upgradeMessage("targets", `Your free plan includes ${impEnt.limits.targets} targets (you have ${current}). Upgrade to import your full team.`) });
+          }
+        }
         const count = await bulkCreateTargets(rows as any);
         return { count };
       }),
@@ -1348,15 +1369,33 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
           adminEmail: input.adminEmail,
           notes: input.notes ?? null,
         });
+        // PS-TRIAL-UNBLOCK-01: give the client admin a real way in — reuse the standard
+        // org-invite mechanism (invites row + the accept page) and the existing Resend
+        // transactional path. Before this, the adminEmail was only recorded and nobody
+        // could enter the provisioned workspace without manual help.
+        const inviteToken = nanoid(64);
+        await createInvite({
+          orgId: org.id,
+          email: input.adminEmail,
+          token: inviteToken,
+          role: "admin",
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days, same as orgs.invite
+        });
+        const { sendMspClientInviteEmail } = await import("./email/janet");
+        const inviteSent = await sendMspClientInviteEmail(input.adminEmail, {
+          clientOrgName: input.orgName,
+          partnerName: tenant.companyName,
+          inviteToken,
+        });
         // Log action
         await db.insert(mspActivityLog).values({
           mspTenantId: tenant.id,
           actorUserId: ctx.user.id,
           action: "provision_customer",
           targetOrgId: org.id,
-          details: `Provisioned org '${input.orgName}' (${input.orgSlug}) for ${input.adminEmail}`,
+          details: `Provisioned org '${input.orgName}' (${input.orgSlug}) for ${input.adminEmail}; admin invite ${inviteSent ? "e-mailed" : "created (e-mail NOT delivered — see invite list)"}`,
         });
-        return { success: true, orgId: org.id, orgSlug: org.slug };
+        return { success: true, orgId: org.id, orgSlug: org.slug, inviteSent, adminEmail: input.adminEmail };
       }),
 
     // Update customer status (suspend/activate)

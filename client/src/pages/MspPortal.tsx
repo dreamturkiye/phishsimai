@@ -104,7 +104,12 @@ export default function MspPortal() {
     onError: (e) => toast.error(e.message),
   });
   const provisionMutation = trpc.msp.provisionCustomer.useMutation({
-    onSuccess: () => { toast.success(t("msp.provisioned")); setProvisionOpen(false); refetchCustomers(); },
+    onSuccess: (data) => {
+      // PS-TRIAL-UNBLOCK-01: provisioning now e-mails the client admin an invite.
+      if (data.inviteSent) toast.success(t("msp.provisionedInvited", { email: data.adminEmail }));
+      else toast.warning(t("msp.provisionedInviteFailed", { email: data.adminEmail }));
+      setProvisionOpen(false); refetchCustomers();
+    },
     onError: (e) => toast.error(e.message),
   });
   const updateBrandingMutation = trpc.msp.updateBranding.useMutation({
