@@ -40,6 +40,19 @@ const PRIMARY = '#8FB8FF'
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQgAAAAAAAAAAAA='
 const VOICE_KEY = 'mia_voice'
 
+// Turkish menu names for the activation-link path (Turkish UI shows menu names, never "/path").
+// Mirrors catalog.ts nav.* TR; English keeps the raw path. Only used for the visible link label.
+const NAV_LABEL_TR: Record<string, string> = {
+  '/targets': 'Hedefler',
+  '/campaigns': 'Kampanyalar',
+  '/templates': 'Şablonlar',
+  '/training': 'Eğitim',
+  '/analytics': 'Analitik',
+  '/compliance': 'Uyumluluk',
+  '/settings': 'Ayarlar',
+  '/dashboard': 'Panel',
+}
+
 async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { ...init, credentials: 'include' })
   const d = await r.json()
@@ -47,7 +60,10 @@ async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return d as T
 }
 
-export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
+// orgName is intentionally NOT shown anywhere user-facing: appending it to the greeting leaked an
+// internal org/test label like "(PhishSim Internal)" into Mia's first line. The prop stays on the
+// interface (callers still pass it) but Mia's greeting is the clean catalog string in both locales.
+export default function MiaWidget({ orgId, hidden }: MiaWidgetProps) {
   const t = useT()
   const { locale } = useLocale()
   const [location] = useLocation()
@@ -58,7 +74,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: 'mia',
-      text: `${t('mia.greeting')}${orgName ? ` (${orgName})` : ''}`,
+      text: t('mia.greeting'),
     },
   ])
   const [input, setInput] = useState('')
@@ -76,6 +92,10 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const unlockedRef = useRef(false)
+  // Greeting is auto-spoken once per open (reset when the panel closes so reopening greets again).
+  const greetedRef = useRef(false)
+  // True for the duration of a push-to-talk gesture, so the trailing click never toggles the panel.
+  const ptaGestureRef = useRef(false)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef = useRef<any>(null)
   const transcriptR = useRef('')
@@ -121,6 +141,14 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     } catch { a.muted = false }
   }, [])
 
+  // The floating avatar OPENS the panel (and primes audio inside the gesture so the greeting/replies
+  // can auto-play). It never CLOSES — closing is only the explicit ✕ in the header, so a mic release,
+  // blur or focus loss can never dismiss Mia.
+  const openPanel = useCallback(() => {
+    if (voiceOn) unlockAudio()
+    setOpen(true)
+  }, [voiceOn, unlockAudio])
+
   const stopAudio = useCallback(() => {
     const a = audioRef.current
     try { a?.pause() } catch { /* noop */ }
@@ -155,6 +183,18 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
       setRing('idle'); setPlayingIdx(null)
     }
   }, [locale])
+
+  // Auto-speak the greeting when the panel opens. Opening is a user gesture (handled in openPanel,
+  // which primes the audio element), so programmatic playback is allowed. Fires once per open and is
+  // not re-triggered by toggling voice; if playback is blocked it falls back silently to text.
+  useEffect(() => {
+    if (!open) { greetedRef.current = false; return }
+    if (greetedRef.current) return
+    greetedRef.current = true
+    if (!voiceOn) return
+    const greeting = messages[0]?.text
+    if (greeting && greeting.trim()) void playText(greeting, 0)
+  }, [open, voiceOn, messages, playText])
 
   const send = useCallback(async (text?: string, opts?: { explicitFeedback?: boolean }) => {
     const msg = (text ?? input).trim()
@@ -208,6 +248,8 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     const w = window as any
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition
     if (!SR) return
+    // Mark the gesture so the click that follows mouseup/touchend does NOT toggle the panel closed.
+    ptaGestureRef.current = true
     if (voiceOn) unlockAudio() // prime playback inside this hold gesture so the reply can speak
     transcriptR.current = ''
     const rec = new SR()
@@ -265,10 +307,15 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
       <button
         className={btnClass}
         type="button"
-        onClick={() => { if (!pta) setOpen(o => !o) }}
-        onMouseDown={e => { e.preventDefault(); startPta() }}
+        onClick={() => {
+          // A click that trails a push-to-talk gesture must NOT toggle the panel (that was the
+          // mic-release-closes-the-window bug). Otherwise a plain click just opens Mia.
+          if (ptaGestureRef.current) { ptaGestureRef.current = false; return }
+          openPanel()
+        }}
+        onMouseDown={e => { e.preventDefault(); openPanel(); startPta() }}
         onMouseUp={() => { if (pta) stopPta() }}
-        onTouchStart={e => { e.preventDefault(); startPta() }}
+        onTouchStart={e => { e.preventDefault(); openPanel(); startPta() }}
         onTouchEnd={() => { if (pta) stopPta() }}
         title={t('mia.holdToTalk')}
         style={{
@@ -333,7 +380,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
                 </div>
                 <div style={{ fontSize: 11, color: '#8FB8FF', lineHeight: 1.4 }}>
                   {activation.nextAction}{' '}
-                  <a href={activation.nextLink} style={{ color: '#8FB8FF' }}>{activation.nextLink}</a>
+                  <a href={activation.nextLink} style={{ color: '#8FB8FF' }}>{locale === 'tr' ? (NAV_LABEL_TR[activation.nextLink] ?? activation.nextLink) : activation.nextLink}</a>
                 </div>
               </div>
             )}
