@@ -31,7 +31,7 @@
 | 🔁 | **Rapordan Simülasyon** | Bildirilen gerçek e-posta → yeni eğitim şablonu | Yapay Zekâ → Rapordan Simülasyon |
 | 📞 | **Sesli Oltalama** | Sentetik sesli, onaylı iç eğitim araması | Yapay Zekâ → Sesli Oltalama |
 | 🎯 | **Kampanyalar** | 102 Türkçe şablonla klasik simülasyon | Kampanyalar *(sol menüde ilk sırada)* |
-| 💬 | **Mia** | Yazan **ve konuşan** Türkçe asistan | Her ekranda, sağ altta |
+| 💬 | **Mia** | Yazan **ve konuşan**, ürünün tamamını bilen, rol-duyarlı Türkçe asistan | Her ekranda, sağ altta |
 
 ---
 
@@ -153,6 +153,10 @@ Panelde ilk kullanım kartı sizi karşılar: *"Yapay Zekâ Otopilot'u açın"* 
 ## 💬 Mia — Konuşan Asistan
 
 - Uygulama içi rehber: ürün kullanımı ve farkındalık soruları için her ekranda yanınızda.
+- 🧠 **Ürünün tamamını bilir:** kurulum (kayıt, alan adı doğrulama, izin listesi), Kampanyalar ve Şablonlar, Hedefler, Eğitim ve oyunlaştırma, Panel ve Analitik, Uyumluluk Merkezi, altı yapay zekâ yeteneği ve Otopilot, MSP/MSSP portalı, Ayarlar, dil, deneme/abonelik politikası ve güvenlik modeli. Bilgi tabanı koddan türetilir (`server/mia/knowledge/`); kodda olmayan bir özellik Mia'nın da bilgisinde yoktur — ve yapay zekânın uydurmasına kapalıdır.
+- 📋 **Adım adım yanıtlar:** iki ayrı akış için hazır oyun kitapları — *doğrudan müşteri yöneticisi* (ilk 10 dakika, Otopilot'u açma, ilk kampanya, sonuçları okuma, eğitim, KVKK/sigorta kanıtı, meslektaş daveti, dil) ve *MSP/MSSP iş ortağı* (müşteri kiracısı hazırlama, markaya özel, müşteri bazında kampanya, raporlama, PSA bağlantısı, iş ortağı fiyatlandırması, sonuçları müşteriye teslim). Türkçe menü adlarıyla, gerçek tıklamalarla.
+- 👤 **Rolünüzü tanır:** MSP iş ortağı mısınız, doğrudan müşteri misiniz — örnekleri ve "sonraki adım" önerilerini buna göre verir; iş ortağı içeriği doğrudan müşteriye sorulmadıkça gösterilmez.
+- 🧾 **Dürüst kalır:** fiyat rakamı vermez (politikayı anlatır, fiyatlandırma bölümüne yönlendirir), "sertifikalı" demez, henüz olmayan özellikleri (CSV içe aktarma, Google Workspace izin listesi yönergesi, birleştirilmiş MSP raporu) açıkça "henüz yok" diye söyler.
 - 🇹🇷 Türkçe sürümde **%100 Türkçe** — metin **ve** Türkçe kadın ses (ElevenLabs). Resmî, sıcak, **"siz"** diliyle konuşur; menüleri Türkçe adlarıyla gösterir.
 - 🔊 **Hem yazar hem konuşur:** yanıtlar otomatik seslendirilir, isterseniz sessize alırsınız; bas-konuş ile sesli sorabilirsiniz.
 
