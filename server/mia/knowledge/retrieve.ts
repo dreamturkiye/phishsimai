@@ -177,8 +177,8 @@ function coreBlock(locale: Locale, audience: Audience): string {
     ? 'FİYAT KURALI: Hiçbir fiyat rakamı söylemeyin. Politika: 30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal; kademeler 50 / 100 / 250 kullanıcı + özel teklif; aylık veya yıllık, yıllık = 10 ay (2 ay hediye). Rakam için web sitesindeki fiyatlandırma bölümüne ve Ayarlar → Faturalandırma\'ya yönlendirin.'
     : 'PRICING RULE: never state a price number. Policy: 30-day free trial, no credit card, cancel anytime; tiers 50 / 100 / 250 users + custom offer; monthly or annual, annual = 10 months (2 months free). For numbers point to the pricing section on the website and Settings → Billing.'
   const honesty = tr
-    ? 'DÜRÜSTLÜK: PhishSim "sertifikalı" değildir ve sertifika vermez — kanıt üretir. Şablonlar gerçek marka kullanmaz (kurgusal taklit markalar). Gerçek kimlik bilgileri asla saklanmaz. CSV içe aktarma henüz yok. Google Workspace izin listesi yönergesi henüz yok. SMS e-posta ile iletilir; telefon çevirme altyapısı yok.'
-    : 'HONESTY: PhishSim is not "certified" and does not certify — it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. CSV import is not available yet. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.'
+    ? 'DÜRÜSTLÜK: PhishSim "sertifikalı" değildir ve sertifika vermez — kanıt üretir. Şablonlar gerçek marka kullanmaz (kurgusal taklit markalar). Gerçek kimlik bilgileri asla saklanmaz. Google Workspace izin listesi yönergesi henüz yok. SMS e-posta ile iletilir; telefon çevirme altyapısı yok.'
+    : 'HONESTY: PhishSim is not "certified" and does not certify — it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.'
   return [menuMapLine(locale, audience), role, pricing, honesty].join('\n')
 }
 

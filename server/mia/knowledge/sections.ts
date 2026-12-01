@@ -5,7 +5,7 @@
  * catalog.ts labels (TR menu/button names are the catalog's exact strings), the pages/components,
  * server/ai/*, server/lib/allowlistGate.ts, server/lib/entitlements.ts, server/email/tracker.ts,
  * server/routers.ts (msp/psa), docs/PHISHSIM-YETENEKLER-TR.md. Where the UI is honest about a gap
- * (CSV import "yakında", Google Workspace allowlist not published, no consolidated MSP report screen)
+ * (Google Workspace allowlist not published, no consolidated MSP report screen)
  * the KB says so — Mia must never promise a screen that does not exist.
  *
  * PRICING RULE (PS-PRICE-RETAIL-SYNC pending, owner Kaan): NO price numbers anywhere in this file.
@@ -108,12 +108,12 @@ export const SECTIONS: KbSection[] = [
     facts: {
       en: [
         'Targets has two tabs: "Employees" and "Departments". "Add Employee" asks for First name, Last name, E-mail, Department and optional Title; "Add Department" asks for a name. Employees can be searched and removed from the list.',
-        'CSV import is NOT available yet: the "Import CSV" button on Targets currently shows "CSV import coming soon". Add employees one by one with "Add Employee".',
+        'Import CSV on Targets is live: upload a CSV of employees — comma or semicolon separated, UTF-8 with or without BOM, English or Turkish headers (email/e-posta, first+last name or one full-name column, title/unvan, department/departman); Excel exports work as-is. Rows are validated before anything is imported (e-mail format, duplicates, employees already in the list, unverified domains) with a per-row error summary, and a downloadable CSV template is provided in the dialog.',
         'An employee\'s e-mail must be on a verified domain (Settings → Domains), otherwise the add is rejected. Every campaign, the AI screens and vishing only ever pick from these enrolled employees.',
       ],
       tr: [
         'Hedefler sayfasında iki sekme vardır: "Çalışanlar" ve "Departmanlar". "Çalışan Ekle" Ad, Soyad, E-posta, Departman ve isteğe bağlı Unvan ister; "Departman Ekle" yalnızca Departman Adı ister. Çalışanlar aranabilir ve listeden kaldırılabilir.',
-        'CSV ile içe aktarma HENÜZ kullanılamıyor: Hedefler sayfasındaki "CSV İçe Aktar" düğmesi şu an "CSV içe aktarma yakında" uyarısı verir. Çalışanları "Çalışan Ekle" ile tek tek ekleyin.',
+        '"CSV İçe Aktar" artık kullanılabilir: çalışan CSV dosyanız virgül veya noktalı virgül ayraçlı olabilir, UTF-8 BOM sorun değildir; Türkçe veya İngilizce başlıklar (e-posta/email, ad+soyad ya da tek isim sütunu, unvan, departman) tanınır — Excel dışa aktarımları olduğu gibi çalışır. Satırlar içe aktarılmadan önce doğrulanır (e-posta biçimi, yinelenenler, listede zaten olan çalışanlar, doğrulanmamış alan adları) ve satır bazlı hata özeti gösterilir; pencereden indirilebilir bir CSV şablonu da vardır.',
         'Çalışanın e-postası doğrulanmış bir alan adında olmalıdır (Ayarlar → Alan Adları); aksi hâlde ekleme reddedilir. Tüm kampanyalar, Yapay Zekâ ekranları ve sesli oltalama yalnızca bu kayıtlı çalışanlar arasından seçim yapar.',
       ],
     },
@@ -619,13 +619,13 @@ export const SECTIONS: KbSection[] = [
       en: [
         'MSP Portal (/msp): "Become a PhishSim AI Partner" → Register your MSP account (Company Name, Contact E-mail, optional Phone and Website) → "Register as MSP Partner". After that a "MSP Portal" item (badge MSP) appears at the bottom of the sidebar — only registered partners see it.',
         'Portal: KPIs (Total Customers, Active, Suspended, Customer Limit — 10 client organizations by default) and tabs Customers, Template Library, White-Label, Integrations, Activity Log.',
-        '"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter — up to 50 employees / Professional — up to 500 / Enterprise — unlimited), optional Notes. This creates the client\'s own organization linked to your partner account. The admin e-mail is recorded; NO invitation e-mail is sent automatically — to give a client admin access, e-mail sales@phishsimai.com so Kaan can connect that person to the provisioned workspace.',
+        '"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter — up to 50 employees / Professional — up to 500 / Enterprise — unlimited), optional Notes. This creates the client\'s own organization linked to your partner account, and an invitation e-mail is sent automatically to the Admin E-mail — the client admin opens the link, signs in (or registers) and joins the workspace as an administrator (link valid 7 days). Your own partner account is NOT added as a member automatically; if you need to work inside the client workspace, have the client admin invite you from Settings → Members.',
         'Per customer: Set Active / Suspend / Set Pending, and "Manage" — it opens a "Managing customer: <name>" banner with "Return to MSP Portal". Your own campaigns run in your own organization; to work inside a client workspace your account must be a member of that organization (then "Switch Organization" appears in the sidebar).',
       ],
       tr: [
         'MSP Portalı: "PhishSim AI İş Ortağı Olun" → MSP Hesabınızı Kaydedin (Şirket Adı, İletişim E-postası, isteğe bağlı Telefon ve Web Sitesi) → "MSP İş Ortağı Olarak Kaydol". Ardından sol menünün altında "MSP Portalı" (MSP rozetli) görünür — yalnızca kayıtlı iş ortakları görür.',
         'Portal: KPI\'lar (Toplam Müşteri, Aktif, Askıya Alınan, Müşteri Limiti — varsayılan 10 müşteri kuruluşu) ve sekmeler Müşteriler, Şablon Kütüphanesi, Markaya Özel, Entegrasyonlar, Etkinlik Günlüğü.',
-        '"Müşteri Hazırla": Kuruluş Adı, URL Kısa Adı (küçük harf, boşluksuz), Yönetici E-postası, Plan (Başlangıç — 50 çalışana kadar / Profesyonel — 500 çalışana kadar / Kurumsal — sınırsız), isteğe bağlı Notlar. Bu, müşterinin kendi kuruluşunu oluşturur ve iş ortağı hesabınıza bağlar. Yönetici e-postası kaydedilir; otomatik davet e-postası GÖNDERİLMEZ — müşteri yöneticisine erişim vermek için sales@phishsimai.com adresine yazın, Kaan o kişiyi hazırlanan çalışma alanına bağlasın.',
+        '"Müşteri Hazırla": Kuruluş Adı, URL Kısa Adı (küçük harf, boşluksuz), Yönetici E-postası, Plan (Başlangıç — 50 çalışana kadar / Profesyonel — 500 çalışana kadar / Kurumsal — sınırsız), isteğe bağlı Notlar. Bu, müşterinin kendi kuruluşunu oluşturur ve iş ortağı hesabınıza bağlar; Yönetici E-postasına davet e-postası otomatik olarak gönderilir — müşteri yöneticisi bağlantıyı açar, giriş yapar (ya da kaydolur) ve çalışma alanına yönetici olarak katılır (bağlantı 7 gün geçerlidir). Kendi iş ortağı hesabınız otomatik olarak üye YAPILMAZ; müşteri çalışma alanının içinde çalışmanız gerekiyorsa müşteri yöneticisinden Ayarlar → Üyeler üzerinden sizi davet etmesini isteyin.',
         'Müşteri başına: Aktif Yap / Askıya Al / Beklemeye Al ve "Yönet" — "Yönetilen müşteri: <ad>" şeridi açılır, "MSP Portalına dön" ile çıkılır. Kendi kampanyalarınız kendi kuruluşunuzda çalışır; bir müşteri çalışma alanının içinde çalışmak için hesabınızın o kuruluşa üye olması gerekir (o zaman sol menüde "Switch Organization" görünür).',
       ],
     },
