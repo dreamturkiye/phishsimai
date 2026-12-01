@@ -55,6 +55,7 @@ import {
   getTrainingModuleById,
   getTrainingModules,
   getUserOrgs,
+  setUserLocale,
   incrementTemplateUsage,
   recordTrainingCompletion,
   removeMember,
@@ -127,6 +128,18 @@ export const appRouter = router({
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
     }),
+  }),
+
+  // ─── Users (account-level preferences) ──────────────────────────────────────
+  users: router({
+    // PS-I18N-APP: persist the EN/TR UI locale on the account. The saved value is exposed on
+    // `auth.me` as `user.locale` and wins over the browser default on the next app load.
+    setLocale: protectedProcedure
+      .input(z.object({ locale: z.enum(["en", "tr"]) }))
+      .mutation(async ({ ctx, input }) => {
+        await setUserLocale(ctx.user.id, input.locale);
+        return { locale: input.locale } as const;
+      }),
   }),
 
   // ─── Organizations ──────────────────────────────────────────────────────────

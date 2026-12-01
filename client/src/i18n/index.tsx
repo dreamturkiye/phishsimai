@@ -6,8 +6,11 @@
 // Turkish is additive. The English app is never changed by this layer.
 //
 // Locale resolution (first hit wins):
+//   0. the signed-in account's saved locale (users.locale via auth.me) — PS-I18N-APP, 2026-12-01.
+//      It is adopted once per signed-in user as soon as `me` resolves (see AppLayout) and wins
+//      over the browser default; localStorage stays the instant local cache.
 //   1. localStorage 'ps_locale' ('en' | 'tr')     — the user's explicit choice / persisted pref
-//   2. the path starts with '/tr'                  — a visitor who came in Turkish
+//   2. the path starts with '/tr'                  — a visitor who came in Turkish (PS-I18N-02)
 //   3. 'en'                                         — default
 // A Turkish retail sign-up that begins at /tr therefore lands in Turkish; everyone else stays English.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -16,9 +19,17 @@ import { EN, TR } from "./catalog";
 export type Locale = "en" | "tr";
 export const LOCALE_KEY = "ps_locale";
 
-/** Pure, testable locale decision. Saved explicit choice wins; otherwise a /tr arrival is Turkish;
- *  otherwise English. */
-export function resolveLocale(opts: { saved?: string | null; pathname?: string }): Locale {
+/** Narrow an account's stored `users.locale` to a UI locale. Only en|tr are UI locales; anything
+ *  else (null, 'es', garbage) means "no account preference" and the browser rules apply. */
+export function accountLocaleOf(v: unknown): Locale | null {
+  return v === "en" || v === "tr" ? v : null;
+}
+
+/** Pure, testable locale decision. The signed-in account's saved locale wins; otherwise the saved
+ *  explicit browser choice; otherwise a /tr arrival is Turkish; otherwise English. */
+export function resolveLocale(opts: { account?: unknown; saved?: string | null; pathname?: string }): Locale {
+  const fromAccount = accountLocaleOf(opts.account);
+  if (fromAccount) return fromAccount;
   if (opts.saved === "en" || opts.saved === "tr") return opts.saved;
   if (opts.pathname && opts.pathname.startsWith("/tr")) return "tr";
   return "en";
@@ -34,6 +45,9 @@ function resolveInitialLocale(): Locale {
 interface LocaleContextValue {
   locale: Locale;
   setLocale: (l: Locale) => void;
+  /** Adopt the signed-in account's saved locale (from auth.me). Updates state + the localStorage
+   *  cache but never writes back to the server — that is the toggle's job (users.setLocale). */
+  adoptAccountLocale: (accountLocale: unknown) => void;
   /** t('a.b', { name }) — looks up the catalog, interpolates {var}, falls back to EN then the key. */
   t: (key: string, vars?: Record<string, string | number>) => string;
 }
@@ -48,6 +62,7 @@ function interpolate(s: string, vars?: Record<string, string | number>): string 
 const LocaleContext = createContext<LocaleContextValue>({
   locale: "en",
   setLocale: () => {},
+  adoptAccountLocale: () => {},
   t: (key, vars) => interpolate(EN[key] ?? key, vars),
 });
 
@@ -64,6 +79,13 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     try { window.localStorage.setItem(LOCALE_KEY, l); } catch { /* ignore */ }
   }, []);
 
+  const adoptAccountLocale = useCallback((accountLocale: unknown) => {
+    const l = accountLocaleOf(accountLocale);
+    if (!l) return;
+    setLocaleState(l);
+    try { window.localStorage.setItem(LOCALE_KEY, l); } catch { /* ignore */ }
+  }, []);
+
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
       const dict = locale === "tr" ? TR : EN;
@@ -73,7 +95,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     [locale],
   );
 
-  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  const value = useMemo(
+    () => ({ locale, setLocale, adoptAccountLocale, t }),
+    [locale, setLocale, adoptAccountLocale, t],
+  );
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 

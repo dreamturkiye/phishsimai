@@ -42,6 +42,12 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
   lastSignedIn: timestamp("lastSignedIn", { withTimezone: true }).defaultNow().notNull(),
   passwordHash: varchar("passwordHash", { length: 255 }),
+  // PS-I18N-APP (2026-12-01): per-account UI locale. Mirrors the APPLIED prod column exactly
+  // (docs/migrations/PS-I18N-LOCALE.sql, verified 2026-12-01: udt `language`, NOT NULL, default
+  // 'en'). Reuses the existing `language` enum ('en','es','tr'); the app only ever writes en|tr.
+  // No new drizzle migration was generated for this column — it was applied by hand through
+  // Vercel Storage → phishsim-prod → Query (see CLAUDE.md "Production database").
+  locale: language("locale").default("en").notNull(),
 });
 
 export type User = typeof users.$inferSelect;
