@@ -33,11 +33,13 @@ function NavIcon({ icon: Icon, className }: { icon?: React.ElementType; classNam
 }
 
 const navItems: NavItem[] = [
+  // PS-NAV-01: Campaigns is the core action (create & launch simulations), so it is the first,
+  // always-visible top-level item instead of being nested (hidden) under the Phishing group.
+  { label: "nav.campaigns", href: "/campaigns", icon: Mail },
   { label: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
     label: "nav.phishing", href: "/campaigns", icon: Mail,
     children: [
-      { label: "nav.campaigns", href: "/campaigns", icon: Mail },
       { label: "nav.templates", href: "/templates", icon: BookTemplate },
       { label: "nav.targets", href: "/targets", icon: Users },
       { label: "nav.training", href: "/training", icon: BookOpen },
