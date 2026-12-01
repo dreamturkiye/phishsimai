@@ -95,11 +95,13 @@ export default function Home() {
   const [location] = useLocation();
   const seo = seoForPath(location); // PS-SEO-02: shared with the prerender so raw HTML == hydrated
   const t = homeCopyFor(location); // PS-TR-01: "/" -> EN, "/tr" -> TR. Same layout, injected words.
-  // PS-I18N-01: a visitor who arrives in Turkish (/tr) defaults the authed app to Turkish — but
-  // only if they have not already made an explicit language choice. EN visitors never set it.
+  // PS-I18N-02: the landing you arrive on sets the authed app's language — /tr -> Turkish,
+  // / (English) -> English. It ALWAYS writes the choice (not only when unset) so that merely
+  // peeking at /tr can no longer leave the English site + Mia stuck in Turkish, and vice versa.
+  // The in-app header toggle (AppLayout) still overrides this afterward.
   useEffect(() => {
-    if (t.lang !== "tr" || typeof window === "undefined") return;
-    try { if (!window.localStorage.getItem("ps_locale")) window.localStorage.setItem("ps_locale", "tr"); } catch { /* ignore */ }
+    if (typeof window === "undefined") return;
+    try { window.localStorage.setItem("ps_locale", t.lang === "tr" ? "tr" : "en"); } catch { /* ignore */ }
   }, [t.lang]);
 
   return (
