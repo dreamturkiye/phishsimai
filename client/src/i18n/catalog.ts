@@ -692,6 +692,11 @@ export const EN: Dict = {
   "mia.errWorkspace": "I cannot see this workspace yet — refresh the page.",
   "mia.errMoment": "I had a moment — try that again.",
   "mia.errGeneric": "Oops, something went wrong. Try again!",
+  "mia.muteOn": "Voice on — tap to mute",
+  "mia.muteOff": "Voice off — tap to turn on",
+  "mia.speaking": "Speaking…",
+  "mia.play": "Play this reply",
+  "mia.stop": "Stop",
   "status.paused": "Paused",
 };
 
@@ -1377,5 +1382,10 @@ export const TR: Dict = {
   "mia.errWorkspace": "Bu çalışma alanını henüz göremiyorum — sayfayı yenileyin.",
   "mia.errMoment": "Bir sorun yaşadım — tekrar deneyin.",
   "mia.errGeneric": "Bir şeyler ters gitti. Tekrar deneyin!",
+  "mia.muteOn": "Ses açık — susturmak için dokunun",
+  "mia.muteOff": "Ses kapalı — açmak için dokunun",
+  "mia.speaking": "Konuşuyor…",
+  "mia.play": "Bu yanıtı seslendir",
+  "mia.stop": "Durdur",
   "status.paused": "Duraklatıldı",
 };
