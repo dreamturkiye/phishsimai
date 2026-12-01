@@ -1,98 +1,119 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://phishsimai.com</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com" />
   </url>
   <url>
     <loc>https://phishsimai.com/tr</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com" />
   </url>
   <url>
-    <loc>https://phishsimai.com/trial</loc>
-    <lastmod>2026-09-18</lastmod>
+    <loc>https://phishsimai.com/pricing</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://phishsimai.com/privacy</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://phishsimai.com/terms</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://phishsimai.com/blog</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/blog" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/blog" />
   </url>
   <url>
     <loc>https://phishsimai.com/knowbe4-alternative</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/knowbe4-alternative" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/knowbe4-alternatifi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/knowbe4-alternative" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/trial</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://phishsimai.com/knowbe4-vs</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://phishsimai.com/knowbe4-pricing</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://phishsimai.com/knowbe4-for-msps</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://phishsimai.com/phishing-simulation-software</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/phishing-simulation-software" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/oltalama-simulasyonu" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/phishing-simulation-software" />
   </url>
   <url>
     <loc>https://phishsimai.com/security-awareness-training</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/security-awareness-training" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/siber-guvenlik-farkindalik-egitimi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/security-awareness-training" />
   </url>
   <url>
     <loc>https://phishsimai.com/phishing-training-for-msps</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/phishing-training-for-msps" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/mssp-icin-oltalama-egitimi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/phishing-training-for-msps" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/blog/proofpoint-alternative-msp-2026</loc>
+    <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://phishsimai.com/pricing</loc>
-    <lastmod>2026-09-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://phishsimai.com/blog</loc>
-    <lastmod>2026-09-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://phishsimai.com/privacy</loc>
-    <lastmod>2026-09-18</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://phishsimai.com/terms</loc>
-    <lastmod>2026-09-18</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://phishsimai.com/blog/allowlist-phishing-simulation-microsoft-365</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://phishsimai.com/blog/cyber-insurance-phishing-simulation-requirement-2026</loc>
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://phishsimai.com/blog/phishing-click-rate-benchmarks-2026</loc>
+    <lastmod>2026-08-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -109,15 +130,108 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://phishsimai.com/blog/phishing-click-rate-benchmarks-2026</loc>
-    <lastmod>2026-08-11</lastmod>
+    <loc>https://phishsimai.com/blog/cyber-insurance-phishing-simulation-requirement-2026</loc>
+    <lastmod>2026-07-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://phishsimai.com/blog/proofpoint-alternative-msp-2026</loc>
-    <lastmod>2026-08-11</lastmod>
+    <loc>https://phishsimai.com/blog/allowlist-phishing-simulation-microsoft-365</loc>
+    <lastmod>2026-07-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/oltalama-simulasyonu</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/phishing-simulation-software" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/oltalama-simulasyonu" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/phishing-simulation-software" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/phishing-testi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/phishing-testi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/phishing-testi" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/siber-guvenlik-farkindalik-egitimi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/security-awareness-training" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/siber-guvenlik-farkindalik-egitimi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/security-awareness-training" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/kvkk-farkindalik-egitimi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/kvkk-farkindalik-egitimi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/kvkk-farkindalik-egitimi" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/sosyal-muhendislik-testi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/sosyal-muhendislik-testi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/sosyal-muhendislik-testi" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/mssp-icin-oltalama-egitimi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/phishing-training-for-msps" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/mssp-icin-oltalama-egitimi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/phishing-training-for-msps" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/knowbe4-alternatifi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/knowbe4-alternative" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/knowbe4-alternatifi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/knowbe4-alternative" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/blog</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phishsimai.com/blog" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/blog" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/blog/oltalama-simulasyonu-nasil-yapilir</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/blog/oltalama-simulasyonu-nasil-yapilir" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/blog/oltalama-simulasyonu-nasil-yapilir" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/blog/kvkk-calisan-farkindalik-egitimi-rehberi</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/blog/kvkk-calisan-farkindalik-egitimi-rehberi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/blog/kvkk-calisan-farkindalik-egitimi-rehberi" />
+  </url>
+  <url>
+    <loc>https://phishsimai.com/tr/blog/e-posta-guvenligi-egitimi-7-oltalama-senaryosu</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://phishsimai.com/tr/blog/e-posta-guvenligi-egitimi-7-oltalama-senaryosu" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phishsimai.com/tr/blog/e-posta-guvenligi-egitimi-7-oltalama-senaryosu" />
   </url>
 </urlset>

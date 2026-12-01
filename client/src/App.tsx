@@ -42,6 +42,16 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/tr" component={Home} />
+      {/* PS-SEO-TR-01: Turkish SEO landings + blog (prerendered; see seoLandingsTr.ts) */}
+      <Route path="/tr/oltalama-simulasyonu" component={SeoLanding} />
+      <Route path="/tr/phishing-testi" component={SeoLanding} />
+      <Route path="/tr/siber-guvenlik-farkindalik-egitimi" component={SeoLanding} />
+      <Route path="/tr/kvkk-farkindalik-egitimi" component={SeoLanding} />
+      <Route path="/tr/sosyal-muhendislik-testi" component={SeoLanding} />
+      <Route path="/tr/mssp-icin-oltalama-egitimi" component={SeoLanding} />
+      <Route path="/tr/knowbe4-alternatifi" component={SeoLanding} />
+      <Route path="/tr/blog" component={BlogIndex} />
+      <Route path="/tr/blog/:slug" component={BlogPost} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/campaigns" component={Campaigns} />
       <Route path="/campaigns/:id" component={CampaignDetail} />

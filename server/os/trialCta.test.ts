@@ -72,7 +72,7 @@ describe('trial-start paths', () => {
     expect(page).toContain('t("trial.offerStrip")')
     expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toContain('$179/mo for 100 users · 30-day, no card · live in 10 min.')
     expect(page).toContain('seoForPath("/trial")')
-    expect(readFileSync('scripts/gen-sitemap.mjs', 'utf8')).toContain('r === "/trial"')
+    expect(readFileSync('scripts/sitemap-xml.mjs', 'utf8')).toContain('r === "/trial"')
   })
 
   it('homepage header/hero/footer trial CTAs are crawlable <a href> not onClick-only', () => {

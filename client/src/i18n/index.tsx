@@ -10,7 +10,7 @@
 //      It is adopted once per signed-in user as soon as `me` resolves (see AppLayout) and wins
 //      over the browser default; localStorage stays the instant local cache.
 //   1. localStorage 'ps_locale' ('en' | 'tr')     — the user's explicit choice / persisted pref
-//   2. the path starts with '/tr'                  — a visitor who came in Turkish (PS-I18N-02)
+//   2. the path is '/tr' or under '/tr/'           — a visitor who came in Turkish (PS-I18N-02)
 //   3. 'en'                                         — default
 // A Turkish retail sign-up that begins at /tr therefore lands in Turkish; everyone else stays English.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -27,11 +27,16 @@ export function accountLocaleOf(v: unknown): Locale | null {
 
 /** Pure, testable locale decision. The signed-in account's saved locale wins; otherwise the saved
  *  explicit browser choice; otherwise a /tr arrival is Turkish; otherwise English. */
-export function resolveLocale(opts: { account?: unknown; saved?: string | null; pathname?: string }): Locale {
+export function resolveLocale(opts: { account?: unknown; saved?: string | null; pathname?: string; search?: string }): Locale {
   const fromAccount = accountLocaleOf(opts.account);
   if (fromAccount) return fromAccount;
   if (opts.saved === "en" || opts.saved === "tr") return opts.saved;
-  if (opts.pathname && opts.pathname.startsWith("/tr")) return "tr";
+  // PS-SEO-TR-01: an explicit ?lang=tr|en on the URL (Turkish SEO pages link /trial?...&lang=tr).
+  const q = opts.search ? new URLSearchParams(opts.search).get("lang") : null;
+  if (q === "en" || q === "tr") return q;
+  // "/tr" or "/tr/..." only — NOT "/trial", "/training", "/targets" (startsWith("/tr") used to send
+  // an English visitor who opened /trial directly into Turkish; fixed in PS-SEO-TR-01).
+  if (opts.pathname && (opts.pathname === "/tr" || opts.pathname.startsWith("/tr/"))) return "tr";
   return "en";
 }
 
@@ -39,7 +44,7 @@ function resolveInitialLocale(): Locale {
   if (typeof window === "undefined") return "en";
   let saved: string | null = null;
   try { saved = window.localStorage.getItem(LOCALE_KEY); } catch { /* ignore */ }
-  return resolveLocale({ saved, pathname: window.location?.pathname });
+  return resolveLocale({ saved, pathname: window.location?.pathname, search: window.location?.search });
 }
 
 interface LocaleContextValue {

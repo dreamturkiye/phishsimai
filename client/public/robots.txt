@@ -13,5 +13,9 @@ Disallow: /invite
 Disallow: /login
 Disallow: /hq
 Disallow: /heal-test
+Disallow: /ai
+Disallow: /compliance
+Disallow: /msp
+Disallow: /app.html
 
 Sitemap: https://phishsimai.com/sitemap.xml

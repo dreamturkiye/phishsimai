@@ -14,8 +14,12 @@ import KnowBe4Alternative from "./pages/KnowBe4Alternative";
 import SeoLanding from "./pages/SeoLanding";
 import TrialStart from "./pages/TrialStart";
 import { seoForPath, headTags, jsonLdFor } from "./lib/seoMeta";
-import { BLOG_POSTS } from "./content/blog";
+import { BLOG_POSTS, BLOG_POSTS_TR } from "./content/blog";
 import { PRERENDER_LANDING_PATHS } from "./content/seoLandings";
+import { PRERENDER_LANDING_PATHS_TR } from "./content/seoLandingsTr";
+export { SITE_URL_EN, SITE_URL_TR, TR_HAS_OWN_DOMAIN, urlFor, langForPath } from "./lib/siteConfig";
+export { alternatesFor } from "./lib/seoMeta";
+export { BLOG_POSTS, BLOG_POSTS_TR };
 
 // / and /pricing share the Home component (route-aware meta lives inside it).
 // /trial is the LinkedIn/warm CTA landing page — prerender so raw HTML title/og
@@ -33,6 +37,10 @@ const ROUTES: Record<string, React.ComponentType> = {
 for (const path of PRERENDER_LANDING_PATHS) ROUTES[path] = SeoLanding;
 // Every blog post prerenders through BlogPost (it reads its slug from the ssrPath).
 for (const p of BLOG_POSTS) ROUTES[`/blog/${p.slug}`] = BlogPost;
+// PS-SEO-TR-01: Turkish landings, blog index and posts — same components, Turkish words.
+for (const path of PRERENDER_LANDING_PATHS_TR) ROUTES[path] = SeoLanding;
+ROUTES["/tr/blog"] = BlogIndex;
+for (const p of BLOG_POSTS_TR) ROUTES[`/tr/blog/${p.slug}`] = BlogPost;
 
 export const PRERENDER_ROUTES = Object.keys(ROUTES);
 

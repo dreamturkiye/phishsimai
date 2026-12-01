@@ -1,42 +1,92 @@
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Seo } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
-import { getLanding, trialHref, TRIAL_OFFER, CLUSTER_NAV } from "@/content/seoLandings";
+import { getLanding, trialHref, TRIAL_OFFER, CLUSTER_NAV, type SeoLanding as Landing } from "@/content/seoLandings";
+import { getLandingTr, trialHrefTr, TR_TRIAL_OFFER, CLUSTER_NAV_TR } from "@/content/seoLandingsTr";
+import { seoForPath } from "@/lib/seoMeta";
+import { trackEvent } from "@/lib/osAnalytics";
 import { ArrowRight, Check, Shield } from "lucide-react";
 
 /**
  * PS-SEO-05: prerendered commercial landing. SSR-safe (no window). Trial CTAs are
  * crawlable <a href> — Google does not see onClick-only buttons.
+ *
+ * PS-SEO-TR-01: the SAME component renders the Turkish landings (seoLandingsTr.ts). Only the
+ * words differ — chrome labels come from CHROME[lang]; layout/classes are identical (one look).
  */
+const CHROME = {
+  en: {
+    home: "/",
+    pricing: { label: "Pricing", href: "/pricing" },
+    blog: { label: "Blog", href: "/blog" },
+    freeTrial: "Free trial",
+    cta: "Start 30-day free trial",
+    faq: "Frequently asked questions",
+    tryTitle: "Try the product, not a demo theater",
+    related: "Related",
+    relatedAria: "Related guides",
+    notFound: "Page not found",
+    back: "Back to PhishSim AI",
+  },
+  tr: {
+    home: "/tr",
+    pricing: { label: "Fiyatlandırma", href: "/tr#pricing" },
+    blog: { label: "Rehberler", href: "/tr/blog" },
+    freeTrial: "Ücretsiz deneme",
+    cta: "30 günlük ücretsiz denemeyi başlatın",
+    faq: "Sıkça sorulan sorular",
+    tryTitle: "Demoyu değil, ürünü deneyin",
+    related: "İlgili sayfalar",
+    relatedAria: "İlgili sayfalar",
+    notFound: "Sayfa bulunamadı",
+    back: "PhishSim AI ana sayfasına dön",
+  },
+} as const;
+
 export default function SeoLanding() {
   const [location] = useLocation();
-  const page = getLanding(location);
+  const isTr = location === "/tr" || location.startsWith("/tr/");
+  const page: Landing | undefined = isTr ? getLandingTr(location) : getLanding(location);
+  const lang: "en" | "tr" = isTr ? "tr" : "en";
+  const c = CHROME[lang];
+
+  // PS-I18N-02 parity with Home: arriving on a Turkish landing sets the app language, so the
+  // /trial page the CTA leads to renders in Turkish.
+  useEffect(() => {
+    if (typeof window === "undefined" || !isTr) return;
+    try { window.localStorage.setItem("ps_locale", "tr"); } catch { /* ignore */ }
+  }, [isTr]);
 
   if (!page || page.hub) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-8">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Page not found</h1>
-          <a href="/" className="text-primary underline">Back to PhishSim AI</a>
+          <h1 className="text-2xl font-bold mb-2">{c.notFound}</h1>
+          <a href={c.home} className="text-primary underline">{c.back}</a>
         </div>
       </div>
     );
   }
 
-  const trial = trialHref(page.campaign);
+  const trial = isTr ? trialHrefTr(page.campaign) : trialHref(page.campaign);
+  const offer = isTr ? TR_TRIAL_OFFER : TRIAL_OFFER;
+  const cluster = isTr ? CLUSTER_NAV_TR : CLUSTER_NAV;
+  const seo = seoForPath(page.path);
+  const onCta = isTr ? () => trackEvent("tr_cta_trial", page.campaign) : undefined;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Seo title={page.title} description={page.description} path={page.path} />
+      <Seo title={seo.title} description={seo.description} path={seo.path} lang={seo.lang} alternates={seo.alternates} />
       <header className="border-b border-border/50">
         <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2 font-semibold">
+          <a href={c.home} className="flex items-center gap-2 font-semibold">
             <Shield className="w-5 h-5 text-primary" /> PhishSim AI
           </a>
           <div className="flex items-center gap-4 text-sm">
-            <a href="/pricing" className="text-muted-foreground hover:text-foreground">Pricing</a>
-            <a href="/blog" className="text-muted-foreground hover:text-foreground">Blog</a>
-            <a href={trial} className="text-glow hover:text-glow font-medium">Free trial</a>
+            <a href={c.pricing.href} className="text-muted-foreground hover:text-foreground">{c.pricing.label}</a>
+            <a href={c.blog.href} className="text-muted-foreground hover:text-foreground">{c.blog.label}</a>
+            <a href={trial} onClick={onCta} className="text-glow hover:text-glow font-medium">{c.freeTrial}</a>
           </div>
         </div>
       </header>
@@ -47,11 +97,11 @@ export default function SeoLanding() {
         <p className="text-muted-foreground leading-relaxed mb-8">{page.lede}</p>
 
         <Button asChild className="h-11 bg-lure hover:bg-lure mb-10">
-          <a href={trial}>
-            Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
+          <a href={trial} onClick={onCta}>
+            {c.cta} <ArrowRight className="w-4 h-4 ml-2" />
           </a>
         </Button>
-        <p className="mb-10 -mt-7 text-xs text-muted-foreground">{TRIAL_OFFER}</p>
+        <p className="mb-10 -mt-7 text-xs text-muted-foreground">{offer}</p>
 
         {page.table && (
           <div className="overflow-x-auto rounded-xl border border-border/60 mb-10">
@@ -96,7 +146,7 @@ export default function SeoLanding() {
         ))}
 
         <section className="mb-10">
-          <h2 className="text-xl font-semibold mb-4">Frequently asked questions</h2>
+          <h2 className="text-xl font-semibold mb-4">{c.faq}</h2>
           <dl className="space-y-5">
             {page.faq.map((f) => (
               <div key={f.q}>
@@ -108,22 +158,22 @@ export default function SeoLanding() {
         </section>
 
         <section className="rounded-xl border border-glow/30 bg-reef/20 p-6 mb-10">
-          <h2 className="text-lg font-semibold mb-2">Try the product, not a demo theater</h2>
-          <p className="text-sm text-muted-foreground mb-4">{TRIAL_OFFER}</p>
+          <h2 className="text-lg font-semibold mb-2">{c.tryTitle}</h2>
+          <p className="text-sm text-muted-foreground mb-4">{offer}</p>
           <Button asChild className="h-11 bg-lure hover:bg-lure">
-            <a href={trial}>
-              Start 30-day free trial <ArrowRight className="w-4 h-4 ml-2" />
+            <a href={trial} onClick={onCta}>
+              {c.cta} <ArrowRight className="w-4 h-4 ml-2" />
             </a>
           </Button>
         </section>
 
-        <nav aria-label="Related guides" className="text-sm">
-          <p className="font-semibold mb-2">Related</p>
+        <nav aria-label={c.relatedAria} className="text-sm">
+          <p className="font-semibold mb-2">{c.related}</p>
           <ul className="space-y-1.5 text-muted-foreground">
             {page.related.map((r) => (
               <li key={r.href}><a href={r.href} className="hover:text-foreground underline-offset-2 hover:underline">{r.label}</a></li>
             ))}
-            {CLUSTER_NAV.filter((l) => l.href !== page.path && !page.related.some((r) => r.href === l.href)).slice(0, 2).map((l) => (
+            {cluster.filter((l) => l.href !== page.path && !page.related.some((r) => r.href === l.href)).slice(0, 2).map((l) => (
               <li key={l.href}><a href={l.href} className="hover:text-foreground underline-offset-2 hover:underline">{l.label}</a></li>
             ))}
           </ul>

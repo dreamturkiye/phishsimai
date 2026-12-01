@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
+import { Helmet } from "react-helmet-async";
 import { useT } from "@/i18n";
 
 export default function NotFound() {
@@ -14,6 +15,11 @@ export default function NotFound() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-foam to-foam">
+      {/* PS-SEO-TR-01: the SPA catch-all answers unknown URLs with HTTP 200 (soft 404); keep them out of the index. */}
+      <Helmet>
+        <title>{`404 — ${t("notFound.title")}`}</title>
+        <meta name="robots" content="noindex,follow" />
+      </Helmet>
       <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
         <CardContent className="pt-8 pb-8 text-center">
           <div className="flex justify-center mb-6">
