@@ -50,7 +50,10 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-MIA-TR (2026-12-01): +1 operator item (optional Turkish-native voice id for Mia). Was 3.
     // PS-AI-CORE (2026-12-01): +4 operator items (AI-core migrations pending prod apply; in-app admin
     // UI screens; evidence export print-to-PDF vs native binary PDF; vishing video skipped). Was 4.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(8)
+    // PS-AI-UI / PS-AI-AUTOPILOT (2026-12-01): −1 (in-app admin UI screens DONE → Closed) and +4
+    // (migration 0041 pending prod apply; SMS delivery rail; vishing telephony; backend-audit
+    // non-blocking findings). Was 8.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(11)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

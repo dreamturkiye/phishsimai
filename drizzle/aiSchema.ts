@@ -72,6 +72,14 @@ export const adaptiveCampaigns = pgTable("adaptive_campaigns", {
   language: varchar("language", { length: 2 }).default("en").notNull(),
   riskScoreAtPlan: real("riskScoreAtPlan"),
   scheduledFor: timestamp("scheduledFor", { withTimezone: true }),
+  // PS-AI-AUTOPILOT: execution columns. status gains launching|launched|awaiting_approval|skipped.
+  // campaignId/templateId link the real campaign the Autopilot created; launchedAt stamps the send;
+  // skipReason is the plain-language reason a plan was NOT executed (cap, cooldown, no template…).
+  campaignId: integer("campaignId"),
+  templateId: integer("templateId"),
+  launchedAt: timestamp("launchedAt", { withTimezone: true }),
+  skipReason: text("skipReason"),
+  vishingId: integer("vishingId"),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   index("adaptive_campaigns_orgId_idx").on(t.orgId),
@@ -150,3 +158,65 @@ export const reportedPhishTemplates = pgTable("reported_phish_templates", {
   index("reported_phish_templates_status_idx").on(t.orgId, t.status),
 ]);
 export type ReportedPhishTemplate = typeof reportedPhishTemplates.$inferSelect;
+
+// ─── 6. AI Autopilot settings (PS-AI-AUTOPILOT) ─────────────────────────────────
+// ONE row per org. `enabled` is the kill switch: when false, nothing autonomous executes
+// (plans may still be written as recommendations). Posture drives the safety-rail defaults
+// (caps + cooldown); vishingRequiresApproval keeps the human gate on robo-calls (default ON).
+export const aiAutopilotSettings = pgTable("ai_autopilot_settings", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  enabled: boolean("enabled").default(false).notNull(),
+  posture: varchar("posture", { length: 16 }).default("standard").notNull(), // gentle|standard|aggressive
+  language: varchar("language", { length: 2 }).default("en").notNull(),       // org working language for autonomous content (set from the UI locale)
+  dailyCap: integer("dailyCap").default(20).notNull(),         // max autonomous sends per org per UTC day
+  weeklyCap: integer("weeklyCap").default(60).notNull(),       // max autonomous sends per org per rolling 7 days
+  cooldownDays: integer("cooldownDays").default(14).notNull(), // min days between simulations for ONE employee
+  autoLaunchBuilder: boolean("autoLaunchBuilder").default(true).notNull(),
+  microTrainingOnClick: boolean("microTrainingOnClick").default(true).notNull(),
+  microTrainingOnSubmit: boolean("microTrainingOnSubmit").default(true).notNull(),
+  reportToSimAuto: boolean("reportToSimAuto").default(true).notNull(),
+  vishingRequiresApproval: boolean("vishingRequiresApproval").default(true).notNull(),
+  enabledAt: timestamp("enabledAt", { withTimezone: true }),
+  pausedAt: timestamp("pausedAt", { withTimezone: true }),
+  updatedByUserId: integer("updatedByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("ai_autopilot_settings_org_uniq").on(t.orgId),
+]);
+export type AiAutopilotSettings = typeof aiAutopilotSettings.$inferSelect;
+
+// ─── 7. AI audit log (PS-AI-AUTOPILOT) ─────────────────────────────────────────
+// EVERY autonomous decision/action, with the plain-language "why" in BOTH languages
+// (reason = {en, tr}) so the admin UI explains itself in whichever locale is active.
+// payload never carries credential values or generated phishing bodies — ids and counts only.
+export const aiAuditLog = pgTable("ai_audit_log", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  actor: varchar("actor", { length: 16 }).notNull(),        // autopilot|admin|system
+  capability: varchar("capability", { length: 24 }).notNull(), // autopilot|risk|builder|orchestrator|micro_training|report_to_sim|vishing
+  action: varchar("action", { length: 48 }).notNull(),
+  subjectType: varchar("subjectType", { length: 24 }),
+  subjectId: integer("subjectId"),
+  reason: jsonb("reason").$type<{ en: string; tr: string }>().notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("ai_audit_log_org_created_idx").on(t.orgId, t.createdAt),
+]);
+export type AiAuditEntry = typeof aiAuditLog.$inferSelect;
+
+// ─── 8. AI usage budget (PS-AI-AUTOPILOT) ──────────────────────────────────────
+// Per-org, per-UTC-day LLM call counter. A hard per-org daily cap bounds cost and is the
+// backstop against any runaway loop (an event storm cannot turn into an LLM bill).
+export const aiUsageDaily = pgTable("ai_usage_daily", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  day: varchar("day", { length: 10 }).notNull(), // YYYY-MM-DD (UTC)
+  calls: integer("calls").default(0).notNull(),
+  tokensEstimate: integer("tokensEstimate").default(0).notNull(),
+}, (t) => [
+  uniqueIndex("ai_usage_daily_org_day_uniq").on(t.orgId, t.day),
+]);
+export type AiUsageDaily = typeof aiUsageDaily.$inferSelect;

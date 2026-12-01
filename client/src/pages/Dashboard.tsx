@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useT, useLocale, fmtDate, fmtNumber } from "@/i18n";
+import { useAiOverview } from "@/lib/aiApi";
+import { Bot } from "lucide-react";
 
 const mockTrend = [
   { month: "Nov", clickRate: 32 },
@@ -45,6 +47,8 @@ export default function Dashboard() {
 
   const { data: analytics } = trpc.analytics.overview.useQuery({ orgId: orgId! }, { enabled: !!orgId });
   const { data: humanRisk } = trpc.analytics.humanRisk.useQuery({ orgId: orgId! }, { enabled: !!orgId });
+  // PS-AI-AUTOPILOT: first-run card (off) / status line (on). Degrades to nothing while loading.
+  const { data: aiOv } = useAiOverview(orgId);
   const { data: campaigns } = trpc.campaigns.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
   const { data: targets } = trpc.targets.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
 
@@ -84,6 +88,29 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
+
+        {/* PS-AI-AUTOPILOT first-run card: from here to a running program in ~3 clicks. */}
+        {aiOv && !aiOv.settings.enabled && (
+          <Card className="border-glow/40 bg-gradient-to-r from-glow/10 via-glow/5 to-transparent">
+            <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span className="inline-flex w-12 h-12 shrink-0 rounded-xl bg-glow/15 items-center justify-center"><Bot className="w-6 h-6 text-glow" aria-hidden /></span>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-display text-xl font-extrabold mb-1">{t("dashboard.apTitle")}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{t("dashboard.apBody")}</p>
+              </div>
+              <Button onClick={() => navigate("/ai/autopilot")} className="shrink-0">{t("dashboard.apCta")}<ArrowRight className="w-4 h-4 ml-1.5" aria-hidden /></Button>
+            </CardContent>
+          </Card>
+        )}
+        {aiOv && aiOv.settings.enabled && (
+          <button type="button" onClick={() => navigate("/ai/autopilot")} className="w-full text-left rounded-2xl border border-glow/30 bg-glow/5 px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm hover:border-glow/50 transition-colors">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-glow"><Bot className="w-4 h-4" aria-hidden />{t("dashboard.apOn", { posture: t(`ai.posture.${aiOv.settings.posture}`) })}</span>
+            <span className="text-muted-foreground">{t("dashboard.apActions", { n: fmtNumber(aiOv.actions24h, locale) })}</span>
+            <span className="text-muted-foreground">{t("dashboard.apSent", { n: fmtNumber(aiOv.counts.today, locale), cap: fmtNumber(aiOv.settings.dailyCap, locale) })}</span>
+            {aiOv.vishing.awaitingApproval > 0 && <span className="text-amber-glow font-medium">{t("dashboard.apAwaiting", { n: fmtNumber(aiOv.vishing.awaitingApproval, locale) })}</span>}
+            <ArrowRight className="w-4 h-4 ml-auto text-muted-foreground" aria-hidden />
+          </button>
+        )}
 
         {campaigns && campaigns.length === 0 && (
           <Card className="border-glow/30 bg-glow/5">

@@ -6,13 +6,14 @@
 // attacker impersonated). The generated template lands with moderationStatus
 // 'pending' (not community-visible until approved) and is tagged with the extracted
 // threat-intel tags. Bilingual.
-import { eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../db";
 import { templates } from "../../../drizzle/schema";
 import { reportedPhishTemplates, type ReportedPhishTemplate } from "../../../drizzle/aiSchema";
 import { ensureAiCoreTables } from "../_core/ensure";
 import { completeJson, systemPreamble, type CoreAiContext } from "../_core/context";
 import { buildCampaign } from "../campaign-builder/campaignBuilder";
+import { aiAudit } from "../_core/auditLog";
 
 export interface ReportedEmailInput {
   subject?: string;
@@ -86,6 +87,7 @@ export async function reportToSimulation(req: ReportToSimRequest): Promise<Repor
       user: reportText || (tr ? "(Boş rapor)" : "(Empty report)"),
       maxTokens: 700,
       temperature: 0.3,
+      orgId: req.orgId,
     });
 
     const tags = strArr(data.threatIntelTags);
@@ -162,13 +164,45 @@ export async function reportToSimulation(req: ReportToSimRequest): Promise<Repor
 }
 
 /** Read an org's reported-phish → template records. */
-export async function getReportedPhishTemplates(orgId: number): Promise<ReportedPhishTemplate[]> {
+export type ReportedPhishTemplateView = ReportedPhishTemplate & {
+  template: { id: number; name: string; subject: string; senderName: string | null; attackType: string; difficulty: string; language: string } | null;
+};
+
+/** Newest first, with the generated lookalike template's headline fields joined in (never its HTML). */
+export async function getReportedPhishTemplates(orgId: number): Promise<ReportedPhishTemplateView[]> {
   try {
     await ensureAiCoreTables();
     const db = await getDb();
     if (!db) return [];
-    return db.select().from(reportedPhishTemplates).where(eq(reportedPhishTemplates.orgId, orgId));
+    const rows = await db.select().from(reportedPhishTemplates).where(eq(reportedPhishTemplates.orgId, orgId)).orderBy(desc(reportedPhishTemplates.createdAt)).limit(200);
+    const ids = rows.map((r) => r.generatedTemplateId).filter((x): x is number => typeof x === "number");
+    const tmap = new Map<number, ReportedPhishTemplateView["template"]>();
+    if (ids.length) {
+      const ts = await db
+        .select({ id: templates.id, name: templates.name, subject: templates.subject, senderName: templates.senderName, attackType: templates.attackType, difficulty: templates.difficulty, language: templates.language })
+        .from(templates)
+        .where(and(eq(templates.orgId, orgId), inArray(templates.id, ids)));
+      for (const t of ts) tmap.set(t.id, t);
+    }
+    return rows.map((r) => ({ ...r, template: r.generatedTemplateId ? tmap.get(r.generatedTemplateId) ?? null : null }));
   } catch {
     return [];
   }
+}
+
+/**
+ * "Convert to simulation template": the admin accepts the generated lookalike template for use in
+ * this org. The template row already exists (private to the org, pending for the community); this
+ * marks the report as converted and audits who accepted it.
+ */
+export async function convertReportedTemplate(orgId: number, id: number, userId?: number): Promise<ReportedPhishTemplate | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select().from(reportedPhishTemplates).where(and(eq(reportedPhishTemplates.orgId, orgId), eq(reportedPhishTemplates.id, id))).limit(1);
+  if (!row || !row.generatedTemplateId) return null;
+  await db.update(reportedPhishTemplates).set({ status: "converted" }).where(eq(reportedPhishTemplates.id, id));
+  await aiAudit({ orgId, actor: "admin", capability: "report_to_sim", action: "template_converted", subjectType: "template", subjectId: row.generatedTemplateId,
+    reason: { en: "An administrator accepted the lookalike template generated from a reported email; it is now available under Templates.", tr: "Bir yönetici, bildirilen e-postadan üretilen taklit şablonu kabul etti; artık Şablonlar altında kullanılabilir." },
+    payload: { reportedId: id, tags: row.threatIntelTags ?? [], userId: userId ?? null } });
+  return { ...row, status: "converted" };
 }

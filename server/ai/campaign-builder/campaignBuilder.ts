@@ -91,6 +91,7 @@ export async function buildCampaign(req: CampaignBuildRequest): Promise<BuiltCam
     user,
     maxTokens: 2400,
     temperature: 0.7,
+    orgId: ctx.orgId,
   });
 
   const built: BuiltCampaign = {

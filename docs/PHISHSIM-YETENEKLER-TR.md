@@ -19,6 +19,29 @@ olarak eğitime yönlendirir ve denetime hazır raporlar üretir.
 
 ---
 
+## Yapay Zekâ Otopilot *(yeni — uygulama içi, menü: **Yapay Zekâ → Yapay Zekâ Otopilot**, `/ai/autopilot`)*
+
+- **Tek anahtar, iki adımlı kurulum (~3 tıklama):** doğrulanmış/kayıtlı alan adını onayla → tempo seç
+  (yumuşak / standart / yoğun) → tamam. Başka ayar yok; her şey güvenli varsayılanlarla çalışır.
+- **Açıkken her şey kendi kendine çalışır:** Orkestratör günlük ve olaya dayalı çalışıp yüksek riskli
+  çalışanlara uyarlanabilir simülasyonları **planlar ve başlatır** (elle kampanya oluşturmadan); mikro
+  eğitim tıklama / kimlik bilgisi girişinde otomatik üretilir (çalışanın dilinde, açılış sayfasında gösterilir);
+  bildirilen e-postalar otomatik olarak etiketli taklit şablonlara dönüşür; risk puanları her olaydan sonra
+  yeniden hesaplanır; Kampanya Oluşturucu tek cümleden **tam, zamanlanmış kampanya** üretir; geçmişi olmayan
+  kurum için ilk çalışma bir **temel ölçüm** simülasyonu gönderir.
+- **Güvenlik sınırları (her zaman açık):** her gönderimde onay / alan adı kaydı zorunlu; kurum başına günlük +
+  haftalık simülasyon sınırı; çalışan başına bekleme süresi; üretilen her içerikte yalnızca-taklit-marka denetimi;
+  **anında durdurma** (Otopilot'u duraklat); tekrarsız (idempotent) planlama — asla çift gönderim yok;
+  kurum başına günlük yapay zekâ maliyet sınırı; **her otonom kararın açık dilli gerekçesiyle tam denetim günlüğü**
+  (iki dilli; ekranda "Yapay zekâ ne yaptı ve neden").
+- **Sesli oltalama insan onayı:** yapay zekâ senaryoyu ve sentetik sesi otomatik hazırlar; ancak çalışanları
+  arama **her zaman yönetici onayından geçer** (varsayılan açık, ayarlardan değiştirilebilir).
+- Uç noktalar: `GET/POST /api/ai/autopilot`, `GET /api/ai/overview`, `GET /api/ai/audit`,
+  `POST /api/ai/orchestrator/run`, `POST /api/ai/campaign/create`, `POST /api/ai/vishing/decide`.
+- Panelde ilk kullanım kartı: "Yapay Zekâ Otopilot'u açın" → iki adım → çalışan, kendini geliştiren program.
+
+---
+
 ## Oltalama Simülasyonu
 
 - **Kampanyalar:** hedef listesi seç, şablon seç, zamanla, gönder; açılma/tıklama/bilgi girişi/bildirim
@@ -28,40 +51,57 @@ olarak eğitime yönlendirir ve denetime hazır raporlar üretir.
   (marka adı/logosu kopyalanmaz) — yasal ve güvenli kullanım için.
 - **Departman/hedef yönetimi:** kullanıcılar ve gruplar, CSV içe aktarma (Hedefler ekranı).
 - **Yapay zekâ şablon üretici:** senaryo tarifinden Türkçe oltalama şablonu üretir (Şablonlar ekranı).
-- **Tek cümlelik çok kanallı kampanya oluşturucu** *(yeni, bu sürümde eklendi — `POST /api/ai/campaign/build`)*:
+- **Tek cümlelik çok kanallı kampanya oluşturucu** *(uygulama içi: **Yapay Zekâ → Kampanya Oluşturucu**, `/ai/campaign-builder`; API `POST /api/ai/campaign/build` + `POST /api/ai/campaign/create`)*:
   Türkçe ya da İngilizce **tek bir cümleden** e-posta şablonu + sahte açılış sayfası HTML'i + isteğe bağlı
   SMS ve isteğe bağlı sesli arama (vishing) senaryosu üretir. Çıktı ana dil gibi okunur; **yalnızca kurgusal
-  benzer-marka (lookalike)** kullanılır — gerçek marka/logo asla üretilmez.
-- **Bildirimden simülasyona döngüsü** *(yeni — `POST /api/ai/report-to-sim`)*: bir kullanıcının bildirdiği
+  benzer-marka (lookalike)** kullanılır — gerçek marka/logo asla üretilmez. Ekranda e-posta ve açılış sayfası
+  önizlemesi (korumalı iframe), taklit marka rozeti; **tek tıkla başlat / zamanla / taslak / şablon olarak kaydet**;
+  hedefleri yapay zekâ riske göre seçer (yalnızca kayıtlı çalışanlar).
+- **Bildirimden simülasyona döngüsü** *(uygulama içi: **Yapay Zekâ → Rapordan Simülasyon**, `/ai/report-to-sim`; API `POST /api/ai/report-to-sim`)*: bir kullanıcının bildirdiği
   şüpheli e-postadan saldırı taktiklerini (TTP) ve tehdit-istihbarat etiketlerini çıkarır ve aynı kalıbı
-  **kurgusal benzer-marka** ile taklit eden yeni bir simülasyon şablonu üretir (onay bekleyen durumda).
+  **kurgusal benzer-marka** ile taklit eden yeni bir simülasyon şablonu üretir (onay bekleyen durumda). Ekranda
+  bildirilen e-postayı yapıştırıp analiz etme, tehdit etiketleri, "Simülasyon şablonuna dönüştür" ve "Kampanya oluştur";
+  Otopilot açıkken eklentiden gelen gerçek bildirimler otomatik dönüştürülür.
 
 ## Güvenlik Farkındalığı Eğitimi
 
 - **Eğitim modülleri** ve kullanıcıya atama (Eğitim ekranı).
 - **Otomatik kayıt:** simülasyonda tıklayan/bilgi giren kullanıcı ilgili eğitime otomatik yönlendirilir.
-- **Anında kişiselleştirilmiş mikro-eğitim** *(yeni — `POST /api/ai/micro-training/generate`)*: kullanıcı
-  bir simülasyonda tıkladığı ya da bilgi girdiği anda, **kaçırdığı tam ipuçlarını** açıklayan 60–90 saniyelik
-  bir mikro-ders **kullanıcının dilinde** üretilir.
+- **Anında kişiselleştirilmiş mikro-eğitim** *(uygulama içi: **Yapay Zekâ → Mikro Eğitim**, `/ai/micro-training`;
+  API `POST /api/ai/micro-training/generate`, `GET /api/ai/micro-training/list`)*: kullanıcı bir simülasyonda
+  tıkladığı ya da bilgi girdiği anda, **kaçırdığı tam ipuçlarını** açıklayan 60–90 saniyelik bir mikro-ders
+  **kullanıcının dilinde** üretilir ve Otopilot açıkken **tıklamadan sonra ulaştığı açılış sayfasında gösterilir**.
+  Ekranda üretilen modüller (çalışan, tetikleyici, tamamlanma), önizleme ve otomatik tetikleme ayarları.
 - **Tamamlama takibi:** kim tamamladı, kim bekliyor.
 - **Oyunlaştırma:** puan/rozet ve sıralama ile katılımı artırma (Oyunlaştırma ekranı).
 
-## Otonom Uyarlanabilir Orkestratör *(yeni, bu sürümde eklendi)*
+## Otonom Uyarlanabilir Orkestratör *(uygulama içi: **Yapay Zekâ → Uyarlanabilir Orkestratör**, `/ai/orchestrator`)*
 
 - Her açılma/tıklama/bildirim/eğitim olayından sonra riski yeniden değerlendirir ve **riskli her çalışan için
   bir sonraki simülasyonun türünü, zorluğunu ve kanalını** (e-posta/SMS/sesli) kendi başına önerir
   (günlük cron + risk değişiminde olaya dayalı; `GET /api/ai/orchestrator/queue`).
-- Türkçe ve İngilizce kurumlar için aynı şekilde çalışır. Öneri kuyruğudur; **gönderim yine mevcut izin
-  kontrollerinden** (kayıtlı alıcı + doğrulanmış alan adı) geçer.
+- Türkçe ve İngilizce kurumlar için aynı şekilde çalışır. **Otopilot açıkken planları kendisi başlatır** —
+  yöneticinin Başlat düğmesiyle aynı onay kapılı yoldan (izin listesi kapısı → alıcı başına uyum tabanı →
+  onaylanmış gönderim sayımı), sınırlar ve bekleme süresi içinde; kapalıyken yalnızca öneri. Ekranda: çalışan
+  başına karar (tür / zorluk / kanal + neden), "Şimdi çalıştır", başlatılan planlar ve onay bekleyen sesli aramalar.
+  SMS kanalı henüz tanımlı olmadığından SMS planları e-posta ile iletilir (ekranda belirtilir).
 
-## Sesli Oltalama (Vishing) — yetkili iç eğitim *(yeni)*
+## Sesli Oltalama (Vishing) — yetkili iç eğitim *(uygulama içi: **Yapay Zekâ → Sesli Oltalama**, `/ai/vishing`)*
 
 - Senaryo → **jenerik sentetik sesli** arama senaryosu → mevcut ElevenLabs entegrasyonuyla ses sentezi
   (`POST /api/ai/vishing/script`, `POST /api/ai/vishing/synthesize`).
 - ⚠️ **Gerçek bir kişinin sesi/yüzü asla klonlanmaz** (deepfake yok). Yalnızca jenerik sentetik ses,
   yetkili iç eğitim için. Video, genel bir sentetik video hattı bulunmadığı için bu sürümde yoktur.
+- Ekranda yalnızca **kayıtlı (doğrulanmış alan adı) çalışanlar** seçilebilir; senaryo → sentetik ses → ses
+  önizlemesi → **yönetici onayı** (onayla / reddet, kimin karar verdiği kaydedilir). Telefon çevirme altyapısı
+  henüz yoktur: "onaylandı", ses varlığının yetkili eğitim araması için kullanıma açıldığı anlamına gelir.
 
 ## Analitik ve Raporlama
+
+- **İnsan Riski** *(uygulama içi: **Yapay Zekâ → İnsan Riski**, `/ai/risk`)*: çalışan başına canlı 0–100 risk
+  puanı, duyarlılık etkenleri, tahmini tıklama olasılığı, son/sonraki simülasyon, departman; en riskli %20
+  otomatik sırada; "Yeniden hesapla"; **sigortaya hazır kanıt dışa aktarımı** (iki dilli HTML → PDF'e yazdır;
+  "kanıt", asla "sertifika").
 
 - **Pano ve Analitik:** açılma, tıklama, bilgi girişi, bildirim oranları; departman kırılımı; zaman serisi.
 - **Risk puanlama:** kullanıcı ve departman bazında risk seviyesi.

@@ -14,6 +14,9 @@ import { adaptiveCampaigns, type UserRiskProfile, type AdaptiveCampaign } from "
 import { ensureAiCoreTables } from "../_core/ensure";
 import { enqueueTopRisk, getRiskProfiles, recalculateRiskProfile, recomputeOrgProfiles, selectTopRisk, type RiskEventType } from "../risk/riskEngine";
 import type { AiLanguage } from "../_core/context";
+import { executePlans, type ExecuteSummary } from "../autopilot/executor";
+import { aiAutopilotSettings } from "../../../drizzle/aiSchema";
+import { aiAudit } from "../_core/auditLog";
 
 export interface SimulationPlan {
   recommendedAttackType: string;
@@ -68,7 +71,7 @@ async function hasOpenPlan(orgId: number, targetId: number): Promise<boolean> {
       and(
         eq(adaptiveCampaigns.orgId, orgId),
         eq(adaptiveCampaigns.targetId, targetId),
-        inArray(adaptiveCampaigns.status, ["planned", "enqueued"]),
+        inArray(adaptiveCampaigns.status, ["planned", "enqueued", "launching", "awaiting_approval"]),
       ),
     )
     .limit(1);
@@ -107,31 +110,80 @@ async function orgsWithActivity(): Promise<number[]> {
   return rows.map((r) => r.orgId);
 }
 
+export interface OrgRunSummary {
+  orgId: number;
+  profilesRecomputed: number;
+  topRisk: number;
+  plansCreated: number;
+  execution: ExecuteSummary;
+}
+
 export interface OrchestratorRunSummary {
   ok: boolean;
   orgsProcessed: number;
   plansCreated: number;
-  perOrg: Array<{ orgId: number; topRisk: number; plansCreated: number }>;
+  launched: number;
+  perOrg: Array<{ orgId: number; topRisk: number; plansCreated: number; launched: number; awaitingApproval: number; deferred: number }>;
 }
 
-/** Daily cron entry. For each org with data, enqueue top-20% risk and plan the next sim for each. */
+/** Orgs with Autopilot ON — they get a run even before they have any simulation history (baseline). */
+async function orgsWithAutopilot(): Promise<number[]> {
+  try {
+    const db = await getDb();
+    if (!db) return [];
+    const rows = await db.select({ orgId: aiAutopilotSettings.orgId }).from(aiAutopilotSettings).where(eq(aiAutopilotSettings.enabled, true));
+    return rows.map((r) => r.orgId);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * ONE org, end to end: rebuild profiles from raw events → rank → plan the next simulation for the
+ * top-20% → (Autopilot ON) execute the plans through the gated launch core. Used by the daily cron
+ * and by the admin's "Run now" button; the run itself is audited with its outcome.
+ */
+export async function runOrchestratorForOrg(orgId: number, trigger: "daily" | "manual" | "event" = "manual", language: AiLanguage = "en"): Promise<OrgRunSummary> {
+  await ensureAiCoreTables();
+  const profilesRecomputed = await recomputeOrgProfiles(orgId, language);
+  const top = await enqueueTopRisk(orgId, 0.2);
+  let plansCreated = 0;
+  for (const p of top) {
+    const written = await writePlan(p as UserRiskProfile);
+    if (written) plansCreated++;
+  }
+  const execution = await executePlans(orgId, trigger);
+  const s: OrgRunSummary = { orgId, profilesRecomputed, topRisk: top.length, plansCreated, execution };
+  const e = execution;
+  await aiAudit({
+    orgId, actor: trigger === "manual" ? "admin" : "autopilot", capability: "orchestrator", action: "orchestrator_run",
+    reason: {
+      en: `${trigger === "daily" ? "Daily" : trigger === "manual" ? "Manual" : "Event-driven"} run: ${profilesRecomputed} risk profile(s) refreshed, ${top.length} employee(s) in the top-risk group, ${plansCreated} new plan(s)` +
+          (e.autopilot ? `, ${e.launched} simulation(s) launched, ${e.awaitingApproval} vishing awaiting approval, ${e.deferred} deferred by safety rails, ${e.skipped} skipped.` : ". Autopilot is off, so plans were recorded as recommendations only."),
+      tr: `${trigger === "daily" ? "Günlük" : trigger === "manual" ? "Manuel" : "Olay tetiklemeli"} çalışma: ${profilesRecomputed} risk profili yenilendi, ${top.length} çalışan en yüksek risk grubunda, ${plansCreated} yeni plan` +
+          (e.autopilot ? `, ${e.launched} simülasyon başlatıldı, ${e.awaitingApproval} vishing onay bekliyor, ${e.deferred} güvenlik sınırları nedeniyle ertelendi, ${e.skipped} atlandı.` : ". Otopilot kapalı olduğundan planlar yalnızca öneri olarak kaydedildi."),
+    },
+    payload: { trigger, profilesRecomputed, topRisk: top.length, plansCreated, launched: e.launched, awaitingApproval: e.awaitingApproval, deferred: e.deferred, skipped: e.skipped, baselineSent: e.baselineSent, errors: e.errors.slice(0, 3) },
+  });
+  return s;
+}
+
+/** Daily cron entry. Every org with activity OR Autopilot on gets a full run. */
 export async function runOrchestratorTick(): Promise<OrchestratorRunSummary> {
-  const summary: OrchestratorRunSummary = { ok: false, orgsProcessed: 0, plansCreated: 0, perOrg: [] };
+  const summary: OrchestratorRunSummary = { ok: false, orgsProcessed: 0, plansCreated: 0, launched: 0, perOrg: [] };
   try {
     await ensureAiCoreTables();
-    const orgIds = await orgsWithActivity();
+    const orgIds = Array.from(new Set([...(await orgsWithActivity()), ...(await orgsWithAutopilot())]));
     for (const orgId of orgIds) {
-      // Self-starting: rebuild every active target's profile from raw events before ranking.
-      await recomputeOrgProfiles(orgId);
-      const top = await enqueueTopRisk(orgId, 0.2);
-      let created = 0;
-      for (const p of top) {
-        const written = await writePlan(p as UserRiskProfile);
-        if (written) created++;
+      try {
+        const s = await runOrchestratorForOrg(orgId, "daily");
+        summary.orgsProcessed++;
+        summary.plansCreated += s.plansCreated;
+        summary.launched += s.execution.launched;
+        summary.perOrg.push({ orgId, topRisk: s.topRisk, plansCreated: s.plansCreated, launched: s.execution.launched, awaitingApproval: s.execution.awaitingApproval, deferred: s.execution.deferred });
+      } catch (e) {
+        console.warn(`[ai-orchestrator] org ${orgId} run failed:`, e instanceof Error ? e.message : e);
       }
-      summary.orgsProcessed++;
-      summary.plansCreated += created;
-      summary.perOrg.push({ orgId, topRisk: top.length, plansCreated: created });
     }
     summary.ok = true;
     return summary;
@@ -162,6 +214,23 @@ export async function onRiskChange(
   } catch (e) {
     console.warn("[ai-orchestrator] onRiskChange:", e instanceof Error ? e.message : e);
     return null;
+  }
+}
+
+/** Recent executed/decided plans (launched, awaiting approval, skipped) — the "what the AI did" list. */
+export async function getAdaptiveHistory(orgId: number, limit = 50): Promise<AdaptiveCampaign[]> {
+  try {
+    await ensureAiCoreTables();
+    const db = await getDb();
+    if (!db) return [];
+    return db
+      .select()
+      .from(adaptiveCampaigns)
+      .where(and(eq(adaptiveCampaigns.orgId, orgId), inArray(adaptiveCampaigns.status, ["launched", "awaiting_approval", "skipped", "launching"])))
+      .orderBy(sql`COALESCE(${adaptiveCampaigns.launchedAt}, ${adaptiveCampaigns.createdAt}) DESC`)
+      .limit(limit);
+  } catch {
+    return [];
   }
 }
 

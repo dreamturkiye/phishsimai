@@ -3,6 +3,9 @@ import { momentFor, lessonHtml } from './learningMoments';
 import { trackEvent, getCaptureGateForToken, assignTrainingForToken, completeTrainingForToken } from "../db";
 import { captureServerError } from "../os/sentryServer";
 import { renderLoginPage } from "./loginPageTemplates";
+// PS-AI-AUTOPILOT: event hooks. Fire-and-forget; never awaited on the response path except the
+// landing page's bounded wait for the personalized micro-training.
+import { onSimulationEvent, momentForLanding, renderMomentHtml, onPhishReported } from "../ai/autopilot/events";
 
 // PS-TRACK-01 (2026-07-22): these writes were wrapped in `catch(e){}` — a failed open/click
 // write was discarded in total silence while the user still got a 200 and a redirect, so the
@@ -25,7 +28,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 // the whole product exists to train. Reframed to: you clicked -> DO THIS NOW (report) -> spot it
 // next time. The report form is the unmistakable primary action; the tips are demoted below it.
 function landingHtml(token: string, lessonBlock: string): string {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Security Awareness Training</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.card{background:#1e293b;border-radius:16px;padding:40px;max-width:540px;width:100%;border:1px solid #334155;text-align:center}.icon{font-size:64px;margin-bottom:16px}h1{font-size:24px;font-weight:700;color:#f8fafc;margin-bottom:12px}p{font-size:15px;line-height:1.7;color:#94a3b8;margin-bottom:16px}.badge{display:inline-block;background:#6366f1;color:#fff;padding:6px 16px;border-radius:9999px;font-size:13px;font-weight:600;margin-bottom:24px}.cta{background:#0b1220;border:1px solid #3b4a63;border-radius:12px;padding:22px;margin:24px 0}.cta .step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#818cf8;margin-bottom:8px}.cta .ask{font-size:15px;line-height:1.6;color:#e2e8f0;margin-bottom:18px}.btn{display:inline-block;background:#dc2626;color:#fff;border:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}.tips{border-top:1px solid #334155;padding-top:20px;margin-top:28px;text-align:left}.tips h3{font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}.tips ul{list-style:none}.tips li{font-size:12px;color:#64748b;padding:3px 0 3px 18px;position:relative}.tips li::before{content:"\u2192";position:absolute;left:0;color:#475569}.footer{margin-top:20px;font-size:12px;color:#475569}.lm-frame{font-size:15px;line-height:1.6;color:#e2e8f0;margin:18px 0}.lm-email{background:#0b1220;border:1px solid #3b4a63;border-radius:8px;padding:12px 14px;margin:0 0 8px;text-align:left}.lm-meta{font-size:12px;color:#94a3b8;padding:2px 0}.lm-habit{border-top:1px solid #334155;margin-top:18px;padding-top:14px;font-size:13px;color:#cbd5e1;text-align:left;line-height:1.6}</style></head><body><div class="card"><div class="icon">\u26a0\ufe0f</div><div class="badge">Security Awareness Training</div><h1>This Was a Simulated Phishing Test</h1><p>You clicked a link in a <strong style="color:#f8fafc">simulated phishing email</strong> from your security team. No real data was collected \u2014 but a real attacker would have had you.</p><div class="cta"><div class="step">One more step</div><div class="ask">Report it. Click below to report this email as phishing \u2014 exactly what you'd do with a real one.</div><form method="POST" action="/api/report/${token}" style="margin:0"><button type="submit" class="btn">Report This Email \u2192</button></form><form method="POST" action="/api/training-complete/${token}" style="margin:14px 0 0"><button type="submit" style="background:#334155;color:#e2e8f0;border:1px solid #475569;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">I have reviewed this training \u2192</button></form></div>${lessonBlock}<p class="footer">Powered by <a href="https://phishsimai.com" style="color:#6366f1">PhishSim AI</a></p></div></body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Security Awareness Training</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.card{background:#1e293b;border-radius:16px;padding:40px;max-width:540px;width:100%;border:1px solid #334155;text-align:center}.icon{font-size:64px;margin-bottom:16px}h1{font-size:24px;font-weight:700;color:#f8fafc;margin-bottom:12px}p{font-size:15px;line-height:1.7;color:#94a3b8;margin-bottom:16px}.badge{display:inline-block;background:#6366f1;color:#fff;padding:6px 16px;border-radius:9999px;font-size:13px;font-weight:600;margin-bottom:24px}.cta{background:#0b1220;border:1px solid #3b4a63;border-radius:12px;padding:22px;margin:24px 0}.cta .step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#818cf8;margin-bottom:8px}.cta .ask{font-size:15px;line-height:1.6;color:#e2e8f0;margin-bottom:18px}.btn{display:inline-block;background:#dc2626;color:#fff;border:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}.tips{border-top:1px solid #334155;padding-top:20px;margin-top:28px;text-align:left}.tips h3{font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}.tips ul{list-style:none}.tips li{font-size:12px;color:#64748b;padding:3px 0 3px 18px;position:relative}.tips li::before{content:"\u2192";position:absolute;left:0;color:#475569}.footer{margin-top:20px;font-size:12px;color:#475569}.lm-frame{font-size:15px;line-height:1.6;color:#e2e8f0;margin:18px 0}.lm-email{background:#0b1220;border:1px solid #3b4a63;border-radius:8px;padding:12px 14px;margin:0 0 8px;text-align:left}.lm-meta{font-size:12px;color:#94a3b8;padding:2px 0}.lm-habit{border-top:1px solid #334155;margin-top:18px;padding-top:14px;font-size:13px;color:#cbd5e1;text-align:left;line-height:1.6}.mt-wrap{text-align:left;background:#0b1220;border:1px solid #3b4a63;border-radius:12px;padding:20px;margin:18px 0}.mt-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7CF2D8;margin-bottom:8px}.mt-title{font-size:18px;color:#f8fafc;margin-bottom:12px}.mt-cues{margin:10px 0 14px}.mt-cues-h{font-size:12px;font-weight:700;color:#FF3D7F;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.mt-cues ul,.mt-body ul{padding-left:18px}.mt-cues li,.mt-body li,.mt-body p{font-size:14px;line-height:1.65;color:#e2e8f0;margin:4px 0}.mt-body h3{font-size:14px;color:#f8fafc;margin:12px 0 4px}.mt-body code{background:#1e293b;padding:1px 5px;border-radius:4px}</style></head><body><div class="card"><div class="icon">\u26a0\ufe0f</div><div class="badge">Security Awareness Training</div><h1>This Was a Simulated Phishing Test</h1><p>You clicked a link in a <strong style="color:#f8fafc">simulated phishing email</strong> from your security team. No real data was collected \u2014 but a real attacker would have had you.</p><div class="cta"><div class="step">One more step</div><div class="ask">Report it. Click below to report this email as phishing \u2014 exactly what you'd do with a real one.</div><form method="POST" action="/api/report/${token}" style="margin:0"><button type="submit" class="btn">Report This Email \u2192</button></form><form method="POST" action="/api/training-complete/${token}" style="margin:14px 0 0"><button type="submit" style="background:#334155;color:#e2e8f0;border:1px solid #475569;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">I have reviewed this training \u2192</button></form></div>${lessonBlock}<p class="footer">Powered by <a href="https://phishsimai.com" style="color:#6366f1">PhishSim AI</a></p></div></body></html>`;
 }
 
 // PS-CREDPAGE-01 / PS-LOGINPAGE-TEMPLATES-01: the fake login page rendering itself — including the
@@ -91,6 +94,8 @@ export function registerTrackingRoutes(app: Express): void {
     } catch {
       block = lessonHtml(momentFor(null), {}); // fail to the safe default, never a broken page
     }
+    // PS-AI-AUTOPILOT: personalized micro-training for THIS click (bounded wait; static lesson on timeout).
+    try { const m = await momentForLanding(req.params.token); if (m) block = renderMomentHtml(m) + block; } catch { /* static stands */ }
     res.set("Content-Type","text/html").send(landingHtml(req.params.token, block));
   });
   // PS-CREDPAGE-01: the fake login "Sign in" posts here. This handler is the enforcement point
@@ -124,6 +129,7 @@ export function registerTrackingRoutes(app: Express): void {
     if (!TOKEN_RE.test(req.params.token)) { res.status(400).json({ ok: false }); return; }
     let done = false;
     try { done = await completeTrainingForToken(req.params.token); } catch(e){ trackFailed("training_complete", req.params.token, e); }
+    onSimulationEvent(req.params.token, "training").catch(() => {});
     // Honest response: only "complete" when a real assignment was stamped. No open assignment (they
     // reached the lesson without an enrollment) is reported as such, never as a false completion.
     const wantsJson = (req.headers["accept"] || "").includes("application/json");
@@ -141,6 +147,7 @@ export function registerTrackingRoutes(app: Express): void {
     let reportCount: number | null = null;
     // The report SUCCEEDS on trackEvent alone. ok reflects only whether the report was recorded.
     try { await trackEvent(req.params.token,"report"); } catch(e){ ok = false; trackFailed("report", req.params.token, e); }
+    if (ok) onSimulationEvent(req.params.token, "report").catch(() => {});
     // The gamification credit + the celebration count are a best-effort BONUS — a failure here must
     // never turn a recorded report into a failure, and never blocks the response.
     if (ok) {
@@ -211,6 +218,14 @@ export function registerTrackingRoutes(app: Express): void {
       const { routePhishReport } = await import("../psa/reportRouting");
       const { liveReportDeps } = await import("../psa/db");
       const result = await routePhishReport(input, liveReportDeps());
+      // PS-AI-AUTOPILOT: a REAL (non-simulation) report feeds report-to-simulation when the org's
+      // Autopilot has it on. Fire-and-forget; the reporter's response is never delayed by it.
+      if (result.ok && result.classification === "non_sim" && result.ticket.status !== "duplicate" && result.orgId) {
+        onPhishReported(result.orgId, {
+          subject: input.subject ?? undefined, senderDisplay: input.senderDisplay ?? undefined,
+          senderAddress: input.senderAddress ?? undefined, bodyExcerpt: input.bodyExcerpt?.slice(0, 4000) ?? undefined,
+        }, result.reportId).catch(() => {});
+      }
       // Truthful to the reporter: the report was received. ticket carries the real, honest status
       // (never a fabricated id) for the admin UI / logs.
       res.json({ success: true, message: "Report received. Your security team has been notified.", classification: result.classification, ticket: result.ticket });

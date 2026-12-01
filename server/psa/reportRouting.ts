@@ -92,6 +92,8 @@ export interface RoutePhishReportResult {
   reportId: number;
   classification: "sim" | "non_sim";
   ticket: TicketOutcome;
+  /** PS-AI-AUTOPILOT: the org the report was classified into (null when unresolvable). */
+  orgId?: number | null;
 }
 
 const EXCERPT_CAP = 4_000; // characters persisted; the raw MIME size cap is enforced at the edge
@@ -160,13 +162,13 @@ export async function routePhishReport(input: RawPhishReportInput, deps: RoutePh
   const { id: reportId, deduped } = await deps.persistReport(buildPersistRow(input, c, idempotencyKey));
 
   if (deduped) {
-    return { ok: true, reportId, classification: c.classification, ticket: { status: "duplicate" } };
+    return { ok: true, reportId, classification: c.classification, ticket: { status: "duplicate" }, orgId: c.orgId };
   }
 
   // Simulation → score only, never a ticket.
   if (c.classification === "sim") {
     if (c.simToken) await deps.recordSimReport(c.simToken);
-    return { ok: true, reportId, classification: "sim", ticket: { status: "skipped_sim" } };
+    return { ok: true, reportId, classification: "sim", ticket: { status: "skipped_sim" }, orgId: c.orgId };
   }
 
   // Non-sim, but we could not attribute it to an org — saved, not ticketable yet.
@@ -179,7 +181,7 @@ export async function routePhishReport(input: RawPhishReportInput, deps: RoutePh
 
   const resolved = await deps.resolveTicketTarget(c.orgId);
   if (resolved.kind === "not_configured") {
-    return { ok: true, reportId, classification: "non_sim", ticket: { status: "not_configured", detail: resolved.reason } };
+    return { ok: true, reportId, classification: "non_sim", ticket: { status: "not_configured", detail: resolved.reason }, orgId: c.orgId };
   }
 
   const { target } = resolved;
@@ -192,12 +194,12 @@ export async function routePhishReport(input: RawPhishReportInput, deps: RoutePh
       reporterName: input.reporterName ?? null,
     });
     await deps.markTicketCreated(target.connectionId, reportId, result.externalId, result.url);
-    return { ok: true, reportId, classification: "non_sim", ticket: { status: "created", provider: target.provider, externalId: result.externalId, url: result.url } };
+    return { ok: true, reportId, classification: "non_sim", ticket: { status: "created", provider: target.provider, externalId: result.externalId, url: result.url }, orgId: c.orgId };
   } catch (e) {
     const detail = (e as Error).message || "PSA ticket create failed";
     await deps.markTicketError(target.connectionId, reportId, detail);
     // The report is already saved. We return ok:true (the report was accepted) but with an honest
     // error status — never a fabricated ticket id.
-    return { ok: true, reportId, classification: "non_sim", ticket: { status: "error", detail } };
+    return { ok: true, reportId, classification: "non_sim", ticket: { status: "error", detail }, orgId: c.orgId };
   }
 }

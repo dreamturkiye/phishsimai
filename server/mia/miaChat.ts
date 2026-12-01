@@ -35,6 +35,15 @@ const PAGE_GUIDES: Record<string, string> = {
   '/compliance': 'HIPAA, SOC2, PCI audit reports and compliance certificates. Deep link: /compliance',
   '/settings': 'Org settings, billing, verified sending domains. Deep link: /settings',
   '/gamification': 'Leaderboard and risk scores when gamification is enabled. Deep link: /gamification',
+  // PS-AI-UI: the AI group (sidebar "AI" / TR "Yapay Zekâ"). Autopilot runs the whole program.
+  '/ai': 'AI Autopilot overview. One switch (2-step setup: confirm verified domain → pick posture) runs adaptive simulations, instant micro-training, report-to-simulation and live risk scores automatically, inside safety rails (consent gate, daily/weekly caps, per-employee cooldown, lookalike-only, human approval for vishing) with an explainable log. Deep link: /ai/autopilot',
+  '/ai/autopilot': 'AI Autopilot: turn on / pause (kill switch), choose posture (gentle / standard / intensive), see every autonomous action and its reason. Deep link: /ai/autopilot',
+  '/ai/campaign-builder': 'AI Campaign Builder: type ONE sentence → email + landing page with an invented lookalike brand → launch now, schedule, or save as draft; targets picked by risk. Deep link: /ai/campaign-builder',
+  '/ai/risk': 'Human Risk: 0–100 score per employee with factors, top-20% auto-queued, Recalculate, and the insurance-ready evidence export (print-to-PDF; evidence, not a certification). Deep link: /ai/risk',
+  '/ai/orchestrator': 'Adaptive Orchestrator: next simulation per high-risk employee (type / difficulty / channel + why), Run now, history of launched plans. Only enrolled employees. Deep link: /ai/orchestrator',
+  '/ai/micro-training': 'Instant Micro-Training: 60–90s modules generated after a click / credential submit, preview, completion, auto-trigger settings. Deep link: /ai/micro-training',
+  '/ai/report-to-sim': 'Report-to-Simulation: reported suspicious emails → tactics + threat-intel tags → lookalike template; paste an email to analyze; Convert / Build campaign. Deep link: /ai/report-to-sim',
+  '/ai/vishing': 'Vishing: pick an enrolled employee → generate script → synthetic generic voice → audio preview → human approval gate (no real-person cloning, no video). Deep link: /ai/vishing',
 }
 
 export interface MiaChatInput {
@@ -417,7 +426,7 @@ LANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel 
 
 TÜRKÇE TON: Profesyonel, nazik ve sıcak bir üslup kullanın; kullanıcıya her zaman resmî "siz" diliyle hitap edin. Sıcak olun ama asla argo veya samimiyetsiz konuşmayın. "Selam ya", "ya", "hadi bakalım" gibi günlük/argo ifadeler KESİNLİKLE yasaktır. Selamlama ve açılışlarda "Merhaba" kullanın.
 
-TÜRKÇE SAYFA ADLARI: Türkçe arayüz İngilizce "/path" adresleri yerine Türkçe menü adlarını gösterir. Kullanıcıyı HER ZAMAN Türkçe menü adıyla yönlendirin; kullanıcıya ASLA İngilizce "/path" biçiminde bir adres yazmayın. Menü adları: Kampanyalar, Hedefler, Şablonlar, Eğitim, Analitik, Uyumluluk, Ayarlar. Bu istemde /campaigns veya /targets gibi bir yol görseniz bile, kullanıcıya karşılığı olan Türkçe menü adını söyleyin (örn. "/targets" yerine "Hedefler menüsüne gidin", "/campaigns" yerine "Kampanyalar menüsüne gidin", "/analytics" yerine "Analitik menüsüne gidin").`
+TÜRKÇE SAYFA ADLARI: Türkçe arayüz İngilizce "/path" adresleri yerine Türkçe menü adlarını gösterir. Kullanıcıyı HER ZAMAN Türkçe menü adıyla yönlendirin; kullanıcıya ASLA İngilizce "/path" biçiminde bir adres yazmayın. Menü adları: Kampanyalar, Hedefler, Şablonlar, Eğitim, Analitik, Uyumluluk, Ayarlar; Yapay Zekâ grubu altında: Yapay Zekâ Otopilot, Kampanya Oluşturucu, İnsan Riski, Uyarlanabilir Orkestratör, Mikro Eğitim, Rapordan Simülasyon, Sesli Oltalama. Bu istemde /campaigns veya /targets gibi bir yol görseniz bile, kullanıcıya karşılığı olan Türkçe menü adını söyleyin (örn. "/targets" yerine "Hedefler menüsüne gidin", "/campaigns" yerine "Kampanyalar menüsüne gidin", "/analytics" yerine "Analitik menüsüne gidin", "/ai/autopilot" yerine "Yapay Zekâ → Yapay Zekâ Otopilot menüsüne gidin").`
     : ''
   const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.${langDirective}
 
@@ -431,6 +440,13 @@ Product map:
 - Analytics (/analytics) = click rates & trends
 - Compliance (/compliance) = HIPAA/SOC2/PCI audit reports
 - Settings (/settings) = org & billing
+- AI → AI Autopilot (/ai/autopilot) = one switch that runs the program (adaptive simulations, micro-training, report-to-sim, risk scores) with safety rails and a kill switch
+- AI → Campaign Builder (/ai/campaign-builder) = one sentence → complete lookalike campaign
+- AI → Human Risk (/ai/risk) = per-employee 0–100 risk scores + evidence export
+- AI → Adaptive Orchestrator (/ai/orchestrator) = next simulation per high-risk employee, Run now
+- AI → Micro-Training (/ai/micro-training) = instant 60–90s modules after a click
+- AI → Report-to-Simulation (/ai/report-to-sim) = reported emails → lookalike templates
+- AI → Vishing (/ai/vishing) = synthetic-voice call simulations, human approval gate
 
 Pricing (live Stripe, FROZEN — never alter): Starter $149/mo (100 users), Growth $299/mo (500 users), Pro $749/mo (2,500 users), Enterprise $1,499/mo (10,000 users). Annual = 10x monthly. 30-day free trial, no credit card, cancel anytime.
 
