@@ -141,24 +141,39 @@ describe('THE INSTRUCTIONS — real values, and honest about what we cannot supp
 })
 
 describe('the gate is WIRED into the launch path, before any send', () => {
+  // PS-AI-AUTOPILOT: the launch body lives in server/lib/campaignLaunch.ts (ONE core shared by the
+  // admin button, the Autopilot and the scheduler). The router must delegate to it, and the core
+  // must gate BEFORE the first send.
   const ROUTERS = fs.readFileSync('server/routers.ts', 'utf8')
+  const CORE = fs.readFileSync('server/lib/campaignLaunch.ts', 'utf8')
   const launch = ROUTERS.indexOf('launch: protectedProcedure')
 
-  it('launch invokes checkAllowlistGate', () => {
+  it('the router launch delegates to the shared launch core', () => {
     expect(launch).toBeGreaterThan(-1)
-    expect(ROUTERS.indexOf('checkAllowlistGate(', launch)).toBeGreaterThan(-1)
+    const body = ROUTERS.slice(launch, launch + 1200)
+    expect(body).toContain('launchCampaign(')
+    expect(body).not.toContain('sendCampaignEmail(') // no second, ungated send path in the router
+  })
+
+  it('the core invokes checkAllowlistGate', () => {
+    expect(CORE.indexOf('checkAllowlistGate(')).toBeGreaterThan(-1)
   })
 
   it('the gate runs BEFORE the first sendCampaignEmail — a check after the send is not a gate', () => {
-    const gate = ROUTERS.indexOf('checkAllowlistGate(', launch)
-    const send = ROUTERS.indexOf('sendCampaignEmail(', launch)
+    const gate = CORE.indexOf('checkAllowlistGate(')
+    const send = CORE.indexOf('sendCampaignEmail(')
     expect(gate).toBeGreaterThan(-1)
     expect(send).toBeGreaterThan(-1)
     expect(gate).toBeLessThan(send)
   })
 
   it('a failed gate throws PRECONDITION_FAILED, halting the launch', () => {
-    const block = ROUTERS.slice(launch, ROUTERS.indexOf('sendCampaignEmail(', launch))
+    const block = CORE.slice(0, CORE.indexOf('sendCampaignEmail('))
     expect(block).toContain('PRECONDITION_FAILED')
+  })
+
+  it('no other file sends campaign email (the core is the only caller)', () => {
+    const files = ['server/routers.ts', 'server/ai/orchestrator/orchestrator.ts', 'server/scheduledHandlers.ts']
+    for (const f of files) expect(fs.readFileSync(f, 'utf8')).not.toContain('sendCampaignEmail(')
   })
 })

@@ -19,6 +19,27 @@ import { ensureAiCoreTables } from "../_core/ensure";
 import { completeJson, systemPreamble, type CoreAiContext } from "../_core/context";
 import { assertLookalikeOnly, vishingGuardrailRules } from "../_core/guardrails";
 import { storagePut } from "../../storage";
+import { getTargets, getVerifiedDomains } from "../../db";
+import { domainEnrolled, emailDomain } from "../../lib/complianceGuard";
+import { aiAudit } from "../_core/auditLog";
+
+/** Vishing lifecycle. The launch gate: approved is the ONLY state a call may ever be placed from. */
+export type VishingStatus = "draft" | "script_ready" | "audio_ready" | "awaiting_approval" | "approved" | "rejected" | "failed";
+
+/**
+ * CONSENT GATE (defense in depth — the UI already hides unenrolled people): a vishing simulation
+ * may only be attached to an ACTIVE target on a VERIFIED, ENROLLED domain of this org.
+ */
+export async function assertVishingTargetEnrolled(orgId: number, targetId: number): Promise<void> {
+  const [targets, verified] = await Promise.all([getTargets(orgId), getVerifiedDomains(orgId)]);
+  const t = targets.find((x) => x.id === targetId);
+  const dom = t ? emailDomain(t.email) : null;
+  if (!t || !t.isActive || !dom || !domainEnrolled(dom, verified)) {
+    const err = new Error("Target is not an enrolled, active employee on a verified domain — vishing simulations are consent-gated.") as Error & { status: number };
+    err.status = 400;
+    throw err;
+  }
+}
 
 // Generic synthetic voices (the same account voices used elsewhere in the product). A Turkish
 // request uses the multilingual model so Turkish is pronounced correctly; a TR-native voice id is
@@ -44,6 +65,7 @@ interface RawScript {
 export async function generateVishingScript(req: VishingScriptRequest): Promise<VishingSimulation | null> {
   const { context: ctx } = req;
   const tr = ctx.language === "tr";
+  if (req.targetId != null) await assertVishingTargetEnrolled(req.orgId, req.targetId);
 
   const system = [
     systemPreamble(ctx),
@@ -64,6 +86,7 @@ export async function generateVishingScript(req: VishingScriptRequest): Promise<
       user: `${tr ? "Senaryo" : "Scenario"}: ${req.scenario.trim().slice(0, 600)}`,
       maxTokens: 900,
       temperature: 0.6,
+      orgId: req.orgId,
     });
 
     const scriptText = typeof data.scriptText === "string" && data.scriptText.trim() ? data.scriptText.trim() : "";
@@ -174,4 +197,36 @@ export async function getVishingSimulations(orgId: number): Promise<VishingSimul
   } catch {
     return [];
   }
+}
+
+export async function setVishingStatus(orgId: number, vishingId: number, status: VishingStatus): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(vishingSimulations).set({ status }).where(and(eq(vishingSimulations.orgId, orgId), eq(vishingSimulations.id, vishingId)));
+}
+
+/**
+ * THE HUMAN GATE. An administrator approves (or rejects) a prepared vishing simulation. Only an
+ * audio-ready / awaiting-approval simulation can be approved; the decision is audited with who
+ * made it. Note: this product has no telephony dialer yet — "approved" means the synthetic-voice
+ * asset is cleared for the authorized trainer to use; it never auto-dials anyone.
+ */
+export async function decideVishing(orgId: number, vishingId: number, decision: "approve" | "reject", userId?: number): Promise<VishingSimulation | null> {
+  const db = await getDb();
+  if (!db) return null;
+  const [row] = await db.select().from(vishingSimulations).where(and(eq(vishingSimulations.orgId, orgId), eq(vishingSimulations.id, vishingId))).limit(1);
+  if (!row) return null;
+  if (decision === "approve" && !["audio_ready", "awaiting_approval", "script_ready"].includes(row.status)) {
+    const err = new Error(`Cannot approve a simulation in state ${row.status}`) as Error & { status: number };
+    err.status = 409;
+    throw err;
+  }
+  const status: VishingStatus = decision === "approve" ? "approved" : "rejected";
+  await setVishingStatus(orgId, vishingId, status);
+  await aiAudit({ orgId, actor: "admin", capability: "vishing", action: decision === "approve" ? "vishing_approved" : "vishing_rejected", subjectType: "vishing", subjectId: vishingId,
+    reason: decision === "approve"
+      ? { en: "An administrator approved this vishing simulation (human gate passed). Generic synthetic voice only; no real person is imitated.", tr: "Bir yönetici bu vishing simülasyonunu onayladı (insan onay kapısı geçildi). Yalnızca jenerik sentetik ses; gerçek bir kişi taklit edilmez." }
+      : { en: "An administrator rejected this vishing simulation; it will not be used.", tr: "Bir yönetici bu vishing simülasyonunu reddetti; kullanılmayacak." },
+    payload: { userId: userId ?? null, previousStatus: row.status } });
+  return { ...row, status };
 }

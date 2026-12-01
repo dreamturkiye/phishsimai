@@ -51,6 +51,14 @@ const NAV_LABEL_TR: Record<string, string> = {
   '/compliance': 'Uyumluluk',
   '/settings': 'Ayarlar',
   '/dashboard': 'Panel',
+  '/ai': 'Yapay Zekâ Otopilot',
+  '/ai/autopilot': 'Yapay Zekâ Otopilot',
+  '/ai/campaign-builder': 'Kampanya Oluşturucu',
+  '/ai/risk': 'İnsan Riski',
+  '/ai/orchestrator': 'Uyarlanabilir Orkestratör',
+  '/ai/micro-training': 'Mikro Eğitim',
+  '/ai/report-to-sim': 'Rapordan Simülasyon',
+  '/ai/vishing': 'Sesli Oltalama',
 }
 
 async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {

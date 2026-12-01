@@ -4,6 +4,7 @@ import { parse as parseCookie } from "cookie";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { checkAllowlistGate } from "./lib/allowlistGate";
+import { launchCampaign, LaunchError } from "./lib/campaignLaunch";
 import { audit } from "./lib/campaignSend";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { createHeartbeatJob, deleteHeartbeatJob, listHeartbeatJobs, updateHeartbeatJob } from "./_core/heartbeat";
@@ -867,80 +868,16 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       .input(z.object({ orgId: z.number(), campaignId: z.number() }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
-        const campaign = await getCampaignById(input.campaignId, input.orgId);
-        if (!campaign) throw new TRPCError({ code: "NOT_FOUND", message: "Campaign not found" });
-        if (!campaign.templateId) throw new TRPCError({ code: "BAD_REQUEST", message: "No template assigned to campaign" });
-
-        // PS-DELIVER-ALLOWLIST-01 — ALLOWLIST GATE. Before a single email leaves: a check that runs
-        // after the send loop is not a gate (mail already gone, only the status update refused).
-        // Passing requires the admin to have CONFIRMED allowlisting or KNOWINGLY skipped it. We never
-        // verify the tenant policy ourselves — no vendor API exposes it — so the audit records the
-        // admin's claim as a claim, never as a verification.
-        {
-          const allowlistRow = await getOrgAllowlistState(input.orgId);
-          const gate = checkAllowlistGate(allowlistRow);
-          if (!gate.allowed) {
-            throw new TRPCError({ code: "PRECONDITION_FAILED", message: `Allowlist step incomplete — ${gate.detail}` });
-          }
-          await audit("allowlist_gate", "campaign_launch_allowed", `campaign:${input.campaignId}`, {
-            orgId: input.orgId, state: gate.state, note: gate.note,
-          });
+        // PS-AI-AUTOPILOT: the launch body moved verbatim to server/lib/campaignLaunch.ts so the
+        // admin's button and the AI Autopilot share ONE core: allowlist gate (checkAllowlistGate,
+        // BEFORE any send) → per-recipient compliance floor → confirmed-send counting. The gate's
+        // PRECONDITION_FAILED and the other codes are mapped 1:1 here.
+        try {
+          return await launchCampaign({ orgId: input.orgId, campaignId: input.campaignId, actor: "admin" });
+        } catch (e) {
+          if (e instanceof LaunchError) throw new TRPCError({ code: e.code, message: e.message });
+          throw e;
         }
-        const template = await getTemplateById(campaign.templateId, input.orgId);
-        if (!template) throw new TRPCError({ code: "NOT_FOUND", message: "Template not found" });
-        const allTargets = await getTargets(input.orgId);
-        const targets = allTargets.filter(t => (campaign.targetIds ?? []).includes(t.id));
-        if (targets.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "No targets assigned. Add employees before launching." });
-        // COMPLIANCE FLOOR (mandatory; replaces the old opt-in allowlist). Every send is
-        // routed through the single choke point enqueueCampaignSend, which runs the pure
-        // compliance check, audits the verdict, and creates the campaign_results row ONLY
-        // when the recipient's domain is enrolled for this org. Sends happen only on allow.
-        const appBaseUrl = process.env.VITE_APP_URL ?? "https://phishsimai.com";
-        const { sendCampaignEmail } = await import("./email/sender");
-        const { enqueueCampaignSend, markCampaignResultSent } = await import("./lib/campaignSend");
-        const { nanoid } = await import("nanoid");
-        // PS-SEND-01: `sent` counts CONFIRMED provider acceptances only. It previously
-        // incremented unconditionally after a sendCampaignEmail() that swallowed its own
-        // errors, so a campaign where every send failed still reported success. Blocked (the
-        // compliance floor said no) and failed (the provider said no) are tracked separately —
-        // they need different fixes from the customer, so they must not be merged.
-        let sent = 0;
-        const rejected: string[] = [];
-        const failed: string[] = [];
-        for (const target of targets) {
-          const trackingToken = nanoid(32);
-          const verdict = await enqueueCampaignSend(campaign.id, target, trackingToken);
-          if (!verdict.allowed) {
-            rejected.push(`${target.email} (${verdict.reason})`);
-            continue;
-          }
-          // PS-SIM-ISOLATION-01: sims must NOT default to the apex identity. Phishing-shaped
-          // content degrades the sending reputation of whatever domain it uses, and the apex is
-          // shared with sarah@ cold outreach and any real corporate mail. The default sim sender
-          // is env-driven (CAMPAIGN_DEFAULT_SENDER) so ops can point it at a dedicated, verified,
-          // reputation-isolated sim subdomain WITHOUT a code deploy. Falls back to the apex only
-          // until that subdomain is provisioned. A per-campaign senderEmail still overrides.
-          const defaultSender = process.env.CAMPAIGN_DEFAULT_SENDER ?? "security@phishsimai.com";
-          const result = await sendCampaignEmail({ to: target.email, fromName: campaign.senderName ?? "IT Security Team", fromEmail: campaign.senderEmail ?? defaultSender, subject: template.subject, htmlBody: template.htmlBody, trackingToken, appBaseUrl, firstName: target.firstName });
-          if (!result.ok) {
-            failed.push(`${target.email} (${result.error})`);
-            continue; // row stays with emailSentAt NULL — it was authorised, not delivered
-          }
-          if (verdict.resultId !== undefined) await markCampaignResultSent(verdict.resultId, result.id);
-          sent++;
-        }
-        if (sent === 0) {
-          // Say WHICH wall they hit. "Blocked by compliance" and "the mail provider errored"
-          // are entirely different problems and the old message asserted the former for both.
-          const parts: string[] = [];
-          if (rejected.length) parts.push(`${rejected.length} blocked by the compliance floor (recipient domain must be a verified enrolled domain): ${rejected.slice(0, 5).join("; ")}`);
-          if (failed.length) parts.push(`${failed.length} failed to send: ${failed.slice(0, 5).join("; ")}`);
-          throw new TRPCError({ code: "BAD_REQUEST", message: `Cannot launch — nothing was sent. ${parts.join(". ") || "No eligible targets."}` });
-        }
-        // Only reached when at least one email was genuinely accepted by the provider.
-        await updateCampaign(input.campaignId, input.orgId, { status: "active" });
-        const detail = [`${sent} sent`, rejected.length ? `${rejected.length} blocked by the compliance floor` : "", failed.length ? `${failed.length} failed to send` : ""].filter(Boolean).join(", ");
-        return { success: true, sent, rejected: rejected.length, failed: failed.length, rejectedDetail: rejected.slice(0, 10), failedDetail: failed.slice(0, 10), message: `Campaign launched — ${detail}.` };
       }),
 
     reportPhishing: publicProcedure

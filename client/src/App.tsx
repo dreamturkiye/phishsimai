@@ -28,6 +28,13 @@ import KnowBe4Alternative from "./pages/KnowBe4Alternative";
 import SeoLanding from "./pages/SeoLanding";
 import HQ from "./pages/HQ";
 import HealTest from "./pages/HealTest";
+import AiAutopilot from "./pages/AiAutopilot";
+import AiCampaignBuilder from "./pages/AiCampaignBuilder";
+import AiRisk from "./pages/AiRisk";
+import AiOrchestrator from "./pages/AiOrchestrator";
+import AiMicroTraining from "./pages/AiMicroTraining";
+import AiReportToSim from "./pages/AiReportToSim";
+import AiVishing from "./pages/AiVishing";
 import { GlobalErrorHandler } from "./components/GlobalErrorHandler";
 
 function Router() {
@@ -44,6 +51,15 @@ function Router() {
       <Route path="/analytics" component={Analytics} />
       <Route path="/gamification" component={Gamification} />
       <Route path="/settings" component={OrgSettings} />
+      {/* PS-AI-UI: the six AI capabilities + the Autopilot switch, inside the authed app */}
+      <Route path="/ai" component={AiAutopilot} />
+      <Route path="/ai/autopilot" component={AiAutopilot} />
+      <Route path="/ai/campaign-builder" component={AiCampaignBuilder} />
+      <Route path="/ai/risk" component={AiRisk} />
+      <Route path="/ai/orchestrator" component={AiOrchestrator} />
+      <Route path="/ai/micro-training" component={AiMicroTraining} />
+      <Route path="/ai/report-to-sim" component={AiReportToSim} />
+      <Route path="/ai/vishing" component={AiVishing} />
       <Route path="/setup" component={OrgSetup} />
       <Route path="/register" component={TrialStart} />
       <Route path="/signup" component={TrialStart} />

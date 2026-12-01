@@ -5,7 +5,7 @@
 // missed, in the target's language. Stored in micro_training_moments. Reading the
 // simulation's own cues (sender, subject, lookalike domain) means the lesson is
 // about the email they actually fell for, not a generic tip sheet.
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../db";
 import { microTrainingMoments, type MicroTrainingMoment } from "../../../drizzle/aiSchema";
 import { ensureAiCoreTables } from "../_core/ensure";
@@ -70,7 +70,7 @@ export async function generateMicroTraining(req: MicroTrainingRequest): Promise<
 
   try {
     await ensureAiCoreTables();
-    const { data } = await completeJson<RawModule>({ system, user, maxTokens: 900, temperature: 0.5 });
+    const { data } = await completeJson<RawModule>({ system, user, maxTokens: 900, temperature: 0.5, orgId: req.orgId });
 
     const title = typeof data.title === "string" && data.title.trim()
       ? data.title.trim().slice(0, 250)
@@ -128,4 +128,45 @@ export async function acknowledgeMicroTraining(orgId: number, momentId: number):
   } catch {
     return false;
   }
+}
+
+/** All moments for an org, newest first (the admin list). bodyMarkdown is included for preview. */
+export async function getMicroTrainingMoments(orgId: number, limit = 200): Promise<MicroTrainingMoment[]> {
+  try {
+    await ensureAiCoreTables();
+    const db = await getDb();
+    if (!db) return [];
+    return db.select().from(microTrainingMoments).where(eq(microTrainingMoments.orgId, orgId)).orderBy(desc(microTrainingMoments.createdAt)).limit(limit);
+  } catch {
+    return [];
+  }
+}
+
+/** The moment generated for one simulation result (one per click/submit), if any. */
+export async function getMomentForResult(orgId: number, campaignResultId: number): Promise<MicroTrainingMoment | null> {
+  try {
+    const db = await getDb();
+    if (!db) return null;
+    const [row] = await db
+      .select()
+      .from(microTrainingMoments)
+      .where(and(eq(microTrainingMoments.orgId, orgId), eq(microTrainingMoments.campaignResultId, campaignResultId)))
+      .orderBy(desc(microTrainingMoments.createdAt))
+      .limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Mark the moment for a result acknowledged (the employee pressed "I have reviewed this"). */
+export async function acknowledgeMomentForResult(orgId: number, campaignResultId: number): Promise<void> {
+  try {
+    const db = await getDb();
+    if (!db) return;
+    await db
+      .update(microTrainingMoments)
+      .set({ acknowledgedAt: new Date() })
+      .where(and(eq(microTrainingMoments.orgId, orgId), eq(microTrainingMoments.campaignResultId, campaignResultId)));
+  } catch { /* non-fatal */ }
 }

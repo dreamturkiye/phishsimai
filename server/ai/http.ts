@@ -10,19 +10,26 @@ import { sdk } from "../_core/sdk";
 import { getOrgMember, getOrgById, getOrgAnalytics, getTargets } from "../db";
 import { coerceLanguage, type CoreAiContext } from "./_core/context";
 import { buildCampaign } from "./campaign-builder/campaignBuilder";
-import { recalculateRiskProfile, getRiskProfiles, enqueueTopRisk, type RiskEventType } from "./risk/riskEngine";
+import { recalculateRiskProfile, getRiskProfiles, enqueueTopRisk, recomputeOrgProfiles, selectTopRisk, type RiskEventType } from "./risk/riskEngine";
 import { buildRiskEvidenceHtml } from "./risk/evidenceExport";
-import { runOrchestratorTick, onRiskChange, getAdaptiveQueue } from "./orchestrator/orchestrator";
-import { generateMicroTraining, acknowledgeMicroTraining } from "./micro-training/microTraining";
-import { reportToSimulation, getReportedPhishTemplates } from "./report-to-sim/reportToSim";
-import { generateVishingScript, synthesizeVishingAudio, getVishingSimulations } from "./vishing/vishing";
+import { runOrchestratorTick, runOrchestratorForOrg, onRiskChange, getAdaptiveQueue, getAdaptiveHistory } from "./orchestrator/orchestrator";
+import { generateMicroTraining, acknowledgeMicroTraining, getMicroTrainingMoments } from "./micro-training/microTraining";
+import { reportToSimulation, getReportedPhishTemplates, convertReportedTemplate } from "./report-to-sim/reportToSim";
+import { generateVishingScript, synthesizeVishingAudio, getVishingSimulations, decideVishing } from "./vishing/vishing";
 import { RealBrandViolation } from "./_core/guardrails";
+import { AiBudgetExceeded, getAiUsageToday } from "./_core/budget";
+import { aiAudit, getAiAuditLog, countAutonomousActions, type AiCapability } from "./_core/auditLog";
+import { getAutopilot, setAutopilot, hasEnrolledDomain, enrolledTargets, autonomousSendCounts, POSTURES, type Posture } from "./autopilot/autopilot";
+import { createFromBuilt, CreateError } from "./campaign-builder/createFromBuilt";
 
 function clientError(e: unknown): { status: number; error: string } {
   const err = e as { status?: number; statusCode?: number };
   const status = err.status ?? err.statusCode;
   const msg = e instanceof Error ? e.message : String(e);
   if (e instanceof RealBrandViolation) return { status: 422, error: msg };
+  if (e instanceof AiBudgetExceeded) return { status: 429, error: msg };
+  if (e instanceof CreateError) return { status: e.status, error: msg };
+  if (status === 400 || status === 404 || status === 409 || status === 412) return { status, error: msg };
   if (status === 401 || /invalid session|user not found|unauthorized/i.test(msg)) {
     return { status: 401, error: "Please sign in again." };
   }
@@ -54,6 +61,7 @@ async function requireOrg(req: Request, orgId: number) {
 async function buildCtx(orgId: number, body: Record<string, unknown>): Promise<CoreAiContext> {
   const org = await getOrgById(orgId);
   return {
+    orgId,
     language: coerceLanguage(body.language),
     orgName: org?.name ?? "the organization",
     userRole: typeof body.userRole === "string" ? body.userRole : undefined,
@@ -119,6 +127,20 @@ async function riskProfiles(req: Request, res: Response) {
   } catch (e) { fail(res, e); }
 }
 
+/** "Recalculate": rebuild EVERY profile from raw events (no LLM; pure scoring). */
+async function riskRecompute(req: Request, res: Response) {
+  try {
+    const { orgId } = req.body ?? {};
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    const user = await requireOrg(req, Number(orgId));
+    const n = await recomputeOrgProfiles(Number(orgId), coerceLanguage(req.body.language));
+    await aiAudit({ orgId: Number(orgId), actor: "admin", capability: "risk", action: "risk_recomputed",
+      reason: { en: `An administrator recalculated all human-risk scores from the raw simulation history (${n} profile(s)).`, tr: `Bir yönetici tüm insan risk puanlarını ham simülasyon geçmişinden yeniden hesapladı (${n} profil).` },
+      payload: { profiles: n, userId: user.id } });
+    res.json({ ok: true, recomputed: n, profiles: await getRiskProfiles(Number(orgId)) });
+  } catch (e) { fail(res, e); }
+}
+
 async function riskEnqueue(req: Request, res: Response) {
   try {
     const { orgId } = req.body ?? {};
@@ -181,6 +203,15 @@ async function microTrainingAck(req: Request, res: Response) {
   } catch (e) { fail(res, e); }
 }
 
+async function microTrainingList(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    res.json({ ok: true, items: await getMicroTrainingMoments(orgId) });
+  } catch (e) { fail(res, e); }
+}
+
 // ─── Capability 5: Report-to-Simulation ──────────────────────────────────────────
 async function reportToSim(req: Request, res: Response) {
   try {
@@ -208,6 +239,17 @@ async function reportedTemplates(req: Request, res: Response) {
   } catch (e) { fail(res, e); }
 }
 
+async function reportedConvert(req: Request, res: Response) {
+  try {
+    const { orgId, id } = req.body ?? {};
+    if (!orgId || !id) return res.status(400).json({ error: "orgId and id required" });
+    const user = await requireOrg(req, Number(orgId));
+    const row = await convertReportedTemplate(Number(orgId), Number(id), user.id);
+    if (!row) return res.status(404).json({ error: "Not found or no generated template" });
+    res.json({ ok: true, item: row });
+  } catch (e) { fail(res, e); }
+}
+
 // ─── Capability 3: Orchestrator ──────────────────────────────────────────────────
 async function orchestratorQueue(req: Request, res: Response) {
   try {
@@ -215,6 +257,26 @@ async function orchestratorQueue(req: Request, res: Response) {
     if (!orgId) return res.status(400).json({ error: "orgId required" });
     await requireOrg(req, orgId);
     res.json({ ok: true, queue: await getAdaptiveQueue(orgId) });
+  } catch (e) { fail(res, e); }
+}
+
+async function orchestratorHistory(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    res.json({ ok: true, items: await getAdaptiveHistory(orgId) });
+  } catch (e) { fail(res, e); }
+}
+
+/** "Run now" — the admin's manual tick for THEIR org (session-gated, org-scoped; never cross-org). */
+async function orchestratorRun(req: Request, res: Response) {
+  try {
+    const { orgId } = req.body ?? {};
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, Number(orgId));
+    const summary = await runOrchestratorForOrg(Number(orgId), "manual", coerceLanguage(req.body.language));
+    res.json({ ok: true, summary });
   } catch (e) { fail(res, e); }
 }
 
@@ -270,7 +332,136 @@ async function vishingList(req: Request, res: Response) {
   } catch (e) { fail(res, e); }
 }
 
+async function vishingDecide(req: Request, res: Response) {
+  try {
+    const { orgId, vishingId, decision } = req.body ?? {};
+    if (!orgId || !vishingId || !["approve", "reject"].includes(decision)) return res.status(400).json({ error: "orgId, vishingId and decision required" });
+    const user = await requireOrg(req, Number(orgId));
+    const row = await decideVishing(Number(orgId), Number(vishingId), decision, user.id);
+    if (!row) return res.status(404).json({ error: "Vishing simulation not found" });
+    res.json({ ok: true, vishing: row });
+  } catch (e) { fail(res, e); }
+}
+
+/** Enrolled, active employees — the ONLY people any AI action may touch. Used by the pickers. */
+async function enrolledTargetsList(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    const { targets, verifiedDomains } = await enrolledTargets(orgId);
+    res.json({ ok: true, verifiedDomains, targets: targets.map((t) => ({ id: t.id, firstName: t.firstName, lastName: t.lastName, email: t.email, departmentId: t.departmentId, title: t.title })) });
+  } catch (e) { fail(res, e); }
+}
+
+// ─── Campaign Builder: one sentence → complete campaign ──────────────────────────
+async function campaignCreate(req: Request, res: Response) {
+  try {
+    const b = req.body ?? {};
+    if (!b.orgId) return res.status(400).json({ error: "orgId required" });
+    const user = await requireOrg(req, Number(b.orgId));
+    const result = await createFromBuilt({
+      orgId: Number(b.orgId), userId: user.id, language: coerceLanguage(b.language),
+      built: b.built && typeof b.built === "object" ? b.built : undefined,
+      templateId: b.templateId != null ? Number(b.templateId) : undefined,
+      name: typeof b.name === "string" ? b.name : undefined,
+      targetMode: b.targetMode === "ids" ? "ids" : b.targetMode === "all_enrolled" ? "all_enrolled" : "top_risk",
+      targetIds: Array.isArray(b.targetIds) ? b.targetIds.map(Number).filter(Number.isFinite) : undefined,
+      scheduledAt: b.scheduledAt != null ? Number(b.scheduledAt) : null,
+      launch: Boolean(b.launch),
+    });
+    res.json({ ok: true, result });
+  } catch (e) { fail(res, e); }
+}
+
+// ─── AI Autopilot: the switch, the rails, the explainable log ───────────────────
+async function autopilotGet(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    const [settings, enrollment, counts, usage] = await Promise.all([getAutopilot(orgId), hasEnrolledDomain(orgId), autonomousSendCounts(orgId), getAiUsageToday(orgId)]);
+    res.json({ ok: true, settings, enrollment, counts, usage });
+  } catch (e) { fail(res, e); }
+}
+
+async function autopilotSet(req: Request, res: Response) {
+  try {
+    const b = req.body ?? {};
+    if (!b.orgId) return res.status(400).json({ error: "orgId required" });
+    const user = await requireOrg(req, Number(b.orgId));
+    const orgId = Number(b.orgId);
+    if (b.enabled === true) {
+      // Step 1 of the 2-step setup is a hard precondition: no enrolled domain → nothing to send to.
+      const enrollment = await hasEnrolledDomain(orgId);
+      if (!enrollment.ok) return res.status(412).json({ error: "Verify at least one sending domain (Settings → Verified Domains) before turning Autopilot on." });
+    }
+    const patch: Parameters<typeof setAutopilot>[1] = {};
+    if (typeof b.enabled === "boolean") patch.enabled = b.enabled;
+    if (typeof b.posture === "string" && POSTURES.includes(b.posture as Posture)) patch.posture = b.posture as Posture;
+    if (b.language === "tr" || b.language === "en") patch.language = b.language;
+    for (const k of ["autoLaunchBuilder", "microTrainingOnClick", "microTrainingOnSubmit", "reportToSimAuto", "vishingRequiresApproval"] as const) {
+      if (typeof b[k] === "boolean") patch[k] = b[k];
+    }
+    const settings = await setAutopilot(orgId, patch, user.id);
+    // Turning it ON starts the program immediately (baseline / plans) — no waiting for tomorrow's cron.
+    if (patch.enabled === true) runOrchestratorForOrg(orgId, "event", settings.language === "tr" ? "tr" : "en").catch(() => {});
+    res.json({ ok: true, settings });
+  } catch (e) { fail(res, e); }
+}
+
+async function auditList(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    const capability = typeof req.query.capability === "string" ? (req.query.capability as AiCapability) : undefined;
+    const limit = req.query.limit ? Number(req.query.limit) : 50;
+    res.json({ ok: true, items: await getAiAuditLog(orgId, { limit, capability }) });
+  } catch (e) { fail(res, e); }
+}
+
+/** ONE call for the dashboard card + every AI screen header: did / doing / next. */
+async function overview(req: Request, res: Response) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    await requireOrg(req, orgId);
+    const [settings, enrollment, profiles, queue, history, moments, reported, vishing, actions24h, recent, counts, usage] = await Promise.all([
+      getAutopilot(orgId), hasEnrolledDomain(orgId), getRiskProfiles(orgId), getAdaptiveQueue(orgId), getAdaptiveHistory(orgId, 20),
+      getMicroTrainingMoments(orgId, 500), getReportedPhishTemplates(orgId), getVishingSimulations(orgId), countAutonomousActions(orgId, 24),
+      getAiAuditLog(orgId, { limit: 8 }), autonomousSendCounts(orgId), getAiUsageToday(orgId),
+    ]);
+    const avg = profiles.length ? Math.round(profiles.reduce((a, p) => a + p.riskScore, 0) / profiles.length) : null;
+    const top = selectTopRisk(profiles, 0.2);
+    const nextDaily = (() => { const d = new Date(); d.setUTCHours(10, 0, 0, 0); if (d.getTime() <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString(); })();
+    res.json({
+      ok: true,
+      settings, enrollment, counts, usage, actions24h, recent, nextDailyRunAt: nextDaily,
+      risk: { profiles: profiles.length, avgScore: avg, topRisk: top.length, autoEnqueued: profiles.filter((p) => p.autoEnqueued).length },
+      orchestrator: { open: queue.length, launched: history.filter((h) => h.status === "launched").length, awaitingApproval: history.filter((h) => h.status === "awaiting_approval").length },
+      microTraining: { total: moments.length, acknowledged: moments.filter((m) => m.acknowledgedAt).length, last7d: moments.filter((m) => Date.now() - new Date(m.createdAt).getTime() < 7 * 86400_000).length },
+      reportToSim: { total: reported.length, generated: reported.filter((r) => r.generatedTemplateId).length, converted: reported.filter((r) => r.status === "converted").length },
+      vishing: { total: vishing.length, awaitingApproval: vishing.filter((v) => v.status === "awaiting_approval").length, approved: vishing.filter((v) => v.status === "approved").length },
+    });
+  } catch (e) { fail(res, e); }
+}
+
 export function mountAiApi(app: Express): void {
+  // PS-AI-AUTOPILOT
+  app.get("/api/ai/overview", overview);
+  app.get("/api/ai/autopilot", autopilotGet);
+  app.post("/api/ai/autopilot", autopilotSet);
+  app.get("/api/ai/audit", auditList);
+  app.get("/api/ai/targets/enrolled", enrolledTargetsList);
+  app.post("/api/ai/campaign/create", campaignCreate);
+  app.post("/api/ai/risk/recompute", riskRecompute);
+  app.get("/api/ai/micro-training/list", microTrainingList);
+  app.post("/api/ai/report-to-sim/convert", reportedConvert);
+  app.get("/api/ai/orchestrator/history", orchestratorHistory);
+  app.post("/api/ai/orchestrator/run", orchestratorRun);
+  app.post("/api/ai/vishing/decide", vishingDecide);
+
   app.post("/api/ai/campaign/build", campaignBuild);
 
   app.post("/api/ai/risk/recalculate", riskRecalculate);

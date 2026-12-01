@@ -9,7 +9,8 @@ import { useState } from "react";
 import {
   Shield, LayoutDashboard, Mail, BookTemplate, Users, BarChart3,
   Settings, LogOut, ChevronDown, ChevronRight, Trophy, BookOpen,
-  Menu, Building2, ShieldCheck, Network, ArrowLeftRight, ExternalLink
+  Menu, Building2, ShieldCheck, Network, ArrowLeftRight, ExternalLink,
+  Bot, Wand2, Gauge, Activity, GraduationCap, Inbox, PhoneCall
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MiaWidget from "@/components/MiaWidget";
@@ -37,6 +38,20 @@ const navItems: NavItem[] = [
   // always-visible top-level item instead of being nested (hidden) under the Phishing group.
   { label: "nav.campaigns", href: "/campaigns", icon: Mail },
   { label: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },
+  // PS-AI-UI: the AI group sits right after Kampanyalar/Panel (PS-NAV-01 keeps Campaigns first).
+  // Autopilot is the headline child; the six capabilities follow in workflow order.
+  {
+    label: "nav.ai", href: "/ai", icon: Bot,
+    children: [
+      { label: "nav.aiAutopilot", href: "/ai/autopilot", icon: Bot },
+      { label: "nav.aiBuilder", href: "/ai/campaign-builder", icon: Wand2 },
+      { label: "nav.aiRisk", href: "/ai/risk", icon: Gauge },
+      { label: "nav.aiOrchestrator", href: "/ai/orchestrator", icon: Activity },
+      { label: "nav.aiMicroTraining", href: "/ai/micro-training", icon: GraduationCap },
+      { label: "nav.aiReportToSim", href: "/ai/report-to-sim", icon: Inbox },
+      { label: "nav.aiVishing", href: "/ai/vishing", icon: PhoneCall },
+    ],
+  },
   {
     label: "nav.phishing", href: "/campaigns", icon: Mail,
     children: [

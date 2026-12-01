@@ -20,7 +20,10 @@ describe('viewed != completed', () => {
     // began rendering the per-lure lesson (PS-LEARNING-CONTENT-01), and a fixed window would bleed
     // into the adjacent /api/training-complete handler.
     const start = TRACKER.indexOf('app.get("/landing/:token"')
-    const g = TRACKER.slice(start, TRACKER.indexOf('app.get("/c/:token"', start) > -1 ? TRACKER.indexOf('app.post("/api/training-complete', start) : start + 900)
+    // The handler ends where the NEXT route registration begins (PS-AI-AUTOPILOT grew it again with
+    // the personalized micro-training render); never a fixed window.
+    const nextRoute = TRACKER.slice(start + 1).search(/\n\s*app\.(get|post)\(/)
+    const g = TRACKER.slice(start, nextRoute > -1 ? start + 1 + nextRoute : undefined)
     expect(g).not.toContain('completeTrainingForToken')
     expect(g).toContain('landingHtml')
   })
