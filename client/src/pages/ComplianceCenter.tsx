@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { useT, useLocale, type Locale } from "@/i18n";
 import {
   ShieldCheck, FileText, Award, ChevronRight, CheckCircle2,
   Circle, AlertCircle, Download, ExternalLink, BookOpen,
@@ -401,8 +402,8 @@ const CERT_REGULATORY_LANGUAGE: Record<string, { citation: string; legalText: st
   },
 };
 
-function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0], completedCount: number, totalCount: number): string {
-  const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0], completedCount: number, totalCount: number, t: (k: string, v?: Record<string, string | number>) => string, locale: Locale): string {
+  const date = new Date().toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US", { year: "numeric", month: "long", day: "numeric" });
   const year = new Date().getFullYear();
   const certId = `PSA-${framework.id.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
   const reg = CERT_REGULATORY_LANGUAGE[framework.id] ?? {
@@ -416,10 +417,10 @@ function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0
   const isMandatory = framework.category === "mandatory";
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="UTF-8">
-<title>PhishSim AI — ${framework.name} Compliance Certificate</title>
+<title>${t("cc.cert.docTitle", { name: framework.name })}</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -493,51 +494,51 @@ function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0
   </div>
 
   <div class="title-block">
-    <div class="cert-label">Certificate of Compliance Evidence</div>
+    <div class="cert-label">${t("cc.cert.title")}</div>
     <div class="cert-framework">${framework.name}</div>
     <div class="cert-fullname">${framework.fullName}</div>
   </div>
 
   <div class="citation-box">
-    <div class="citation-label">Regulatory Citation</div>
+    <div class="citation-label">${t("cc.cert.regCitation")}</div>
     <div class="citation-text">${reg.citation}</div>
   </div>
 
   <div class="divider"></div>
 
-  <div class="org-label">Issued To</div>
+  <div class="org-label">${t("cc.cert.issuedTo")}</div>
   <div class="org-name">${orgName}</div>
-  <div class="cert-date">Compliance Period: January 1, ${year} — December 31, ${year}</div>
+  <div class="cert-date">${t("cc.cert.period", { year })}</div>
 
   <div class="stats-row">
-    <div class="stat"><div class="stat-val">${completedCount}/${totalCount}</div><div class="stat-lbl">Requirements Met</div></div>
-    <div class="stat"><div class="stat-val">${pct}%</div><div class="stat-lbl">Completion Rate</div></div>
-    <div class="stat"><div class="stat-val">${year}</div><div class="stat-lbl">Program Year</div></div>
-    <div class="stat"><div class="stat-val">${isMandatory ? "REQUIRED" : "ADOPTED"}</div><div class="stat-lbl">Status</div></div>
+    <div class="stat"><div class="stat-val">${completedCount}/${totalCount}</div><div class="stat-lbl">${t("cc.cert.reqMet")}</div></div>
+    <div class="stat"><div class="stat-val">${pct}%</div><div class="stat-lbl">${t("cc.cert.complRate")}</div></div>
+    <div class="stat"><div class="stat-val">${year}</div><div class="stat-lbl">${t("cc.cert.programYear")}</div></div>
+    <div class="stat"><div class="stat-val">${isMandatory ? t("cc.cert.statusRequired") : t("cc.cert.statusAdopted")}</div><div class="stat-lbl">${t("cc.cert.statusLabel")}</div></div>
   </div>
 
   <div class="legal-box">
-    <div class="legal-title">Regulatory Compliance Statement</div>
+    <div class="legal-title">${t("cc.cert.regStatement")}</div>
     <div class="legal-text">${reg.legalText}</div>
   </div>
 
   <div class="divider"></div>
 
   <div class="footer-grid">
-    <div class="footer-item"><div class="lbl">Issuing Authority</div><div class="val">${framework.authority}</div></div>
-    <div class="footer-item"><div class="lbl">Issue Date</div><div class="val">${date}</div></div>
-    <div class="footer-item"><div class="lbl">Penalty for Non-Compliance</div><div class="val">${framework.penalty}</div></div>
+    <div class="footer-item"><div class="lbl">${t("cc.cert.issuingAuthority")}</div><div class="val">${framework.authority}</div></div>
+    <div class="footer-item"><div class="lbl">${t("cc.cert.issueDate")}</div><div class="val">${date}</div></div>
+    <div class="footer-item"><div class="lbl">${t("cc.cert.penaltyNon")}</div><div class="val">${framework.penalty}</div></div>
   </div>
 
   <div class="cert-id-row">
-    <div class="cert-id-text">Certificate ID: ${certId}</div>
-    <div class="disclaimer">This document serves as evidence of a phishing simulation and security awareness program. It does not constitute legal certification by the named regulatory authority.</div>
+    <div class="cert-id-text">${t("cc.cert.certId", { id: certId })}</div>
+    <div class="disclaimer">${t("cc.cert.disclaimer")}</div>
   </div>
 
   <div class="seal">
     <div class="seal-inner">
       <div class="seal-icon">🛡️</div>
-      <div class="seal-text">PhishSim AI\nVerified</div>
+      <div class="seal-text">${t("cc.cert.sealVerified")}</div>
     </div>
   </div>
 </div>
@@ -549,6 +550,8 @@ function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ComplianceCenter() {
+  const t = useT();
+  const { locale } = useLocale();
   const { isAuthenticated } = useAuth();
   const [selectedFramework, setSelectedFramework] = useState<typeof FRAMEWORKS[0] | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, Set<string>>>({});
@@ -556,7 +559,7 @@ export default function ComplianceCenter() {
 
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
   const { orgId } = useActiveOrg();
-  const orgName = orgsData?.[0]?.org?.name ?? "Your Organization";
+  const orgName = orgsData?.[0]?.org?.name ?? t("cc.yourOrg");
 
   // Load persisted compliance records from DB
   const { data: allRecords } = trpc.compliance.getAllRecords.useQuery(
@@ -606,7 +609,7 @@ export default function ComplianceCenter() {
   const openCertificate = (framework: typeof FRAMEWORKS[0]) => {
     const { checked, total } = getProgress(framework);
     const certId = `PSA-${framework.id.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-    const html = generateCertificateHTML(orgName, framework, checked, total);
+    const html = generateCertificateHTML(orgName, framework, checked, total, t, locale);
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -618,12 +621,12 @@ export default function ComplianceCenter() {
     if (orgId) {
       issueCertMutation.mutate({ orgId, frameworkId: framework.id, certId, completedCount: checked, totalCount: total });
     }
-    toast.success(`${framework.name} compliance certificate downloaded`);
+    toast.success(t("cc.certDownloaded", { name: framework.name }));
   };
 
   const generateReport = (framework: typeof FRAMEWORKS[0]) => {
     const { checked, total } = getProgress(framework);
-    const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const date = new Date().toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US", { year: "numeric", month: "long", day: "numeric" });
     const checkedProcedures = framework.procedures.filter(p => checkedItems[framework.id]?.has(p.id));
     const pendingProcedures = framework.procedures.filter(p => !checkedItems[framework.id]?.has(p.id));
 
@@ -654,34 +657,34 @@ export default function ComplianceCenter() {
 </style>
 </head>
 <body>
-<h1>PhishSim AI — Compliance Evidence Report</h1>
+<h1>${t("cc.rep.title")}</h1>
 <div class="header">
   <div>
     <h2 style="margin-top:0">${framework.name} — ${framework.fullName}</h2>
-    <span class="badge">${CATEGORY_LABELS[framework.category].label} | ${framework.sector}</span>
+    <span class="badge">${t("cc.cat." + framework.category)} | ${t("cc.sector." + framework.sector)}</span>
   </div>
 </div>
 <div class="meta">
   <div class="meta-grid">
-    <div class="meta-item"><label>Organization</label><br/><span>${orgName}</span></div>
-    <div class="meta-item"><label>Report Date</label><br/><span>${date}</span></div>
-    <div class="meta-item"><label>Issuing Authority</label><br/><span>${framework.authority}</span></div>
-    <div class="meta-item"><label>Platform</label><br/><span>PhishSim AI (www.phishsimai.com)</span></div>
+    <div class="meta-item"><label>${t("cc.rep.organization")}</label><br/><span>${orgName}</span></div>
+    <div class="meta-item"><label>${t("cc.rep.reportDate")}</label><br/><span>${date}</span></div>
+    <div class="meta-item"><label>${t("cc.rep.issuingAuthority")}</label><br/><span>${framework.authority}</span></div>
+    <div class="meta-item"><label>${t("cc.rep.platform")}</label><br/><span>PhishSim AI (www.phishsimai.com)</span></div>
   </div>
 </div>
-<h2>Compliance Progress</h2>
-<p><strong>${checked} of ${total} requirements completed (${Math.round((checked/total)*100)}%)</strong></p>
+<h2>${t("cc.rep.progress")}</h2>
+<p><strong>${t("cc.rep.progressLine", { checked, total, pct: Math.round((checked/total)*100) })}</strong></p>
 <div class="progress-bar"><div class="progress-fill"></div></div>
-<h2>Completed Requirements</h2>
-${checkedProcedures.length === 0 ? "<p><em>No requirements marked as completed yet.</em></p>" : checkedProcedures.map(p => `<div class="procedure"><span class="check">✓</span> ${p.text}</div>`).join("")}
-<h2>Pending Requirements</h2>
-${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>" : pendingProcedures.map(p => `<div class="procedure"><span class="circle">○</span> ${p.text}</div>`).join("")}
-<h2>Reporting Requirements</h2>
+<h2>${t("cc.rep.completedReqs")}</h2>
+${checkedProcedures.length === 0 ? `<p><em>${t("cc.rep.noneCompleted")}</em></p>` : checkedProcedures.map(p => `<div class="procedure"><span class="check">✓</span> ${p.text}</div>`).join("")}
+<h2>${t("cc.rep.pendingReqs")}</h2>
+${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>` : pendingProcedures.map(p => `<div class="procedure"><span class="circle">○</span> ${p.text}</div>`).join("")}
+<h2>${t("cc.rep.reportingReqs")}</h2>
 <div class="reporting"><ul>${framework.reportingRequirements.map(r => `<li>${r}</li>`).join("")}</ul></div>
-<h2>Certification Note</h2>
+<h2>${t("cc.rep.certNote")}</h2>
 <p>${framework.certificationNote}</p>
-<div class="disclaimer">⚠ Disclaimer: This report is generated by PhishSim AI as evidence documentation for your phishing simulation and security awareness program. It does not constitute legal certification, audit opinion, or regulatory approval. Consult qualified legal and compliance counsel for regulatory submissions.</div>
-<div class="footer">Generated by PhishSim AI | www.phishsimai.com | 443-594-1184 | ${date}</div>
+<div class="disclaimer">${t("cc.rep.disclaimer")}</div>
+<div class="footer">${t("cc.rep.footer", { date })}</div>
 </body>
 </html>`;
     const blob = new Blob([html], { type: "text/html" });
@@ -691,7 +694,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
     a.download = `PhishSimAI_${framework.id.toUpperCase()}_ComplianceReport.html`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(`${framework.name} compliance report downloaded`);
+    toast.success(t("cc.reportDownloaded", { name: framework.name }));
   };
 
   const filteredFrameworks = FRAMEWORKS.filter(f =>
@@ -699,28 +702,28 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
   );
 
   return (
-    <AppLayout title="Compliance Center">
+    <AppLayout title={t("cc.title")}>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold">Compliance &amp; Certification</h1>
+            <h1 className="text-xl font-bold">{t("cc.heading")}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Track your compliance posture across {FRAMEWORKS.length} regulatory frameworks. Generate audit-ready reports and compliance certificates.
+              {t("cc.subtitle", { n: FRAMEWORKS.length })}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 border border-border/40 rounded-lg px-3 py-2">
             <ShieldCheck className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-            <span>Phishing simulations satisfy requirements across all frameworks below</span>
+            <span>{t("cc.badgeNote")}</span>
           </div>
         </div>
 
         {/* Summary cards */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: "Mandatory Frameworks", count: FRAMEWORKS.filter(f => f.category === "mandatory").length, color: "text-red-400", bg: "bg-red-500/10" },
-            { label: "Recommended Frameworks", count: FRAMEWORKS.filter(f => f.category === "recommended").length, color: "text-amber-400", bg: "bg-amber-500/10" },
-            { label: "Industry-Specific", count: FRAMEWORKS.filter(f => f.category === "industry").length, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: t("cc.sumMandatory"), count: FRAMEWORKS.filter(f => f.category === "mandatory").length, color: "text-red-400", bg: "bg-red-500/10" },
+            { label: t("cc.sumRecommended"), count: FRAMEWORKS.filter(f => f.category === "recommended").length, color: "text-amber-400", bg: "bg-amber-500/10" },
+            { label: t("cc.sumIndustry"), count: FRAMEWORKS.filter(f => f.category === "industry").length, color: "text-sky-glow", bg: "bg-sky-glow/10" },
           ].map(s => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-4 flex items-center gap-3">
@@ -736,10 +739,10 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
         {/* Framework tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="bg-secondary/50">
-            <TabsTrigger value="all">All Frameworks</TabsTrigger>
-            <TabsTrigger value="mandatory">Mandatory</TabsTrigger>
-            <TabsTrigger value="recommended">Recommended</TabsTrigger>
-            <TabsTrigger value="industry">Industry-Specific</TabsTrigger>
+            <TabsTrigger value="all">{t("cc.tabAll")}</TabsTrigger>
+            <TabsTrigger value="mandatory">{t("cc.tabMandatory")}</TabsTrigger>
+            <TabsTrigger value="recommended">{t("cc.tabRecommended")}</TabsTrigger>
+            <TabsTrigger value="industry">{t("cc.tabIndustry")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value={activeTab} className="mt-4">
@@ -748,11 +751,9 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
               <div className="mb-5 flex items-start gap-3 p-4 rounded-xl bg-red-500/8 border border-red-500/30">
                 <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-sm font-semibold text-red-300 mb-1">5 Legally Mandated Frameworks Require Immediate Action</div>
+                  <div className="text-sm font-semibold text-red-300 mb-1">{t("cc.bannerTitle")}</div>
                   <div className="text-xs text-muted-foreground leading-relaxed">
-                    HIPAA, GLBA, NERC CIP, CMMC/DFARS, and NY DFS Part 500 are <strong className="text-red-300">federal and state legal requirements</strong> — not best practices.
-                    Non-compliance can result in fines up to $1.9M per violation, contract disqualification, and license revocation.
-                    Complete all requirements and generate your compliance certificate for each.
+                    {t("cc.bannerBody1")}<strong className="text-red-300">{t("cc.bannerStrong")}</strong>{t("cc.bannerBody2")}
                   </div>
                 </div>
               </div>
@@ -777,7 +778,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                       {isMandatory && (
                         <div className="flex items-center gap-1.5 mb-3 text-xs font-semibold text-red-400 uppercase tracking-widest">
                           <AlertCircle className="w-3.5 h-3.5" />
-                          Legally Required
+                          {t("cc.legallyRequired")}
                         </div>
                       )}
                       <div className="flex items-start justify-between mb-3">
@@ -787,12 +788,12 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                           </div>
                           <div>
                             <div className="font-bold text-sm">{fw.name}</div>
-                            <div className="text-xs text-muted-foreground">{fw.sector}</div>
+                            <div className="text-xs text-muted-foreground">{t("cc.sector." + fw.sector)}</div>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge variant="outline" className={`text-xs border ${CATEGORY_LABELS[fw.category].color}`}>
-                            {CATEGORY_LABELS[fw.category].label}
+                            {t("cc.cat." + fw.category)}
                           </Badge>
                           <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         </div>
@@ -805,7 +806,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                       )}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">Requirements completed</span>
+                          <span className="text-muted-foreground">{t("cc.reqCompleted")}</span>
                           <span className={`font-semibold ${pct === 100 ? "text-emerald-400" : pct > 50 ? "text-amber-400" : isMandatory ? "text-red-400" : "text-muted-foreground"}`}>
                             {checked}/{total}
                           </span>
@@ -827,7 +828,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                         </div>
                         {isMandatory && pct < 100 && (
                           <div className="text-xs text-red-400/70 mt-1">
-                            {total - checked} requirement{total - checked !== 1 ? "s" : ""} remaining — action required
+                            {t("cc.reqRemaining", { n: total - checked, s: total - checked !== 1 ? "s" : "" })}
                           </div>
                         )}
                       </div>
@@ -860,10 +861,10 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
               {/* Meta */}
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: "Authority", value: selectedFramework.authority },
-                  { label: "Sector", value: selectedFramework.sector },
-                  { label: "Category", value: CATEGORY_LABELS[selectedFramework.category].label },
-                  { label: "Penalty", value: selectedFramework.penalty },
+                  { label: t("cc.authority"), value: selectedFramework.authority },
+                  { label: t("cc.sectorLabel"), value: t("cc.sector." + selectedFramework.sector) },
+                  { label: t("cc.category"), value: t("cc.cat." + selectedFramework.category) },
+                  { label: t("cc.penalty"), value: selectedFramework.penalty },
                 ].map(m => (
                   <div key={m.label} className="bg-secondary/40 rounded-lg p-3">
                     <div className="text-xs text-muted-foreground mb-1">{m.label}</div>
@@ -878,9 +879,9 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
               <div>
                 <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-primary" />
-                  Compliance Procedures
+                  {t("cc.procedures")}
                   <span className="text-xs text-muted-foreground font-normal ml-auto">
-                    {getProgress(selectedFramework).checked}/{getProgress(selectedFramework).total} completed
+                    {t("cc.completedSuffix", { checked: getProgress(selectedFramework).checked, total: getProgress(selectedFramework).total })}
                   </span>
                 </h3>
                 <div className="space-y-2">
@@ -914,7 +915,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
               <div>
                 <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
                   <FileText className="w-4 h-4 text-primary" />
-                  Reporting Requirements
+                  {t("cc.reportingReqs")}
                 </h3>
                 <div className="space-y-2">
                   {selectedFramework.reportingRequirements.map((req, i) => (
@@ -941,7 +942,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                   onClick={() => generateReport(selectedFramework)}
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Download Compliance Report
+                  {t("cc.downloadReport")}
                 </Button>
                 <Button
                   variant="outline"
@@ -949,7 +950,7 @@ ${pendingProcedures.length === 0 ? "<p><em>All requirements completed.</em></p>"
                   onClick={() => openCertificate(selectedFramework)}
                 >
                   <Award className="w-4 h-4 mr-2" />
-                  Download Certificate
+                  {t("cc.downloadCert")}
                 </Button>
               </div>
             </div>

@@ -22,6 +22,7 @@ import {
   FileText, Send, Trash2, Eye, Code
 } from "lucide-react";
 import { getLoginUrl } from "@/const";
+import { useT } from "@/i18n";
 import PsaIntegrations from "@/components/PsaIntegrations";
 // PS-RETAIL-01: MSSP plan data is GATED — it renders here (authenticated area) only, never on a
 // public page. Public pricing is retail per-seat (client/src/content/homeCopy.tsx).
@@ -29,7 +30,7 @@ import { MSSP_PLANS, MSSP_PRICING_NOTE } from "@/content/msspPlans";
 
 // ─── Registration Form ────────────────────────────────────────────────────────
 const registerSchema = z.object({
-  companyName: z.string().min(2, "Company name required"),
+  companyName: z.string().min(2, "Company name required"),  // i18n: msp.vCompany (validated client-side labels below)
   contactEmail: z.string().email("Valid email required"),
   contactPhone: z.string().optional(),
   website: z.string().optional(),
@@ -57,11 +58,12 @@ type BrandingForm = z.infer<typeof brandingSchema>;
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
 function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   const map: Record<string, { label: string; className: string }> = {
-    active: { label: "Active", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-    suspended: { label: "Suspended", className: "bg-red-500/15 text-red-400 border-red-500/30" },
-    pending: { label: "Pending", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
-    trial: { label: "Trial", className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
+    active: { label: t("msp.st.active"), className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    suspended: { label: t("msp.st.suspended"), className: "bg-red-500/15 text-red-400 border-red-500/30" },
+    pending: { label: t("msp.st.pending"), className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+    trial: { label: t("msp.st.trial"), className: "bg-sky-glow/15 text-sky-glow border-sky-glow/30" },
   };
   const s = map[status] ?? { label: status, className: "bg-secondary text-muted-foreground border-border" };
   return <Badge variant="outline" className={`text-xs border ${s.className}`}>{s.label}</Badge>;
@@ -74,13 +76,15 @@ function PlanBadge({ plan }: { plan: string }) {
     professional: "bg-glow/15 text-glow border-glow/30",
     enterprise: "bg-amber-500/15 text-amber-400 border-amber-500/30",
   };
+  const t = useT();
   return (
-    <Badge variant="outline" className={`text-xs border capitalize ${map[plan] ?? ""}`}>{plan}</Badge>
+    <Badge variant="outline" className={`text-xs border capitalize ${map[plan] ?? ""}`}>{t("msp.plan." + plan)}</Badge>
   );
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function MspPortal() {
+  const t = useT();
   const { user, isAuthenticated, loading } = useAuth();
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("customers");
@@ -96,19 +100,19 @@ export default function MspPortal() {
   });
 
   const registerMutation = trpc.msp.register.useMutation({
-    onSuccess: () => { toast.success("MSP account registered!"); refetchTenant(); },
+    onSuccess: () => { toast.success(t("msp.registered")); refetchTenant(); },
     onError: (e) => toast.error(e.message),
   });
   const provisionMutation = trpc.msp.provisionCustomer.useMutation({
-    onSuccess: () => { toast.success("Customer provisioned successfully!"); setProvisionOpen(false); refetchCustomers(); },
+    onSuccess: () => { toast.success(t("msp.provisioned")); setProvisionOpen(false); refetchCustomers(); },
     onError: (e) => toast.error(e.message),
   });
   const updateBrandingMutation = trpc.msp.updateBranding.useMutation({
-    onSuccess: () => { toast.success("Branding updated!"); refetchTenant(); },
+    onSuccess: () => { toast.success(t("msp.brandingUpdated")); refetchTenant(); },
     onError: (e) => toast.error(e.message),
   });
   const updateStatusMutation = trpc.msp.updateCustomerStatus.useMutation({
-    onSuccess: () => { toast.success("Customer status updated!"); refetchCustomers(); },
+    onSuccess: () => { toast.success(t("msp.statusUpdated")); refetchCustomers(); },
     onError: (e) => toast.error(e.message),
   });
   // BUG-02 FIX: impersonation stores org context in localStorage then navigates to dashboard
@@ -116,7 +120,7 @@ export default function MspPortal() {
   const impersonateMutation = trpc.msp.impersonateCustomer.useMutation({
     onSuccess: (data) => {
       localStorage.setItem("msp_managed_org", JSON.stringify({ orgId: data.orgId, orgName: data.orgName }));
-      toast.success(`Now managing ${data.orgName}`);
+      toast.success(t("msp.nowManaging", { name: data.orgName }));
       navigate("/dashboard");
     },
     onError: (e) => toast.error(e.message),
@@ -145,9 +149,9 @@ export default function MspPortal() {
           <div className="w-16 h-16 rounded-2xl bg-glow/10 border border-glow/20 flex items-center justify-center mx-auto mb-6">
             <Building2 className="w-8 h-8 text-glow" />
           </div>
-          <h1 className="text-2xl font-bold mb-3">MSP Partner Portal</h1>
-          <p className="text-muted-foreground mb-6">Sign in to access the PhishSim AI MSP portal and manage your customer organizations.</p>
-          <Button onClick={() => window.location.href = getLoginUrl()}>Sign In to Continue</Button>
+          <h1 className="text-2xl font-bold mb-3">{t("msp.portal")}</h1>
+          <p className="text-muted-foreground mb-6">{t("msp.signInDesc")}</p>
+          <Button onClick={() => window.location.href = getLoginUrl()}>{t("msp.signInBtn")}</Button>
         </div>
       </div>
     );
@@ -162,16 +166,16 @@ export default function MspPortal() {
             <div className="w-16 h-16 rounded-2xl bg-glow/10 border border-glow/20 flex items-center justify-center mx-auto mb-4">
               <Building2 className="w-8 h-8 text-glow" />
             </div>
-            <h1 className="text-3xl font-bold mb-2">Become a PhishSim AI Partner</h1>
-            <p className="text-muted-foreground">Register as an MSP to provision and manage customer organizations with white-label branding.</p>
+            <h1 className="text-3xl font-bold mb-2">{t("msp.becomePartner")}</h1>
+            <p className="text-muted-foreground">{t("msp.becomeDesc")}</p>
           </div>
 
           {/* Benefits */}
           <div className="grid grid-cols-3 gap-3 mb-8">
             {[
-              { icon: Users, label: "Manage unlimited customers", color: "text-glow", bg: "bg-glow/10" },
-              { icon: Palette, label: "Full white-label branding", color: "text-sky-glow", bg: "bg-sky-glow/10" },
-              { icon: BarChart3, label: "Consolidated reporting", color: "text-emerald-400", bg: "bg-emerald-500/10" },
+              { icon: Users, label: t("msp.benefitCustomers"), color: "text-glow", bg: "bg-glow/10" },
+              { icon: Palette, label: t("msp.benefitBranding"), color: "text-sky-glow", bg: "bg-sky-glow/10" },
+              { icon: BarChart3, label: t("msp.benefitReporting"), color: "text-emerald-400", bg: "bg-emerald-500/10" },
             ].map(({ icon: Icon, label, color, bg }) => (
               <div key={label} className="text-center p-4 rounded-xl border border-border/60 bg-card">
                 <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center mx-auto mb-2`}>
@@ -185,7 +189,7 @@ export default function MspPortal() {
           {/* PS-RETAIL-01: partner / MSSP pricing — visible only here, AFTER sign-in. */}
           <div className="mb-8">
             <div className="text-center mb-4">
-              <h2 className="text-xl font-bold">Partner (MSSP) Pricing</h2>
+              <h2 className="text-xl font-bold">{t("msp.pricingTitle")}</h2>
               <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">{MSSP_PRICING_NOTE}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -210,7 +214,7 @@ export default function MspPortal() {
                     ))}
                   </ul>
                   {plan.contactSales && (
-                    <a href="mailto:sales@phishsimai.com?subject=Partner%20Enterprise%20Inquiry" className="inline-block mt-3 text-xs text-glow hover:underline">Contact sales</a>
+                    <a href="mailto:sales@phishsimai.com?subject=Partner%20Enterprise%20Inquiry" className="inline-block mt-3 text-xs text-glow hover:underline">{t("msp.contactSales")}</a>
                   )}
                 </div>
               ))}
@@ -219,36 +223,36 @@ export default function MspPortal() {
 
           <Card className="border-border/60">
             <CardHeader>
-              <CardTitle className="text-lg">Register Your MSP Account</CardTitle>
+              <CardTitle className="text-lg">{t("msp.registerTitle")}</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={registerForm.handleSubmit((d) => registerMutation.mutate(d))} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label>Company Name *</Label>
-                  <Input placeholder="Acme IT Services" {...registerForm.register("companyName")} />
+                  <Label>{t("msp.companyName")}</Label>
+                  <Input placeholder={t("msp.companyPh")} {...registerForm.register("companyName")} />
                   {registerForm.formState.errors.companyName && (
-                    <p className="text-xs text-red-400">{registerForm.formState.errors.companyName.message}</p>
+                    <p className="text-xs text-red-400">{t("msp.vCompany")}</p>
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Contact Email *</Label>
-                  <Input type="email" placeholder="admin@acmeit.com" {...registerForm.register("contactEmail")} />
+                  <Label>{t("msp.contactEmail")}</Label>
+                  <Input type="email" placeholder={t("msp.contactEmailPh")} {...registerForm.register("contactEmail")} />
                   {registerForm.formState.errors.contactEmail && (
-                    <p className="text-xs text-red-400">{registerForm.formState.errors.contactEmail.message}</p>
+                    <p className="text-xs text-red-400">{t("msp.vEmail")}</p>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Phone (optional)</Label>
-                    <Input placeholder="443-000-0000" {...registerForm.register("contactPhone")} />
+                    <Label>{t("msp.phone")}</Label>
+                    <Input placeholder={t("msp.phonePh")} {...registerForm.register("contactPhone")} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Website (optional)</Label>
-                    <Input placeholder="https://acmeit.com" {...registerForm.register("website")} />
+                    <Label>{t("msp.website")}</Label>
+                    <Input placeholder={t("msp.websitePh")} {...registerForm.register("website")} />
                   </div>
                 </div>
                 <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
-                  {registerMutation.isPending ? "Registering..." : "Register as MSP Partner"}
+                  {registerMutation.isPending ? t("msp.registering") : t("msp.registerBtn")}
                 </Button>
               </form>
             </CardContent>
@@ -272,15 +276,15 @@ export default function MspPortal() {
               <Building2 className="w-4 h-4 text-glow" />
             </div>
             <div>
-              <div className="font-bold text-sm leading-tight">{tenant?.brandName ?? tenant?.companyName ?? "MSP Portal"}</div>
-              <div className="text-xs text-muted-foreground">PhishSim AI Partner</div>
+              <div className="font-bold text-sm leading-tight">{tenant?.brandName ?? tenant?.companyName ?? t("msp.portalFallback")}</div>
+              <div className="text-xs text-muted-foreground">{t("msp.partnerSub")}</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <StatusBadge status={tenant?.status ?? "trial"} />
             <Button variant="outline" size="sm" onClick={() => window.location.href = "/dashboard"}>
               <ExternalLink className="w-3 h-3 mr-1.5" />
-              My Dashboard
+              {t("msp.myDashboard")}
             </Button>
           </div>
         </div>
@@ -290,10 +294,10 @@ export default function MspPortal() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: "Total Customers", value: customers.length, icon: Users, color: "text-glow", bg: "bg-glow/10" },
-            { label: "Active", value: activeCustomers, icon: CheckCircle2, color: "text-emerald-400", bg: "bg-emerald-500/10" },
-            { label: "Suspended", value: suspendedCustomers, icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10" },
-            { label: "Customer Limit", value: `${customers.length} / ${tenant?.maxCustomers ?? 10}`, icon: Shield, color: "text-amber-400", bg: "bg-amber-500/10" },
+            { label: t("msp.kpiTotal"), value: customers.length, icon: Users, color: "text-glow", bg: "bg-glow/10" },
+            { label: t("msp.kpiActive"), value: activeCustomers, icon: CheckCircle2, color: "text-emerald-400", bg: "bg-emerald-500/10" },
+            { label: t("msp.kpiSuspended"), value: suspendedCustomers, icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10" },
+            { label: t("msp.kpiLimit"), value: `${customers.length} / ${tenant?.maxCustomers ?? 10}`, icon: Shield, color: "text-amber-400", bg: "bg-amber-500/10" },
           ].map(({ label, value, icon: Icon, color, bg }) => (
             <Card key={label} className="border-border/60">
               <CardContent className="p-5">
@@ -313,68 +317,68 @@ export default function MspPortal() {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="flex items-center justify-between mb-4">
             <TabsList className="bg-secondary/50">
-              <TabsTrigger value="customers">Customers</TabsTrigger>
-              <TabsTrigger value="templates">Template Library</TabsTrigger>
-              <TabsTrigger value="branding">White Label</TabsTrigger>
-              <TabsTrigger value="integrations">Integrations</TabsTrigger>
-              <TabsTrigger value="activity">Activity Log</TabsTrigger>
+              <TabsTrigger value="customers">{t("msp.tabCustomers")}</TabsTrigger>
+              <TabsTrigger value="templates">{t("msp.tabTemplates")}</TabsTrigger>
+              <TabsTrigger value="branding">{t("msp.tabBranding")}</TabsTrigger>
+              <TabsTrigger value="integrations">{t("msp.tabIntegrations")}</TabsTrigger>
+              <TabsTrigger value="activity">{t("msp.tabActivity")}</TabsTrigger>
             </TabsList>
             {activeTab === "customers" && (
               <Dialog open={provisionOpen} onOpenChange={setProvisionOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm">
                     <Plus className="w-3.5 h-3.5 mr-1.5" />
-                    Provision Customer
+                    {t("msp.provisionCustomer")}
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Provision New Customer</DialogTitle>
+                    <DialogTitle>{t("msp.provisionTitle")}</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={provisionForm.handleSubmit((d) => provisionMutation.mutate(d))} className="space-y-4 mt-2">
                     <div className="space-y-1.5">
-                      <Label>Organization Name *</Label>
-                      <Input placeholder="Acme Corp" {...provisionForm.register("orgName")} />
+                      <Label>{t("msp.orgName")}</Label>
+                      <Input placeholder={t("msp.orgNamePh")} {...provisionForm.register("orgName")} />
                       {provisionForm.formState.errors.orgName && (
-                        <p className="text-xs text-red-400">{provisionForm.formState.errors.orgName.message}</p>
+                        <p className="text-xs text-red-400">{t("msp.vOrgName")}</p>
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <Label>URL Slug * <span className="text-muted-foreground text-xs">(lowercase, no spaces)</span></Label>
-                      <Input placeholder="acme-corp" {...provisionForm.register("orgSlug")} />
+                      <Label>{t("msp.urlSlug")} <span className="text-muted-foreground text-xs">{t("msp.urlSlugHint")}</span></Label>
+                      <Input placeholder={t("msp.orgSlugPh")} {...provisionForm.register("orgSlug")} />
                       {provisionForm.formState.errors.orgSlug && (
-                        <p className="text-xs text-red-400">{provisionForm.formState.errors.orgSlug.message}</p>
+                        <p className="text-xs text-red-400">{t("msp.vSlug")}</p>
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Admin Email *</Label>
-                      <Input type="email" placeholder="admin@acmecorp.com" {...provisionForm.register("adminEmail")} />
+                      <Label>{t("msp.adminEmail")}</Label>
+                      <Input type="email" placeholder={t("msp.adminEmailPh")} {...provisionForm.register("adminEmail")} />
                       {provisionForm.formState.errors.adminEmail && (
-                        <p className="text-xs text-red-400">{provisionForm.formState.errors.adminEmail.message}</p>
+                        <p className="text-xs text-red-400">{t("msp.vAdminEmail")}</p>
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Plan</Label>
+                      <Label>{t("msp.plan")}</Label>
                       <Select
                         defaultValue="starter"
                         onValueChange={(v) => provisionForm.setValue("plan", v as "starter" | "professional" | "enterprise")}
                       >
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="starter">Starter — up to 50 employees</SelectItem>
-                          <SelectItem value="professional">Professional — up to 500 employees</SelectItem>
-                          <SelectItem value="enterprise">Enterprise — unlimited</SelectItem>
+                          <SelectItem value="starter">{t("msp.planStarter")}</SelectItem>
+                          <SelectItem value="professional">{t("msp.planProfessional")}</SelectItem>
+                          <SelectItem value="enterprise">{t("msp.planEnterprise")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Notes (optional)</Label>
-                      <Textarea placeholder="Internal notes about this customer..." rows={2} {...provisionForm.register("notes")} />
+                      <Label>{t("msp.notes")}</Label>
+                      <Textarea placeholder={t("msp.notesPh")} rows={2} {...provisionForm.register("notes")} />
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <Button type="button" variant="outline" className="flex-1" onClick={() => setProvisionOpen(false)}>Cancel</Button>
+                      <Button type="button" variant="outline" className="flex-1" onClick={() => setProvisionOpen(false)}>{t("common.cancel")}</Button>
                       <Button type="submit" className="flex-1" disabled={provisionMutation.isPending}>
-                        {provisionMutation.isPending ? "Provisioning..." : "Provision Customer"}
+                        {provisionMutation.isPending ? t("msp.provisioning") : t("msp.provisionCustomer")}
                       </Button>
                     </div>
                   </form>
@@ -388,11 +392,11 @@ export default function MspPortal() {
             {customers.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border/60 rounded-xl">
                 <Users className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">No customers yet</h3>
-                <p className="text-sm text-muted-foreground mb-4">Provision your first customer organization to get started.</p>
+                <h3 className="font-semibold mb-2">{t("msp.noCustomers")}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{t("msp.noCustomersDesc")}</p>
                 <Button size="sm" onClick={() => setProvisionOpen(true)}>
                   <Plus className="w-3.5 h-3.5 mr-1.5" />
-                  Provision First Customer
+                  {t("msp.provisionFirst")}
                 </Button>
               </div>
             ) : (
@@ -406,7 +410,7 @@ export default function MspPortal() {
                             <Building2 className="w-5 h-5 text-glow" />
                           </div>
                           <div>
-                            <div className="font-semibold text-sm">{org?.name ?? "Unknown Org"}</div>
+                            <div className="font-semibold text-sm">{org?.name ?? t("msp.unknownOrg")}</div>
                             <div className="text-xs text-muted-foreground">
                               {customer.adminEmail} · /{org?.slug}
                             </div>
@@ -426,9 +430,9 @@ export default function MspPortal() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="active">Set Active</SelectItem>
-                              <SelectItem value="suspended">Suspend</SelectItem>
-                              <SelectItem value="pending">Set Pending</SelectItem>
+                              <SelectItem value="active">{t("msp.setActive")}</SelectItem>
+                              <SelectItem value="suspended">{t("msp.suspend")}</SelectItem>
+                              <SelectItem value="pending">{t("msp.setPending")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <Button
@@ -438,7 +442,7 @@ export default function MspPortal() {
                             onClick={() => impersonateMutation.mutate({ customerOrgId: customer.id })}
                           >
                             <ExternalLink className="w-3 h-3 mr-1" />
-                            {impersonateMutation.isPending ? "Loading..." : "Manage"}
+                            {impersonateMutation.isPending ? t("msp.loading") : t("msp.manage")}
                           </Button>
                         </div>
                       </div>
@@ -459,34 +463,34 @@ export default function MspPortal() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Palette className="w-4 h-4 text-glow" />
-                    Brand Identity
+                    {t("msp.brandIdentity")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={brandingForm.handleSubmit((d) => updateBrandingMutation.mutate(d))} className="space-y-4">
                     <div className="space-y-1.5">
-                      <Label>Brand Name</Label>
-                      <Input placeholder="Your Company Name" {...brandingForm.register("brandName")} />
-                      <p className="text-xs text-muted-foreground">Displayed in the portal header instead of "PhishSim AI"</p>
+                      <Label>{t("msp.brandName")}</Label>
+                      <Input placeholder={t("msp.brandNamePh")} {...brandingForm.register("brandName")} />
+                      <p className="text-xs text-muted-foreground">{t("msp.brandNameHint")}</p>
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Primary Brand Color</Label>
+                      <Label>{t("msp.primaryColor")}</Label>
                       <div className="flex gap-2">
                         <Input type="color" className="w-12 h-9 p-1 cursor-pointer" {...brandingForm.register("brandPrimaryColor")} />
                         <Input placeholder="#8FB8FF" {...brandingForm.register("brandPrimaryColor")} />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Support Email</Label>
-                      <Input type="email" placeholder="support@yourcompany.com" {...brandingForm.register("brandSupportEmail")} />
+                      <Label>{t("msp.supportEmail")}</Label>
+                      <Input type="email" placeholder={t("msp.supportEmailPh")} {...brandingForm.register("brandSupportEmail")} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Custom Domain</Label>
-                      <Input placeholder="phishing.yourcompany.com" {...brandingForm.register("brandCustomDomain")} />
-                      <p className="text-xs text-muted-foreground">Contact us to configure DNS after entering your domain</p>
+                      <Label>{t("msp.customDomain")}</Label>
+                      <Input placeholder={t("msp.customDomainPh")} {...brandingForm.register("brandCustomDomain")} />
+                      <p className="text-xs text-muted-foreground">{t("msp.customDomainHint")}</p>
                     </div>
                     <Button type="submit" disabled={updateBrandingMutation.isPending}>
-                      {updateBrandingMutation.isPending ? "Saving..." : "Save Branding"}
+                      {updateBrandingMutation.isPending ? t("msp.loading") : t("msp.saveBranding")}
                     </Button>
                   </form>
                 </CardContent>
@@ -496,7 +500,7 @@ export default function MspPortal() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Zap className="w-4 h-4 text-amber-400" />
-                    White Label Preview
+                    {t("msp.wlPreview")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -509,14 +513,14 @@ export default function MspPortal() {
                         <Shield className="w-3 h-3 text-white" />
                       </div>
                       <span className="font-semibold text-sm">
-                        {brandingForm.watch("brandName") || tenant?.companyName || "Your Brand"}
+                        {brandingForm.watch("brandName") || tenant?.companyName || t("msp.yourBrand")}
                       </span>
                     </div>
                     <div className="space-y-2">
-                      {["Dashboard", "Campaigns", "Training", "Compliance"].map(item => (
+                      {[["Dashboard","nav.dashboard"],["Campaigns","nav.campaigns"],["Training","nav.training"],["Compliance","nav.compliance"]].map(([item, key]) => (
                         <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground px-2 py-1.5 rounded hover:bg-secondary/50">
                           <ChevronRight className="w-3 h-3" />
-                          {item}
+                          {t(key)}
                         </div>
                       ))}
                     </div>
@@ -541,7 +545,7 @@ export default function MspPortal() {
             {activityLog.length === 0 ? (
               <div className="text-center py-16 border border-dashed border-border/60 rounded-xl">
                 <Activity className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+                <p className="text-sm text-muted-foreground">{t("msp.noActivity")}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -554,7 +558,7 @@ export default function MspPortal() {
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="text-sm font-medium capitalize">{log.action.replace(/_/g, " ")}</span>
                         {log.targetOrgId && (
-                          <Badge variant="outline" className="text-xs">Org #{log.targetOrgId}</Badge>
+                          <Badge variant="outline" className="text-xs">{t("msp.orgN", { id: log.targetOrgId })}</Badge>
                         )}
                       </div>
                       {log.details && <p className="text-xs text-muted-foreground">{log.details}</p>}
@@ -586,6 +590,7 @@ export default function MspPortal() {
 
 // ─── MSP Template Library Component ─────────────────────────────────────────
 function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: number; name: string; slug: string; logoUrl: string | null; gamificationEnabled: boolean; trainingEnabled: boolean; createdAt: Date; updatedAt: Date } | null; customer: { status: string } }> }) {
+  const tr = useT();
   const [createOpen, setCreateOpen] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<{ name: string; htmlBody: string } | null>(null);
   const [pushingId, setPushingId] = useState<number | null>(null);
@@ -593,15 +598,15 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
   const { data: mspTemplates = [], refetch } = trpc.msp.listMspTemplates.useQuery();
 
   const createMutation = trpc.msp.createMspTemplate.useMutation({
-    onSuccess: () => { toast.success("MSP template created!"); setCreateOpen(false); refetch(); createForm.reset(); },
+    onSuccess: () => { toast.success(tr("msp.tplCreated")); setCreateOpen(false); refetch(); createForm.reset(); },
     onError: (e) => toast.error(e.message),
   });
   const deleteMutation = trpc.msp.deleteMspTemplate.useMutation({
-    onSuccess: () => { toast.success("Template deleted"); refetch(); },
+    onSuccess: () => { toast.success(tr("msp.tplDeleted")); refetch(); },
     onError: (e) => toast.error(e.message),
   });
   const pushMutation = trpc.msp.pushTemplateToCustomers.useMutation({
-    onSuccess: (d) => { toast.success(`Pushed to ${d.pushed} customer org(s)!`); setPushingId(null); },
+    onSuccess: (d) => { toast.success(tr("msp.pushed", { n: d.pushed })); setPushingId(null); },
     onError: (e) => { toast.error(e.message); setPushingId(null); },
   });
 
@@ -636,76 +641,76 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">MSP Template Library</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Private templates visible only to you. Push to any or all customer orgs.</p>
+          <h2 className="text-lg font-semibold">{tr("msp.tplLibTitle")}</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">{tr("msp.tplLibDesc")}</p>
         </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
             <Button size="sm">
               <Plus className="w-3.5 h-3.5 mr-1.5" />
-              New MSP Template
+              {tr("msp.newMspTemplate")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create MSP Template</DialogTitle>
+              <DialogTitle>{tr("msp.createMspTemplate")}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Template Name *</Label>
-                  <Input placeholder="Chase Bank — Suspicious Login" {...createForm.register("name")} />
+                  <Label>{tr("msp.templateName")}</Label>
+                  <Input placeholder={tr("msp.templateNamePh")} {...createForm.register("name")} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Email Subject Line *</Label>
-                  <Input placeholder="Action Required: Verify your account" {...createForm.register("subject")} />
+                  <Label>{tr("msp.emailSubjectLine")}</Label>
+                  <Input placeholder={tr("msp.subjectPh")} {...createForm.register("subject")} />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Attack Type</Label>
+                  <Label>{tr("tpl.attackType")}</Label>
                   <Select defaultValue="credential_harvest" onValueChange={v => createForm.setValue("attackType", v as "credential_harvest" | "link_click" | "attachment" | "vishing" | "smishing" | "pretexting")}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="credential_harvest">Credential Harvest</SelectItem>
-                      <SelectItem value="link_click">Link Click</SelectItem>
-                      <SelectItem value="attachment">Attachment</SelectItem>
-                      <SelectItem value="pretexting">Pretexting / BEC</SelectItem>
-                      <SelectItem value="smishing">Smishing</SelectItem>
-                      <SelectItem value="vishing">Vishing</SelectItem>
+                      <SelectItem value="credential_harvest">{tr("tpl.attack.credential_harvest")}</SelectItem>
+                      <SelectItem value="link_click">{tr("tpl.attack.link_click")}</SelectItem>
+                      <SelectItem value="attachment">{tr("tpl.attack.attachment")}</SelectItem>
+                      <SelectItem value="pretexting">{tr("msp.atkPretexting")}</SelectItem>
+                      <SelectItem value="smishing">{tr("tpl.attack.smishing")}</SelectItem>
+                      <SelectItem value="vishing">{tr("tpl.attack.vishing")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Difficulty</Label>
+                  <Label>{tr("tpl.difficulty")}</Label>
                   <Select defaultValue="medium" onValueChange={v => createForm.setValue("difficulty", v as "easy" | "medium" | "hard")}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="easy">Easy</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="hard">Hard</SelectItem>
+                      <SelectItem value="easy">{tr("tpl.diff.easy")}</SelectItem>
+                      <SelectItem value="medium">{tr("tpl.diff.medium")}</SelectItem>
+                      <SelectItem value="hard">{tr("tpl.diff.hard")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Industry (optional)</Label>
-                  <Input placeholder="Finance, Healthcare..." {...createForm.register("industry")} />
+                  <Label>{tr("msp.industryOpt")}</Label>
+                  <Input placeholder={tr("msp.industryPh")} {...createForm.register("industry")} />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Tags (comma-separated)</Label>
-                <Input placeholder="banking, urgent, login" {...createForm.register("tags")} />
+                <Label>{tr("msp.tagsLabel")}</Label>
+                <Input placeholder={tr("msp.tagsPh")} {...createForm.register("tags")} />
               </div>
               {/* HTML Editor + Live Preview */}
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <Code className="w-4 h-4 text-muted-foreground" />
-                  <Label>HTML Email Body *</Label>
-                  <span className="text-xs text-muted-foreground ml-auto">Live preview updates as you type</span>
+                  <Label>{tr("msp.htmlBody")}</Label>
+                  <span className="text-xs text-muted-foreground ml-auto">{tr("tpl.livePreviewNote")}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 h-72">
                   <Textarea
-                    placeholder="Paste HTML from a real email or write your own..."
+                    placeholder={tr("tpl.bodyPh")}
                     className="h-full font-mono text-xs resize-none"
                     {...createForm.register("htmlBody", {
                       onChange: (e) => setLiveHtml(e.target.value),
@@ -714,10 +719,10 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
                   <div className="border border-border/60 rounded-lg overflow-hidden bg-foam">
                     <div className="bg-secondary/50 px-3 py-1.5 border-b border-border/60 flex items-center gap-1.5">
                       <Eye className="w-3 h-3 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">Live Preview</span>
+                      <span className="text-xs text-muted-foreground">{tr("tpl.livePreview")}</span>
                     </div>
                     <iframe
-                      srcDoc={liveHtml || "<p style='font-family:sans-serif;color:#999;padding:16px'>Start typing HTML to see a live preview...</p>"}
+                      srcDoc={liveHtml || tr("msp.previewPlaceholder")}
                       className="w-full h-full border-0"
                       sandbox="allow-same-origin"
                       title="Email Preview"
@@ -727,9 +732,9 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
               </div>
               <div className="flex gap-3 pt-2">
                 <Button type="submit" disabled={createMutation.isPending} className="flex-1">
-                  {createMutation.isPending ? "Saving..." : "Save MSP Template"}
+                  {createMutation.isPending ? tr("tpl.saving") : tr("msp.saveMspTemplate")}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>{tr("common.cancel")}</Button>
               </div>
             </form>
           </DialogContent>
@@ -741,11 +746,11 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
         <Card className="border-border/60 border-dashed">
           <CardContent className="py-16 text-center">
             <FileText className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-muted-foreground font-medium">No MSP templates yet</p>
-            <p className="text-sm text-muted-foreground/70 mt-1 mb-4">Create templates here and push them to any or all of your customer organizations.</p>
+            <p className="text-muted-foreground font-medium">{tr("msp.noTemplates")}</p>
+            <p className="text-sm text-muted-foreground/70 mt-1 mb-4">{tr("msp.noTemplatesDesc")}</p>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="w-3.5 h-3.5 mr-1.5" />
-              Create First Template
+              {tr("msp.createFirst")}
             </Button>
           </CardContent>
         </Card>
@@ -758,11 +763,11 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-medium text-sm truncate">{t.name}</span>
-                      <Badge variant="outline" className="text-xs capitalize flex-shrink-0">{t.difficulty}</Badge>
-                      <Badge variant="outline" className="text-xs flex-shrink-0">{t.attackType.replace(/_/g, " ")}</Badge>
+                      <Badge variant="outline" className="text-xs capitalize flex-shrink-0">{tr("tpl.diff." + t.difficulty)}</Badge>
+                      <Badge variant="outline" className="text-xs flex-shrink-0">{tr("tpl.attack." + t.attackType)}</Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">Subject: {t.subject}</p>
-                    {t.industry && <p className="text-xs text-muted-foreground/70 mt-0.5">Industry: {t.industry}</p>}
+                    <p className="text-xs text-muted-foreground truncate">{tr("tpl.subjectPrefix", { subject: t.subject })}</p>
+                    {t.industry && <p className="text-xs text-muted-foreground/70 mt-0.5">{tr("msp.industryPrefix", { industry: t.industry })}</p>}
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <Button
@@ -771,7 +776,7 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
                       onClick={() => setPreviewTemplate({ name: t.name, htmlBody: t.htmlBody })}
                     >
                       <Eye className="w-3.5 h-3.5 mr-1" />
-                      Preview
+                      {tr("tpl.preview")}
                     </Button>
                     <Button
                       variant="outline"
@@ -783,7 +788,7 @@ function MspTemplateLibrary({ customers }: { customers: Array<{ org: { id: numbe
                       }}
                     >
                       <Send className="w-3.5 h-3.5 mr-1" />
-                      {pushingId === t.id ? "Pushing..." : `Push to All (${activeCustomerOrgs.length})`}
+                      {pushingId === t.id ? tr("msp.pushing") : tr("msp.pushToAll", { n: activeCustomerOrgs.length })}
                     </Button>
                     <Button
                       variant="ghost"

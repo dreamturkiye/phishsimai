@@ -9,6 +9,7 @@ import { useParams, useLocation } from "wouter";
 import { toast } from "sonner";
 import { ArrowLeft, Mail, MousePointer, KeyRound, AlertCircle, Play, CheckCircle2, Users, Eye } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { useT } from "@/i18n";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
@@ -27,6 +28,7 @@ const LOGIN_PAGE_TEMPLATE_LABELS: Record<string, string> = {
 };
 
 export default function CampaignDetail() {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const { isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
@@ -41,7 +43,7 @@ export default function CampaignDetail() {
   );
 
   const updateMutation = trpc.campaigns.update.useMutation({
-    onSuccess: () => { toast.success("Campaign updated"); refetch(); },
+    onSuccess: () => { toast.success(t("cd.updated")); refetch(); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -60,7 +62,7 @@ export default function CampaignDetail() {
   });
 
   if (!data) return (
-    <AppLayout title="Campaign">
+    <AppLayout title={t("cd.campaign")}>
       <div className="flex items-center justify-center h-64">
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
@@ -83,10 +85,10 @@ export default function CampaignDetail() {
   const submitted = results.filter(r => r.credentialSubmittedAt).length;
 
   const pieData = [
-    { name: "Not Opened", value: Math.max(0, sent - opened), color: "oklch(0.22 0.02 260)" },
-    { name: "Opened", value: Math.max(0, opened - clicked), color: "oklch(0.62 0.22 265)" },
-    { name: "Clicked", value: Math.max(0, clicked - submitted), color: "oklch(0.68 0.20 35)" },
-    { name: "Submitted Creds", value: submitted, color: "oklch(0.60 0.22 25)" },
+    { name: t("cd.notOpened"), value: Math.max(0, sent - opened), color: "oklch(0.22 0.02 260)" },
+    { name: t("cd.opened"), value: Math.max(0, opened - clicked), color: "oklch(0.62 0.22 265)" },
+    { name: t("cd.clicked"), value: Math.max(0, clicked - submitted), color: "oklch(0.68 0.20 35)" },
+    { name: t("cd.submittedCreds"), value: submitted, color: "oklch(0.60 0.22 25)" },
   ].filter(d => d.value > 0);
 
   return (
@@ -94,25 +96,25 @@ export default function CampaignDetail() {
       title={campaign.name}
       actions={
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className={`border ${sc.className}`}>{sc.label}</Badge>
+          <Badge variant="outline" className={`border ${sc.className}`}>{t("status." + campaign.status)}</Badge>
           {campaign.status === "draft" && (
             <Button
               size="sm"
               disabled={launchMutation.isPending}
               onClick={() => {
                 // Irreversible: this sends real simulated-phishing email to every assigned target.
-                if (!window.confirm(`Launch "${campaign.name}"? This sends a real simulated-phishing email to every assigned target. It cannot be undone.`)) return;
+                if (!window.confirm(t("cd.confirmLaunch", { name: campaign.name }))) return;
                 launchMutation.mutate({ orgId: orgId!, campaignId });
               }}
             >
               <Play className="w-3.5 h-3.5 mr-1.5" />
-              {launchMutation.isPending ? "Launching…" : "Launch"}
+              {launchMutation.isPending ? t("cd.launching") : t("cd.launch")}
             </Button>
           )}
           {campaign.status === "active" && (
             <Button size="sm" variant="outline" onClick={() => updateMutation.mutate({ orgId: orgId!, campaignId, status: "completed" })}>
               <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
-              Mark Complete
+              {t("cd.markComplete")}
             </Button>
           )}
         </div>
@@ -121,16 +123,16 @@ export default function CampaignDetail() {
       <div className="space-y-6">
         <Button variant="ghost" size="sm" className="text-muted-foreground -ml-2" onClick={() => navigate("/campaigns")}>
           <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-          Back to Campaigns
+          {t("cd.backToCampaigns")}
         </Button>
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent, icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-            { label: "Opened", value: `${sent > 0 ? ((opened / sent) * 100).toFixed(0) : 0}%`, icon: Eye, color: "text-glow", bg: "bg-glow/10" },
-            { label: "Clicked Link", value: `${sent > 0 ? ((clicked / sent) * 100).toFixed(0) : 0}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
-            { label: "Submitted Creds", value: `${sent > 0 ? ((submitted / sent) * 100).toFixed(0) : 0}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
+            { label: t("cd.emailsSent"), value: sent, icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: t("cd.opened"), value: `${sent > 0 ? ((opened / sent) * 100).toFixed(0) : 0}%`, icon: Eye, color: "text-glow", bg: "bg-glow/10" },
+            { label: t("cd.clickedLink"), value: `${sent > 0 ? ((clicked / sent) * 100).toFixed(0) : 0}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
+            { label: t("cd.submittedCreds"), value: `${sent > 0 ? ((submitted / sent) * 100).toFixed(0) : 0}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
           ].map((s) => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-5">
@@ -148,7 +150,7 @@ export default function CampaignDetail() {
           {/* Funnel chart */}
           <Card className="border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Engagement Funnel</CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("cd.engagementFunnel")}</CardTitle>
             </CardHeader>
             <CardContent>
               {pieData.length > 0 ? (
@@ -177,7 +179,7 @@ export default function CampaignDetail() {
                 </div>
               ) : (
                 <div className="text-center py-12 text-muted-foreground text-sm">
-                  No results yet. Launch the campaign to start tracking.
+                  {t("cd.noResultsYet")}
                 </div>
               )}
             </CardContent>
@@ -186,20 +188,20 @@ export default function CampaignDetail() {
           {/* Campaign details */}
           <Card className="border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Campaign Details</CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("cd.campaignDetails")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                             {[
-                { label: "Template", value: template ? template.name : "None" },
-                { label: "Targets", value: (targets ?? []).length > 0 ? `${(targets ?? []).length} assigned` : "None assigned" },
-                { label: "Delivery", value: sent > 0 ? `${delivered} delivered · ${bounced} bounced (of ${sent} sent)` : "Not launched yet" },
-                { label: "Language", value: campaign.language === "en" ? "English" : campaign.language === "es" ? "Spanish" : "Turkish" },
-                { label: "Sender", value: campaign.senderName ? `${campaign.senderName} <${campaign.senderEmail}>` : "Not configured" },
-                { label: "Credential Capture", value: campaign.captureCredentials ? "Enabled — shows fake login page" : "Disabled — goes straight to training" },
-                ...(campaign.captureCredentials ? [{ label: "Login Page Template", value: LOGIN_PAGE_TEMPLATE_LABELS[campaign.loginPageBrand] ?? campaign.loginPageBrand }] : []),
-                { label: "Created", value: new Date(campaign.createdAt).toLocaleString() },
-                { label: "Recurring", value: campaign.isRecurring ? `Yes — ${campaign.cronExpression}` : "No" },
-                ...(campaign.notes ? [{ label: "Notes", value: campaign.notes }] : []),
+                { label: t("cd.template"), value: template ? template.name : t("cd.none") },
+                { label: t("cd.targets"), value: (targets ?? []).length > 0 ? t("cd.assignedN", { n: (targets ?? []).length }) : t("cd.noneAssigned") },
+                { label: t("cd.delivery"), value: sent > 0 ? t("cd.deliveryVal", { delivered, bounced, sent }) : t("cd.notLaunched") },
+                { label: t("cd.language"), value: t("lang." + campaign.language) },
+                { label: t("cd.sender"), value: campaign.senderName ? `${campaign.senderName} <${campaign.senderEmail}>` : t("cd.notConfigured") },
+                { label: t("cd.credCapture"), value: campaign.captureCredentials ? t("cd.credEnabled") : t("cd.credDisabled") },
+                ...(campaign.captureCredentials ? [{ label: t("cd.loginPageTemplate"), value: campaign.loginPageBrand === "generic_it" ? t("cd.genericIt") : (LOGIN_PAGE_TEMPLATE_LABELS[campaign.loginPageBrand] ?? campaign.loginPageBrand) }] : []),
+                { label: t("cd.created"), value: new Date(campaign.createdAt).toLocaleString() },
+                { label: t("cd.recurring"), value: campaign.isRecurring ? t("cd.recurringYes", { cron: campaign.cronExpression ?? "" }) : t("cd.no") },
+                ...(campaign.notes ? [{ label: t("cd.notes"), value: campaign.notes }] : []),
               ].map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-4 text-sm">
                   <span className="text-muted-foreground flex-shrink-0 text-xs">{label}</span>
@@ -216,7 +218,7 @@ export default function CampaignDetail() {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
-                Assigned Targets ({(targets ?? []).length})
+                {t("cd.assignedTargets", { n: (targets ?? []).length })}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -241,24 +243,24 @@ export default function CampaignDetail() {
         {results.length > 0 && (
           <Card className="border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Individual Results</CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("cd.individualResults")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border/50">
-                      <th className="text-left py-2 px-3 text-muted-foreground font-medium">Target</th>
-                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">Opened</th>
-                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">Clicked</th>
-                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">Submitted</th>
-                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">Reported</th>
+                      <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("cd.colTarget")}</th>
+                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">{t("cd.opened")}</th>
+                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">{t("cd.clicked")}</th>
+                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">{t("cd.colSubmitted")}</th>
+                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">{t("cd.colReported")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {results.map((r) => (
                       <tr key={r.id} className="border-b border-border/30 hover:bg-accent/30">
-                        <td className="py-2 px-3 font-medium">{targetMap[r.targetId] ?? `Target #${r.targetId}`}</td>
+                        <td className="py-2 px-3 font-medium">{targetMap[r.targetId] ?? t("cd.targetHashN", { id: r.targetId })}</td>
                         <td className="py-2 px-3 text-center">{r.emailOpenedAt ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mx-auto" /> : "—"}</td>
                         <td className="py-2 px-3 text-center">{r.linkClickedAt ? <AlertCircle className="w-3.5 h-3.5 text-amber-400 mx-auto" /> : "—"}</td>
                         <td className="py-2 px-3 text-center">{r.credentialSubmittedAt ? <AlertCircle className="w-3.5 h-3.5 text-red-400 mx-auto" /> : "—"}</td>
