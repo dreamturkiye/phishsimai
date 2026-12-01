@@ -402,16 +402,140 @@ const CERT_REGULATORY_LANGUAGE: Record<string, { citation: string; legalText: st
   },
 };
 
+// ─── Turkish-market Frameworks (locale=tr) ────────────────────────────────────
+// PS-I18N-COMPLIANCE-TR: on the Turkish side the US frameworks are replaced with the references
+// Turkish organizations actually answer to — KVKK (6698), ISO/IEC 27001:2022, and the BİGR for
+// public sector / critical infrastructure. All copy is authored Turkish (not translated US
+// statute). Strict non-overclaim: the program SUPPORTS compliance and PRODUCES evidence; PhishSim
+// is never described as "certified". No fabricated article numbers.
+type Framework = typeof FRAMEWORKS[0];
+
+const FRAMEWORKS_TR: Framework[] = [
+  {
+    id: "kvkk",
+    name: "KVKK (6698)",
+    fullName: "6698 Sayılı Kişisel Verilerin Korunması Kanunu",
+    category: "mandatory",
+    sector: "Kişisel Veri İşleyen Tüm Kuruluşlar",
+    icon: Scale,
+    color: "text-sky-glow",
+    bg: "bg-sky-glow/10",
+    border: "border-sky-glow/30",
+    description: "Kişisel Verileri Koruma Kurumu'nun Kişisel Veri Güvenliği Rehberi, alınması gereken idari tedbirler arasında “Çalışanların Eğitilmesi ve Farkındalık Çalışmaları”ı sayar. Oltalama simülasyonları bu farkındalık yükümlülüğüne somut kanıt üretir. Simülasyon çalışan kişisel verisi işlediğinden hukuki sebep tipik olarak açık rıza değil; aydınlatma ve ölçülülükle yürütülen meşru menfaattir.",
+    authority: "Kişisel Verileri Koruma Kurumu (KVKK)",
+    penalty: "Uyumsuzlukta Kurum tarafından idari para cezası uygulanabilir (tutar Kurumca belirlenir).",
+    procedures: [
+      { id: "kvkk-1", text: "Tüm çalışanlar için başlangıç oltalama simülasyonu ile farkındalık taban ölçümü yapın" },
+      { id: "kvkk-2", text: "Düzenli (ör. üç ayda bir) oltalama simülasyon kampanyaları planlayın ve yürütün" },
+      { id: "kvkk-3", text: "Simülasyonu tıklayan çalışanlara takip farkındalık eğitimi atayın" },
+      { id: "kvkk-4", text: "Simülasyon öncesi çalışanlara aydınlatma yapın; işleme meşru menfaat ve ölçülülük temelinde yürütülsün (açık rıza değil)" },
+      { id: "kvkk-5", text: "Eğitim tamamlama kayıtlarını tarih ve zaman damgasıyla saklayın" },
+      { id: "kvkk-6", text: "Tıklama ve bildirim oranı trendlerini izleyin ve iyileşmeyi belgeleyin" },
+      { id: "kvkk-7", text: "Farkındalık çalışmalarını kişisel veri işleme envanteri/VERBİS kayıtlarıyla tutarlı şekilde belgeleyin" },
+    ],
+    reportingRequirements: [
+      "Kampanya geçmişi ve tıklama-oranı trendi (taban vs. güncel)",
+      "Departman bazında eğitim tamamlama oranları",
+      "Çalışanlara yapılan aydınlatma/bilgilendirmenin kaydı",
+      "Alınan idari tedbirlerin KVKK Kişisel Veri Güvenliği Rehberi ile eşleştirmesi",
+    ],
+    certificationNote: "PhishSim AI, oltalama simülasyonu programınızı belgeleyerek KVKK kapsamındaki “çalışanların eğitilmesi ve farkındalık” idari tedbirine uyumu DESTEKLER ve denetimlerde kullanılabilecek kanıt üretir. PhishSim AI bir sertifikasyon kuruluşu değildir ve “KVKK sertifikası” vermez.",
+  },
+  {
+    id: "iso27001",
+    name: "ISO/IEC 27001:2022",
+    fullName: "ISO/IEC 27001:2022 — Bilgi Güvenliği Yönetim Sistemi",
+    category: "recommended",
+    sector: "Tüm Sektörler",
+    icon: Lock,
+    color: "text-glow",
+    bg: "bg-glow/10",
+    border: "border-glow/30",
+    description: "ISO/IEC 27001:2022 Ek A 6.3 (Bilgi güvenliği farkındalığı, eğitim ve öğretim), çalışanların düzenli eğitilmesini ve farkındalıklarının ölçülmesini öngörür. Oltalama-simülasyon metrikleri (tıklama oranı, bildirim oranı, takip eğitimi) bu kontrol için tanınan kanıttır.",
+    authority: "ISO/IEC — uluslararası standart (belgelendirme: akredite kuruluş)",
+    penalty: "Zorunlu değildir; müşteri, tedarik veya ihale sözleşmelerinde talep edilebilir.",
+    procedures: [
+      { id: "iso-1", text: "Ek A 6.3 kapsamında tüm personele düzenli bilgi güvenliği farkındalık eğitimi sağlayın" },
+      { id: "iso-2", text: "Oltalama simülasyonlarını farkındalık programının pratik bir aracı olarak kullanın" },
+      { id: "iso-3", text: "Tıklama ve bildirim oranlarıyla eğitimin etkinliğini ölçün" },
+      { id: "iso-4", text: "Simülasyonu tıklayan çalışanlara takip eğitimi atayın" },
+      { id: "iso-5", text: "Eğitim ve simülasyon kayıtlarını yönetim gözden geçirmesi (YGG) ve iç denetim için saklayın" },
+      { id: "iso-6", text: "İçeriği güncel tehdit ortamına göre yıllık gözden geçirin" },
+    ],
+    reportingRequirements: [
+      "Ek A 6.3 kontrol uygulama kaydı",
+      "Kişi/rol bazında eğitim tamamlama kayıtları",
+      "Programın işlediğini gösteren oltalama-simülasyon metrikleri",
+      "İç denetim / belgelendirme denetimi için kanıt paketi",
+    ],
+    certificationNote: "PhishSim AI, ISO/IEC 27001:2022 Ek A 6.3 kontrolünün işlediğine dair denetime hazır kanıt üretir ve uyumu DESTEKLER. PhishSim AI bir belgelendirme kuruluşu değildir; ISO 27001 belgesi/sertifikası vermez — belgelendirme yalnızca akredite bir kuruluş tarafından yapılır.",
+  },
+  {
+    id: "bigr",
+    name: "BİGR",
+    fullName: "Bilgi ve İletişim Güvenliği Rehberi",
+    category: "industry",
+    sector: "Kamu Kurumları ve Kritik Altyapılar",
+    icon: ShieldCheck,
+    color: "text-amber-400",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/30",
+    description: "Siber Güvenlik Başkanlığı'nca yayımlanan Bilgi ve İletişim Güvenliği Rehberi (BİGR), kamu kurumları ve kritik altyapı işleten kuruluşlar için personel güvenlik farkındalığı ve eğitimini öngörür. Oltalama simülasyonları bu kapsamdaki farkındalık tedbirlerine kanıt sağlar.",
+    authority: "Siber Güvenlik Başkanlığı",
+    penalty: "Kamu kurumları ve kritik altyapılar için uygulama kapsamındadır; uyum denetime tabidir.",
+    procedures: [
+      { id: "bigr-1", text: "Kritik altyapı/kamu sistemlerine erişimi olan personeli belirleyin" },
+      { id: "bigr-2", text: "Personele düzenli bilgi ve iletişim güvenliği farkındalık eğitimi verin" },
+      { id: "bigr-3", text: "Oltalama ve sosyal mühendislik farkındalığını eğitim programına dahil edin" },
+      { id: "bigr-4", text: "Erişim seviyelerine göre oltalama simülasyonları yürütün" },
+      { id: "bigr-5", text: "Eğitim içeriğini, yöntemini ve tamamlama kanıtını belgeleyin" },
+      { id: "bigr-6", text: "Kayıtları denetim amacıyla saklayın ve içeriği periyodik güncelleyin" },
+    ],
+    reportingRequirements: [
+      "Erişim seviyeleriyle birlikte personel eğitim tamamlama kayıtları",
+      "Programda oltalama farkındalığı içeriğinin kanıtı",
+      "Kampanya geçmişi ve tıklama-oranı trendi",
+      "Eğitim içeriği gözden geçirme ve güncelleme kayıtları",
+    ],
+    certificationNote: "PhishSim AI, kamu kurumları ve kritik altyapılar için BİGR kapsamındaki farkındalık tedbirlerine kanıt üretir ve uyumu DESTEKLER. PhishSim AI resmî bir denetim veya belgelendirme makamı değildir.",
+  },
+];
+
+const CERT_REGULATORY_LANGUAGE_TR: Record<string, { citation: string; legalText: string; accentColor: string; accentBg: string; categoryLabel: string; }> = {
+  kvkk: {
+    citation: "6698 Sayılı KVKK — Kişisel Veri Güvenliği Rehberi (İdari Tedbirler)",
+    legalText: "Bu belge, yukarıda adı geçen kuruluşun bir oltalama simülasyonu ve güvenlik farkındalığı programı yürüttüğünü kayıt altına alır. Kişisel Verileri Koruma Kurumu'nun Kişisel Veri Güvenliği Rehberi, alınması önerilen idari tedbirler arasında “Çalışanların Eğitilmesi ve Farkındalık Çalışmaları”ı saymaktadır; bu program söz konusu farkındalık yükümlülüğüne katkı sağlar ve uyumu destekler. Simülasyonların yürütülmesi çalışan kişisel verisi işlediğinden, işlemenin hukuki sebebi tipik olarak açık rıza değil; aydınlatma yükümlülüğü yerine getirilerek ve ölçülülük ilkesine uyularak meşru menfaat temelinde yürütülür. Bu belge bir sertifika değildir ve hukuki danışmanlık teşkil etmez.",
+    accentColor: "#06b6d4",
+    accentBg: "rgba(6,182,212,0.12)",
+    categoryLabel: "YASAL İDARİ TEDBİR — KVKK",
+  },
+  iso27001: {
+    citation: "ISO/IEC 27001:2022 — Ek A 6.3 (Bilgi güvenliği farkındalığı, eğitim ve öğretim)",
+    legalText: "Bu belge, yukarıda adı geçen kuruluşun ISO/IEC 27001:2022 Ek A 6.3 kontrolü kapsamında bir oltalama simülasyonu ve güvenlik farkındalığı programı yürüttüğünü kayıt altına alır. Oltalama-simülasyon metrikleri (tıklama oranı, bildirim oranı ve takip eğitimi tamamlama kayıtları) bu kontrolün işlediğine dair tanınan kanıttır. Bu belge, kontrolün uygulandığına dair kanıt üretir ve uyumu destekler; bir ISO 27001 belgesi/sertifikası değildir — belgelendirme yalnızca akredite bir kuruluş tarafından yapılır. Bu belge hukuki danışmanlık teşkil etmez.",
+    accentColor: "#f59e0b",
+    accentBg: "rgba(245,158,11,0.12)",
+    categoryLabel: "ÖNERİLEN STANDART — ISO/IEC 27001:2022",
+  },
+  bigr: {
+    citation: "Bilgi ve İletişim Güvenliği Rehberi — Siber Güvenlik Başkanlığı",
+    legalText: "Bu belge, yukarıda adı geçen kuruluşun Bilgi ve İletişim Güvenliği Rehberi (BİGR) kapsamındaki personel farkındalık tedbirleri doğrultusunda bir oltalama simülasyonu ve güvenlik farkındalığı programı yürüttüğünü kayıt altına alır. BİGR, kamu kurumları ve kritik altyapı işleten kuruluşlar için geçerlidir. Bu belge, farkındalık tedbirlerine kanıt üretir ve uyumu destekler; resmî bir denetim sonucu veya belgelendirme değildir. Bu belge hukuki danışmanlık teşkil etmez.",
+    accentColor: "#eab308",
+    accentBg: "rgba(234,179,8,0.12)",
+    categoryLabel: "KAMU & KRİTİK ALTYAPI — BİGR",
+  },
+};
+
 function generateCertificateHTML(orgName: string, framework: typeof FRAMEWORKS[0], completedCount: number, totalCount: number, t: (k: string, v?: Record<string, string | number>) => string, locale: Locale): string {
   const date = new Date().toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US", { year: "numeric", month: "long", day: "numeric" });
   const year = new Date().getFullYear();
   const certId = `PSA-${framework.id.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-  const reg = CERT_REGULATORY_LANGUAGE[framework.id] ?? {
+  const LANG = locale === "tr" ? CERT_REGULATORY_LANGUAGE_TR : CERT_REGULATORY_LANGUAGE;
+  const reg = LANG[framework.id] ?? {
     citation: framework.authority,
     legalText: framework.certificationNote,
     accentColor: "#3b4fd8",
     accentBg: "rgba(59,79,216,0.12)",
-    categoryLabel: CATEGORY_LABELS[framework.category]?.label ?? framework.category,
+    categoryLabel: t("cc.cat." + framework.category),
   };
   const pct = Math.round((completedCount / Math.max(totalCount, 1)) * 100);
   const isMandatory = framework.category === "mandatory";
@@ -560,6 +684,9 @@ export default function ComplianceCenter() {
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
   const { orgId } = useActiveOrg();
   const orgName = orgsData?.[0]?.org?.name ?? t("cc.yourOrg");
+  // PS-I18N-COMPLIANCE-TR: Turkish customers see KVKK / ISO 27001 / BİGR; everyone else the US set.
+  const frameworks = locale === "tr" ? FRAMEWORKS_TR : FRAMEWORKS;
+  const certLang = locale === "tr" ? CERT_REGULATORY_LANGUAGE_TR : CERT_REGULATORY_LANGUAGE;
 
   // Load persisted compliance records from DB
   const { data: allRecords } = trpc.compliance.getAllRecords.useQuery(
@@ -661,7 +788,7 @@ export default function ComplianceCenter() {
 <div class="header">
   <div>
     <h2 style="margin-top:0">${framework.name} — ${framework.fullName}</h2>
-    <span class="badge">${t("cc.cat." + framework.category)} | ${t("cc.sector." + framework.sector)}</span>
+    <span class="badge">${t("cc.cat." + framework.category)} | ${framework.sector}</span>
   </div>
 </div>
 <div class="meta">
@@ -697,7 +824,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
     toast.success(t("cc.reportDownloaded", { name: framework.name }));
   };
 
-  const filteredFrameworks = FRAMEWORKS.filter(f =>
+  const filteredFrameworks = frameworks.filter(f =>
     activeTab === "all" || f.category === activeTab
   );
 
@@ -709,7 +836,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
           <div>
             <h1 className="text-xl font-bold">{t("cc.heading")}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {t("cc.subtitle", { n: FRAMEWORKS.length })}
+              {t("cc.subtitle", { n: frameworks.length })}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 border border-border/40 rounded-lg px-3 py-2">
@@ -721,9 +848,9 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
         {/* Summary cards */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: t("cc.sumMandatory"), count: FRAMEWORKS.filter(f => f.category === "mandatory").length, color: "text-red-400", bg: "bg-red-500/10" },
-            { label: t("cc.sumRecommended"), count: FRAMEWORKS.filter(f => f.category === "recommended").length, color: "text-amber-400", bg: "bg-amber-500/10" },
-            { label: t("cc.sumIndustry"), count: FRAMEWORKS.filter(f => f.category === "industry").length, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: t("cc.sumMandatory"), count: frameworks.filter(f => f.category === "mandatory").length, color: "text-red-400", bg: "bg-red-500/10" },
+            { label: t("cc.sumRecommended"), count: frameworks.filter(f => f.category === "recommended").length, color: "text-amber-400", bg: "bg-amber-500/10" },
+            { label: t("cc.sumIndustry"), count: frameworks.filter(f => f.category === "industry").length, color: "text-sky-glow", bg: "bg-sky-glow/10" },
           ].map(s => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-4 flex items-center gap-3">
@@ -788,7 +915,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
                           </div>
                           <div>
                             <div className="font-bold text-sm">{fw.name}</div>
-                            <div className="text-xs text-muted-foreground">{t("cc.sector." + fw.sector)}</div>
+                            <div className="text-xs text-muted-foreground">{fw.sector}</div>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -801,7 +928,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
                       <p className="text-xs text-muted-foreground mb-4 line-clamp-2">{fw.description}</p>
                       {isMandatory && (
                         <div className="text-xs font-mono text-red-400/60 bg-red-500/5 rounded px-2 py-1 mb-3">
-                          {CERT_REGULATORY_LANGUAGE[fw.id]?.citation ?? fw.authority}
+                          {certLang[fw.id]?.citation ?? fw.authority}
                         </div>
                       )}
                       <div className="space-y-1.5">
@@ -862,7 +989,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { label: t("cc.authority"), value: selectedFramework.authority },
-                  { label: t("cc.sectorLabel"), value: t("cc.sector." + selectedFramework.sector) },
+                  { label: t("cc.sectorLabel"), value: selectedFramework.sector },
                   { label: t("cc.category"), value: t("cc.cat." + selectedFramework.category) },
                   { label: t("cc.penalty"), value: selectedFramework.penalty },
                 ].map(m => (
