@@ -41125,7 +41125,7 @@ var init_text_format = __esm({
 });
 
 // node_modules/.pnpm/postal-mime@2.7.4/node_modules/postal-mime/src/address-parser.js
-function _handleAddress(tokens, depth) {
+function _handleAddress(tokens2, depth) {
   let isGroup = false;
   let state = "text";
   let address;
@@ -41141,9 +41141,9 @@ function _handleAddress(tokens, depth) {
   let i;
   let len;
   let insideQuotes = false;
-  for (i = 0, len = tokens.length; i < len; i++) {
-    let token = tokens[i];
-    let prevToken = i ? tokens[i - 1] : null;
+  for (i = 0, len = tokens2.length; i < len; i++) {
+    let token = tokens2[i];
+    let prevToken = i ? tokens2[i - 1] : null;
     if (token.type === "operator") {
       switch (token.value) {
         case "<":
@@ -41275,11 +41275,11 @@ function addressParser(str3, options) {
     return [];
   }
   let tokenizer = new Tokenizer(str3);
-  let tokens = tokenizer.tokenize();
+  let tokens2 = tokenizer.tokenize();
   let addresses = [];
   let address = [];
   let parsedAddresses = [];
-  tokens.forEach((token) => {
+  tokens2.forEach((token) => {
     if (token.type === "operator" && (token.value === "," || token.value === ";")) {
       if (address.length) {
         addresses.push(address);
@@ -55354,10 +55354,10 @@ function setResponseAttributes(span, inputMessages, result) {
   let totalOutputTokens = 0;
   let totalTokens = 0;
   for (const message2 of newMessages) {
-    const tokens = extractTokenUsageFromMessage(message2);
-    totalInputTokens += tokens.inputTokens;
-    totalOutputTokens += tokens.outputTokens;
-    totalTokens += tokens.totalTokens;
+    const tokens2 = extractTokenUsageFromMessage(message2);
+    totalInputTokens += tokens2.inputTokens;
+    totalOutputTokens += tokens2.outputTokens;
+    totalTokens += tokens2.totalTokens;
     extractModelMetadata(span, message2);
   }
   if (totalInputTokens > 0) {
@@ -93615,9 +93615,9 @@ var require_parser = __commonJS({
       empty: true,
       space: true
     };
-    function findLastWithPosition(tokens) {
-      for (let i = tokens.length - 1; i >= 0; i--) {
-        let token = tokens[i];
+    function findLastWithPosition(tokens2) {
+      for (let i = tokens2.length - 1; i >= 0; i--) {
+        let token = tokens2[i];
         let pos = token[3] || token[2];
         if (pos) return pos;
       }
@@ -93710,13 +93710,13 @@ var require_parser = __commonJS({
           this.current = node2;
         }
       }
-      checkMissedSemicolon(tokens) {
-        let colon = this.colon(tokens);
+      checkMissedSemicolon(tokens2) {
+        let colon = this.colon(tokens2);
         if (colon === false) return;
         let founded = 0;
         let token;
         for (let j = colon - 1; j >= 0; j--) {
-          token = tokens[j];
+          token = tokens2[j];
           if (token[0] !== "space") {
             founded += 1;
             if (founded === 2) break;
@@ -93727,10 +93727,10 @@ var require_parser = __commonJS({
           token[0] === "word" ? token[3] + 1 : token[2]
         );
       }
-      colon(tokens) {
+      colon(tokens2) {
         let brackets = 0;
         let prev, token, type;
-        for (let [i, element] of tokens.entries()) {
+        for (let [i, element] of tokens2.entries()) {
           token = element;
           type = token[0];
           if (type === "(") {
@@ -93772,35 +93772,35 @@ var require_parser = __commonJS({
       createTokenizer() {
         this.tokenizer = tokenizer(this.input);
       }
-      decl(tokens, customProperty) {
+      decl(tokens2, customProperty) {
         let node2 = new Declaration();
-        this.init(node2, tokens[0][2]);
-        let last = tokens[tokens.length - 1];
+        this.init(node2, tokens2[0][2]);
+        let last = tokens2[tokens2.length - 1];
         if (last[0] === ";") {
           this.semicolon = true;
-          tokens.pop();
+          tokens2.pop();
         }
         node2.source.end = this.getPosition(
-          last[3] || last[2] || findLastWithPosition(tokens)
+          last[3] || last[2] || findLastWithPosition(tokens2)
         );
         node2.source.end.offset++;
-        while (tokens[0][0] !== "word") {
-          if (tokens.length === 1) this.unknownWord(tokens);
-          node2.raws.before += tokens.shift()[1];
+        while (tokens2[0][0] !== "word") {
+          if (tokens2.length === 1) this.unknownWord(tokens2);
+          node2.raws.before += tokens2.shift()[1];
         }
-        node2.source.start = this.getPosition(tokens[0][2]);
+        node2.source.start = this.getPosition(tokens2[0][2]);
         node2.prop = "";
-        while (tokens.length) {
-          let type = tokens[0][0];
+        while (tokens2.length) {
+          let type = tokens2[0][0];
           if (type === ":" || type === "space" || type === "comment") {
             break;
           }
-          node2.prop += tokens.shift()[1];
+          node2.prop += tokens2.shift()[1];
         }
         node2.raws.between = "";
         let token;
-        while (tokens.length) {
-          token = tokens.shift();
+        while (tokens2.length) {
+          token = tokens2.shift();
           if (token[0] === ":") {
             node2.raws.between += token[1];
             break;
@@ -93817,22 +93817,22 @@ var require_parser = __commonJS({
         }
         let firstSpaces = [];
         let next;
-        while (tokens.length) {
-          next = tokens[0][0];
+        while (tokens2.length) {
+          next = tokens2[0][0];
           if (next !== "space" && next !== "comment") break;
-          firstSpaces.push(tokens.shift());
+          firstSpaces.push(tokens2.shift());
         }
-        this.precheckMissedSemicolon(tokens);
-        for (let i = tokens.length - 1; i >= 0; i--) {
-          token = tokens[i];
+        this.precheckMissedSemicolon(tokens2);
+        for (let i = tokens2.length - 1; i >= 0; i--) {
+          token = tokens2[i];
           if (token[1].toLowerCase() === "!important") {
             node2.important = true;
-            let string4 = this.stringFrom(tokens, i);
-            string4 = this.spacesFromEnd(tokens) + string4;
+            let string4 = this.stringFrom(tokens2, i);
+            string4 = this.spacesFromEnd(tokens2) + string4;
             if (string4 !== " !important") node2.raws.important = string4;
             break;
           } else if (token[1].toLowerCase() === "important") {
-            let cache2 = tokens.slice(0);
+            let cache2 = tokens2.slice(0);
             let str3 = "";
             for (let j = i; j > 0; j--) {
               let type = cache2[j][0];
@@ -93844,21 +93844,21 @@ var require_parser = __commonJS({
             if (str3.trim().startsWith("!")) {
               node2.important = true;
               node2.raws.important = str3;
-              tokens = cache2;
+              tokens2 = cache2;
             }
           }
           if (token[0] !== "space" && token[0] !== "comment") {
             break;
           }
         }
-        let hasWord = tokens.some((i) => i[0] !== "space" && i[0] !== "comment");
+        let hasWord = tokens2.some((i) => i[0] !== "space" && i[0] !== "comment");
         if (hasWord) {
           node2.raws.between += firstSpaces.map((i) => i[1]).join("");
           firstSpaces = [];
         }
-        this.raw(node2, "value", firstSpaces.concat(tokens), customProperty);
+        this.raw(node2, "value", firstSpaces.concat(tokens2), customProperty);
         if (node2.value.includes(":") && !customProperty) {
-          this.checkMissedSemicolon(tokens);
+          this.checkMissedSemicolon(tokens2);
         }
       }
       doubleColon(token) {
@@ -93936,11 +93936,11 @@ var require_parser = __commonJS({
         let bracket = null;
         let brackets = [];
         let customProperty = start[1].startsWith("--");
-        let tokens = [];
+        let tokens2 = [];
         let token = start;
         while (token) {
           type = token[0];
-          tokens.push(token);
+          tokens2.push(token);
           if (type === "(" || type === "[") {
             if (!bracket) bracket = token;
             brackets.push(type === "(" ? ")" : "]");
@@ -93950,16 +93950,16 @@ var require_parser = __commonJS({
           } else if (brackets.length === 0) {
             if (type === ";") {
               if (colon) {
-                this.decl(tokens, customProperty);
+                this.decl(tokens2, customProperty);
                 return;
               } else {
                 break;
               }
             } else if (type === "{") {
-              this.rule(tokens);
+              this.rule(tokens2);
               return;
             } else if (type === "}") {
-              this.tokenizer.back(tokens.pop());
+              this.tokenizer.back(tokens2.pop());
               end = true;
               break;
             } else if (type === ":") {
@@ -93975,15 +93975,15 @@ var require_parser = __commonJS({
         if (brackets.length > 0) this.unclosedBracket(bracket);
         if (end && colon) {
           if (!customProperty) {
-            while (tokens.length) {
-              token = tokens[tokens.length - 1][0];
+            while (tokens2.length) {
+              token = tokens2[tokens2.length - 1][0];
               if (token !== "space" && token !== "comment") break;
-              this.tokenizer.back(tokens.pop());
+              this.tokenizer.back(tokens2.pop());
             }
           }
-          this.decl(tokens, customProperty);
+          this.decl(tokens2, customProperty);
         } else {
-          this.unknownWord(tokens);
+          this.unknownWord(tokens2);
         }
       }
       parse() {
@@ -94018,20 +94018,20 @@ var require_parser = __commonJS({
       }
       precheckMissedSemicolon() {
       }
-      raw(node2, prop, tokens, customProperty) {
+      raw(node2, prop, tokens2, customProperty) {
         let token, type;
-        let length = tokens.length;
+        let length = tokens2.length;
         let value = "";
         let clean = true;
         let next, prev;
         for (let i = 0; i < length; i += 1) {
-          token = tokens[i];
+          token = tokens2[i];
           type = token[0];
           if (type === "space" && i === length - 1 && !customProperty) {
             clean = false;
           } else if (type === "comment") {
-            prev = tokens[i - 1] ? tokens[i - 1][0] : "empty";
-            next = tokens[i + 1] ? tokens[i + 1][0] : "empty";
+            prev = tokens2[i - 1] ? tokens2[i - 1][0] : "empty";
+            next = tokens2[i + 1] ? tokens2[i + 1][0] : "empty";
             if (!SAFE_COMMENT_NEIGHBOR[prev] && !SAFE_COMMENT_NEIGHBOR[next]) {
               if (value.slice(-1) === ",") {
                 clean = false;
@@ -94046,56 +94046,56 @@ var require_parser = __commonJS({
           }
         }
         if (!clean) {
-          let raw = tokens.reduce((all, i) => all + i[1], "");
+          let raw = tokens2.reduce((all, i) => all + i[1], "");
           node2.raws[prop] = { raw, value };
         }
         node2[prop] = value;
       }
-      rule(tokens) {
-        tokens.pop();
+      rule(tokens2) {
+        tokens2.pop();
         let node2 = new Rule();
-        this.init(node2, tokens[0][2]);
-        node2.raws.between = this.spacesAndCommentsFromEnd(tokens);
-        this.raw(node2, "selector", tokens);
+        this.init(node2, tokens2[0][2]);
+        node2.raws.between = this.spacesAndCommentsFromEnd(tokens2);
+        this.raw(node2, "selector", tokens2);
         this.current = node2;
       }
-      spacesAndCommentsFromEnd(tokens) {
+      spacesAndCommentsFromEnd(tokens2) {
         let lastTokenType;
         let spaces = "";
-        while (tokens.length) {
-          lastTokenType = tokens[tokens.length - 1][0];
+        while (tokens2.length) {
+          lastTokenType = tokens2[tokens2.length - 1][0];
           if (lastTokenType !== "space" && lastTokenType !== "comment") break;
-          spaces = tokens.pop()[1] + spaces;
+          spaces = tokens2.pop()[1] + spaces;
         }
         return spaces;
       }
       // Errors
-      spacesAndCommentsFromStart(tokens) {
+      spacesAndCommentsFromStart(tokens2) {
         let next;
         let spaces = "";
-        while (tokens.length) {
-          next = tokens[0][0];
+        while (tokens2.length) {
+          next = tokens2[0][0];
           if (next !== "space" && next !== "comment") break;
-          spaces += tokens.shift()[1];
+          spaces += tokens2.shift()[1];
         }
         return spaces;
       }
-      spacesFromEnd(tokens) {
+      spacesFromEnd(tokens2) {
         let lastTokenType;
         let spaces = "";
-        while (tokens.length) {
-          lastTokenType = tokens[tokens.length - 1][0];
+        while (tokens2.length) {
+          lastTokenType = tokens2[tokens2.length - 1][0];
           if (lastTokenType !== "space") break;
-          spaces = tokens.pop()[1] + spaces;
+          spaces = tokens2.pop()[1] + spaces;
         }
         return spaces;
       }
-      stringFrom(tokens, from) {
+      stringFrom(tokens2, from) {
         let result = "";
-        for (let i = from; i < tokens.length; i++) {
-          result += tokens[i][1];
+        for (let i = from; i < tokens2.length; i++) {
+          result += tokens2[i][1];
         }
-        tokens.splice(from, tokens.length - from);
+        tokens2.splice(from, tokens2.length - from);
         return result;
       }
       unclosedBlock() {
@@ -94116,11 +94116,11 @@ var require_parser = __commonJS({
           { offset: token[2] + 1 }
         );
       }
-      unknownWord(tokens) {
+      unknownWord(tokens2) {
         throw this.input.error(
-          "Unknown word " + tokens[0][1],
-          { offset: tokens[0][2] },
-          { offset: tokens[0][2] + tokens[0][1].length }
+          "Unknown word " + tokens2[0][1],
+          { offset: tokens2[0][2] },
+          { offset: tokens2[0][2] + tokens2[0][1].length }
         );
       }
       unnamedAtrule(node2, token) {
@@ -269256,12 +269256,1753 @@ var init_feedbackTool = __esm({
   }
 });
 
+// server/mia/knowledge/sections.ts
+var SECTIONS, SECTION_BY_ID;
+var init_sections = __esm({
+  "server/mia/knowledge/sections.ts"() {
+    "use strict";
+    SECTIONS = [
+      // ─── Setup & onboarding ────────────────────────────────────────────────────
+      {
+        id: "setup-register",
+        area: "setup",
+        title: { en: "Sign-up, sign-in and creating your organization", tr: "Kay\u0131t, giri\u015F ve kurulu\u015F olu\u015Fturma" },
+        routes: ["/register", "/signup", "/trial", "/login", "/setup", "/invite/:token"],
+        navKeys: [],
+        keywords: {
+          en: ["sign up", "register", "trial", "login", "sign in", "password", "organization", "create org", "first steps", "getting started", "onboarding", "account", "invite link"],
+          tr: ["kay\u0131t", "kaydol", "\xFCye ol", "deneme", "giri\u015F", "oturum a\xE7", "parola", "\u015Fifre", "kurulu\u015F olu\u015Ftur", "ba\u015Flang\u0131\xE7", "ilk ad\u0131m", "hesap", "davet ba\u011Flant\u0131s\u0131", "nas\u0131l ba\u015Flar\u0131m", "yeni ba\u015Flad\u0131m", "nereden ba\u015Flamal\u0131y\u0131m", "ba\u015Fla", "ilk 10 dakika"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Sign-up is a 30-day free trial: work e-mail + password (8+ chars); name and company are optional. No credit card, no e-mail verification needed to start, cancel anytime.",
+            'Sign-in uses e-mail + password at the Login page. After the first sign-in, a user with no organization is taken to "Create Organization" (organization name only).',
+            'A colleague who received an invite link signs in, then clicks "Accept invite" on the invite page to join the existing organization.',
+            'A user who belongs to more than one organization gets a "Switch Organization" control at the top of the sidebar.',
+            "Recommended first 10 minutes: create the organization \u2192 verify your domain (Settings \u2192 Domains) \u2192 set up inbox allowlisting \u2192 add employees (Targets) \u2192 launch the first campaign, or turn on AI Autopilot and let it run the program."
+          ],
+          tr: [
+            "Kay\u0131t 30 g\xFCnl\xFCk \xFCcretsiz denemedir: i\u015F e-postas\u0131 + parola (en az 8 karakter); ad ve \u015Firket iste\u011Fe ba\u011Fl\u0131d\u0131r. Kredi kart\u0131 gerekmez, ba\u015Flamak i\xE7in e-posta do\u011Frulamas\u0131 gerekmez, istedi\u011Finiz zaman iptal edebilirsiniz.",
+            'Giri\u015F, Giri\u015F Yap sayfas\u0131nda e-posta + parola ile yap\u0131l\u0131r. \u0130lk giri\u015Fte kurulu\u015Fu olmayan kullan\u0131c\u0131 "Kurulu\u015F Olu\u015Ftur" ekran\u0131na y\xF6nlendirilir (yaln\u0131zca Kurulu\u015F Ad\u0131 istenir).',
+            'Davet ba\u011Flant\u0131s\u0131 alan bir meslekta\u015F\u0131n\u0131z \xF6nce giri\u015F yapar, ard\u0131ndan davet sayfas\u0131nda "Daveti kabul et" d\xFC\u011Fmesine t\u0131klayarak mevcut kurulu\u015Fa kat\u0131l\u0131r.',
+            'Birden fazla kurulu\u015Fa \xFCye olan kullan\u0131c\u0131, sol men\xFCn\xFCn \xFCst k\u0131sm\u0131nda "Switch Organization" (kurulu\u015F de\u011Fi\u015Ftir) se\xE7ene\u011Fini g\xF6r\xFCr.',
+            "\xD6nerilen ilk 10 dakika: kurulu\u015Fu olu\u015Fturun \u2192 alan ad\u0131n\u0131z\u0131 do\u011Frulay\u0131n (Ayarlar \u2192 Alan Adlar\u0131) \u2192 gelen kutusu izin listesini kurun \u2192 Hedefler alt\u0131nda \xE7al\u0131\u015Fan ekleyin \u2192 ilk kampanyay\u0131 ba\u015Flat\u0131n ya da Yapay Zek\xE2 Otopilot'u a\xE7\u0131p program\u0131 ona b\u0131rak\u0131n."
+          ]
+        }
+      },
+      {
+        id: "setup-domain",
+        area: "setup",
+        title: { en: "Verified domains (consent gate)", tr: "Do\u011Frulanm\u0131\u015F alan adlar\u0131 (onay kap\u0131s\u0131)" },
+        routes: ["/settings"],
+        navKeys: ["nav.settings"],
+        keywords: {
+          en: ["domain", "verify domain", "verified domains", "dns", "txt record", "check verification", "consent", "enrolled domain", "own domain", "not a verified enrolled domain"],
+          tr: ["alan ad\u0131", "alan ad\u0131 do\u011Frulama", "do\u011Frulanm\u0131\u015F alan ad\u0131", "dns", "txt kayd\u0131", "do\u011Frulamay\u0131 kontrol et", "onay", "kay\u0131tl\u0131 alan ad\u0131", "domain", "etki alan\u0131", "do\u011Frulanmam\u0131\u015F"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Settings \u2192 Domains \u2192 "Verified Domains": type your company domain (e.g. acme.com) under "Add domain", add the generated DNS TXT record (Name + Value shown, with copy buttons) at your DNS provider, then click "Check verification". Admins only.',
+            "Simulations can only be sent to domains you have verified \u2014 this is enforced in the database and cannot be bypassed. Adding an employee whose e-mail is on an unverified domain is rejected, so verify the domain BEFORE adding employees.",
+            "A verified domain is also the consent gate for AI Autopilot: Autopilot cannot be turned on until at least one domain is verified. Employees added later on the same domain are covered automatically."
+          ],
+          tr: [
+            'Ayarlar \u2192 Alan Adlar\u0131 \u2192 "Verified Domains" b\xF6l\xFCm\xFCnde "Add domain" alan\u0131na \u015Firket alan ad\u0131n\u0131z\u0131 (\xF6rn. sirketiniz.com) yaz\u0131n, \xFCretilen DNS TXT kayd\u0131n\u0131 (Name ve Value, kopyala d\xFC\u011Fmeleriyle) DNS sa\u011Flay\u0131c\u0131n\u0131za ekleyin, ard\u0131ndan "Check verification" d\xFC\u011Fmesine t\u0131klay\u0131n. Yaln\u0131zca y\xF6neticiler yapabilir.',
+            "Sim\xFClasyonlar yaln\u0131zca do\u011Frulad\u0131\u011F\u0131n\u0131z alan adlar\u0131na g\xF6nderilebilir \u2014 bu kural veritaban\u0131nda zorlan\u0131r, atlanamaz. Do\u011Frulanmam\u0131\u015F bir alan ad\u0131ndaki e-postaya sahip \xE7al\u0131\u015Fan eklenemez; bu y\xFCzden alan ad\u0131n\u0131 \xE7al\u0131\u015Fan eklemeden \xD6NCE do\u011Frulay\u0131n.",
+            "Do\u011Frulanm\u0131\u015F alan ad\u0131 ayn\u0131 zamanda Yapay Zek\xE2 Otopilot'un onay kap\u0131s\u0131d\u0131r: en az bir alan ad\u0131 do\u011Frulanmadan Otopilot a\xE7\u0131lamaz. Ayn\u0131 alan ad\u0131na sonradan eklenen \xE7al\u0131\u015Fanlar otomatik kapsan\u0131r."
+          ]
+        }
+      },
+      {
+        id: "setup-allowlist",
+        area: "setup",
+        title: { en: "Inbox delivery: allowlisting wizard (Microsoft 365), SPF/DKIM/DMARC", tr: "Gelen kutusu teslimat\u0131: izin listesi sihirbaz\u0131 (Microsoft 365), SPF/DKIM/DMARC" },
+        routes: ["/settings"],
+        navKeys: ["nav.settings"],
+        keywords: {
+          en: ["allowlist", "whitelist", "spam", "junk", "inbox", "delivery", "microsoft 365", "m365", "advanced delivery", "defender", "spf", "dkim", "dmarc", "google workspace", "gmail", "sending ip", "not delivered", "allowlist step incomplete", "precondition"],
+          tr: ["izin listesi", "beyaz liste", "spam", "gereksiz", "gelen kutusu", "teslimat", "microsoft 365", "m365", "advanced delivery", "defender", "spf", "dkim", "dmarc", "google workspace", "gmail", "g\xF6nderen ip", "ula\u015Fm\u0131yor", "gelmiyor", "teslim edilmedi", "izin listesi ad\u0131m\u0131"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Settings \u2192 Domains \u2192 "Inbox delivery (allowlisting)" card \u2192 "Set up allowlisting". Simulated phishing looks like phishing by design, so it lands in spam even though our sending domain passes SPF/DKIM/DMARC; allowlisting lets the first campaign reach the inbox.',
+            'Microsoft 365 path shown in the wizard: Microsoft Defender portal (security.microsoft.com) \u2192 Email & collaboration \u2192 Policies & rules \u2192 Threat policies \u2192 Advanced delivery \u2192 Phishing simulation tab \u2192 Edit. Enter the sending domain sim.phishsimai.com and the simulation URLs the wizard shows (copy buttons). Leave "Sending IPs" empty \u2014 we send from a shared provider pool, so no fixed IPs are published.',
+            `Finish with "I've configured this" (recorded as "Admin confirmed \u2014 not verified by us": no vendor API lets us verify your tenant) or "Skip for now" (recorded; simulations may land in spam). A campaign cannot launch until this step is confirmed or skipped \u2014 the launch error reads "Allowlist step incomplete".`,
+            "Google Workspace instructions are NOT published yet: Google keys its allowlist on sending IPs, which we cannot supply. Google Workspace tenants can still skip the step; delivery to the inbox is then not guaranteed."
+          ],
+          tr: [
+            `Ayarlar \u2192 Alan Adlar\u0131 \u2192 "Inbox delivery (allowlisting)" kart\u0131 \u2192 "Set up allowlisting". Sim\xFCle oltalama tasar\u0131m\u0131 gere\u011Fi oltalamaya benzer; g\xF6nderim alan ad\u0131m\u0131z SPF/DKIM/DMARC'tan ge\xE7se bile spam'e d\xFC\u015Fer. \u0130zin listesi, ilk kampanyan\u0131n gelen kutusuna ula\u015Fmas\u0131n\u0131 sa\u011Flar.`,
+            `Sihirbazdaki Microsoft 365 yolu: Microsoft Defender portal\u0131 (security.microsoft.com) \u2192 Email & collaboration \u2192 Policies & rules \u2192 Threat policies \u2192 Advanced delivery \u2192 Phishing simulation sekmesi \u2192 Edit. G\xF6nderim alan ad\u0131 sim.phishsimai.com ve sihirbaz\u0131n g\xF6sterdi\u011Fi sim\xFClasyon URL'lerini girin (kopyala d\xFC\u011Fmeleri var). "Sending IPs" alan\u0131n\u0131 bo\u015F b\u0131rak\u0131n \u2014 payla\u015F\u0131ml\u0131 sa\u011Flay\u0131c\u0131 havuzundan g\xF6nderdi\u011Fimiz i\xE7in sabit IP yay\u0131mlanmaz.`,
+            `"I've configured this" ile bitirin ("Admin confirmed \u2014 not verified by us" olarak kaydedilir: kirac\u0131n\u0131z\u0131n ayar\u0131n\u0131 do\u011Frulayabilen bir API yoktur) ya da "Skip for now" deyin (kaydedilir; sim\xFClasyonlar spam'e d\xFC\u015Febilir). Bu ad\u0131m onaylanmadan veya atlanmadan kampanya ba\u015Flat\u0131lamaz \u2014 hata metni "Allowlist step incomplete" olur.`,
+            "Google Workspace y\xF6nergeleri HEN\xDCZ yay\u0131mlanmad\u0131: Google izin listesini g\xF6nderen IP'ye g\xF6re tutar, biz bunu sa\u011Flayam\u0131yoruz. Google Workspace kullanan kurulu\u015Flar ad\u0131m\u0131 atlayabilir; bu durumda gelen kutusuna teslimat garanti edilmez."
+          ]
+        }
+      },
+      // ─── Targets ───────────────────────────────────────────────────────────────
+      {
+        id: "targets",
+        area: "targets",
+        title: { en: "Targets: employees and departments", tr: "Hedefler: \xE7al\u0131\u015Fanlar ve departmanlar" },
+        routes: ["/targets"],
+        navKeys: ["nav.targets"],
+        keywords: {
+          en: ["targets", "employees", "add employee", "import", "csv", "bulk", "department", "users", "staff", "people", "recipients", "remove employee"],
+          tr: ["hedef", "\xE7al\u0131\u015Fan", "\xE7al\u0131\u015Fan ekle", "personel", "kullan\u0131c\u0131", "i\xE7e aktar", "csv", "toplu", "departman", "b\xF6l\xFCm", "ki\u015Fi", "al\u0131c\u0131", "\xE7al\u0131\u015Fan sil", "\xE7al\u0131\u015Fan kald\u0131r", "excel"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Targets has two tabs: "Employees" and "Departments". "Add Employee" asks for First name, Last name, E-mail, Department and optional Title; "Add Department" asks for a name. Employees can be searched and removed from the list.',
+            'CSV import is NOT available yet: the "Import CSV" button on Targets currently shows "CSV import coming soon". Add employees one by one with "Add Employee".',
+            "An employee's e-mail must be on a verified domain (Settings \u2192 Domains), otherwise the add is rejected. Every campaign, the AI screens and vishing only ever pick from these enrolled employees."
+          ],
+          tr: [
+            'Hedefler sayfas\u0131nda iki sekme vard\u0131r: "\xC7al\u0131\u015Fanlar" ve "Departmanlar". "\xC7al\u0131\u015Fan Ekle" Ad, Soyad, E-posta, Departman ve iste\u011Fe ba\u011Fl\u0131 Unvan ister; "Departman Ekle" yaln\u0131zca Departman Ad\u0131 ister. \xC7al\u0131\u015Fanlar aranabilir ve listeden kald\u0131r\u0131labilir.',
+            'CSV ile i\xE7e aktarma HEN\xDCZ kullan\u0131lam\u0131yor: Hedefler sayfas\u0131ndaki "CSV \u0130\xE7e Aktar" d\xFC\u011Fmesi \u015Fu an "CSV i\xE7e aktarma yak\u0131nda" uyar\u0131s\u0131 verir. \xC7al\u0131\u015Fanlar\u0131 "\xC7al\u0131\u015Fan Ekle" ile tek tek ekleyin.',
+            "\xC7al\u0131\u015Fan\u0131n e-postas\u0131 do\u011Frulanm\u0131\u015F bir alan ad\u0131nda olmal\u0131d\u0131r (Ayarlar \u2192 Alan Adlar\u0131); aksi h\xE2lde ekleme reddedilir. T\xFCm kampanyalar, Yapay Zek\xE2 ekranlar\u0131 ve sesli oltalama yaln\u0131zca bu kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar aras\u0131ndan se\xE7im yapar."
+          ]
+        }
+      },
+      // ─── Campaigns ─────────────────────────────────────────────────────────────
+      {
+        id: "campaigns",
+        area: "campaigns",
+        title: { en: "Campaigns: create and launch a simulation", tr: "Kampanyalar: sim\xFClasyon olu\u015Fturma ve ba\u015Flatma" },
+        routes: ["/campaigns"],
+        navKeys: ["nav.campaigns", "nav.phishing"],
+        keywords: {
+          en: ["campaign", "new campaign", "launch", "send", "simulation", "wizard", "sender name", "sender email", "credential capture", "login page", "start", "phishing test", "schedule", "first campaign", "attack type", "difficulty", "delete campaign"],
+          tr: ["kampanya", "yeni kampanya", "ba\u015Flat", "g\xF6nder", "sim\xFClasyon", "sihirbaz", "g\xF6nderen ad\u0131", "g\xF6nderen e-posta", "kimlik bilgisi yakalama", "giri\u015F sayfas\u0131", "oltalama testi", "zamanla", "ilk kampanya", "sald\u0131r\u0131 t\xFCr\xFC", "zorluk", "kampanya sil", "tatbikat"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Campaigns (first item in the sidebar) \u2192 "New Campaign" opens a 3-step wizard: Basics (Campaign Name, Language EN/ES/TR, Sender Name, Sender E-mail, optional "Simulate Credential Capture" with a Login Page Template: Microsoft-style, Google-style, Okta-style or a brand-less Generic IT Portal) \u2192 Template (search the library, or "No template (custom)") \u2192 Targets (tick employees, "Select all") \u2192 "Create Campaign".',
+            'Creating a campaign makes a Draft. Open it and click "Launch" \u2014 a confirmation dialog warns that a real simulation e-mail goes to every assigned target and cannot be undone. Launch requires: a template, at least one target, and the allowlist step confirmed or skipped (Settings \u2192 Domains).',
+            'Attack types: Link Click, Attachment, Vishing (voice), Smishing (SMS), Pretexting; difficulty Easy / Medium / Hard. Campaign status: Draft \u2192 Scheduled / Active \u2192 Completed ("Mark Complete").',
+            'Scheduling a campaign for a later time is done from AI \u2192 Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. SMS plans are currently delivered by e-mail (no SMS channel yet).',
+            'After the trial, a free-expired organization is limited to 1 campaign and 10 targets, no scheduling and no exports; launching more shows an "Upgrade" dialog.'
+          ],
+          tr: [
+            'Kampanyalar (sol men\xFCde ilk s\u0131rada) \u2192 "Yeni Kampanya" \xFC\xE7 ad\u0131ml\u0131 sihirbaz\u0131 a\xE7ar: Temel (Kampanya Ad\u0131, Dil \u0130ngilizce/\u0130spanyolca/T\xFCrk\xE7e, G\xF6nderen Ad\u0131, G\xF6nderen E-posta, iste\u011Fe ba\u011Fl\u0131 "Kimlik Bilgisi Yakalamay\u0131 Sim\xFCle Et" ve Giri\u015F Sayfas\u0131 \u015Eablonu: Microsoft tarz\u0131, Google tarz\u0131, Okta tarz\u0131 ya da markas\u0131z Genel BT Portal\u0131) \u2192 \u015Eablon (k\xFCt\xFCphanede aray\u0131n ya da "\u015Eablon yok (\xF6zel)") \u2192 Hedefler (\xE7al\u0131\u015Fanlar\u0131 i\u015Faretleyin, "T\xFCm\xFCn\xFC se\xE7") \u2192 "Kampanya Olu\u015Ftur".',
+            'Olu\u015Fturulan kampanya Taslak olur. Kampanyay\u0131 a\xE7\u0131p "Ba\u015Flat" d\xFC\u011Fmesine t\u0131klay\u0131n \u2014 onay penceresi, atanm\u0131\u015F her hedefe ger\xE7ek bir sim\xFClasyon e-postas\u0131 gidece\u011Fini ve geri al\u0131namayaca\u011F\u0131n\u0131 hat\u0131rlat\u0131r. Ba\u015Flatmak i\xE7in gerekenler: bir \u015Fablon, en az bir hedef ve izin listesi ad\u0131m\u0131n\u0131n onaylanm\u0131\u015F ya da atlanm\u0131\u015F olmas\u0131 (Ayarlar \u2192 Alan Adlar\u0131).',
+            'Sald\u0131r\u0131 t\xFCrleri: Ba\u011Flant\u0131 T\u0131klama, Ek Dosya, Vishing (Sesli), Smishing (SMS), Bahane (Pretexting); zorluk Kolay / Orta / Zor. Kampanya durumu: Taslak \u2192 Planland\u0131 / Aktif \u2192 Tamamland\u0131 ("Tamamland\u0131 \u0130\u015Faretle").',
+            'Kampanyay\u0131 ileri bir tarihe zamanlamak Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu ekran\u0131ndaki "Kampanyay\u0131 zamanla" ile yap\u0131l\u0131r; klasik sihirbaz hemen ba\u015Flat\u0131r. SMS planlar\u0131 \u015Fu an e-posta ile iletilir (SMS kanal\u0131 hen\xFCz yok).',
+            'Deneme bittikten sonra \xFCcretsiz durumdaki kurulu\u015F 1 kampanya ve 10 hedef ile s\u0131n\u0131rl\u0131d\u0131r; zamanlama ve d\u0131\u015Fa aktarma kapal\u0131d\u0131r; daha fazlas\u0131 i\xE7in "Y\xFCkselt" penceresi a\xE7\u0131l\u0131r.'
+          ]
+        }
+      },
+      {
+        id: "campaign-results",
+        area: "campaigns",
+        title: { en: "Campaign detail: results and what happens on a click", tr: "Kampanya ayr\u0131nt\u0131s\u0131: sonu\xE7lar ve t\u0131klamada ne olur" },
+        routes: ["/campaigns/:id"],
+        navKeys: ["nav.campaigns"],
+        keywords: {
+          en: ["results", "opened", "clicked", "submitted", "reported", "funnel", "individual results", "delivery", "bounced", "who clicked", "landing page", "lesson", "report button", "campaign detail", "read results"],
+          tr: ["sonu\xE7", "a\xE7\u0131ld\u0131", "t\u0131kland\u0131", "t\u0131klayan", "girdi", "bildirdi", "huni", "bireysel sonu\xE7lar", "teslimat", "geri d\xF6nd\xFC", "kim t\u0131klad\u0131", "a\xE7\u0131l\u0131\u015F sayfas\u0131", "ders", "bildir d\xFC\u011Fmesi", "kampanya ayr\u0131nt\u0131s\u0131", "sonu\xE7lar\u0131 oku", "rapor"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Open a campaign to see Emails Sent, Opened, Clicked Link, Submitted Credentials; an Engagement Funnel (Not Opened \u2192 Opened \u2192 Clicked \u2192 Submitted); Delivery ("delivered \xB7 bounced of sent"); Campaign Details (template, targets, language, sender, credential capture, created, recurring, notes); and "Individual Results" per target: Opened / Clicked / Submitted / Reported.',
+            'What happens on a click: the click is recorded, the employee is auto-enrolled in the matching training module, and they land on a lesson page about the exact lure they received (sender/subject + red flags) \u2014 plus a personalized 60\u201390 s micro-training when Autopilot is on. The lesson page has a "Report" control and a completion action.',
+            'Credential-harvest templates show a fake login page only when "Simulate Credential Capture" was enabled; the "Sign in" post records that a submission happened and redirects to the same lesson. Real passwords are never read, logged or stored.'
+          ],
+          tr: [
+            'Bir kampanyay\u0131 a\xE7t\u0131\u011F\u0131n\u0131zda: G\xF6nderilen E-posta, A\xE7\u0131ld\u0131, Ba\u011Flant\u0131ya T\u0131klad\u0131, Kimlik Bilgisi Girdi; Etkile\u015Fim Hunisi (A\xE7\u0131lmad\u0131 \u2192 A\xE7\u0131ld\u0131 \u2192 T\u0131kland\u0131 \u2192 Girildi); Teslimat ("teslim \xB7 geri d\xF6nd\xFC / g\xF6nderim"); Kampanya Ayr\u0131nt\u0131lar\u0131 (\u015Fablon, hedefler, dil, g\xF6nderen, kimlik bilgisi yakalama, olu\u015Fturulma, tekrarl\u0131, notlar) ve hedef ba\u015F\u0131na "Bireysel Sonu\xE7lar": A\xE7\u0131ld\u0131 / T\u0131kland\u0131 / Girildi / Bildirildi.',
+            'T\u0131klamada ne olur: t\u0131klama kaydedilir, \xE7al\u0131\u015Fan ilgili e\u011Fitim mod\xFCl\xFCne otomatik kaydedilir ve ald\u0131\u011F\u0131 yeme \xF6zel (g\xF6nderen/konu + ka\xE7\u0131r\u0131lan ipu\xE7lar\u0131) bir ders sayfas\u0131na d\xFC\u015Fer \u2014 Otopilot a\xE7\u0131ksa ayr\u0131ca ki\u015Fiye \xF6zel 60\u201390 saniyelik mikro e\u011Fitim g\xF6sterilir. Ders sayfas\u0131nda "Bildir" kontrol\xFC ve tamamlama i\u015Flemi vard\u0131r.',
+            'Kimlik bilgisi toplama \u015Fablonlar\u0131nda sahte giri\u015F sayfas\u0131 yaln\u0131zca "Kimlik Bilgisi Yakalamay\u0131 Sim\xFCle Et" a\xE7\u0131kken g\xF6sterilir; "Giri\u015F" d\xFC\u011Fmesi yaln\u0131zca bir giri\u015Fin ger\xE7ekle\u015Fti\u011Fini kaydeder ve ayn\u0131 derse y\xF6nlendirir. Girilen ger\xE7ek parolalar asla okunmaz, kaydedilmez, saklanmaz.'
+          ]
+        }
+      },
+      // ─── Templates ─────────────────────────────────────────────────────────────
+      {
+        id: "templates",
+        area: "templates",
+        title: { en: "Template library, 102 Turkish lookalike templates, AI template generator", tr: "\u015Eablon K\xFCt\xFCphanesi, 102 T\xFCrk\xE7e taklit-marka \u015Fablonu, yapay zek\xE2 \u015Fablon \xFCreticisi" },
+        routes: ["/templates"],
+        navKeys: ["nav.templates"],
+        keywords: {
+          en: ["template", "templates", "library", "built-in", "community", "my templates", "ai generate", "generate template", "create template", "html", "subject", "preview", "lookalike", "brand", "turkish templates", "industry", "tags", "load content", "seed"],
+          tr: ["\u015Fablon", "k\xFCt\xFCphane", "yerle\u015Fik", "topluluk", "\u015Fablonlar\u0131m", "yapay zek\xE2 ile \xFCret", "\u015Fablon \xFCret", "\u015Fablon olu\u015Ftur", "html", "konu", "\xF6nizle", "taklit", "marka", "t\xFCrk\xE7e \u015Fablon", "sekt\xF6r", "etiket", "haz\u0131r i\xE7erik", "e-posta tasar\u0131m\u0131", "senaryo"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Templates \u2192 "Template Library": filter by Source (All / Built-in / My Templates / Community), Attack Type, Difficulty, Industry and Language; search by name, subject or tag; each card has "Preview" and "Use" (Use opens the campaign wizard with that template).',
+            'The built-in set includes 102 Turkish lookalike templates (cargo, bank, e-government, corporate IT, HR, invoice, cloud storage\u2026). All use invented, lookalike brands \u2014 no real brand name or logo is copied. If the library is empty, the Dashboard offers "Load Built-in Content".',
+            '"Generate with AI": choose Industry, Attack Type, Language, Difficulty and optional extra context \u2192 "Generate Template" \u2192 review the subject and HTML body with live preview \u2192 "Save Template". "New Template" / "Create Manually" lets you paste or write HTML with a live preview and tags.',
+            "AI \u2192 Report-to-Simulation also produces templates from reported e-mails; converted ones appear under Templates. Templates generated in your workspace are private to it and never shared with the community."
+          ],
+          tr: [
+            '\u015Eablonlar \u2192 "\u015Eablon K\xFCt\xFCphanesi": Kaynak (T\xFCm \u015Eablonlar / Yerle\u015Fik / \u015Eablonlar\u0131m / Topluluk), Sald\u0131r\u0131 T\xFCr\xFC, Zorluk, Sekt\xF6r ve Dil filtreleri; ada, konuya veya etikete g\xF6re arama; her kartta "\xD6nizle" ve "Kullan" ("Kullan" kampanya sihirbaz\u0131n\u0131 o \u015Fablonla a\xE7ar).',
+            `Yerle\u015Fik set 102 T\xFCrk\xE7e taklit-marka \u015Fablonu i\xE7erir (kargo, banka, e-devlet, kurumsal BT, \u0130K, fatura, bulut depolama\u2026). Hepsi kurgusal, benze\u015Fen markalar kullan\u0131r \u2014 ger\xE7ek marka ad\u0131 veya logosu kopyalanmaz. K\xFCt\xFCphane bo\u015Fsa Panel'de "Haz\u0131r \u0130\xE7eri\u011Fi Y\xFCkle" d\xFC\u011Fmesi g\xF6r\xFCn\xFCr.`,
+            '"Yapay Zek\xE2 ile \xDCret": Sekt\xF6r, Sald\u0131r\u0131 T\xFCr\xFC, Dil, Zorluk ve iste\u011Fe ba\u011Fl\u0131 Ek Ba\u011Flam se\xE7in \u2192 "\u015Eablon \xDCret" \u2192 konu ve HTML g\xF6vdeyi canl\u0131 \xF6nizlemeyle inceleyin \u2192 "\u015Eablonu Kaydet". "Yeni \u015Eablon" / "Elle Olu\u015Ftur" ile HTML yap\u0131\u015Ft\u0131r\u0131p canl\u0131 \xF6nizleme ve etiketlerle kendiniz yazabilirsiniz.',
+            "Yapay Zek\xE2 \u2192 Rapordan Sim\xFClasyon da bildirilen e-postalardan \u015Fablon \xFCretir; d\xF6n\xFC\u015Ft\xFCr\xFClenler \u015Eablonlar alt\u0131nda g\xF6r\xFCn\xFCr. \xC7al\u0131\u015Fma alan\u0131n\u0131zda \xFCretilen \u015Fablonlar size \xF6zeldir, toplulukla asla payla\u015F\u0131lmaz."
+          ]
+        }
+      },
+      // ─── Training & gamification ───────────────────────────────────────────────
+      {
+        id: "training",
+        area: "training",
+        title: { en: "Training modules and automatic enrollment", tr: "E\u011Fitim mod\xFClleri ve otomatik kay\u0131t" },
+        routes: ["/training"],
+        navKeys: ["nav.training"],
+        keywords: {
+          en: ["training", "module", "awareness", "course", "quiz", "complete", "progress", "auto-enroll", "assign training", "who completed", "lesson", "education", "learning"],
+          tr: ["e\u011Fitim", "mod\xFCl", "fark\u0131ndal\u0131k", "kurs", "test", "quiz", "tamamla", "ilerleme", "otomatik kay\u0131t", "e\u011Fitim ata", "kim tamamlad\u0131", "ders", "\xF6\u011Frenme", "e\u011Fitim takibi"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Training (under Phishing) lists the security awareness modules \u2014 20 Turkish and 20 English built-in modules \u2014 with "Your Training Progress" (x of y completed). Each module has Key Takeaways, a Quick Check quiz and "Mark as Complete"; completed ones show "Review".',
+            "Automatic enrollment: an employee who clicks a simulated link or submits credentials is enrolled in the matching module automatically and lands on the lesson page right away; completing it is a deliberate action on that page.",
+            'Training can be switched off per organization under Settings \u2192 Features \u2192 "Security Awareness Training" (on by default). Personalized post-click micro-training lives under AI \u2192 Micro-Training.'
+          ],
+          tr: [
+            'E\u011Fitim (Oltalama grubu alt\u0131nda) g\xFCvenlik fark\u0131ndal\u0131\u011F\u0131 mod\xFCllerini listeler \u2014 20 T\xFCrk\xE7e ve 20 \u0130ngilizce yerle\u015Fik mod\xFCl \u2014 ve "E\u011Fitim \u0130lerlemeniz" (y mod\xFClden x tamamland\u0131) g\xF6sterir. Her mod\xFClde \xD6nemli \xC7\u0131kar\u0131mlar, H\u0131zl\u0131 Kontrol testi ve "Tamamland\u0131 Olarak \u0130\u015Faretle" vard\u0131r; tamamlananlarda "G\xF6zden Ge\xE7ir" g\xF6r\xFCn\xFCr.',
+            "Otomatik kay\u0131t: sim\xFCle ba\u011Flant\u0131ya t\u0131klayan ya da kimlik bilgisi giren \xE7al\u0131\u015Fan ilgili mod\xFCle otomatik kaydedilir ve hemen ders sayfas\u0131na d\xFC\u015Fer; tamamlama o sayfada bilin\xE7li bir i\u015Flemdir.",
+            'E\u011Fitim, kurulu\u015F baz\u0131nda Ayarlar \u2192 \xD6zellikler \u2192 "G\xFCvenlik Fark\u0131ndal\u0131\u011F\u0131 E\u011Fitimi" anahtar\u0131yla kapat\u0131labilir (varsay\u0131lan a\xE7\u0131k). T\u0131klama sonras\u0131 ki\u015Fiye \xF6zel mikro e\u011Fitim Yapay Zek\xE2 \u2192 Mikro E\u011Fitim alt\u0131ndad\u0131r.'
+          ]
+        }
+      },
+      {
+        id: "gamification",
+        area: "training",
+        title: { en: "Leaderboard and gamification", tr: "Lider Tablosu ve oyunla\u015Ft\u0131rma" },
+        routes: ["/gamification"],
+        navKeys: ["nav.leaderboard"],
+        keywords: {
+          en: ["leaderboard", "gamification", "points", "badges", "ranking", "security score", "top performers", "at risk", "department risk", "champions"],
+          tr: ["lider tablosu", "oyunla\u015Ft\u0131rma", "puan", "rozet", "s\u0131ralama", "g\xFCvenlik puan\u0131", "en iyi performans", "riskli \xE7al\u0131\u015Fan", "departman risk", "\u015Fampiyon", "yar\u0131\u015Fma"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Leaderboard (under Phishing) shows Organization Security Score, Top Performers, At-Risk Employees, Avg. Improvement, the Employee Leaderboard and Department Risk Scores (low / medium / high).",
+            'Turn it on under Settings \u2192 Features \u2192 "Gamification & Leaderboards" (off by default). Scores come from real simulation and training behaviour.'
+          ],
+          tr: [
+            "Lider Tablosu (Oltalama grubu alt\u0131nda) Kurulu\u015F G\xFCvenlik Puan\u0131, En \u0130yi Performans, Riskli \xC7al\u0131\u015Fanlar, Ort. Geli\u015Fim, \xC7al\u0131\u015Fan Lider Tablosu ve Departman Risk Puanlar\u0131 (d\xFC\u015F\xFCk / orta / y\xFCksek risk) g\xF6sterir.",
+            'Ayarlar \u2192 \xD6zellikler \u2192 "Oyunla\u015Ft\u0131rma ve Lider Tablolar\u0131" anahtar\u0131yla a\xE7\u0131l\u0131r (varsay\u0131lan kapal\u0131). Puanlar ger\xE7ek sim\xFClasyon ve e\u011Fitim davran\u0131\u015F\u0131ndan gelir.'
+          ]
+        }
+      },
+      // ─── Dashboard & analytics ─────────────────────────────────────────────────
+      {
+        id: "dashboard",
+        area: "analytics",
+        title: { en: "Dashboard", tr: "Panel" },
+        routes: ["/dashboard"],
+        navKeys: ["nav.dashboard"],
+        keywords: {
+          en: ["dashboard", "overview", "home", "quick actions", "recent campaigns", "human risk score", "security score", "checklist", "first value", "where do i start"],
+          tr: ["panel", "genel bak\u0131\u015F", "ana sayfa", "h\u0131zl\u0131 i\u015Flemler", "son kampanyalar", "insan risk puan\u0131", "g\xFCvenlik puan\u0131", "kontrol listesi", "ilk de\u011Fer", "nereden ba\u015Flar\u0131m", "\xF6zet"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Dashboard: welcome + active campaign count; during the trial a "first value is 3 clicks away" card (1. add employees \xB7 2. pick a template \xB7 3. launch) and the "Turn on AI Autopilot" card (or its status: posture, autonomous actions in 24 h, sent today, vishing awaiting approval).',
+            'Tiles: Human Risk Score (honest "Not enough data yet" until campaigns run), Emails Sent, Avg. Click Rate, Credential Submissions, Security Score, Click Rate Trend, Quick Actions (Create Campaign, Add Employees, Browse Templates, View Analytics, Start Training), Recent Campaigns, and "Load Built-in Content" when the library is empty.'
+          ],
+          tr: [
+            `Panel: kar\u015F\u0131lama + aktif kampanya say\u0131s\u0131; deneme s\u0131ras\u0131nda "ilk de\u011Fer 3 t\u0131k uzakta" kart\u0131 (1. Hedefler'den \xE7al\u0131\u015Fan ekleyin \xB7 2. Bir \u015Fablon se\xE7in \xB7 3. Ba\u015Flat\u0131n) ve "Yapay Zek\xE2 Otopilot'u a\xE7\u0131n" kart\u0131 (ya da durumu: tempo, son 24 saatteki otonom i\u015Flem, bug\xFCn g\xF6nderilen, onay bekleyen sesli oltalama).`,
+            'Kutular: \u0130nsan Risk Puan\u0131 (kampanya \xE7al\u0131\u015Fmadan d\xFCr\xFCst\xE7e "Hen\xFCz yeterli veri yok"), G\xF6nderilen E-posta, Ort. T\u0131klama Oran\u0131, Kimlik Bilgisi Giri\u015Fi, G\xFCvenlik Puan\u0131, T\u0131klama Oran\u0131 Trendi, H\u0131zl\u0131 \u0130\u015Flemler (Kampanya Olu\u015Ftur, \xC7al\u0131\u015Fan Ekle, \u015Eablonlara G\xF6z At, Analiti\u011Fi G\xF6r\xFCnt\xFCle, E\u011Fitime Ba\u015Fla), Son Kampanyalar ve k\xFCt\xFCphane bo\u015Fsa "Haz\u0131r \u0130\xE7eri\u011Fi Y\xFCkle".'
+          ]
+        }
+      },
+      {
+        id: "analytics",
+        area: "analytics",
+        title: { en: "Analytics", tr: "Analitik" },
+        routes: ["/analytics"],
+        navKeys: ["nav.analytics"],
+        keywords: {
+          en: ["analytics", "click rate", "open rate", "trend", "department", "funnel", "bottleneck", "posture", "report", "export", "metrics", "statistics", "kpi", "sample data", "demo data"],
+          tr: ["analitik", "t\u0131klama oran\u0131", "a\xE7\u0131lma oran\u0131", "trend", "departman", "huni", "darbo\u011Faz", "duru\u015F", "rapor", "d\u0131\u015Fa aktar", "metrik", "istatistik", "\xF6rnek veri", "grafik", "performans"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Analytics: Emails Sent, Open Rate, Click Rate, Credential Submissions; "Campaign Performance Over Time" (shows sample data, clearly labelled, until your campaigns produce real data); "Funnel Conversion & Bottlenecks"; "Click Rate by Department"; "Department Risk Summary" (High / Medium / Low); "Overall Security Posture" based on campaign results and training completion.',
+            "Per-employee risk, factors and the evidence export are under AI \u2192 Human Risk; per-campaign detail is under Campaigns \u2192 open a campaign. Analytics/CSV export is a paid/trial entitlement (off after the trial)."
+          ],
+          tr: [
+            'Analitik: G\xF6nderilen E-posta, A\xE7\u0131lma Oran\u0131, T\u0131klama Oran\u0131, Kimlik Bilgisi Giri\u015Fi; "Zaman \u0130\xE7inde Kampanya Performans\u0131" (kampanyalar\u0131n\u0131z ger\xE7ek veri \xFCretene kadar a\xE7\u0131k\xE7a etiketlenmi\u015F \xD6rnek Veri g\xF6sterir); "Huni D\xF6n\xFC\u015F\xFCm\xFC ve Darbo\u011Fazlar"; "Departmana G\xF6re T\u0131klama Oran\u0131"; "Departman Risk \xD6zeti" (Y\xFCksek / Orta / D\xFC\u015F\xFCk); kampanya sonu\xE7lar\u0131 ve e\u011Fitim tamamlamaya dayal\u0131 "Genel G\xFCvenlik Duru\u015Fu".',
+            "\xC7al\u0131\u015Fan bazl\u0131 risk, etkenler ve kan\u0131t d\u0131\u015Fa aktar\u0131m\u0131 Yapay Zek\xE2 \u2192 \u0130nsan Riski alt\u0131ndad\u0131r; kampanya bazl\u0131 ayr\u0131nt\u0131 Kampanyalar \u2192 kampanyay\u0131 a\xE7\u0131n. Analitik/CSV d\u0131\u015Fa aktarma deneme ve \xFCcretli planlarda a\xE7\u0131kt\u0131r (deneme bitince kapan\u0131r)."
+          ]
+        }
+      },
+      // ─── Compliance ────────────────────────────────────────────────────────────
+      {
+        id: "compliance",
+        area: "compliance",
+        title: { en: "Compliance Center: KVKK, ISO 27001, B\u0130GR (evidence, never a certificate)", tr: "Uyumluluk Merkezi: KVKK, ISO 27001, B\u0130GR (kan\u0131t, asla sertifika de\u011Fil)" },
+        routes: ["/compliance"],
+        navKeys: ["nav.compliance"],
+        keywords: {
+          en: ["compliance", "kvkk", "iso 27001", "bigr", "evidence", "audit", "auditor", "report", "certificate", "framework", "hipaa", "soc 2", "pci", "nist", "glba", "cmmc", "regulation", "legal basis", "consent", "insurance", "cyber insurance", "documentation"],
+          tr: ["uyumluluk", "kvkk", "iso 27001", "iso", "bigr", "kan\u0131t", "denetim", "denet\xE7i", "rapor", "sertifika", "belge", "\xE7er\xE7eve", "mevzuat", "hukuki dayanak", "a\xE7\u0131k r\u0131za", "me\u015Fru menfaat", "ayd\u0131nlatma", "sigorta", "siber sigorta", "idari tedbir", "uyum kan\u0131t paketi", "dok\xFCmantasyon", "kurul"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Compliance Center documents awareness training as evidence. Turkish interface: KVKK (Law 6698 \u2014 awareness training is an administrative measure in the KVKK Personal Data Security Guide), ISO/IEC 27001:2022 Annex A 6.3 (awareness, education and training), B\u0130GR (public bodies and critical infrastructure). English interface: HIPAA, GLBA, NERC CIP, CMMC/DFARS, NY DFS Part 500, NIST CSF/SP 800-53, SOC 2, FTC Safeguards Rule, PCI DSS v4.0, SEC Cybersecurity Rules.",
+            'Per framework: tabs All / Mandatory / Recommended / Industry-specific, a procedures checklist you tick as you complete items, Reporting Requirements, "Download Compliance Report" and "Download Compliance Evidence Pack" (print-ready HTML \u2192 PDF).',
+            'PhishSim never claims to be "certified" or to certify you: the output is an evidence pack that SUPPORTS compliance and can be shown to auditors, management or a cyber-insurer; it is not a certificate, not an audit opinion and not legal advice.',
+            "Legal basis in T\xFCrkiye: simulations process employee personal data, so they run under legitimate interest with information notice (ayd\u0131nlatma) and proportionality \u2014 not explicit consent. Insurance-ready behaviour evidence (per-employee risk) is exported from AI \u2192 Human Risk."
+          ],
+          tr: [
+            "Uyumluluk Merkezi, fark\u0131ndal\u0131k e\u011Fitimini kan\u0131t olarak belgeler. T\xFCrk\xE7e aray\xFCzde: KVKK (6698 \u2014 \xE7al\u0131\u015Fan fark\u0131ndal\u0131k e\u011Fitimi, KVKK Ki\u015Fisel Veri G\xFCvenli\u011Fi Rehberi'nde bir idari tedbirdir), ISO/IEC 27001:2022 Ek A 6.3 (fark\u0131ndal\u0131k, e\u011Fitim ve \xF6\u011Fretim), B\u0130GR (kamu kurumlar\u0131 ve kritik altyap\u0131). \u0130ngilizce aray\xFCzde: HIPAA, GLBA, NERC CIP, CMMC/DFARS, NY DFS Part 500, NIST CSF/SP 800-53, SOC 2, FTC Safeguards Rule, PCI DSS v4.0, SEC siber g\xFCvenlik kurallar\u0131.",
+            'Her \xE7er\xE7evede: T\xFCm \xC7er\xE7eveler / Zorunlu / \xD6nerilen / Sekt\xF6re \xD6zel sekmeleri, tamamlad\u0131k\xE7a i\u015Faretledi\u011Finiz Uyumluluk Prosed\xFCrleri listesi, Raporlama Gereksinimleri, "Uyumluluk Raporunu \u0130ndir" ve "Uyum Kan\u0131t Paketini \u0130ndir" (yazd\u0131rmaya haz\u0131r HTML \u2192 PDF).',
+            'PhishSim hi\xE7bir zaman "sertifikal\u0131" oldu\u011Funu ya da sizi belgelendirdi\u011Fini iddia etmez: \xE7\u0131kt\u0131, uyumu DESTEKLEYEN ve denet\xE7iye, y\xF6netime ya da siber sigortac\u0131ya sunulabilen bir uyum kan\u0131t paketidir; sertifika, denetim g\xF6r\xFC\u015F\xFC ya da hukuki dan\u0131\u015Fmanl\u0131k de\u011Fildir.',
+            "T\xFCrkiye'de hukuki dayanak: sim\xFClasyon \xE7al\u0131\u015Fan ki\u015Fisel verisi i\u015Fledi\u011Finden ayd\u0131nlatma ve \xF6l\xE7\xFCl\xFCl\xFCkle y\xFCr\xFCt\xFClen me\u015Fru menfaat esast\u0131r \u2014 a\xE7\u0131k r\u0131za de\u011Fil. Sigortaya haz\u0131r davran\u0131\u015F kan\u0131t\u0131 (\xE7al\u0131\u015Fan bazl\u0131 risk) Yapay Zek\xE2 \u2192 \u0130nsan Riski ekran\u0131ndan d\u0131\u015Fa aktar\u0131l\u0131r."
+          ]
+        }
+      },
+      // ─── AI screens ────────────────────────────────────────────────────────────
+      {
+        id: "ai-autopilot",
+        area: "ai",
+        title: { en: "AI Autopilot: 2-step setup, posture, safety rails, kill switch, audit log", tr: "Yapay Zek\xE2 Otopilot: 2 ad\u0131ml\u0131 kurulum, tempo, g\xFCvenlik s\u0131n\u0131rlar\u0131, acil durdurma, denetim g\xFCnl\xFC\u011F\xFC" },
+        routes: ["/ai", "/ai/autopilot"],
+        navKeys: ["nav.ai", "nav.aiAutopilot"],
+        keywords: {
+          en: ["autopilot", "ai", "automatic", "autonomous", "posture", "gentle", "standard", "intensive", "aggressive", "rails", "kill switch", "pause", "turn on", "audit log", "what the ai did", "daily cap", "weekly cap", "cooldown", "budget", "hands-off", "set and forget", "options"],
+          tr: ["otopilot", "yapay zek\xE2", "otomatik", "otonom", "tempo", "yumu\u015Fak", "standart", "yo\u011Fun", "g\xFCvenlik s\u0131n\u0131r\u0131", "acil durdurma", "duraklat", "a\xE7", "denetim g\xFCnl\xFC\u011F\xFC", "ne yapt\u0131", "g\xFCnl\xFCk s\u0131n\u0131r", "haftal\u0131k s\u0131n\u0131r", "bekleme s\xFCresi", "maliyet s\u0131n\u0131r\u0131", "kendi kendine", "se\xE7enekler", "kapat"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'AI \u2192 AI Autopilot: one switch runs the whole program. Setup is 2 steps: (1) confirm your verified (enrolled) domain \u2014 if none, the screen links to Settings \u2192 Verified Domains; (2) pick a posture, then "Turn on Autopilot". Everything else starts with safe defaults.',
+            "Postures: Gentle = max 5 simulations/day, 15/week, each employee at most once per 21 days; Standard = 20/day, 60/week, once per 14 days; Intensive = 50/day, 200/week, once per 7 days.",
+            "When on: the Orchestrator plans and launches adaptive simulations for high-risk employees (daily + event-driven), micro-training is generated after clicks/submits, reported e-mails are converted into templates, risk scores recalculate after every event, and a baseline simulation runs if the org has no history.",
+            'Always-on rails: consent gate (verified domains only), daily/weekly caps and per-employee cooldown, lookalike-only brand check on all generated content, no duplicate sends, a daily AI cost cap per workspace, and an explainable audit log ("What the AI did and why") listing every autonomous decision, including decisions NOT to act.',
+            'Kill switch: "Pause Autopilot (emergency stop)" stops every autonomous action until you turn it on again; scores keep updating and plans are saved as suggestions. Options: vishing requires my approval before calling (default on), micro-training after click / after credential submit, auto-convert reported e-mails, Campaign Builder may launch immediately.'
+          ],
+          tr: [
+            `Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot: tek bir anahtar t\xFCm program\u0131 y\xFCr\xFCt\xFCr. Kurulum 2 ad\u0131md\u0131r: (1) do\u011Frulanm\u0131\u015F (kay\u0131tl\u0131) alan ad\u0131n\u0131z\u0131 onaylay\u0131n \u2014 yoksa ekran sizi Ayarlar \u2192 Do\u011Frulanm\u0131\u015F Alan Adlar\u0131'na y\xF6nlendirir; (2) temponuzu se\xE7in, ard\u0131ndan "Otopilot'u a\xE7". Di\u011Fer her \u015Fey g\xFCvenli varsay\u0131lanlarla ba\u015Flar.`,
+            "Tempolar: Yumu\u015Fak = g\xFCnde en fazla 5, haftada 15 sim\xFClasyon, her \xE7al\u0131\u015Fana en fazla 21 g\xFCnde bir; Standart = g\xFCnde 20, haftada 60, 14 g\xFCnde bir; Yo\u011Fun = g\xFCnde 50, haftada 200, 7 g\xFCnde bir.",
+            "A\xE7\u0131kken: Orkestrat\xF6r y\xFCksek riskli \xE7al\u0131\u015Fanlara uyarlanabilir sim\xFClasyonlar\u0131 planlar ve ba\u015Flat\u0131r (g\xFCnl\xFCk + olay bazl\u0131), t\u0131klama/giri\u015F sonras\u0131 mikro e\u011Fitim \xFCretilir, bildirilen e-postalar \u015Fablona d\xF6n\xFC\u015Ft\xFCr\xFCl\xFCr, risk puanlar\u0131 her olaydan sonra yeniden hesaplan\u0131r ve ge\xE7mi\u015Fi olmayan kurumda bir temel \xF6l\xE7\xFCm sim\xFClasyonu \xE7al\u0131\u015F\u0131r.",
+            'Her zaman a\xE7\u0131k g\xFCvenlik s\u0131n\u0131rlar\u0131: onay kap\u0131s\u0131 (yaln\u0131zca do\u011Frulanm\u0131\u015F alan adlar\u0131), g\xFCnl\xFCk/haftal\u0131k s\u0131n\u0131rlar ve \xE7al\u0131\u015Fan ba\u015F\u0131na bekleme s\xFCresi, \xFCretilen t\xFCm i\xE7erikte yaln\u0131zca-taklit-marka denetimi, asla \xE7ift g\xF6nderim, \xE7al\u0131\u015Fma alan\u0131 ba\u015F\u0131na g\xFCnl\xFCk yapay zek\xE2 maliyet s\u0131n\u0131r\u0131 ve her otonom karar\u0131 \u2014 harekete ge\xE7meme kararlar\u0131 d\xE2hil \u2014 gerek\xE7esiyle listeleyen a\xE7\u0131klanabilir denetim g\xFCnl\xFC\u011F\xFC ("Yapay zek\xE2 ne yapt\u0131 ve neden").',
+            `Acil durdurma: "Otopilot'u duraklat (acil durdurma)" siz yeniden a\xE7ana kadar t\xFCm otonom i\u015Flemleri durdurur; puanlar g\xFCncellenmeye devam eder, planlar \xF6neri olarak kaydedilir. Se\xE7enekler: sesli oltalama aramadan \xF6nce onay\u0131m\u0131 gerektirir (varsay\u0131lan a\xE7\u0131k), t\u0131klamadan / kimlik bilgisi giri\u015Finden sonra mikro e\u011Fitim, bildirilen e-postalar\u0131 otomatik \u015Fablona d\xF6n\xFC\u015Ft\xFCr, Kampanya Olu\u015Fturucu hemen ba\u015Flatabilir.`
+          ]
+        }
+      },
+      {
+        id: "ai-builder",
+        area: "ai",
+        title: { en: "Campaign Builder: one sentence \u2192 complete lookalike campaign", tr: "Kampanya Olu\u015Fturucu: tek c\xFCmle \u2192 eksiksiz taklit-marka kampanyas\u0131" },
+        routes: ["/ai/campaign-builder"],
+        navKeys: ["nav.aiBuilder"],
+        keywords: {
+          en: ["campaign builder", "one sentence", "describe", "generate campaign", "landing page", "sms version", "vishing script", "launch now", "schedule", "draft", "save as template", "top risk", "invented brand"],
+          tr: ["kampanya olu\u015Fturucu", "tek c\xFCmle", "tarif et", "kampanya \xFCret", "a\xE7\u0131l\u0131\u015F sayfas\u0131", "sms s\xFCr\xFCm\xFC", "sesli senaryo", "\u015Fimdi ba\u015Flat", "zamanla", "taslak", "\u015Fablon olarak kaydet", "en riskli", "uydurulmu\u015F marka", "c\xFCmleyle"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'AI \u2192 Campaign Builder: describe the simulation in ONE sentence (Turkish or English), optionally tick "Also write an SMS version" / "Also write a vishing script", click "Generate". The AI writes the e-mail and landing page under an invented lookalike brand; a result naming a real company is rejected and nothing is saved.',
+            'Review tabs: E-mail (From / Subject), Landing page (sandboxed preview), Vishing script. Then "Convert to campaign": recipients = Top-risk employees (from live risk scores) or All enrolled employees; optional schedule; actions "Launch now", "Schedule campaign", "Create as draft", "Save as template".',
+            "With Autopilot on, launches from here count toward today's cap and respect the cooldown. Recipients are always only active employees on verified domains; with none, the screen says to add employees under Targets first."
+          ],
+          tr: [
+            'Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu: sim\xFClasyonu TEK c\xFCmleyle tarif edin (T\xFCrk\xE7e ya da \u0130ngilizce), isterseniz "SMS s\xFCr\xFCm\xFCn\xFC de yaz" / "Sesli oltalama senaryosunu da yaz" se\xE7eneklerini i\u015Faretleyin, "Olu\u015Ftur"a t\u0131klay\u0131n. Yapay zek\xE2 e-postay\u0131 ve a\xE7\u0131l\u0131\u015F sayfas\u0131n\u0131 uydurulmu\u015F bir taklit markayla yazar; ger\xE7ek bir \u015Firket ad\u0131 i\xE7eren sonu\xE7 reddedilir ve hi\xE7bir \u015Fey kaydedilmez.',
+            '\u0130nceleme sekmeleri: E-posta (G\xF6nderen / Konu), A\xE7\u0131l\u0131\u015F sayfas\u0131 (korumal\u0131 \xF6nizleme), Sesli oltalama senaryosu. Ard\u0131ndan "Kampanyaya d\xF6n\xFC\u015Ft\xFCr\xFCn": Kimler alacak = En y\xFCksek riskli \xE7al\u0131\u015Fanlar (canl\u0131 risk puanlar\u0131ndan) ya da T\xFCm kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar; iste\u011Fe ba\u011Fl\u0131 Zamanlama; i\u015Flemler "\u015Eimdi ba\u015Flat", "Kampanyay\u0131 zamanla", "Taslak olarak olu\u015Ftur", "\u015Eablon olarak kaydet".',
+            "Otopilot a\xE7\u0131kken buradan yap\u0131lan ba\u015Flatmalar g\xFCnl\xFCk s\u0131n\u0131ra say\u0131l\u0131r ve bekleme s\xFCresine uyar. Al\u0131c\u0131lar her zaman yaln\u0131zca do\u011Frulanm\u0131\u015F alan adlar\u0131ndaki aktif \xE7al\u0131\u015Fanlard\u0131r; hi\xE7 yoksa ekran \xF6nce Hedefler alt\u0131nda \xE7al\u0131\u015Fan eklemenizi ister."
+          ]
+        }
+      },
+      {
+        id: "ai-risk",
+        area: "ai",
+        title: { en: "Human Risk: 0\u2013100 per employee, factors, insurance-ready evidence export", tr: "\u0130nsan Riski: \xE7al\u0131\u015Fan ba\u015F\u0131na 0\u2013100 puan, etkenler, sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar\u0131m\u0131" },
+        routes: ["/ai/risk"],
+        navKeys: ["nav.aiRisk"],
+        keywords: {
+          en: ["human risk", "risk score", "risky employees", "factors", "click probability", "recalculate", "evidence export", "insurance", "top 20", "risk band", "high risk", "per employee", "who is most at risk"],
+          tr: ["insan riski", "risk puan\u0131", "riskli \xE7al\u0131\u015Fan", "etken", "t\u0131klama olas\u0131l\u0131\u011F\u0131", "yeniden hesapla", "kan\u0131t d\u0131\u015Fa aktar", "sigorta", "en riskli %20", "risk d\xFCzeyi", "y\xFCksek risk", "\xE7al\u0131\u015Fan bazl\u0131", "en riskli kim", "puanlama"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "AI \u2192 Human Risk: a live 0\u2013100 risk score per employee, recalculated after every open / click / submit / report / training event, with the factors behind it (click rate, credential submit rate, report rate \u2014 protective, training gap, recent failure), an estimated click probability, last event and next simulation. Bands: High 70\u2013100, Medium 40\u201369, Low 0\u201339.",
+            'Controls: search, Department filter, risk-band filter, sort (risk / click probability / name / department), "Recalculate", and "Top-risk 20% auto-queued" \u2014 the top 20% feed the Orchestrator ("Re-queue top-risk 20%").',
+            '"Export insurance-ready evidence": a bilingual record of measured behaviour and risk data, print-to-PDF. It documents your program \u2014 it is evidence, not a certification. Scores only exist after the first simulation; the empty state offers "Run Orchestrator now" or "Turn on Autopilot for a baseline".'
+          ],
+          tr: [
+            "Yapay Zek\xE2 \u2192 \u0130nsan Riski: \xE7al\u0131\u015Fan ba\u015F\u0131na canl\u0131 0\u2013100 risk puan\u0131; her a\xE7ma / t\u0131klama / giri\u015F / bildirim / e\u011Fitim olay\u0131ndan sonra yeniden hesaplan\u0131r; arkas\u0131ndaki etkenler (t\u0131klama oran\u0131, kimlik bilgisi girme oran\u0131, bildirim oran\u0131 \u2014 koruyucu, e\u011Fitim a\xE7\u0131\u011F\u0131, yak\u0131n zamanl\u0131 hata), tahmini t\u0131klama olas\u0131l\u0131\u011F\u0131, son olay ve sonraki sim\xFClasyon g\xF6sterilir. D\xFCzeyler: Y\xFCksek 70\u2013100, Orta 40\u201369, D\xFC\u015F\xFCk 0\u201339.",
+            `Kontroller: arama, Departman filtresi, risk d\xFCzeyi filtresi, s\u0131ralama (risk / t\u0131klama olas\u0131l\u0131\u011F\u0131 / ad / departman), "Yeniden hesapla" ve "En riskli %20 otomatik s\u0131rada" \u2014 en riskli %20 Orkestrat\xF6r'\xFC besler ("En riskli %20'yi yeniden s\u0131raya al").`,
+            `"Sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar": \xF6l\xE7\xFClen davran\u0131\u015F\u0131n ve risk verisinin iki dilli kayd\u0131, PDF'e yazd\u0131r\u0131labilir. Program\u0131n\u0131z\u0131 belgeler \u2014 kan\u0131tt\u0131r, sertifika de\u011Fildir. Puanlar ilk sim\xFClasyondan sonra olu\u015Fur; bo\u015F ekranda "Orkestrat\xF6r'\xFC \u015Fimdi \xE7al\u0131\u015Ft\u0131r" ya da "Temel \xF6l\xE7\xFCm i\xE7in Otopilot'u a\xE7" se\xE7enekleri vard\u0131r.`
+          ]
+        }
+      },
+      {
+        id: "ai-orchestrator",
+        area: "ai",
+        title: { en: "Adaptive Orchestrator: next simulation per high-risk employee", tr: "Uyarlanabilir Orkestrat\xF6r: y\xFCksek riskli her \xE7al\u0131\u015Fan i\xE7in sonraki sim\xFClasyon" },
+        routes: ["/ai/orchestrator"],
+        navKeys: ["nav.aiOrchestrator"],
+        keywords: {
+          en: ["orchestrator", "adaptive", "next simulation", "run now", "plan", "queue", "auto-execute", "deferred", "daily run", "channel", "difficulty", "why", "awaiting approval"],
+          tr: ["orkestrat\xF6r", "uyarlanabilir", "sonraki sim\xFClasyon", "\u015Fimdi \xE7al\u0131\u015Ft\u0131r", "plan", "s\u0131ra", "otomatik y\xFCr\xFCt", "ertelendi", "g\xFCnl\xFCk \xE7al\u0131\u015Fma", "kanal", "zorluk", "neden", "onay bekliyor", "kime ne zaman"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'AI \u2192 Adaptive Orchestrator decides the next simulation for each high-risk employee \u2014 type, difficulty and channel (e-mail / SMS / voice) \u2014 and shows why. It runs daily and reacts to events; "Run now" plans (and, with Autopilot on, launches) immediately.',
+            'Screen: "Upcoming adaptive simulations" (employee, risk at plan time, next simulation, why, when, status: Planned / Enqueued / Launching / Launched / Awaiting approval / Skipped), "Auto-execute plans" toggle (on = launched on the daily run through the same consent-gated path as the admin Launch button; off = suggestions only), "Recent runs and decisions", counters Launched / Awaiting approval.',
+            "Vishing plans are prepared (script + synthetic voice) and wait for your approval under Vishing. SMS plans are delivered by e-mail (no SMS channel yet). The run toast reports new plans, launched, and deferred-by-rails counts."
+          ],
+          tr: [
+            'Yapay Zek\xE2 \u2192 Uyarlanabilir Orkestrat\xF6r, y\xFCksek riskli her \xE7al\u0131\u015Fan i\xE7in bir sonraki sim\xFClasyona \u2014 t\xFCr, zorluk ve kanal (e-posta / SMS / sesli) \u2014 karar verir ve nedenini g\xF6sterir. G\xFCnl\xFCk \xE7al\u0131\u015F\u0131r, olaylara an\u0131nda tepki verir; "\u015Eimdi \xE7al\u0131\u015Ft\u0131r" hemen planlar (Otopilot a\xE7\u0131ksa ba\u015Flat\u0131r).',
+            'Ekran: "Yakla\u015Fan uyarlanabilir sim\xFClasyonlar" (\xE7al\u0131\u015Fan, plan an\u0131ndaki risk, sonraki sim\xFClasyon, neden, ne zaman, sonu\xE7: Planland\u0131 / S\u0131raya al\u0131nd\u0131 / Ba\u015Flat\u0131l\u0131yor / Ba\u015Flat\u0131ld\u0131 / Onay bekliyor / Atland\u0131), "Planlar\u0131 otomatik y\xFCr\xFCt" anahtar\u0131 (a\xE7\u0131k = g\xFCnl\xFCk \xE7al\u0131\u015Fmada y\xF6neticinin Ba\u015Flat d\xFC\u011Fmesiyle ayn\u0131 onay kap\u0131l\u0131 yoldan ba\u015Flat\u0131l\u0131r; kapal\u0131 = yaln\u0131zca \xF6neri), "Son \xE7al\u0131\u015Fmalar ve kararlar", Ba\u015Flat\u0131ld\u0131 / Onay bekliyor saya\xE7lar\u0131.',
+            "Sesli arama planlar\u0131 haz\u0131rlan\u0131r (senaryo + sentetik ses) ve Sesli Oltalama ekran\u0131nda onay\u0131n\u0131z\u0131 bekler. SMS planlar\u0131 e-posta ile iletilir (SMS kanal\u0131 hen\xFCz yok). \xC7al\u0131\u015Fma sonucu bildirimi yeni plan, ba\u015Flat\u0131lan ve g\xFCvenlik s\u0131n\u0131rlar\u0131 nedeniyle ertelenen say\u0131lar\u0131n\u0131 verir."
+          ]
+        }
+      },
+      {
+        id: "ai-micro-training",
+        area: "ai",
+        title: { en: "Instant Micro-Training: 60\u201390 s personalized lesson after a click", tr: "An\u0131nda Mikro E\u011Fitim: t\u0131klama sonras\u0131 60\u201390 saniyelik ki\u015Fiye \xF6zel ders" },
+        routes: ["/ai/micro-training"],
+        navKeys: ["nav.aiMicroTraining"],
+        keywords: {
+          en: ["micro-training", "micro training", "instant", "after click", "missed cues", "module generated", "completion rate", "auto-trigger", "personalized lesson", "coaching"],
+          tr: ["mikro e\u011Fitim", "an\u0131nda", "t\u0131klama sonras\u0131", "ka\xE7\u0131rd\u0131\u011F\u0131 ipu\xE7lar\u0131", "\xFCretilen mod\xFCl", "tamamlanma oran\u0131", "otomatik tetikleme", "ki\u015Fiye \xF6zel ders", "ko\xE7luk", "k\u0131sa e\u011Fitim"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "AI \u2192 Micro-Training: seconds after an employee clicks a simulated link or submits credentials, the AI generates a 60\u201390 s module in the campaign's language about the exact cues they missed, shown on the landing page they reach after the click (Autopilot on).",
+            'Screen: Generated modules (employee, trigger: Clicked link / Submitted credentials, module, created, status Delivered / Reviewed), stats (modules generated, marked reviewed, completion rate), "Preview" with "Missed cues", and Auto-trigger settings (after click / after credential submit) \u2014 active while Autopilot is on. With Autopilot paused employees still see the standard lesson page.'
+          ],
+          tr: [
+            "Yapay Zek\xE2 \u2192 Mikro E\u011Fitim: bir \xE7al\u0131\u015Fan sim\xFCle ba\u011Flant\u0131ya t\u0131klad\u0131ktan ya da kimlik bilgisi girdikten saniyeler sonra yapay zek\xE2, kampanyan\u0131n dilinde, tam olarak ka\xE7\u0131rd\u0131\u011F\u0131 ipu\xE7lar\u0131n\u0131 anlatan 60\u201390 saniyelik bir mod\xFCl \xFCretir ve t\u0131klama sonras\u0131 ula\u015Ft\u0131\u011F\u0131 a\xE7\u0131l\u0131\u015F sayfas\u0131nda g\xF6sterir (Otopilot a\xE7\u0131kken).",
+            'Ekran: \xDCretilen mod\xFCller (\xE7al\u0131\u015Fan, tetikleyici: Ba\u011Flant\u0131ya t\u0131klad\u0131 / Kimlik bilgisi girdi, mod\xFCl, olu\u015Fturulma, durum \u0130letildi / \u0130ncelendi), istatistikler (\xFCretilen mod\xFCl, incelendi olarak i\u015Faretlenen, tamamlanma oran\u0131), "Ka\xE7\u0131rd\u0131\u011F\u0131 ipu\xE7lar\u0131" ile "\xD6nizle" ve Otomatik tetikleme ayarlar\u0131 (t\u0131klamadan sonra / kimlik bilgisi giri\u015Finden sonra) \u2014 Otopilot a\xE7\u0131kken etkindir. Otopilot duraklat\u0131ld\u0131\u011F\u0131nda \xE7al\u0131\u015Fanlar standart ders sayfas\u0131n\u0131 g\xF6rmeye devam eder.'
+          ]
+        }
+      },
+      {
+        id: "ai-report-to-sim",
+        area: "ai",
+        title: { en: "Report-to-Simulation: reported e-mails become lookalike templates", tr: "Rapordan Sim\xFClasyon: bildirilen e-postalar taklit \u015Fablonlara d\xF6n\xFC\u015F\xFCr" },
+        routes: ["/ai/report-to-sim"],
+        navKeys: ["nav.aiReportToSim"],
+        keywords: {
+          en: ["report-to-simulation", "reported email", "suspicious email", "paste email", "analyze", "tactics", "ttp", "threat intel", "tags", "convert", "build campaign", "real phishing", "report phishing"],
+          tr: ["rapordan sim\xFClasyon", "bildirilen e-posta", "\u015F\xFCpheli e-posta", "e-posta yap\u0131\u015Ft\u0131r", "analiz", "taktik", "ttp", "tehdit istihbarat\u0131", "etiket", "d\xF6n\xFC\u015Ft\xFCr", "kampanya olu\u015Ftur", "ger\xE7ek oltalama", "oltalama bildir", "ihbar"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'AI \u2192 Report-to-Simulation: paste a reported e-mail (Subject, Sender, Body \u2014 remove personal data you do not want analysed) \u2192 "Analyze and generate". The AI extracts attack tactics and threat-intel tags and generates a new simulation template that rebuilds the same pattern under an invented lookalike brand \u2014 the real brand is never reproduced.',
+            'List "Reported e-mails \u2192 templates" with status Extracted / Template generated / Converted, confidence, "Impersonated: \u2026", then "Convert to simulation template" (accepted \u2192 appears under Templates) or "Build campaign". With Autopilot on, non-simulation reports from employees (the Report control) are converted automatically. Generated templates stay private to your workspace.'
+          ],
+          tr: [
+            'Yapay Zek\xE2 \u2192 Rapordan Sim\xFClasyon: bildirilen bir e-postay\u0131 yap\u0131\u015Ft\u0131r\u0131n (Konu, G\xF6nderen, G\xF6vde \u2014 analiz edilmesini istemedi\u011Finiz ki\u015Fisel verileri \xE7\u0131kar\u0131n) \u2192 "Analiz et ve \xFCret". Yapay zek\xE2 sald\u0131r\u0131 taktiklerini ve tehdit istihbarat\u0131 etiketlerini \xE7\u0131kar\u0131r, ayn\u0131 kal\u0131b\u0131 uydurulmu\u015F bir taklit markayla yeniden kuran yeni bir sim\xFClasyon \u015Fablonu \xFCretir \u2014 ger\xE7ek marka asla yeniden \xFCretilmez.',
+            '"Bildirilen e-postalar \u2192 \u015Fablonlar" listesi: durum \xC7\u0131kar\u0131ld\u0131 / \u015Eablon \xFCretildi / D\xF6n\xFC\u015Ft\xFCr\xFCld\xFC, g\xFCven y\xFCzdesi, "Taklit edilen: \u2026"; ard\u0131ndan "Sim\xFClasyon \u015Fablonuna d\xF6n\xFC\u015Ft\xFCr" (kabul edilir \u2192 \u015Eablonlar alt\u0131nda g\xF6r\xFCn\xFCr) ya da "Kampanya olu\u015Ftur". Otopilot a\xE7\u0131kken \xE7al\u0131\u015Fanlar\u0131n Bildir ile g\xF6nderdi\u011Fi sim\xFClasyon d\u0131\u015F\u0131 raporlar otomatik d\xF6n\xFC\u015Ft\xFCr\xFCl\xFCr. \xDCretilen \u015Fablonlar \xE7al\u0131\u015Fma alan\u0131n\u0131za \xF6zeldir.'
+          ]
+        }
+      },
+      {
+        id: "ai-vishing",
+        area: "ai",
+        title: { en: "Vishing: synthetic generic voice, human approval gate", tr: "Sesli Oltalama: jenerik sentetik ses, insan onay kap\u0131s\u0131" },
+        routes: ["/ai/vishing"],
+        navKeys: ["nav.aiVishing"],
+        keywords: {
+          en: ["vishing", "voice", "phone", "call", "script", "synthesize", "audio", "approve", "reject", "approval gate", "clone", "deepfake", "caller persona"],
+          tr: ["sesli oltalama", "vishing", "ses", "telefon", "arama", "senaryo", "sentezle", "ses \xF6nizleme", "onayla", "reddet", "onay kap\u0131s\u0131", "klon", "deepfake", "arayan ki\u015Fili\u011Fi", "sesli arama"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'AI \u2192 Vishing: pick an enrolled employee (only active employees on verified domains are listed), describe the scenario in a sentence \u2192 "Generate script and voice": the AI writes the script, a generic synthetic voice is synthesized, you get an audio preview, then the approval gate: "Approve" / "Reject" (who decided is recorded). Statuses: Draft, Script ready, Audio ready, Awaiting approval, Approved, Rejected, Failed.',
+            `Rules: no real person's voice or face is ever cloned (no deepfake); the caller persona is a lookalike, real brands are rejected; with Autopilot on, vishing is prepared for high-risk employees but never placed without admin approval (default on). There is no phone-dialling infrastructure yet: "Approved" means the asset is released for your authorized internal training call. No video.`
+          ],
+          tr: [
+            'Yapay Zek\xE2 \u2192 Sesli Oltalama: kay\u0131tl\u0131 bir \xE7al\u0131\u015Fan se\xE7in (yaln\u0131zca do\u011Frulanm\u0131\u015F alan adlar\u0131ndaki aktif \xE7al\u0131\u015Fanlar listelenir), senaryoyu bir c\xFCmleyle tarif edin \u2192 "Senaryo ve ses \xFCret": yapay zek\xE2 senaryoyu yazar, jenerik sentetik ses sentezlenir, ses \xF6nizlemesi dinlersiniz, ard\u0131ndan onay kap\u0131s\u0131: "Onayla" / "Reddet" (kimin karar verdi\u011Fi kaydedilir). Durumlar: Taslak, Senaryo haz\u0131r, Ses haz\u0131r, Onay bekliyor, Onayland\u0131, Reddedildi, Ba\u015Far\u0131s\u0131z.',
+            'Kurallar: ger\xE7ek bir ki\u015Finin sesi ya da y\xFCz\xFC asla klonlanmaz (deepfake yok); arayan ki\u015Fili\u011Fi taklittir, ger\xE7ek markalar reddedilir; Otopilot a\xE7\u0131kken sesli oltalama y\xFCksek riskli \xE7al\u0131\u015Fanlar i\xE7in haz\u0131rlan\u0131r ama y\xF6netici onay\u0131 olmadan asla arama yap\u0131lmaz (varsay\u0131lan a\xE7\u0131k). Telefon \xE7evirme altyap\u0131s\u0131 hen\xFCz yok: "Onayland\u0131", ses varl\u0131\u011F\u0131n\u0131n yetkili i\xE7 e\u011Fitim araman\u0131z i\xE7in kullan\u0131ma a\xE7\u0131ld\u0131\u011F\u0131 anlam\u0131na gelir. Video yoktur.'
+          ]
+        }
+      },
+      // ─── Settings ──────────────────────────────────────────────────────────────
+      {
+        id: "settings",
+        area: "settings",
+        title: { en: "Settings: General, Members (invites), Features, Domains, Billing", tr: "Ayarlar: Genel, \xDCyeler (davetler), \xD6zellikler, Alan Adlar\u0131, Faturaland\u0131rma" },
+        routes: ["/settings", "/invite/:token"],
+        navKeys: ["nav.settings"],
+        keywords: {
+          en: ["settings", "organization settings", "org name", "members", "invite", "team", "colleague", "admin", "member role", "remove member", "pending invites", "copy link", "features", "toggle", "billing", "subscription", "manage subscription"],
+          tr: ["ayarlar", "kurulu\u015F ayarlar\u0131", "kurulu\u015F ad\u0131", "\xFCyeler", "davet", "ekip", "meslekta\u015F", "arkada\u015F", "y\xF6netici", "\xFCye rol\xFC", "\xFCye kald\u0131r", "bekleyen davet", "ba\u011Flant\u0131y\u0131 kopyala", "\xF6zellikler", "anahtar", "faturaland\u0131rma", "abonelik", "aboneli\u011Fi y\xF6net", "yetki"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Settings tabs: General (Organization Name, Organization ID, created date, "Save Changes"), Members, Features, Domains, Billing.',
+            `Members \u2192 "Invite Member": enter the colleague's e-mail and a role \u2014 Member (can view campaigns and results) or Admin (full access to all settings) \u2192 "Create Invite Link". Share the link (it expires after 7 days; anyone with it can join); it is also listed under "Pending Invites" with "Copy Link". The colleague signs in and accepts on the invite page. Admins can change roles and remove members.`,
+            'Features: "Gamification & Leaderboards" (off by default) and "Security Awareness Training" (on by default). Domains: Verified Domains + the Inbox delivery (allowlisting) wizard. Billing: "Subscription Plans" with Monthly / Annual toggle, "Start Free Trial" and "Manage current subscription".'
+          ],
+          tr: [
+            'Ayarlar sekmeleri: Genel (Kurulu\u015F Ad\u0131, Kurulu\u015F Kimli\u011Fi, olu\u015Fturulma tarihi, "De\u011Fi\u015Fiklikleri Kaydet"), \xDCyeler, \xD6zellikler, Alan Adlar\u0131, Faturaland\u0131rma.',
+            '\xDCyeler \u2192 "\xDCye Davet Et": meslekta\u015F\u0131n\u0131z\u0131n e-postas\u0131n\u0131 ve rol\xFCn\xFC girin \u2014 \xDCye (kampanyalar\u0131 ve sonu\xE7lar\u0131 g\xF6r\xFCnt\xFCleyebilir) ya da Y\xF6netici (t\xFCm ayarlara tam eri\u015Fim) \u2192 "Davet Ba\u011Flant\u0131s\u0131 Olu\u015Ftur". Ba\u011Flant\u0131y\u0131 payla\u015F\u0131n (7 g\xFCn sonra s\xFCresi dolar; ba\u011Flant\u0131ya sahip herkes kat\u0131labilir); "Bekleyen Davetler" alt\u0131nda "Ba\u011Flant\u0131y\u0131 Kopyala" ile de eri\u015Filir. Meslekta\u015F\u0131n\u0131z giri\u015F yapar ve davet sayfas\u0131nda kabul eder. Y\xF6neticiler rol de\u011Fi\u015Ftirebilir ve \xFCye kald\u0131rabilir.',
+            '\xD6zellikler: "Oyunla\u015Ft\u0131rma ve Lider Tablolar\u0131" (varsay\u0131lan kapal\u0131) ve "G\xFCvenlik Fark\u0131ndal\u0131\u011F\u0131 E\u011Fitimi" (varsay\u0131lan a\xE7\u0131k). Alan Adlar\u0131: Verified Domains + gelen kutusu izin listesi sihirbaz\u0131. Faturaland\u0131rma: Ayl\u0131k / Y\u0131ll\u0131k anahtar\u0131yla "Abonelik Planlar\u0131", "\xDCcretsiz Denemeyi Ba\u015Flat" ve "Mevcut aboneli\u011Fi y\xF6net".'
+          ]
+        }
+      },
+      // ─── Language ──────────────────────────────────────────────────────────────
+      {
+        id: "language",
+        area: "language",
+        title: { en: "Changing the language (EN/TR) \u2014 saved to your account", tr: "Dil de\u011Fi\u015Ftirme (EN/TR) \u2014 hesab\u0131n\u0131za kaydedilir" },
+        routes: ["/", "/tr"],
+        navKeys: [],
+        keywords: {
+          en: ["language", "turkish", "english", "switch language", "change language", "locale", "translation", "en/tr", "toggle"],
+          tr: ["dil", "t\xFCrk\xE7e", "ingilizce", "dil de\u011Fi\u015Ftir", "dili de\u011Fi\u015Ftir", "dil se\xE7imi", "\xE7eviri", "en/tr", "anahtar", "aray\xFCz dili"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "The EN / TR toggle sits top-right in the header of every app page. Your choice is saved to your account and follows you across devices and browsers; the whole interface, Mia's replies and Mia's voice follow it.",
+            "The public site opens in Turkish at /tr and in English at /. The language of a simulation e-mail is separate: pick it per campaign (Language field in the campaign wizard, or the Campaign Builder sentence language)."
+          ],
+          tr: [
+            "EN / TR dil anahtar\u0131 her uygulama sayfas\u0131n\u0131n sa\u011F \xFCst k\xF6\u015Fesindedir. Se\xE7iminiz hesab\u0131n\u0131za kaydedilir ve cihazlar ile taray\u0131c\u0131lar aras\u0131nda sizi takip eder; aray\xFCz\xFCn tamam\u0131, Mia'n\u0131n yan\u0131tlar\u0131 ve Mia'n\u0131n sesi buna uyar.",
+            "Herkese a\xE7\u0131k site /tr adresiyle T\xFCrk\xE7e, / adresiyle \u0130ngilizce a\xE7\u0131l\u0131r. Sim\xFClasyon e-postas\u0131n\u0131n dili ayr\u0131d\u0131r: kampanya ba\u015F\u0131na se\xE7ilir (kampanya sihirbaz\u0131ndaki Dil alan\u0131 ya da Kampanya Olu\u015Fturucu'da yazd\u0131\u011F\u0131n\u0131z c\xFCmlenin dili)."
+          ]
+        }
+      },
+      // ─── Mia ───────────────────────────────────────────────────────────────────
+      {
+        id: "mia",
+        area: "mia",
+        title: { en: "Mia: what she is, voice on/off, push-to-talk, feedback, reaching a human", tr: "Mia: ne yapar, ses a\xE7ma/kapama, bas-konu\u015F, geri bildirim, bir insana ula\u015Fma" },
+        routes: [],
+        navKeys: [],
+        keywords: {
+          en: ["mia", "assistant", "voice", "mute", "unmute", "speak", "talk", "microphone", "push to talk", "hold to talk", "feedback", "suggestion", "human", "support", "contact", "sales", "help", "who are you", "bug"],
+          tr: ["mia", "asistan", "ses", "sessiz", "sustur", "konu\u015F", "mikrofon", "bas konu\u015F", "bas\u0131l\u0131 tut", "geri bildirim", "\xF6neri", "insan", "destek", "ileti\u015Fim", "sat\u0131\u015F", "yard\u0131m", "sen kimsin", "hata", "yetkili", "telefon numaras\u0131"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Mia is the in-app guide on every screen (bottom-right): product how-to, awareness questions, logging product feedback, and flagging a request to Kaan (the founder) by e-mail \u2014 the only in-app support channel. Direct e-mail: sales@phishsimai.com. There is no phone line, live human chat, ticket system or help centre.",
+            'Voice: Mia speaks her replies by default. Tap the speaker control to mute ("Voice on \u2014 tap to mute" / "Voice off \u2014 tap to unmute"; remembered on this browser). Each reply has a play / stop button. Hold the round Mia button to talk (push-to-talk; speech recognition in the interface language); click it to open the panel.'
+          ],
+          tr: [
+            "Mia her ekran\u0131n sa\u011F alt\u0131ndaki uygulama i\xE7i rehberdir: \xFCr\xFCn kullan\u0131m\u0131, fark\u0131ndal\u0131k sorular\u0131, \xFCr\xFCn geri bildirimi kayd\u0131 ve bir talebi kurucu Kaan'a e-postayla iletme \u2014 uygulama i\xE7indeki tek destek kanal\u0131d\u0131r. Do\u011Frudan e-posta: sales@phishsimai.com. Telefon hatt\u0131, canl\u0131 insan sohbeti, destek bileti sistemi ya da yard\u0131m merkezi yoktur.",
+            'Ses: Mia yan\u0131tlar\u0131n\u0131 varsay\u0131lan olarak seslendirir. Hoparl\xF6r kontrol\xFCne dokunarak susturun ("Ses a\xE7\u0131k \u2014 susturmak i\xE7in dokunun" / "Ses kapal\u0131 \u2014 a\xE7mak i\xE7in dokunun"; bu taray\u0131c\u0131da hat\u0131rlan\u0131r). Her yan\u0131t\u0131n yan\u0131nda seslendir / durdur d\xFC\u011Fmesi vard\u0131r. Yuvarlak Mia d\xFC\u011Fmesini bas\u0131l\u0131 tutarak konu\u015Fun (bas-konu\u015F; konu\u015Fma tan\u0131ma aray\xFCz dilindedir); t\u0131klay\u0131nca panel a\xE7\u0131l\u0131r.'
+          ]
+        }
+      },
+      // ─── Trial & billing ───────────────────────────────────────────────────────
+      {
+        id: "trial-billing",
+        area: "billing",
+        title: { en: "Trial, subscription and pricing policy (no price numbers quoted)", tr: "Deneme, abonelik ve fiyat politikas\u0131 (fiyat rakam\u0131 verilmez)" },
+        routes: ["/pricing"],
+        navKeys: [],
+        keywords: {
+          en: ["price", "pricing", "cost", "how much", "plan", "tier", "subscription", "trial", "trial ends", "after trial", "upgrade", "cancel", "credit card", "annual", "monthly", "invoice", "payment", "discount", "free", "seats", "users", "limit"],
+          tr: ["fiyat", "\xFCcret", "ne kadar", "ka\xE7 para", "maliyet", "plan", "kademe", "paket", "abonelik", "deneme", "deneme bitince", "deneme s\xFCresi", "y\xFCkselt", "iptal", "kredi kart\u0131", "y\u0131ll\u0131k", "ayl\u0131k", "fatura", "\xF6deme", "indirim", "\xFCcretsiz", "kullan\u0131c\u0131 say\u0131s\u0131", "lisans", "s\u0131n\u0131r", "sat\u0131n al"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Policy: 30-day free trial with full access, no credit card, cancel anytime. Tiers are sized by users: 50 / 100 / 250 users, and a custom offer above 250. Billing is monthly or annual \u2014 annual equals 10 months (2 months free). Prices are in USD.",
+            "Do NOT quote any price number \u2014 prices are being finalized. Point to the pricing section of the website (Pricing) and to Settings \u2192 Billing; for a custom quote, e-mail sales@phishsimai.com.",
+            'After the trial, without a subscription the organization drops to free limits: 1 campaign, 10 targets, 1 custom template, no scheduling, no analytics export, no compliance evidence packs \u2014 an "Upgrade" dialog appears when a limit is hit. The trial banner shows days remaining.'
+          ],
+          tr: [
+            "Politika: 30 g\xFCn \xFCcretsiz deneme, tam eri\u015Fim, kredi kart\u0131 gerekmez, istedi\u011Finiz zaman iptal. Kademeler kullan\u0131c\u0131 say\u0131s\u0131na g\xF6redir: 50 / 100 / 250 kullan\u0131c\u0131 ve 250 \xFCst\xFC i\xE7in \xF6zel teklif. Ayl\u0131k ya da y\u0131ll\u0131k faturaland\u0131rma \u2014 y\u0131ll\u0131k 10 ayl\u0131k fiyata e\u015Fittir (2 ay hediye). Fiyatlar USD cinsindendir.",
+            "Hi\xE7bir fiyat rakam\u0131 VERMEY\u0130N \u2014 fiyatlar netle\u015Ftirilme a\u015Famas\u0131ndad\u0131r. Web sitesindeki fiyatland\u0131rma b\xF6l\xFCm\xFCne ve Ayarlar \u2192 Faturaland\u0131rma sekmesine y\xF6nlendirin; \xF6zel teklif i\xE7in sales@phishsimai.com adresine e-posta g\xF6ndermelerini s\xF6yleyin.",
+            'Deneme bitince abonelik yoksa kurulu\u015F \xFCcretsiz s\u0131n\u0131rlara iner: 1 kampanya, 10 hedef, 1 \xF6zel \u015Fablon; zamanlama, analitik d\u0131\u015Fa aktarma ve uyum kan\u0131t paketleri kapal\u0131 \u2014 bir s\u0131n\u0131ra ula\u015F\u0131ld\u0131\u011F\u0131nda "Y\xFCkselt" penceresi a\xE7\u0131l\u0131r. Deneme \u015Feridi kalan g\xFCn\xFC g\xF6sterir.'
+          ]
+        }
+      },
+      // ─── Security & consent model ──────────────────────────────────────────────
+      {
+        id: "security-consent",
+        area: "security",
+        title: { en: "Security and consent model", tr: "G\xFCvenlik ve onay modeli" },
+        routes: ["/privacy", "/terms"],
+        navKeys: [],
+        keywords: {
+          en: ["security", "safe", "consent", "privacy", "data", "password stored", "credentials", "malware", "legal", "ethical", "real brand", "lookalike", "gdpr", "terms", "privacy policy", "is it safe", "employee data"],
+          tr: ["g\xFCvenlik", "g\xFCvenli mi", "onay", "gizlilik", "veri", "parola saklan\u0131yor mu", "kimlik bilgisi", "zararl\u0131 yaz\u0131l\u0131m", "hukuki", "etik", "ger\xE7ek marka", "taklit", "kvkk", "\u015Fartlar", "gizlilik politikas\u0131", "\xE7al\u0131\u015Fan verisi", "yasal m\u0131"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Always on: simulations go only to verified (enrolled) domains \u2014 enforced by a database trigger; recipient verification; simulation-only (no real malware or payload); real credentials are never read or stored (only "a submission happened"); every generated e-mail, page, SMS and script passes a lookalike-only brand check; all channels (e-mail, SMS, voice) pass the same consent gates; vishing needs human approval; no real person is ever cloned.',
+            "Privacy Policy and Terms of Service are linked from the public site (/privacy, /terms). Awareness training in T\xFCrkiye is run as an administrative measure under KVKK (legitimate interest + information notice + proportionality)."
+          ],
+          tr: [
+            'Her zaman a\xE7\u0131k: sim\xFClasyonlar yaln\u0131zca do\u011Frulanm\u0131\u015F (kay\u0131tl\u0131) alan adlar\u0131na gider \u2014 veritaban\u0131 tetikleyicisiyle zorlan\u0131r; al\u0131c\u0131 do\u011Frulama; sim\xFClasyon-yaln\u0131z (ger\xE7ek zararl\u0131 yaz\u0131l\u0131m veya y\xFCk yok); ger\xE7ek kimlik bilgileri asla okunmaz ve saklanmaz (yaln\u0131zca "bir giri\u015F ger\xE7ekle\u015Fti" kayd\u0131); \xFCretilen her e-posta, sayfa, SMS ve senaryo yaln\u0131zca-taklit-marka denetiminden ge\xE7er; t\xFCm kanallar (e-posta, SMS, sesli) ayn\u0131 onay kap\u0131lar\u0131ndan ge\xE7er; sesli oltalama insan onay\u0131 gerektirir; ger\xE7ek bir ki\u015Fi asla klonlanmaz.',
+            "Gizlilik Politikas\u0131 ve Kullan\u0131m \u015Eartlar\u0131 herkese a\xE7\u0131k sitenin alt bilgisinde ba\u011Flant\u0131l\u0131d\u0131r. T\xFCrkiye'de fark\u0131ndal\u0131k e\u011Fitimi KVKK kapsam\u0131nda idari tedbir olarak y\xFCr\xFCt\xFCl\xFCr (me\u015Fru menfaat + ayd\u0131nlatma + \xF6l\xE7\xFCl\xFCl\xFCk)."
+          ]
+        }
+      },
+      // ─── MSP / MSSP ────────────────────────────────────────────────────────────
+      {
+        id: "msp-portal",
+        area: "msp",
+        title: { en: "MSP Portal: register as a partner, provision client tenants, manage status", tr: "MSP Portal\u0131: i\u015F orta\u011F\u0131 kayd\u0131, m\xFC\u015Fteri kirac\u0131s\u0131 haz\u0131rlama, durum y\xF6netimi" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["msp", "mssp", "partner", "portal", "client", "customer", "tenant", "multi-tenant", "provision", "onboard client", "customer limit", "suspend", "activate", "manage customer", "managed customer", "return to msp", "become partner", "register msp", "client admin", "admin email", "invitation email", "client access", "client login"],
+          tr: ["msp", "mssp", "i\u015F orta\u011F\u0131", "portal", "m\xFC\u015Fteri", "kirac\u0131", "\xE7ok kirac\u0131l\u0131", "m\xFC\u015Fteri haz\u0131rla", "m\xFC\u015Fteri ekle", "m\xFC\u015Fteri limiti", "ask\u0131ya al", "aktif yap", "m\xFC\u015Fteri y\xF6net", "y\xF6netilen m\xFC\u015Fteri", "msp portal\u0131na d\xF6n", "i\u015F orta\u011F\u0131 ol", "msp kayd\u0131", "bayi", "hizmet sa\u011Flay\u0131c\u0131", "m\xFC\u015Fteri y\xF6neticisi", "y\xF6netici e-postas\u0131", "davet e-postas\u0131", "m\xFC\u015Fteriye eri\u015Fim", "m\xFC\u015Fteri giri\u015Fi"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            'MSP Portal (/msp): "Become a PhishSim AI Partner" \u2192 Register your MSP account (Company Name, Contact E-mail, optional Phone and Website) \u2192 "Register as MSP Partner". After that a "MSP Portal" item (badge MSP) appears at the bottom of the sidebar \u2014 only registered partners see it.',
+            "Portal: KPIs (Total Customers, Active, Suspended, Customer Limit \u2014 10 client organizations by default) and tabs Customers, Template Library, White-Label, Integrations, Activity Log.",
+            `"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter \u2014 up to 50 employees / Professional \u2014 up to 500 / Enterprise \u2014 unlimited), optional Notes. This creates the client's own organization linked to your partner account. The admin e-mail is recorded; NO invitation e-mail is sent automatically \u2014 to give a client admin access, e-mail sales@phishsimai.com so Kaan can connect that person to the provisioned workspace.`,
+            'Per customer: Set Active / Suspend / Set Pending, and "Manage" \u2014 it opens a "Managing customer: <name>" banner with "Return to MSP Portal". Your own campaigns run in your own organization; to work inside a client workspace your account must be a member of that organization (then "Switch Organization" appears in the sidebar).'
+          ],
+          tr: [
+            'MSP Portal\u0131: "PhishSim AI \u0130\u015F Orta\u011F\u0131 Olun" \u2192 MSP Hesab\u0131n\u0131z\u0131 Kaydedin (\u015Eirket Ad\u0131, \u0130leti\u015Fim E-postas\u0131, iste\u011Fe ba\u011Fl\u0131 Telefon ve Web Sitesi) \u2192 "MSP \u0130\u015F Orta\u011F\u0131 Olarak Kaydol". Ard\u0131ndan sol men\xFCn\xFCn alt\u0131nda "MSP Portal\u0131" (MSP rozetli) g\xF6r\xFCn\xFCr \u2014 yaln\u0131zca kay\u0131tl\u0131 i\u015F ortaklar\u0131 g\xF6r\xFCr.',
+            "Portal: KPI'lar (Toplam M\xFC\u015Fteri, Aktif, Ask\u0131ya Al\u0131nan, M\xFC\u015Fteri Limiti \u2014 varsay\u0131lan 10 m\xFC\u015Fteri kurulu\u015Fu) ve sekmeler M\xFC\u015Fteriler, \u015Eablon K\xFCt\xFCphanesi, Markaya \xD6zel, Entegrasyonlar, Etkinlik G\xFCnl\xFC\u011F\xFC.",
+            '"M\xFC\u015Fteri Haz\u0131rla": Kurulu\u015F Ad\u0131, URL K\u0131sa Ad\u0131 (k\xFC\xE7\xFCk harf, bo\u015Fluksuz), Y\xF6netici E-postas\u0131, Plan (Ba\u015Flang\u0131\xE7 \u2014 50 \xE7al\u0131\u015Fana kadar / Profesyonel \u2014 500 \xE7al\u0131\u015Fana kadar / Kurumsal \u2014 s\u0131n\u0131rs\u0131z), iste\u011Fe ba\u011Fl\u0131 Notlar. Bu, m\xFC\u015Fterinin kendi kurulu\u015Funu olu\u015Fturur ve i\u015F orta\u011F\u0131 hesab\u0131n\u0131za ba\u011Flar. Y\xF6netici e-postas\u0131 kaydedilir; otomatik davet e-postas\u0131 G\xD6NDER\u0130LMEZ \u2014 m\xFC\u015Fteri y\xF6neticisine eri\u015Fim vermek i\xE7in sales@phishsimai.com adresine yaz\u0131n, Kaan o ki\u015Fiyi haz\u0131rlanan \xE7al\u0131\u015Fma alan\u0131na ba\u011Flas\u0131n.',
+            'M\xFC\u015Fteri ba\u015F\u0131na: Aktif Yap / Ask\u0131ya Al / Beklemeye Al ve "Y\xF6net" \u2014 "Y\xF6netilen m\xFC\u015Fteri: <ad>" \u015Feridi a\xE7\u0131l\u0131r, "MSP Portal\u0131na d\xF6n" ile \xE7\u0131k\u0131l\u0131r. Kendi kampanyalar\u0131n\u0131z kendi kurulu\u015Funuzda \xE7al\u0131\u015F\u0131r; bir m\xFC\u015Fteri \xE7al\u0131\u015Fma alan\u0131n\u0131n i\xE7inde \xE7al\u0131\u015Fmak i\xE7in hesab\u0131n\u0131z\u0131n o kurulu\u015Fa \xFCye olmas\u0131 gerekir (o zaman sol men\xFCde "Switch Organization" g\xF6r\xFCn\xFCr).'
+          ]
+        }
+      },
+      {
+        id: "msp-whitelabel",
+        area: "msp",
+        title: { en: "White-label branding", tr: "Markaya \xF6zel (beyaz etiket) markalama" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["white-label", "white label", "branding", "brand name", "logo", "color", "custom domain", "support email", "your brand", "rebrand"],
+          tr: ["beyaz etiket", "markaya \xF6zel", "markalama", "marka ad\u0131", "logo", "renk", "\xF6zel alan ad\u0131", "destek e-postas\u0131", "kendi markam", "kendi markan\u0131z", "markamla"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            'MSP Portal \u2192 White-Label tab \u2192 "Brand Identity": Brand Name (shown in the portal title instead of "PhishSim AI"), Primary Brand Color, Support E-mail, Custom Domain (e.g. phishing.yourcompany.com \u2014 after entering it, contact us for the DNS setup), a live "White-Label Preview", then "Save Branding".'
+          ],
+          tr: [
+            'MSP Portal\u0131 \u2192 Markaya \xD6zel sekmesi \u2192 "Marka Kimli\u011Fi": Marka Ad\u0131 (portal ba\u015Fl\u0131\u011F\u0131nda "PhishSim AI" yerine g\xF6r\xFCnt\xFClenir), Birincil Marka Rengi, Destek E-postas\u0131, \xD6zel Alan Ad\u0131 (\xF6rn. oltalama.sirketiniz.com \u2014 girdikten sonra DNS ayarlar\u0131 i\xE7in bizimle ileti\u015Fime ge\xE7in), canl\u0131 "Markaya \xD6zel \xD6nizleme", ard\u0131ndan "Markalamay\u0131 Kaydet".'
+          ]
+        }
+      },
+      {
+        id: "msp-templates",
+        area: "msp",
+        title: { en: "MSP Template Library: private templates pushed to client orgs", tr: "MSP \u015Eablon K\xFCt\xFCphanesi: m\xFC\u015Fteri kurulu\u015Flar\u0131na g\xF6nderilen \xF6zel \u015Fablonlar" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["msp template", "push template", "push to all", "private template", "template library", "all customers", "distribute"],
+          tr: ["msp \u015Fablonu", "\u015Fablon g\xF6nder", "t\xFCm\xFCne g\xF6nder", "\xF6zel \u015Fablon", "\u015Fablon k\xFCt\xFCphanesi", "t\xFCm m\xFC\u015Fteriler", "da\u011F\u0131t", "m\xFC\u015Fterilere \u015Fablon"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            'MSP Portal \u2192 Template Library: private templates visible only to you. "New MSP Template": Template Name, E-mail Subject Line, attack type, optional Industry, Tags, HTML body with live preview \u2192 "Save MSP Template". "Push to All (n)" copies a template into every client organization; the push is logged in the Activity Log.'
+          ],
+          tr: [
+            `MSP Portal\u0131 \u2192 \u015Eablon K\xFCt\xFCphanesi: yaln\u0131zca size g\xF6r\xFCnen \xF6zel \u015Fablonlar. "Yeni MSP \u015Eablonu": \u015Eablon Ad\u0131, E-posta Konu Sat\u0131r\u0131, sald\u0131r\u0131 t\xFCr\xFC, iste\u011Fe ba\u011Fl\u0131 Sekt\xF6r, Etiketler, canl\u0131 \xF6nizlemeli HTML g\xF6vde \u2192 "MSP \u015Eablonunu Kaydet". "T\xFCm\xFCne G\xF6nder (n)" \u015Fablonu t\xFCm m\xFC\u015Fteri kurulu\u015Flar\u0131na kopyalar; g\xF6nderim Etkinlik G\xFCnl\xFC\u011F\xFC'ne kaydedilir.`
+          ]
+        }
+      },
+      {
+        id: "msp-psa",
+        area: "msp",
+        title: { en: "PSA integrations: ConnectWise Manage and Halo PSA", tr: "PSA entegrasyonlar\u0131: ConnectWise Manage ve Halo PSA" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["psa", "connectwise", "halo", "ticket", "integration", "api key", "service board", "company mapping", "test connection", "client id", "client secret", "ticketing"],
+          tr: ["psa", "connectwise", "halo", "bilet", "ticket", "entegrasyon", "api anahtar\u0131", "service board", "\u015Firket e\u015Fleme", "ba\u011Flant\u0131y\u0131 test et", "client id", "client secret", "\xE7a\u011Fr\u0131 kayd\u0131", "talep"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            'MSP Portal \u2192 Integrations: ConnectWise Manage (API base URL, CW Company ID, Service Board ID, optional Priority ID and Ticket Type, Public Key, Private Key, Client ID, Enabled toggle) and Halo PSA (Halo base URL, optional Ticket Type ID and Team ID, Client ID, Client Secret, Enabled). Saved credentials show as "\u2022\u2022\u2022\u2022 stored"; a test-connection action verifies them.',
+            `After credentials are stored, the "Company mapping (PhishSim org \u2194 ConnectWise company / Halo client)" table appears: pick a client org, load the PSA companies and map it. A client's reports create tickets ONLY after its org is mapped. Connections are scoped to your partner tenant.`
+          ],
+          tr: [
+            'MSP Portal\u0131 \u2192 Entegrasyonlar: ConnectWise Manage (API base URL, CW Company ID, Service Board ID, iste\u011Fe ba\u011Fl\u0131 Priority ID ve Ticket Type, Public Key, Private Key, Client ID, etkin anahtar\u0131) ve Halo PSA (Halo base URL, iste\u011Fe ba\u011Fl\u0131 Ticket Type ID ve Team ID, Client ID, Client Secret, etkin). Kaydedilen kimlik bilgileri "\u2022\u2022\u2022\u2022 stored" olarak g\xF6r\xFCn\xFCr; ba\u011Flant\u0131 testi i\u015Flemi do\u011Frular.',
+            'Kimlik bilgileri kaydedildikten sonra "Company mapping (PhishSim org \u2194 ConnectWise company / Halo client)" tablosu g\xF6r\xFCn\xFCr: m\xFC\u015Fteri kurulu\u015Funu se\xE7in, PSA \u015Firketlerini y\xFCkleyin ve e\u015Fleyin. Bir m\xFC\u015Fterinin bildirimleri YALNIZCA kurulu\u015Fu e\u015Flendikten sonra bilet olu\u015Fturur. Ba\u011Flant\u0131lar i\u015F orta\u011F\u0131 kirac\u0131n\u0131za \xF6zeldir.'
+          ]
+        }
+      },
+      {
+        id: "msp-reporting",
+        area: "msp",
+        title: { en: "Cross-client reporting, handing results to a client, activity log", tr: "M\xFC\u015Fteriler aras\u0131 raporlama, sonu\xE7lar\u0131 m\xFC\u015Fteriye teslim, etkinlik g\xFCnl\xFC\u011F\xFC" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["cross-client", "consolidated", "aggregate", "all clients report", "hand results", "client report", "deliver report", "qbr", "activity log", "audit trail", "per client"],
+          tr: ["m\xFC\u015Fteriler aras\u0131", "birle\u015Ftirilmi\u015F", "toplu rapor", "t\xFCm m\xFC\u015Fteriler", "sonu\xE7lar\u0131 teslim", "m\xFC\u015Fteri raporu", "rapor ver", "m\xFC\u015Fteriye rapor", "etkinlik g\xFCnl\xFC\u011F\xFC", "izleme kayd\u0131", "m\xFC\u015Fteri baz\u0131nda", "\xE7eyrek"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            `There is NO single consolidated cross-client report screen yet. Reporting is per client organization: Dashboard / Analytics / open a campaign for the numbers, Compliance Center for the "Compliance Report" and "Compliance Evidence Pack" downloads, and AI \u2192 Human Risk for the insurance-ready evidence export (print to PDF). Hand those documents to the client, or invite the client's admin into their organization so they see them live.`,
+            'MSP Portal \u2192 Activity Log records every partner action: provisioning, status changes, "Manage" access, template pushes.'
+          ],
+          tr: [
+            `Hen\xFCz tek bir birle\u015Ftirilmi\u015F m\xFC\u015Fteriler-aras\u0131 rapor ekran\u0131 YOKTUR. Raporlama m\xFC\u015Fteri kurulu\u015Fu baz\u0131ndad\u0131r: say\u0131lar i\xE7in Panel / Analitik / kampanyay\u0131 a\xE7\u0131n, "Uyumluluk Raporu" ve "Uyum Kan\u0131t Paketi" indirmeleri i\xE7in Uyumluluk Merkezi, sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar\u0131m\u0131 (PDF'e yazd\u0131r) i\xE7in Yapay Zek\xE2 \u2192 \u0130nsan Riski. Bu belgeleri m\xFC\u015Fteriye teslim edin ya da m\xFC\u015Fterinin y\xF6neticisini kendi kurulu\u015Funa davet edin, canl\u0131 g\xF6rs\xFCn.`,
+            'MSP Portal\u0131 \u2192 Etkinlik G\xFCnl\xFC\u011F\xFC her i\u015F orta\u011F\u0131 i\u015Flemini kaydeder: m\xFC\u015Fteri haz\u0131rlama, durum de\u011Fi\u015Fiklikleri, "Y\xF6net" eri\u015Fimi, \u015Fablon g\xF6nderimleri.'
+          ]
+        }
+      },
+      {
+        id: "msp-pricing",
+        area: "msp",
+        title: { en: "Partner (MSSP) pricing \u2014 gated, no numbers quoted", tr: "\u0130\u015F Orta\u011F\u0131 (MSSP) fiyatland\u0131rmas\u0131 \u2014 giri\u015F sonras\u0131, rakam verilmez" },
+        routes: ["/msp"],
+        navKeys: ["nav.mspPortal"],
+        keywords: {
+          en: ["partner pricing", "mssp pricing", "msp price", "per seat", "margin", "volume", "partner plan", "how much for partners", "reseller"],
+          tr: ["i\u015F orta\u011F\u0131 fiyat", "mssp fiyat", "msp fiyat", "kullan\u0131c\u0131 ba\u015F\u0131na", "k\xE2r marj\u0131", "hacim", "i\u015F orta\u011F\u0131 plan\u0131", "bayi fiyat\u0131", "partner fiyat\u0131", "toptan"]
+        },
+        audience: "mssp",
+        facts: {
+          en: [
+            'Partner pricing is shown only after sign-in, in the MSP Portal ("Partner (MSSP) Pricing" on the partner registration screen) \u2014 never on the public site. Model: flat monthly pricing per partner, not per seat, so margin grows with the client list; 30-day free trial, no credit card, cancel anytime; more than 20 client organizations \u2192 "Contact sales" for volume pricing (sales@phishsimai.com).',
+            "Do NOT quote partner price numbers \u2014 send the partner to the MSP Portal pricing table or to sales@phishsimai.com."
+          ],
+          tr: [
+            `\u0130\u015F orta\u011F\u0131 fiyatland\u0131rmas\u0131 yaln\u0131zca giri\u015F sonras\u0131 MSP Portal\u0131'nda g\xF6r\xFCn\xFCr (i\u015F orta\u011F\u0131 kay\u0131t ekran\u0131ndaki "\u0130\u015F Orta\u011F\u0131 (MSSP) Fiyatland\u0131rmas\u0131") \u2014 herkese a\xE7\u0131k sitede asla. Model: i\u015F orta\u011F\u0131 ba\u015F\u0131na sabit ayl\u0131k fiyat, kullan\u0131c\u0131 ba\u015F\u0131na de\u011Fil; m\xFC\u015Fteri listesi b\xFCy\xFCd\xFCk\xE7e k\xE2r marj\u0131 artar; 30 g\xFCn \xFCcretsiz deneme, kredi kart\u0131 yok, istedi\u011Finiz zaman iptal; 20'den fazla m\xFC\u015Fteri kurulu\u015Fu i\xE7in "Sat\u0131\u015F ekibiyle ileti\u015Fime ge\xE7in" (sales@phishsimai.com).`,
+            "\u0130\u015F orta\u011F\u0131 fiyat rakam\u0131 VERMEY\u0130N \u2014 i\u015F orta\u011F\u0131n\u0131 MSP Portal\u0131'ndaki fiyat tablosuna ya da sales@phishsimai.com adresine y\xF6nlendirin."
+          ]
+        }
+      },
+      // ─── Public site ───────────────────────────────────────────────────────────
+      {
+        id: "public-site",
+        area: "public",
+        title: { en: "Public website pages", tr: "Herkese a\xE7\u0131k web sitesi sayfalar\u0131" },
+        routes: [
+          "/",
+          "/tr",
+          "/pricing",
+          "/blog",
+          "/blog/:slug",
+          "/privacy",
+          "/terms",
+          "/knowbe4-alternative",
+          "/knowbe4",
+          "/knowbe4-vs",
+          "/knowbe4-pricing",
+          "/knowbe4-for-msps",
+          "/phishing-simulation-software",
+          "/security-awareness-training",
+          "/phishing-training-for-msps"
+        ],
+        navKeys: [],
+        keywords: {
+          en: ["website", "landing", "blog", "pricing page", "knowbe4", "alternative", "comparison", "homepage", "marketing site"],
+          tr: ["web sitesi", "ana sayfa", "blog", "fiyatland\u0131rma sayfas\u0131", "knowbe4", "alternatif", "kar\u015F\u0131la\u015Ft\u0131rma", "tan\u0131t\u0131m sitesi", "site"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Public site: homepage (/ English, /tr Turkish) with the pricing section (also at /pricing), blog, Privacy Policy, Terms of Service, and English comparison / SEO pages (KnowBe4 alternative, phishing simulation software, security awareness training, phishing training for MSPs). The partner section on the homepage links to sign-in and shows no numbers."
+          ],
+          tr: [
+            "Herkese a\xE7\u0131k site: ana sayfa (/ \u0130ngilizce, /tr T\xFCrk\xE7e) ve fiyatland\u0131rma b\xF6l\xFCm\xFC, blog, Gizlilik Politikas\u0131, Kullan\u0131m \u015Eartlar\u0131 ve \u0130ngilizce kar\u015F\u0131la\u015Ft\u0131rma / SEO sayfalar\u0131 (KnowBe4 alternatifi, oltalama sim\xFClasyonu yaz\u0131l\u0131m\u0131, g\xFCvenlik fark\u0131ndal\u0131\u011F\u0131 e\u011Fitimi, MSP'ler i\xE7in oltalama e\u011Fitimi). Ana sayfadaki i\u015F orta\u011F\u0131 b\xF6l\xFCm\xFC giri\u015Fe y\xF6nlendirir, rakam g\xF6stermez."
+          ]
+        }
+      }
+    ];
+    SECTION_BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+  }
+});
+
+// server/mia/knowledge/playbooks.ts
+var PLAYBOOKS, PLAYBOOK_BY_ID;
+var init_playbooks = __esm({
+  "server/mia/knowledge/playbooks.ts"() {
+    "use strict";
+    PLAYBOOKS = [
+      // ─── Retail admin track ────────────────────────────────────────────────────
+      {
+        id: "r-first-10-minutes",
+        track: "retail",
+        title: { en: "Your first 10 minutes", tr: "\u0130lk 10 dakikan\u0131z" },
+        routes: ["/dashboard", "/setup", "/settings", "/targets", "/campaigns"],
+        keywords: {
+          en: ["first 10 minutes", "getting started", "where to start", "setup", "onboarding", "new admin", "quick start", "begin"],
+          tr: ["ilk 10 dakika", "nereden ba\u015Flamal\u0131y\u0131m", "ba\u015Flang\u0131\xE7", "kurulum", "yeni y\xF6netici", "h\u0131zl\u0131 ba\u015Flang\u0131\xE7", "ilk ad\u0131mlar", "nas\u0131l ba\u015Flar\u0131m", "ba\u015Flayal\u0131m"]
+        },
+        steps: {
+          en: [
+            "Create your organization (Create Organization) if you have not yet.",
+            'Settings \u2192 Domains \u2192 Verified Domains: add your company domain, publish the DNS TXT record, click "Check verification".',
+            `Same tab \u2192 Inbox delivery (allowlisting): follow the Microsoft 365 Advanced Delivery steps and click "I've configured this" (or "Skip for now").`,
+            'Targets \u2192 "Add Employee": add a few employees on the verified domain (CSV import is not available yet).',
+            'Either AI \u2192 AI Autopilot \u2192 confirm domain \u2192 pick a posture \u2192 "Turn on Autopilot", or Campaigns \u2192 "New Campaign" \u2192 Basics \u2192 Template \u2192 Targets \u2192 "Create Campaign" \u2192 open it \u2192 "Launch".',
+            "Results: open the campaign (Individual Results) and Analytics; evidence under Compliance."
+          ],
+          tr: [
+            'Hen\xFCz yapmad\u0131ysan\u0131z kurulu\u015Funuzu olu\u015Fturun ("Kurulu\u015F Olu\u015Ftur").',
+            'Ayarlar \u2192 Alan Adlar\u0131 \u2192 Verified Domains: \u015Firket alan ad\u0131n\u0131z\u0131 ekleyin, DNS TXT kayd\u0131n\u0131 yay\u0131mlay\u0131n, "Check verification" d\xFC\u011Fmesine t\u0131klay\u0131n.',
+            `Ayn\u0131 sekmede Inbox delivery (allowlisting): Microsoft 365 Advanced Delivery ad\u0131mlar\u0131n\u0131 uygulay\u0131n ve "I've configured this" (ya da "Skip for now") deyin.`,
+            'Hedefler \u2192 "\xC7al\u0131\u015Fan Ekle": do\u011Frulanm\u0131\u015F alan ad\u0131nda birka\xE7 \xE7al\u0131\u015Fan ekleyin (CSV i\xE7e aktarma hen\xFCz yok).',
+            `Ya Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot \u2192 alan ad\u0131n\u0131 onaylay\u0131n \u2192 tempo se\xE7in \u2192 "Otopilot'u a\xE7"; ya da Kampanyalar \u2192 "Yeni Kampanya" \u2192 Temel \u2192 \u015Eablon \u2192 Hedefler \u2192 "Kampanya Olu\u015Ftur" \u2192 kampanyay\u0131 a\xE7\u0131n \u2192 "Ba\u015Flat".`,
+            "Sonu\xE7lar: kampanyay\u0131 a\xE7\u0131n (Bireysel Sonu\xE7lar) ve Analitik; kan\u0131t i\xE7in Uyumluluk."
+          ]
+        }
+      },
+      {
+        id: "r-autopilot-on",
+        track: "retail",
+        title: { en: "Turn on AI Autopilot", tr: "Yapay Zek\xE2 Otopilot'u a\xE7ma" },
+        routes: ["/ai", "/ai/autopilot", "/dashboard"],
+        keywords: {
+          en: ["turn on autopilot", "enable autopilot", "set up autopilot", "autopilot setup", "automate"],
+          tr: ["otopilotu a\xE7", "otopilot kur", "otopilot kurulumu", "otomatikle\u015Ftir", "otopilot nas\u0131l a\xE7\u0131l\u0131r", "otopilotu etkinle\u015Ftir"]
+        },
+        steps: {
+          en: [
+            "Make sure at least one domain is verified (Settings \u2192 Domains); Autopilot cannot start without it.",
+            'AI \u2192 AI Autopilot \u2192 "Set up Autopilot".',
+            'Step 1 \u2014 consent: confirm the enrolled domain(s) \u2192 "Continue".',
+            'Step 2 \u2014 posture: Gentle / Standard (recommended) / Intensive \u2192 "Turn on Autopilot".',
+            'Watch "What the AI did and why"; adjust options (vishing approval, micro-training triggers, auto-convert reports, builder may launch) under "Posture and options".',
+            'To stop everything at once: "Pause Autopilot (emergency stop)".'
+          ],
+          tr: [
+            "En az bir alan ad\u0131n\u0131n do\u011Fruland\u0131\u011F\u0131ndan emin olun (Ayarlar \u2192 Alan Adlar\u0131); Otopilot bu olmadan a\xE7\u0131lamaz.",
+            `Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot \u2192 "Otopilot'u kurun".`,
+            '1. ad\u0131m \u2014 onay: kay\u0131tl\u0131 alan ad(lar)\u0131n\u0131 onaylay\u0131n \u2192 "Devam".',
+            `2. ad\u0131m \u2014 tempo: Yumu\u015Fak / Standart (\xF6nerilen) / Yo\u011Fun \u2192 "Otopilot'u a\xE7".`,
+            '"Yapay zek\xE2 ne yapt\u0131 ve neden" b\xF6l\xFCm\xFCn\xFC izleyin; se\xE7enekleri (sesli oltalama onay\u0131, mikro e\u011Fitim tetikleyicileri, bildirilen e-postalar\u0131 otomatik d\xF6n\xFC\u015Ft\xFCrme, Olu\u015Fturucu hemen ba\u015Flatabilir) "Tempo ve se\xE7enekler" alt\u0131ndan ayarlay\u0131n.',
+            `Her \u015Feyi tek seferde durdurmak i\xE7in: "Otopilot'u duraklat (acil durdurma)".`
+          ]
+        }
+      },
+      {
+        id: "r-first-campaign",
+        track: "retail",
+        title: { en: "Launch your first campaign (manual wizard)", tr: "\u0130lk kampanyan\u0131z\u0131 ba\u015Flatma (klasik sihirbaz)" },
+        routes: ["/campaigns", "/campaigns/:id"],
+        keywords: {
+          en: ["first campaign", "launch campaign", "create campaign", "send simulation", "new campaign", "run a test"],
+          tr: ["ilk kampanya", "kampanya ba\u015Flat", "kampanya olu\u015Ftur", "sim\xFClasyon g\xF6nder", "yeni kampanya", "test g\xF6nder", "kampanyam\u0131 ba\u015Flat", "oltalama testi yap"]
+        },
+        steps: {
+          en: [
+            "Prerequisites: a verified domain, allowlisting confirmed or skipped (Settings \u2192 Domains), employees under Targets.",
+            'Campaigns \u2192 "New Campaign".',
+            'Basics: Campaign Name, Language, Sender Name, Sender E-mail; optionally enable "Simulate Credential Capture" and pick a Login Page Template \u2192 "Next".',
+            'Template: search and select one (102 Turkish lookalike templates are built in) \u2192 "Next".',
+            'Targets: tick employees or "Select all" \u2192 "Create Campaign".',
+            'Open the new draft and click "Launch"; confirm the dialog. The campaign turns Active and results start arriving.'
+          ],
+          tr: [
+            "\xD6n ko\u015Fullar: do\u011Frulanm\u0131\u015F alan ad\u0131, onaylanm\u0131\u015F ya da atlanm\u0131\u015F izin listesi ad\u0131m\u0131 (Ayarlar \u2192 Alan Adlar\u0131), Hedefler alt\u0131nda \xE7al\u0131\u015Fanlar.",
+            'Kampanyalar \u2192 "Yeni Kampanya".',
+            'Temel: Kampanya Ad\u0131, Dil, G\xF6nderen Ad\u0131, G\xF6nderen E-posta; isterseniz "Kimlik Bilgisi Yakalamay\u0131 Sim\xFCle Et" ve Giri\u015F Sayfas\u0131 \u015Eablonu \u2192 "\u0130leri".',
+            '\u015Eablon: aray\u0131p se\xE7in (102 T\xFCrk\xE7e taklit-marka \u015Fablonu yerle\u015Fiktir) \u2192 "\u0130leri".',
+            'Hedefler: \xE7al\u0131\u015Fanlar\u0131 i\u015Faretleyin ya da "T\xFCm\xFCn\xFC se\xE7" \u2192 "Kampanya Olu\u015Ftur".',
+            'Olu\u015Fan tasla\u011F\u0131 a\xE7\u0131n ve "Ba\u015Flat" d\xFC\u011Fmesine t\u0131klay\u0131n; onay penceresini onaylay\u0131n. Kampanya Aktif olur ve sonu\xE7lar gelmeye ba\u015Flar.'
+          ]
+        }
+      },
+      {
+        id: "r-read-results",
+        track: "retail",
+        title: { en: "Read the results", tr: "Sonu\xE7lar\u0131 okuma" },
+        routes: ["/campaigns/:id", "/analytics", "/ai/risk"],
+        keywords: {
+          en: ["read results", "understand results", "who clicked", "interpret", "click rate meaning", "see results", "report results"],
+          tr: ["sonu\xE7lar\u0131 oku", "sonu\xE7lar\u0131 anla", "kim t\u0131klad\u0131", "yorumla", "t\u0131klama oran\u0131 ne demek", "sonu\xE7lar\u0131 g\xF6r", "sonu\xE7 raporu", "kampanya sonu\xE7lar\u0131"]
+        },
+        steps: {
+          en: [
+            "Campaigns \u2192 open the campaign: Emails Sent, Opened, Clicked Link, Submitted Credentials; the Engagement Funnel; Delivery (delivered / bounced).",
+            'Scroll to "Individual Results" to see per employee: Opened / Clicked / Submitted / Reported. Reporting is the behaviour you want more of.',
+            "Analytics: trend over time, funnel bottlenecks, click rate by department, Department Risk Summary, Overall Security Posture.",
+            'AI \u2192 Human Risk: 0\u2013100 per employee with the factors, the top-risk 20%, and "Export insurance-ready evidence".'
+          ],
+          tr: [
+            "Kampanyalar \u2192 kampanyay\u0131 a\xE7\u0131n: G\xF6nderilen E-posta, A\xE7\u0131ld\u0131, Ba\u011Flant\u0131ya T\u0131klad\u0131, Kimlik Bilgisi Girdi; Etkile\u015Fim Hunisi; Teslimat (teslim / geri d\xF6nd\xFC).",
+            '"Bireysel Sonu\xE7lar" b\xF6l\xFCm\xFCnde \xE7al\u0131\u015Fan ba\u015F\u0131na A\xE7\u0131ld\u0131 / T\u0131kland\u0131 / Girildi / Bildirildi g\xF6r\xFCn\xFCr. Bildirme, daha fazlas\u0131n\u0131 istedi\u011Finiz davran\u0131\u015Ft\u0131r.',
+            "Analitik: zaman i\xE7inde trend, huni darbo\u011Fazlar\u0131, departmana g\xF6re t\u0131klama oran\u0131, Departman Risk \xD6zeti, Genel G\xFCvenlik Duru\u015Fu.",
+            'Yapay Zek\xE2 \u2192 \u0130nsan Riski: \xE7al\u0131\u015Fan ba\u015F\u0131na 0\u2013100 puan ve etkenler, en riskli %20 ve "Sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar".'
+          ]
+        }
+      },
+      {
+        id: "r-training",
+        track: "retail",
+        title: { en: "Training: automatic enrollment and follow-up", tr: "E\u011Fitim: otomatik kay\u0131t ve takip" },
+        routes: ["/training", "/ai/micro-training", "/settings"],
+        keywords: {
+          en: ["assign training", "training after click", "who completed training", "follow up training", "enroll employees", "track training"],
+          tr: ["e\u011Fitim ata", "t\u0131klayana e\u011Fitim", "e\u011Fitimi kim tamamlad\u0131", "e\u011Fitim takibi", "\xE7al\u0131\u015Fanlar\u0131 e\u011Fit", "e\u011Fitim nas\u0131l verilir", "e\u011Fitim s\xFCreci"]
+        },
+        steps: {
+          en: [
+            'Keep Settings \u2192 Features \u2192 "Security Awareness Training" on (default).',
+            "Nothing to assign manually: an employee who clicks or submits is enrolled automatically and lands on the lesson page immediately.",
+            'Training: review the 20 built-in modules (Key Takeaways, Quick Check, "Mark as Complete") and progress.',
+            "With Autopilot on, AI \u2192 Micro-Training shows the personalized 60\u201390 s modules generated after each click/submit, their status and the auto-trigger settings.",
+            'Completion shows per employee as "Reported"/training events in Human Risk factors (training gap).'
+          ],
+          tr: [
+            'Ayarlar \u2192 \xD6zellikler \u2192 "G\xFCvenlik Fark\u0131ndal\u0131\u011F\u0131 E\u011Fitimi" a\xE7\u0131k kals\u0131n (varsay\u0131lan).',
+            "Elle atama gerekmez: t\u0131klayan ya da bilgi giren \xE7al\u0131\u015Fan otomatik kaydedilir ve hemen ders sayfas\u0131na d\xFC\u015Fer.",
+            'E\u011Fitim: 20 yerle\u015Fik mod\xFCl\xFC (\xD6nemli \xC7\u0131kar\u0131mlar, H\u0131zl\u0131 Kontrol, "Tamamland\u0131 Olarak \u0130\u015Faretle") ve ilerlemeyi inceleyin.',
+            "Otopilot a\xE7\u0131kken Yapay Zek\xE2 \u2192 Mikro E\u011Fitim, her t\u0131klama/giri\u015F sonras\u0131 \xFCretilen 60\u201390 saniyelik ki\u015Fiye \xF6zel mod\xFClleri, durumlar\u0131n\u0131 ve otomatik tetikleme ayarlar\u0131n\u0131 g\xF6sterir.",
+            "Tamamlama, \u0130nsan Riski etkenlerinde (e\u011Fitim a\xE7\u0131\u011F\u0131) \xE7al\u0131\u015Fan baz\u0131nda izlenir."
+          ]
+        }
+      },
+      {
+        id: "r-evidence",
+        track: "retail",
+        title: { en: "Evidence for KVKK / ISO 27001 / cyber insurance", tr: "KVKK / ISO 27001 / siber sigorta i\xE7in kan\u0131t" },
+        routes: ["/compliance", "/ai/risk"],
+        keywords: {
+          en: ["evidence", "kvkk evidence", "audit evidence", "insurance evidence", "compliance report", "prove", "documentation for auditor", "download report"],
+          tr: ["kan\u0131t", "kvkk kan\u0131t\u0131", "denetim kan\u0131t\u0131", "sigorta kan\u0131t\u0131", "uyumluluk raporu", "ispat", "denet\xE7iye belge", "rapor indir", "kurula belge", "denetime haz\u0131rl\u0131k"]
+        },
+        steps: {
+          en: [
+            "Compliance \u2192 choose the framework (Turkish interface: KVKK, ISO/IEC 27001:2022, B\u0130GR).",
+            "Tick the Compliance Procedures you have completed; check the Reporting Requirements.",
+            '"Download Compliance Report" and "Download Compliance Evidence Pack" \u2014 print to PDF.',
+            'AI \u2192 Human Risk \u2192 "Export insurance-ready evidence" for per-employee behaviour data.',
+            "Present them as evidence that supports compliance \u2014 never as a certificate; PhishSim does not certify."
+          ],
+          tr: [
+            "Uyumluluk \u2192 \xE7er\xE7eveyi se\xE7in (T\xFCrk\xE7e aray\xFCzde KVKK, ISO/IEC 27001:2022, B\u0130GR).",
+            "Tamamlad\u0131\u011F\u0131n\u0131z Uyumluluk Prosed\xFCrlerini i\u015Faretleyin; Raporlama Gereksinimlerini kontrol edin.",
+            `"Uyumluluk Raporunu \u0130ndir" ve "Uyum Kan\u0131t Paketini \u0130ndir" \u2014 PDF'e yazd\u0131r\u0131n.`,
+            '\xC7al\u0131\u015Fan bazl\u0131 davran\u0131\u015F verisi i\xE7in Yapay Zek\xE2 \u2192 \u0130nsan Riski \u2192 "Sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar".',
+            "Bunlar\u0131 uyumu destekleyen kan\u0131t olarak sunun \u2014 asla sertifika olarak de\u011Fil; PhishSim belgelendirme yapmaz."
+          ]
+        }
+      },
+      {
+        id: "r-invite-colleague",
+        track: "retail",
+        title: { en: "Invite a colleague", tr: "Meslekta\u015F davet etme" },
+        routes: ["/settings", "/invite/:token"],
+        keywords: {
+          en: ["invite colleague", "add user", "add admin", "invite member", "team member", "give access", "second admin"],
+          tr: ["meslekta\u015F davet", "kullan\u0131c\u0131 ekle", "y\xF6netici ekle", "\xFCye davet", "ekip \xFCyesi", "eri\u015Fim ver", "ikinci y\xF6netici", "arkada\u015F\u0131m\u0131 ekle", "it ekibini ekle"]
+        },
+        steps: {
+          en: [
+            'Settings \u2192 Members \u2192 "Invite Member".',
+            "Enter the e-mail address and pick the role: Member (view campaigns and results) or Admin (full access).",
+            '"Create Invite Link" \u2192 "Copy Link" and send it (valid 7 days). It also appears under Pending Invites.',
+            'The colleague signs in (or starts a trial account with that e-mail) and clicks "Accept invite" on the invite page.'
+          ],
+          tr: [
+            'Ayarlar \u2192 \xDCyeler \u2192 "\xDCye Davet Et".',
+            "E-posta adresini girin ve rol\xFC se\xE7in: \xDCye (kampanyalar\u0131 ve sonu\xE7lar\u0131 g\xF6r\xFCnt\xFCler) ya da Y\xF6netici (tam eri\u015Fim).",
+            '"Davet Ba\u011Flant\u0131s\u0131 Olu\u015Ftur" \u2192 "Ba\u011Flant\u0131y\u0131 Kopyala" ve g\xF6nderin (7 g\xFCn ge\xE7erli). Bekleyen Davetler alt\u0131nda da g\xF6r\xFCn\xFCr.',
+            'Meslekta\u015F\u0131n\u0131z giri\u015F yapar (ya da o e-postayla deneme hesab\u0131 a\xE7ar) ve davet sayfas\u0131nda "Daveti kabul et" d\xFC\u011Fmesine t\u0131klar.'
+          ]
+        }
+      },
+      {
+        id: "r-change-language",
+        track: "retail",
+        title: { en: "Change the interface language", tr: "Aray\xFCz dilini de\u011Fi\u015Ftirme" },
+        routes: ["/dashboard"],
+        keywords: {
+          en: ["change language", "switch to turkish", "switch to english", "language toggle"],
+          tr: ["dili de\u011Fi\u015Ftir", "t\xFCrk\xE7eye ge\xE7", "ingilizceye ge\xE7", "dil anahtar\u0131", "dil nas\u0131l de\u011Fi\u015Fir", "ingilizce yap"]
+        },
+        steps: {
+          en: [
+            "Click EN or TR in the top-right corner of any app page.",
+            "The choice is saved to your account and applies on every device; Mia switches language and voice with it.",
+            "Simulation e-mail language is chosen per campaign (Language field)."
+          ],
+          tr: [
+            "Herhangi bir uygulama sayfas\u0131n\u0131n sa\u011F \xFCst k\xF6\u015Fesinde EN ya da TR d\xFC\u011Fmesine t\u0131klay\u0131n.",
+            "Se\xE7im hesab\u0131n\u0131za kaydedilir ve her cihazda ge\xE7erli olur; Mia da dilini ve sesini buna g\xF6re de\u011Fi\u015Ftirir.",
+            "Sim\xFClasyon e-postas\u0131n\u0131n dili kampanya ba\u015F\u0131na se\xE7ilir (Dil alan\u0131)."
+          ]
+        }
+      },
+      {
+        id: "r-one-sentence-campaign",
+        track: "retail",
+        title: { en: "Build a campaign from one sentence", tr: "Tek c\xFCmleyle kampanya olu\u015Fturma" },
+        routes: ["/ai/campaign-builder"],
+        keywords: {
+          en: ["one sentence campaign", "ai campaign", "generate campaign", "describe campaign", "quick campaign"],
+          tr: ["tek c\xFCmleyle kampanya", "yapay zek\xE2 kampanya", "kampanya \xFCret", "kampanyay\u0131 tarif et", "h\u0131zl\u0131 kampanya", "c\xFCmle yaz"]
+        },
+        steps: {
+          en: [
+            "AI \u2192 Campaign Builder.",
+            'Write one sentence (who, pretext, tone, difficulty); optionally tick SMS version / vishing script \u2192 "Generate".',
+            "Review E-mail, Landing page and the lookalike brand badge.",
+            'Choose recipients (Top-risk employees or All enrolled), optional schedule \u2192 "Launch now", "Schedule campaign", "Create as draft" or "Save as template".'
+          ],
+          tr: [
+            "Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu.",
+            'Tek c\xFCmle yaz\u0131n (kime, bahane, ton, zorluk); isterseniz SMS s\xFCr\xFCm\xFC / sesli oltalama senaryosu i\u015Faretleyin \u2192 "Olu\u015Ftur".',
+            "E-posta, A\xE7\u0131l\u0131\u015F sayfas\u0131 ve taklit-marka rozetini inceleyin.",
+            'Al\u0131c\u0131lar\u0131 se\xE7in (En y\xFCksek riskli \xE7al\u0131\u015Fanlar ya da T\xFCm kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar), iste\u011Fe ba\u011Fl\u0131 zamanlama \u2192 "\u015Eimdi ba\u015Flat", "Kampanyay\u0131 zamanla", "Taslak olarak olu\u015Ftur" ya da "\u015Eablon olarak kaydet".'
+          ]
+        }
+      },
+      {
+        id: "r-ai-template",
+        track: "retail",
+        title: { en: "Generate a template with AI", tr: "Yapay zek\xE2 ile \u015Fablon \xFCretme" },
+        routes: ["/templates"],
+        keywords: {
+          en: ["generate template", "ai template", "custom template", "own template", "write template"],
+          tr: ["\u015Fablon \xFCret", "yapay zek\xE2 \u015Fablon", "\xF6zel \u015Fablon", "kendi \u015Fablonum", "\u015Fablon yaz", "yeni \u015Fablon"]
+        },
+        steps: {
+          en: [
+            'Templates \u2192 "Generate with AI".',
+            'Pick Industry, Attack Type, Language, Difficulty; add optional context (e.g. "pretend to be IT asking for a password reset").',
+            '"Generate Template" \u2192 review subject and HTML with the live preview \u2192 "Save Template".',
+            'Or "New Template" \u2192 "Create Manually" to paste your own HTML.'
+          ],
+          tr: [
+            '\u015Eablonlar \u2192 "Yapay Zek\xE2 ile \xDCret".',
+            'Sekt\xF6r, Sald\u0131r\u0131 T\xFCr\xFC, Dil, Zorluk se\xE7in; iste\u011Fe ba\u011Fl\u0131 Ek Ba\u011Flam yaz\u0131n (\xF6rn. "BT departman\u0131ym\u0131\u015F gibi davran\u0131p parola s\u0131f\u0131rlama isteyin").',
+            '"\u015Eablon \xDCret" \u2192 konu ve HTML g\xF6vdeyi canl\u0131 \xF6nizlemeyle inceleyin \u2192 "\u015Eablonu Kaydet".',
+            `Ya da "Yeni \u015Eablon" \u2192 "Elle Olu\u015Ftur" ile kendi HTML'inizi yap\u0131\u015Ft\u0131r\u0131n.`
+          ]
+        }
+      },
+      {
+        id: "r-mia-voice",
+        track: "retail",
+        title: { en: "Mia voice on/off and push-to-talk", tr: "Mia sesini a\xE7ma/kapama ve bas-konu\u015F" },
+        routes: [],
+        keywords: {
+          en: ["mute mia", "turn off voice", "stop talking", "voice off", "talk to mia", "microphone"],
+          tr: ["mia sesini kapat", "sesi kapat", "konu\u015Fmay\u0131 durdur", "sessize al", "mia ile konu\u015F", "mikrofon", "sesli sor", "ses nas\u0131l kapan\u0131r"]
+        },
+        steps: {
+          en: [
+            "Open the Mia panel (click the round Mia button, bottom-right).",
+            "Tap the speaker control to mute or unmute; the setting is remembered in this browser. Each reply also has play / stop.",
+            "To ask by voice: press and hold the round Mia button while speaking, release to send."
+          ],
+          tr: [
+            "Mia panelini a\xE7\u0131n (sa\u011F alttaki yuvarlak Mia d\xFC\u011Fmesine t\u0131klay\u0131n).",
+            "Hoparl\xF6r kontrol\xFCne dokunarak sesi kapat\u0131n ya da a\xE7\u0131n; ayar bu taray\u0131c\u0131da hat\u0131rlan\u0131r. Her yan\u0131t\u0131n yan\u0131nda seslendir / durdur da vard\u0131r.",
+            "Sesli sormak i\xE7in: yuvarlak Mia d\xFC\u011Fmesini konu\u015Furken bas\u0131l\u0131 tutun, b\u0131rak\u0131nca g\xF6nderilir."
+          ]
+        }
+      },
+      {
+        id: "r-after-trial",
+        track: "retail",
+        title: { en: "When the trial ends: subscribing", tr: "Deneme bitince: abonelik" },
+        routes: ["/settings", "/pricing"],
+        keywords: {
+          en: ["trial ends", "subscribe", "upgrade", "buy", "purchase", "billing", "choose plan", "keep using"],
+          tr: ["deneme bitince", "abone ol", "y\xFCkselt", "sat\u0131n al", "faturaland\u0131rma", "plan se\xE7", "kullanmaya devam", "\xF6deme yap"]
+        },
+        steps: {
+          en: [
+            "The trial banner shows the days left; at the end the organization drops to free limits (1 campaign, 10 targets, no exports) until a subscription is active.",
+            "Tiers are by user count (50 / 100 / 250, custom above); monthly or annual (annual = 10 months). See the pricing section on the website.",
+            'Settings \u2192 Billing \u2192 "Subscription Plans": Monthly / Annual, then the plan action; "Manage current subscription" afterwards. No credit card during the trial; cancel anytime.',
+            "For a custom offer or questions: sales@phishsimai.com."
+          ],
+          tr: [
+            "Deneme \u015Feridi kalan g\xFCn\xFC g\xF6sterir; s\xFCrenin sonunda abonelik etkin olana kadar kurulu\u015F \xFCcretsiz s\u0131n\u0131rlara iner (1 kampanya, 10 hedef, d\u0131\u015Fa aktarma yok).",
+            "Kademeler kullan\u0131c\u0131 say\u0131s\u0131na g\xF6redir (50 / 100 / 250, \xFCst\xFC \xF6zel teklif); ayl\u0131k ya da y\u0131ll\u0131k (y\u0131ll\u0131k = 10 ay). Web sitesindeki fiyatland\u0131rma b\xF6l\xFCm\xFCne bak\u0131n.",
+            'Ayarlar \u2192 Faturaland\u0131rma \u2192 "Abonelik Planlar\u0131": Ayl\u0131k / Y\u0131ll\u0131k, ard\u0131ndan plan i\u015Flemi; sonras\u0131nda "Mevcut aboneli\u011Fi y\xF6net". Deneme s\xFCresince kredi kart\u0131 yok; istedi\u011Finiz zaman iptal.',
+            "\xD6zel teklif ya da sorular i\xE7in: sales@phishsimai.com."
+          ]
+        }
+      },
+      // ─── MSP / MSSP partner track ──────────────────────────────────────────────
+      {
+        id: "m-register-partner",
+        track: "mssp",
+        title: { en: "Register as an MSP/MSSP partner", tr: "MSP/MSSP i\u015F orta\u011F\u0131 olarak kaydolma" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["become partner", "register msp", "partner account", "msp signup", "how to become mssp"],
+          tr: ["i\u015F orta\u011F\u0131 ol", "msp kayd\u0131", "i\u015F orta\u011F\u0131 hesab\u0131", "msp kaydol", "mssp nas\u0131l olunur", "partner ol", "bayi ol"]
+        },
+        steps: {
+          en: [
+            "Sign in with your own account (start a trial if you have none) and create your own organization.",
+            'Go to the MSP Portal (/msp) \u2192 "Become a PhishSim AI Partner" \u2192 Company Name, Contact E-mail, optional Phone / Website \u2192 "Register as MSP Partner".',
+            'The "MSP Portal" item now appears at the bottom of the sidebar with the partner pricing and tabs.'
+          ],
+          tr: [
+            "Kendi hesab\u0131n\u0131zla giri\u015F yap\u0131n (yoksa deneme ba\u015Flat\u0131n) ve kendi kurulu\u015Funuzu olu\u015Fturun.",
+            'MSP Portal\u0131 \u2192 "PhishSim AI \u0130\u015F Orta\u011F\u0131 Olun" \u2192 \u015Eirket Ad\u0131, \u0130leti\u015Fim E-postas\u0131, iste\u011Fe ba\u011Fl\u0131 Telefon / Web Sitesi \u2192 "MSP \u0130\u015F Orta\u011F\u0131 Olarak Kaydol".',
+            'Art\u0131k sol men\xFCn\xFCn alt\u0131nda "MSP Portal\u0131" g\xF6r\xFCn\xFCr; i\u015F orta\u011F\u0131 fiyatland\u0131rmas\u0131 ve sekmeler buradad\u0131r.'
+          ]
+        }
+      },
+      {
+        id: "m-onboard-client",
+        track: "mssp",
+        title: { en: "Onboard a client tenant", tr: "M\xFC\u015Fteri kirac\u0131s\u0131 haz\u0131rlama" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["onboard client", "add client", "new customer", "provision customer", "client tenant", "create client org", "customer organization"],
+          tr: ["m\xFC\u015Fteri ekle", "yeni m\xFC\u015Fteri", "m\xFC\u015Fteri haz\u0131rla", "m\xFC\u015Fteri kirac\u0131s\u0131", "m\xFC\u015Fteri kurulu\u015Fu olu\u015Ftur", "m\xFC\u015Fteri onboarding", "m\xFC\u015Fteri a\xE7", "m\xFC\u015Fteri kayd\u0131"]
+        },
+        steps: {
+          en: [
+            'MSP Portal \u2192 Customers \u2192 "Provision Customer".',
+            "Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter / Professional / Enterprise), optional Notes \u2192 provision.",
+            "The client organization is created and linked to your partner account; it shows under Customers with status Active.",
+            "No invitation e-mail is sent automatically: to connect the client's admin (and your own account) to the new workspace, e-mail sales@phishsimai.com with the organization name and the admin address.",
+            "Then, inside the client workspace: verify the client's domain, set up allowlisting, add employees, launch or turn on Autopilot \u2014 same steps as a direct customer."
+          ],
+          tr: [
+            'MSP Portal\u0131 \u2192 M\xFC\u015Fteriler \u2192 "M\xFC\u015Fteri Haz\u0131rla".',
+            "Kurulu\u015F Ad\u0131, URL K\u0131sa Ad\u0131 (k\xFC\xE7\xFCk harf, bo\u015Fluksuz), Y\xF6netici E-postas\u0131, Plan (Ba\u015Flang\u0131\xE7 / Profesyonel / Kurumsal), iste\u011Fe ba\u011Fl\u0131 Notlar \u2192 haz\u0131rlay\u0131n.",
+            "M\xFC\u015Fteri kurulu\u015Fu olu\u015Fturulur ve i\u015F orta\u011F\u0131 hesab\u0131n\u0131za ba\u011Flan\u0131r; M\xFC\u015Fteriler alt\u0131nda Aktif durumunda g\xF6r\xFCn\xFCr.",
+            "Otomatik davet e-postas\u0131 g\xF6nderilmez: m\xFC\u015Fterinin y\xF6neticisini (ve kendi hesab\u0131n\u0131z\u0131) yeni \xE7al\u0131\u015Fma alan\u0131na ba\u011Flamak i\xE7in kurulu\u015F ad\u0131 ve y\xF6netici adresiyle sales@phishsimai.com adresine yaz\u0131n.",
+            "Ard\u0131ndan m\xFC\u015Fteri \xE7al\u0131\u015Fma alan\u0131nda: m\xFC\u015Fterinin alan ad\u0131n\u0131 do\u011Frulay\u0131n, izin listesini kurun, \xE7al\u0131\u015Fan ekleyin, ba\u015Flat\u0131n ya da Otopilot'u a\xE7\u0131n \u2014 do\u011Frudan m\xFC\u015Fteriyle ayn\u0131 ad\u0131mlar."
+          ]
+        }
+      },
+      {
+        id: "m-whitelabel",
+        track: "mssp",
+        title: { en: "Set up white-label branding", tr: "Markaya \xF6zel (beyaz etiket) markalamay\u0131 kurma" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["set up white-label", "brand the portal", "my logo", "my colors", "custom domain setup"],
+          tr: ["beyaz etiket kur", "portal\u0131 markala", "logom", "renklerim", "\xF6zel alan ad\u0131 kur", "kendi markamla sun", "markaya \xF6zel kurulum"]
+        },
+        steps: {
+          en: [
+            "MSP Portal \u2192 White-Label.",
+            "Fill Brand Name, Primary Brand Color, Support E-mail, Custom Domain; check the White-Label Preview.",
+            '"Save Branding". For the custom domain, contact us afterwards for the DNS setup (sales@phishsimai.com).'
+          ],
+          tr: [
+            "MSP Portal\u0131 \u2192 Markaya \xD6zel.",
+            "Marka Ad\u0131, Birincil Marka Rengi, Destek E-postas\u0131, \xD6zel Alan Ad\u0131 alanlar\u0131n\u0131 doldurun; Markaya \xD6zel \xD6nizleme'yi kontrol edin.",
+            '"Markalamay\u0131 Kaydet". \xD6zel alan ad\u0131 i\xE7in ard\u0131ndan DNS ayarlar\u0131n\u0131 bizimle yap\u0131n (sales@phishsimai.com).'
+          ]
+        }
+      },
+      {
+        id: "m-run-campaigns-per-client",
+        track: "mssp",
+        title: { en: "Run campaigns per client", tr: "M\xFC\u015Fteri baz\u0131nda kampanya y\xFCr\xFCtme" },
+        routes: ["/msp", "/campaigns"],
+        keywords: {
+          en: ["campaign for client", "run campaign per client", "client campaign", "on behalf of client", "manage client campaign"],
+          tr: ["m\xFC\u015Fteri i\xE7in kampanya", "m\xFC\u015Fteri ad\u0131na kampanya", "m\xFC\u015Fteri kampanyas\u0131", "m\xFC\u015Fteri baz\u0131nda kampanya", "m\xFC\u015Fterinin kampanyas\u0131n\u0131 y\xF6net"]
+        },
+        steps: {
+          en: [
+            'Be a member of the client organization (see "Onboard a client tenant"); use "Switch Organization" at the top of the sidebar to enter it.',
+            'MSP Portal \u2192 Customers \u2192 "Manage" shows the "Managing customer" banner; "Return to MSP Portal" leaves it.',
+            'Inside the client org: Campaigns \u2192 "New Campaign" (or AI \u2192 Campaign Builder / AI Autopilot). Push shared templates first from MSP Portal \u2192 Template Library \u2192 "Push to All".',
+            "Every launch passes the same consent gates: verified client domain, allowlist step, enrolled employees only."
+          ],
+          tr: [
+            'M\xFC\u015Fteri kurulu\u015Funa \xFCye olun (bkz. "M\xFC\u015Fteri kirac\u0131s\u0131 haz\u0131rlama"); sol men\xFCn\xFCn \xFCst\xFCndeki "Switch Organization" ile o kurulu\u015Fa ge\xE7in.',
+            'MSP Portal\u0131 \u2192 M\xFC\u015Fteriler \u2192 "Y\xF6net", "Y\xF6netilen m\xFC\u015Fteri" \u015Feridini a\xE7ar; "MSP Portal\u0131na d\xF6n" ile \xE7\u0131k\u0131l\u0131r.',
+            'M\xFC\u015Fteri kurulu\u015Funun i\xE7inde: Kampanyalar \u2192 "Yeni Kampanya" (ya da Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu / Yapay Zek\xE2 Otopilot). Ortak \u015Fablonlar\u0131 \xF6nce MSP Portal\u0131 \u2192 \u015Eablon K\xFCt\xFCphanesi \u2192 "T\xFCm\xFCne G\xF6nder" ile da\u011F\u0131t\u0131n.',
+            "Her ba\u015Flatma ayn\u0131 onay kap\u0131lar\u0131ndan ge\xE7er: do\u011Frulanm\u0131\u015F m\xFC\u015Fteri alan ad\u0131, izin listesi ad\u0131m\u0131, yaln\u0131zca kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar."
+          ]
+        }
+      },
+      {
+        id: "m-cross-client-reporting",
+        track: "mssp",
+        title: { en: "Cross-client reporting", tr: "M\xFC\u015Fteriler aras\u0131 raporlama" },
+        routes: ["/msp", "/analytics", "/compliance"],
+        keywords: {
+          en: ["cross-client reporting", "report across clients", "all clients", "consolidated report", "portfolio view", "monthly report for clients"],
+          tr: ["m\xFC\u015Fteriler aras\u0131 raporlama", "t\xFCm m\xFC\u015Fteriler raporu", "birle\u015Ftirilmi\u015F rapor", "portf\xF6y g\xF6r\xFCn\xFCm\xFC", "ayl\u0131k m\xFC\u015Fteri raporu", "toplu rapor"]
+        },
+        steps: {
+          en: [
+            "There is no consolidated cross-client report screen yet; MSP Portal KPIs show customer counts and statuses only.",
+            "Per client: switch into the organization \u2192 Dashboard and Analytics for the numbers; Campaigns \u2192 open a campaign for Individual Results.",
+            'Download per-client documents: Compliance \u2192 "Download Compliance Report" / "Download Compliance Evidence Pack"; AI \u2192 Human Risk \u2192 "Export insurance-ready evidence".',
+            "Use the Activity Log in the MSP Portal as your partner-side audit trail."
+          ],
+          tr: [
+            "Hen\xFCz birle\u015Ftirilmi\u015F bir m\xFC\u015Fteriler-aras\u0131 rapor ekran\u0131 yok; MSP Portal\u0131 KPI'lar\u0131 yaln\u0131zca m\xFC\u015Fteri say\u0131lar\u0131n\u0131 ve durumlar\u0131n\u0131 g\xF6sterir.",
+            "M\xFC\u015Fteri baz\u0131nda: kurulu\u015Fa ge\xE7in \u2192 say\u0131lar i\xE7in Panel ve Analitik; Bireysel Sonu\xE7lar i\xE7in Kampanyalar \u2192 kampanyay\u0131 a\xE7\u0131n.",
+            'M\xFC\u015Fteri baz\u0131nda belge indirin: Uyumluluk \u2192 "Uyumluluk Raporunu \u0130ndir" / "Uyum Kan\u0131t Paketini \u0130ndir"; Yapay Zek\xE2 \u2192 \u0130nsan Riski \u2192 "Sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar".',
+            "\u0130\u015F orta\u011F\u0131 taraf\u0131ndaki izleme kayd\u0131 olarak MSP Portal\u0131 \u2192 Etkinlik G\xFCnl\xFC\u011F\xFC'n\xFC kullan\u0131n."
+          ]
+        }
+      },
+      {
+        id: "m-psa-connect",
+        track: "mssp",
+        title: { en: "Connect ConnectWise Manage or Halo PSA", tr: "ConnectWise Manage ya da Halo PSA ba\u011Flama" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["connect connectwise", "connect halo", "psa setup", "psa connection", "tickets from reports", "integrate psa"],
+          tr: ["connectwise ba\u011Fla", "halo ba\u011Fla", "psa kurulumu", "psa ba\u011Flant\u0131s\u0131", "bildirimden bilet", "psa entegre et", "ticket a\xE7\u0131ls\u0131n"]
+        },
+        steps: {
+          en: [
+            "MSP Portal \u2192 Integrations.",
+            "ConnectWise Manage: API base URL, CW Company ID, Service Board ID (optional Priority ID, Ticket Type), Public Key, Private Key, Client ID \u2192 enable \u2192 save; or Halo PSA: Halo base URL (optional Ticket Type ID, Team ID), Client ID, Client Secret \u2192 enable \u2192 save.",
+            'Test the connection; stored credentials show as "\u2022\u2022\u2022\u2022 stored".',
+            "Company mapping: pick each PhishSim client org, load companies, map it to the ConnectWise company / Halo client. Tickets are created for a client only after this mapping exists."
+          ],
+          tr: [
+            "MSP Portal\u0131 \u2192 Entegrasyonlar.",
+            "ConnectWise Manage: API base URL, CW Company ID, Service Board ID (iste\u011Fe ba\u011Fl\u0131 Priority ID, Ticket Type), Public Key, Private Key, Client ID \u2192 etkinle\u015Ftirin \u2192 kaydedin; ya da Halo PSA: Halo base URL (iste\u011Fe ba\u011Fl\u0131 Ticket Type ID, Team ID), Client ID, Client Secret \u2192 etkinle\u015Ftirin \u2192 kaydedin.",
+            'Ba\u011Flant\u0131y\u0131 test edin; kaydedilen kimlik bilgileri "\u2022\u2022\u2022\u2022 stored" olarak g\xF6r\xFCn\xFCr.',
+            "Company mapping: her PhishSim m\xFC\u015Fteri kurulu\u015Funu se\xE7in, \u015Firketleri y\xFCkleyin ve ConnectWise \u015Firketi / Halo m\xFC\u015Fterisiyle e\u015Fleyin. Bir m\xFC\u015Fteri i\xE7in bilet yaln\u0131zca bu e\u015Fleme varsa olu\u015Fturulur."
+          ]
+        }
+      },
+      {
+        id: "m-partner-pricing",
+        track: "mssp",
+        title: { en: "See partner pricing", tr: "\u0130\u015F orta\u011F\u0131 fiyatland\u0131rmas\u0131n\u0131 g\xF6rme" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["see partner pricing", "partner price list", "mssp plans", "where is partner pricing"],
+          tr: ["i\u015F orta\u011F\u0131 fiyatlar\u0131n\u0131 g\xF6r", "i\u015F orta\u011F\u0131 fiyat listesi", "mssp planlar\u0131", "partner fiyat\u0131 nerede", "bayi fiyat listesi"]
+        },
+        steps: {
+          en: [
+            'Sign in and open the MSP Portal; the "Partner (MSSP) Pricing" table is shown there (not on the public site).',
+            "Flat monthly pricing per partner, not per seat; 30-day free trial, no credit card, cancel anytime.",
+            'More than 20 client organizations or a custom deal: "Contact sales" \u2192 sales@phishsimai.com.'
+          ],
+          tr: [
+            `Giri\u015F yap\u0131n ve MSP Portal\u0131'n\u0131 a\xE7\u0131n; "\u0130\u015F Orta\u011F\u0131 (MSSP) Fiyatland\u0131rmas\u0131" tablosu orada g\xF6r\xFCn\xFCr (herkese a\xE7\u0131k sitede de\u011Fil).`,
+            "\u0130\u015F orta\u011F\u0131 ba\u015F\u0131na sabit ayl\u0131k fiyat, kullan\u0131c\u0131 ba\u015F\u0131na de\u011Fil; 30 g\xFCn \xFCcretsiz deneme, kredi kart\u0131 yok, istedi\u011Finiz zaman iptal.",
+            `20'den fazla m\xFC\u015Fteri kurulu\u015Fu ya da \xF6zel anla\u015Fma: "Sat\u0131\u015F ekibiyle ileti\u015Fime ge\xE7in" \u2192 sales@phishsimai.com.`
+          ]
+        }
+      },
+      {
+        id: "m-hand-results",
+        track: "mssp",
+        title: { en: "Hand results to the client", tr: "Sonu\xE7lar\u0131 m\xFC\u015Fteriye teslim etme" },
+        routes: ["/compliance", "/ai/risk", "/campaigns/:id"],
+        keywords: {
+          en: ["hand results", "deliver results", "client deliverable", "send report to client", "share results", "client meeting"],
+          tr: ["sonu\xE7lar\u0131 teslim et", "m\xFC\u015Fteriye rapor g\xF6nder", "m\xFC\u015Fteri teslimat\u0131", "sonu\xE7lar\u0131 payla\u015F", "m\xFC\u015Fteri toplant\u0131s\u0131", "m\xFC\u015Fteriye sunum", "m\xFC\u015Fteriye kan\u0131t", "m\xFC\u015Fteriye sun", "uyum kan\u0131t\u0131n\u0131 sun", "m\xFC\u015Fteriye belge"]
+        },
+        steps: {
+          en: [
+            'In the client organization: Compliance \u2192 "Download Compliance Evidence Pack" and "Download Compliance Report" (print to PDF).',
+            'AI \u2192 Human Risk \u2192 "Export insurance-ready evidence" for per-employee behaviour.',
+            "Campaigns \u2192 open the campaign \u2192 Individual Results for the who-clicked detail; Analytics for trends and department risk.",
+            "Or invite the client admin as a Member of their organization so they see everything live (Settings \u2192 Members \u2192 Invite Member).",
+            "Word it as evidence that supports compliance \u2014 PhishSim does not certify."
+          ],
+          tr: [
+            `M\xFC\u015Fteri kurulu\u015Funda: Uyumluluk \u2192 "Uyum Kan\u0131t Paketini \u0130ndir" ve "Uyumluluk Raporunu \u0130ndir" (PDF'e yazd\u0131r\u0131n).`,
+            '\xC7al\u0131\u015Fan bazl\u0131 davran\u0131\u015F i\xE7in Yapay Zek\xE2 \u2192 \u0130nsan Riski \u2192 "Sigortaya haz\u0131r kan\u0131t d\u0131\u015Fa aktar".',
+            "Kim t\u0131klad\u0131 ayr\u0131nt\u0131s\u0131 i\xE7in Kampanyalar \u2192 kampanyay\u0131 a\xE7\u0131n \u2192 Bireysel Sonu\xE7lar; trend ve departman riski i\xE7in Analitik.",
+            "Ya da m\xFC\u015Fteri y\xF6neticisini kendi kurulu\u015Funa \xDCye olarak davet edin, her \u015Feyi canl\u0131 g\xF6rs\xFCn (Ayarlar \u2192 \xDCyeler \u2192 \xDCye Davet Et).",
+            "Uyumu destekleyen kan\u0131t olarak ifade edin \u2014 PhishSim belgelendirme yapmaz."
+          ]
+        }
+      },
+      {
+        id: "m-push-template",
+        track: "mssp",
+        title: { en: "Push an MSP template to all clients", tr: "MSP \u015Fablonunu t\xFCm m\xFC\u015Fterilere g\xF6nderme" },
+        routes: ["/msp"],
+        keywords: {
+          en: ["push template to clients", "share template with clients", "distribute template", "template to all customers"],
+          tr: ["\u015Fablonu m\xFC\u015Fterilere g\xF6nder", "\u015Fablonu m\xFC\u015Fterilerle payla\u015F", "\u015Fablon da\u011F\u0131t", "t\xFCm m\xFC\u015Fterilere \u015Fablon"]
+        },
+        steps: {
+          en: [
+            'MSP Portal \u2192 Template Library \u2192 "New MSP Template": name, subject, attack type, industry, tags, HTML body \u2192 "Save MSP Template".',
+            'On the template card click "Push to All (n)". It is copied into every client organization and logged in the Activity Log.'
+          ],
+          tr: [
+            'MSP Portal\u0131 \u2192 \u015Eablon K\xFCt\xFCphanesi \u2192 "Yeni MSP \u015Eablonu": ad, konu, sald\u0131r\u0131 t\xFCr\xFC, sekt\xF6r, etiketler, HTML g\xF6vde \u2192 "MSP \u015Eablonunu Kaydet".',
+            `\u015Eablon kart\u0131nda "T\xFCm\xFCne G\xF6nder (n)" d\xFC\u011Fmesine t\u0131klay\u0131n. Her m\xFC\u015Fteri kurulu\u015Funa kopyalan\u0131r ve Etkinlik G\xFCnl\xFC\u011F\xFC'ne kaydedilir.`
+          ]
+        }
+      }
+    ];
+    PLAYBOOK_BY_ID = Object.fromEntries(PLAYBOOKS.map((p2) => [p2.id, p2]));
+  }
+});
+
+// server/mia/knowledge/nav.ts
+function navLabel(key, locale) {
+  const e = NAV.find((n) => n.key === key);
+  if (!e) return key;
+  return locale === "tr" ? e.tr : e.en;
+}
+function menuMapLine(locale, audience) {
+  const tr2 = locale === "tr";
+  const top = NAV.filter((n) => !n.group && n.key !== "nav.phishing" && n.key !== "nav.ai" && (!n.mspOnly || audience === "mssp")).map((n) => tr2 ? n.tr : n.en);
+  const ai = NAV.filter((n) => n.group === "nav.ai").map((n) => tr2 ? n.tr : n.en);
+  const ph = NAV.filter((n) => n.group === "nav.phishing").map((n) => tr2 ? n.tr : n.en);
+  const aiLabel = navLabel("nav.ai", locale);
+  const phLabel = navLabel("nav.phishing", locale);
+  return tr2 ? `Sol men\xFC: ${top.join(", ")}. "${aiLabel}" grubu alt\u0131nda: ${ai.join(", ")}. "${phLabel}" grubu alt\u0131nda: ${ph.join(", ")}. Sa\u011F \xFCstte EN/TR dil anahtar\u0131.` : `Sidebar: ${top.join(", ")}. Under the "${aiLabel}" group: ${ai.join(", ")}. Under the "${phLabel}" group: ${ph.join(", ")}. EN/TR language toggle top-right.`;
+}
+var NAV;
+var init_nav = __esm({
+  "server/mia/knowledge/nav.ts"() {
+    "use strict";
+    NAV = [
+      { key: "nav.campaigns", route: "/campaigns", en: "Campaigns", tr: "Kampanyalar" },
+      { key: "nav.dashboard", route: "/dashboard", en: "Dashboard", tr: "Panel" },
+      { key: "nav.ai", route: "/ai", en: "AI", tr: "Yapay Zek\xE2" },
+      { key: "nav.aiAutopilot", route: "/ai/autopilot", en: "AI Autopilot", tr: "Yapay Zek\xE2 Otopilot", group: "nav.ai" },
+      { key: "nav.aiBuilder", route: "/ai/campaign-builder", en: "Campaign Builder", tr: "Kampanya Olu\u015Fturucu", group: "nav.ai" },
+      { key: "nav.aiRisk", route: "/ai/risk", en: "Human Risk", tr: "\u0130nsan Riski", group: "nav.ai" },
+      { key: "nav.aiOrchestrator", route: "/ai/orchestrator", en: "Adaptive Orchestrator", tr: "Uyarlanabilir Orkestrat\xF6r", group: "nav.ai" },
+      { key: "nav.aiMicroTraining", route: "/ai/micro-training", en: "Micro-Training", tr: "Mikro E\u011Fitim", group: "nav.ai" },
+      { key: "nav.aiReportToSim", route: "/ai/report-to-sim", en: "Report-to-Simulation", tr: "Rapordan Sim\xFClasyon", group: "nav.ai" },
+      { key: "nav.aiVishing", route: "/ai/vishing", en: "Vishing", tr: "Sesli Oltalama", group: "nav.ai" },
+      { key: "nav.phishing", route: "/campaigns", en: "Phishing", tr: "Oltalama" },
+      { key: "nav.templates", route: "/templates", en: "Templates", tr: "\u015Eablonlar", group: "nav.phishing" },
+      { key: "nav.targets", route: "/targets", en: "Targets", tr: "Hedefler", group: "nav.phishing" },
+      { key: "nav.training", route: "/training", en: "Training", tr: "E\u011Fitim", group: "nav.phishing" },
+      { key: "nav.leaderboard", route: "/gamification", en: "Leaderboard", tr: "Lider Tablosu", group: "nav.phishing" },
+      { key: "nav.analytics", route: "/analytics", en: "Analytics", tr: "Analitik" },
+      { key: "nav.compliance", route: "/compliance", en: "Compliance", tr: "Uyumluluk" },
+      { key: "nav.settings", route: "/settings", en: "Settings", tr: "Ayarlar" },
+      { key: "nav.mspPortal", route: "/msp", en: "MSP Portal", tr: "MSP Portal\u0131", mspOnly: true }
+    ];
+  }
+});
+
+// server/mia/knowledge/text.ts
+function foldTurkish(s) {
+  let out = "";
+  for (const ch of s) out += TR_FOLD[ch] ?? ch;
+  return out.toLowerCase();
+}
+function stem(tokenFolded) {
+  let t2 = tokenFolded;
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false;
+    for (const suf of TR_SUFFIXES) {
+      if (t2.length - suf.length >= 3 && t2.endsWith(suf)) {
+        t2 = t2.slice(0, -suf.length);
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
+  }
+  for (const suf of EN_SUFFIXES) {
+    if (t2.length - suf.length >= 4 && t2.endsWith(suf)) {
+      t2 = t2.slice(0, -suf.length);
+      break;
+    }
+  }
+  return t2;
+}
+function tokens(s) {
+  const folded = foldTurkish(s);
+  const raw = folded.split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
+  const out = [];
+  for (const w of raw) {
+    if (STOP.has(w)) continue;
+    const st = stem(w);
+    if (st.length >= 2) out.push(st);
+  }
+  return out;
+}
+function phraseKey(s) {
+  return tokens(s).join(" ");
+}
+var TR_FOLD, TR_SUFFIXES, EN_SUFFIXES, STOP;
+var init_text2 = __esm({
+  "server/mia/knowledge/text.ts"() {
+    "use strict";
+    TR_FOLD = {
+      "\xE7": "c",
+      "\xC7": "c",
+      "\u015F": "s",
+      "\u015E": "s",
+      "\u011F": "g",
+      "\u011E": "g",
+      "\u0131": "i",
+      "I": "i",
+      "\u0130": "i",
+      "\xF6": "o",
+      "\xD6": "o",
+      "\xFC": "u",
+      "\xDC": "u",
+      "\xE2": "a",
+      "\xC2": "a",
+      "\xEE": "i",
+      "\xCE": "i",
+      "\xFB": "u",
+      "\xDB": "u"
+    };
+    TR_SUFFIXES = [
+      "lerimizi",
+      "larimizi",
+      "lerimiz",
+      "larimiz",
+      "lerinde",
+      "larinda",
+      "lerini",
+      "larini",
+      "lerine",
+      "larina",
+      "lerin",
+      "larin",
+      "leri",
+      "lari",
+      "lere",
+      "lara",
+      "ler",
+      "lar",
+      "imizi",
+      "imiz",
+      "umuz",
+      "iniz",
+      "unuz",
+      "sini",
+      "sina",
+      "sine",
+      "sinin",
+      "sunun",
+      "dan",
+      "den",
+      "tan",
+      "ten",
+      "nin",
+      "nun",
+      "nde",
+      "nda",
+      "yla",
+      "yle",
+      "in",
+      "un",
+      "yi",
+      "yu",
+      "ya",
+      "ye",
+      "da",
+      "de",
+      "ta",
+      "te",
+      "im",
+      "um",
+      "mi",
+      "mu",
+      "si",
+      "su",
+      "ni",
+      "nu",
+      "i",
+      "u",
+      "a",
+      "e"
+    ];
+    EN_SUFFIXES = ["ings", "ing", "ies", "es", "s", "ed"];
+    STOP = /* @__PURE__ */ new Set([
+      // tr
+      "bir",
+      "ve",
+      "ile",
+      "icin",
+      "nasil",
+      "ne",
+      "mi",
+      "mu",
+      "bu",
+      "su",
+      "o",
+      "da",
+      "de",
+      "ben",
+      "biz",
+      "siz",
+      "var",
+      "yok",
+      "olur",
+      "olarak",
+      "gibi",
+      "ama",
+      "veya",
+      "ya",
+      "en",
+      "cok",
+      "daha",
+      "nerede",
+      "nereden",
+      "hangi",
+      "kac",
+      "neden",
+      "niye",
+      "lutfen",
+      "merhaba",
+      "tesekkur",
+      "yapa",
+      "yapabilir",
+      "ediyor",
+      "edebilir",
+      "istiyor",
+      "gerek",
+      "lazim",
+      "mumkun",
+      "acaba",
+      "simdi",
+      "sonra",
+      "once",
+      // en
+      "the",
+      "a",
+      "an",
+      "to",
+      "of",
+      "in",
+      "on",
+      "for",
+      "is",
+      "are",
+      "how",
+      "do",
+      "i",
+      "we",
+      "you",
+      "my",
+      "our",
+      "can",
+      "what",
+      "where",
+      "which",
+      "when",
+      "why",
+      "it",
+      "this",
+      "that",
+      "and",
+      "or",
+      "with",
+      "be",
+      "me",
+      "please",
+      "hi",
+      "hello",
+      "want",
+      "need",
+      "get",
+      "set",
+      "up",
+      "use"
+    ]);
+  }
+});
+
+// server/mia/knowledge/retrieve.ts
+function indexKeywords(item) {
+  const words = /* @__PURE__ */ new Set();
+  const phrases = [];
+  const all = [...item.keywords.en, ...item.keywords.tr, item.title.en, item.title.tr];
+  for (const kw of all) {
+    const toks = tokens(kw);
+    for (const t2 of toks) words.add(t2);
+    if (toks.length > 1) phrases.push(toks.join(" "));
+  }
+  return { item, words, phrases };
+}
+function normalisePath(pathname) {
+  const p2 = pathname.split("?")[0].split("#")[0];
+  if (/^\/campaigns\/[^/]+$/.test(p2)) return "/campaigns/:id";
+  if (/^\/invite\/[^/]+$/.test(p2)) return "/invite/:token";
+  if (/^\/blog\/[^/]+$/.test(p2)) return "/blog/:slug";
+  return p2.length > 1 ? p2.replace(/\/$/, "") : p2;
+}
+function prefixHit(t2, words) {
+  if (t2.length < 5) return false;
+  for (const w of words) {
+    if (w.length < 5) continue;
+    if (w.startsWith(t2) || t2.startsWith(w)) return true;
+  }
+  return false;
+}
+function scoreKeywords(q, ix) {
+  let score2 = 0;
+  for (const t2 of q.toks) {
+    if (ix.words.has(t2)) score2 += LOW_SIGNAL.has(t2) ? 0.5 : 2;
+    else if (!LOW_SIGNAL.has(t2) && prefixHit(t2, ix.words)) score2 += 1;
+  }
+  for (const ph of ix.phrases) {
+    if (q.phrase.includes(ph)) score2 += 4;
+  }
+  return score2;
+}
+function retrieve(opts) {
+  const toks = tokens(opts.message);
+  const q = { toks, set: new Set(toks), phrase: phraseKey(opts.message) };
+  const path2 = normalisePath(opts.pathname ?? "/dashboard");
+  const scores = {};
+  const asksMsp = /\b(msp|mssp|partner|is ortag|bayi|musteri kirac|white.?label|beyaz etiket|markaya ozel|psa|connectwise|halo)\b/.test(q.phrase) || q.toks.some((t2) => ["msp", "mssp", "partner", "bayi", "psa", "connectwise", "halo"].includes(t2));
+  const sectionScored = SECTION_INDEX.map((ix) => {
+    const kw = scoreKeywords(q, ix);
+    let s = kw;
+    if (ix.item.routes.includes(path2)) s += kw > 0 ? 2 : 0;
+    if (ix.item.audience === "mssp") {
+      if (opts.audience === "mssp") s += kw > 0 ? 0.5 : 0;
+      else if (!asksMsp) s -= 100;
+    }
+    scores[ix.item.id] = s;
+    return { item: ix.item, s };
+  });
+  const playbookScored = PLAYBOOK_INDEX.map((ix) => {
+    const kw = scoreKeywords(q, ix);
+    let s = kw;
+    if (ix.item.routes.includes(path2)) s += kw > 0 ? 1.5 : 0;
+    if (ix.item.track === opts.audience) s += kw > 0 ? 1 : 0;
+    else if (ix.item.track === "mssp" && !asksMsp) s -= 100;
+    scores[ix.item.id] = s;
+    return { item: ix.item, s };
+  });
+  const howTo = /\b(how|nasil|adim|steps?|step by step|walk me|yapar|yapilir|yapabilirim|ederim|edebilirim|kurar|baslat|olustur|ekle|ac|aktar|baglan)/.test(q.phrase) || /nasıl|adım|how/i.test(opts.message);
+  const pickedSections = sectionScored.filter((x2) => x2.s > 0).sort((a2, b3) => b3.s - a2.s).slice(0, MAX_SECTIONS).map((x2) => x2.item);
+  if (pickedSections.length === 0) {
+    const pageSec = SECTIONS.find((s) => s.routes.includes(path2) && (s.audience === "all" || s.audience === opts.audience));
+    if (pageSec) pickedSections.push(pageSec);
+  }
+  const pickedPlaybooks = playbookScored.filter((x2) => x2.s >= (howTo ? 2 : 4)).sort((a2, b3) => b3.s - a2.s).slice(0, MAX_PLAYBOOKS).map((x2) => x2.item);
+  return { sections: pickedSections, playbooks: pickedPlaybooks, scores };
+}
+function renderSection(s, locale) {
+  const title = locale === "tr" ? s.title.tr : s.title.en;
+  const facts = locale === "tr" ? s.facts.tr : s.facts.en;
+  return `### ${title}
+${facts.map((f) => `- ${f}`).join("\n")}`;
+}
+function renderPlaybook(p2, locale) {
+  const title = locale === "tr" ? p2.title.tr : p2.title.en;
+  const steps = locale === "tr" ? p2.steps.tr : p2.steps.en;
+  const head = locale === "tr" ? "ADIM ADIM" : "HOW-TO";
+  return `### ${head}: ${title}
+${steps.map((st, i) => `${i + 1}. ${st}`).join("\n")}`;
+}
+function coreBlock(locale, audience) {
+  const tr2 = locale === "tr";
+  const role = audience === "mssp" ? tr2 ? 'KULLANICI ROL\xDC: MSP/MSSP i\u015F orta\u011F\u0131 (birden \xE7ok m\xFC\u015Fteri kurulu\u015Fu y\xF6netir). \xD6rnekleri ve "sonraki ad\u0131m" \xF6nerilerini i\u015F orta\u011F\u0131 ak\u0131\u015F\u0131na g\xF6re verin: MSP Portal\u0131, m\xFC\u015Fteri kirac\u0131lar\u0131, markaya \xF6zel, PSA.' : "USER ROLE: MSP/MSSP partner (manages multiple client organizations). Tailor examples and the suggested next step to the partner flow: MSP Portal, client tenants, white-label, PSA." : tr2 ? "KULLANICI ROL\xDC: Do\u011Frudan m\xFC\u015Fteri y\xF6neticisi (kendi kurulu\u015Fu i\xE7in KOB\u0130 y\xF6neticisi). \u0130\u015F orta\u011F\u0131/MSP ak\u0131\u015F\u0131ndan s\xF6z etmeyin; sorulmad\u0131k\xE7a MSP Portal\u0131'na y\xF6nlendirmeyin." : "USER ROLE: Direct (retail) SME administrator running their own organization. Do not bring up the partner/MSP flow or the MSP Portal unless they ask.";
+  const pricing = tr2 ? "F\u0130YAT KURALI: Hi\xE7bir fiyat rakam\u0131 s\xF6ylemeyin. Politika: 30 g\xFCn \xFCcretsiz deneme, kredi kart\u0131 gerekmez, istedi\u011Finiz zaman iptal; kademeler 50 / 100 / 250 kullan\u0131c\u0131 + \xF6zel teklif; ayl\u0131k veya y\u0131ll\u0131k, y\u0131ll\u0131k = 10 ay (2 ay hediye). Rakam i\xE7in web sitesindeki fiyatland\u0131rma b\xF6l\xFCm\xFCne ve Ayarlar \u2192 Faturaland\u0131rma'ya y\xF6nlendirin." : "PRICING RULE: never state a price number. Policy: 30-day free trial, no credit card, cancel anytime; tiers 50 / 100 / 250 users + custom offer; monthly or annual, annual = 10 months (2 months free). For numbers point to the pricing section on the website and Settings \u2192 Billing.";
+  const honesty = tr2 ? 'D\xDCR\xDCSTL\xDCK: PhishSim "sertifikal\u0131" de\u011Fildir ve sertifika vermez \u2014 kan\u0131t \xFCretir. \u015Eablonlar ger\xE7ek marka kullanmaz (kurgusal taklit markalar). Ger\xE7ek kimlik bilgileri asla saklanmaz. CSV i\xE7e aktarma hen\xFCz yok. Google Workspace izin listesi y\xF6nergesi hen\xFCz yok. SMS e-posta ile iletilir; telefon \xE7evirme altyap\u0131s\u0131 yok.' : 'HONESTY: PhishSim is not "certified" and does not certify \u2014 it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. CSV import is not available yet. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.';
+  return [menuMapLine(locale, audience), role, pricing, honesty].join("\n");
+}
+function buildKnowledgeBlock(opts) {
+  const max2 = opts.maxChars ?? KB_MAX_CHARS;
+  const { sections, playbooks } = retrieve(opts);
+  const tr2 = opts.locale === "tr";
+  const header = tr2 ? "\xDCR\xDCN B\u0130LG\u0130 TABANI (yaln\u0131zca burada yazanlar\u0131 s\xF6yleyebilirsiniz; men\xFC adlar\u0131n\u0131 aynen kullan\u0131n):" : "PRODUCT KNOWLEDGE BASE (you may only state what is written here; use the menu names verbatim):";
+  const parts = [header, coreBlock(opts.locale, opts.audience)];
+  const sectionIds = [];
+  const playbookIds = [];
+  let used = parts.join("\n\n").length;
+  for (const p2 of playbooks) {
+    const txt = renderPlaybook(p2, opts.locale);
+    if (used + txt.length + 2 > max2) continue;
+    parts.push(txt);
+    used += txt.length + 2;
+    playbookIds.push(p2.id);
+  }
+  for (const s of sections) {
+    const txt = renderSection(s, opts.locale);
+    if (used + txt.length + 2 > max2) continue;
+    parts.push(txt);
+    used += txt.length + 2;
+    sectionIds.push(s.id);
+  }
+  const text2 = parts.join("\n\n");
+  return { text: text2, sectionIds, playbookIds, chars: text2.length };
+}
+var KB_MAX_CHARS, MAX_SECTIONS, MAX_PLAYBOOKS, SECTION_INDEX, PLAYBOOK_INDEX, LOW_SIGNAL;
+var init_retrieve = __esm({
+  "server/mia/knowledge/retrieve.ts"() {
+    "use strict";
+    init_playbooks();
+    init_sections();
+    init_nav();
+    init_text2();
+    KB_MAX_CHARS = 12e3;
+    MAX_SECTIONS = 4;
+    MAX_PLAYBOOKS = 2;
+    SECTION_INDEX = SECTIONS.map(indexKeywords);
+    PLAYBOOK_INDEX = PLAYBOOKS.map(indexKeywords);
+    LOW_SIGNAL = new Set(
+      ["ayarlar", "settings", "sayfa", "page", "ekran", "screen", "men\xFC", "phishsim", "ai", "yapay", "zek\xE2", "m\xFC\u015Fteri", "customer", "client", "msp", "portal", "kurulu\u015F", "organization", "e-posta", "email"].flatMap((w) => tokens(w))
+    );
+  }
+});
+
+// server/mia/knowledge/audience.ts
+function audienceFromSignals(s) {
+  return s.ownsMspTenant || s.orgIsManagedClient ? "mssp" : "retail";
+}
+async function detectAudience(userId, orgId) {
+  const signals = { ownsMspTenant: false, orgIsManagedClient: false };
+  try {
+    const db = await getDb();
+    if (!db) return { audience: "retail", signals };
+    const [tenant] = await db.select({ id: mspTenants.id }).from(mspTenants).where(eq(mspTenants.ownerUserId, userId)).limit(1);
+    if (tenant) {
+      signals.ownsMspTenant = true;
+      const [managed] = await db.select({ id: mspCustomerOrgs.id }).from(mspCustomerOrgs).where(and(eq(mspCustomerOrgs.mspTenantId, tenant.id), eq(mspCustomerOrgs.orgId, orgId))).limit(1);
+      signals.orgIsManagedClient = !!managed;
+    }
+  } catch {
+  }
+  return { audience: audienceFromSignals(signals), signals };
+}
+var init_audience = __esm({
+  "server/mia/knowledge/audience.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    init_schema2();
+  }
+});
+
+// server/mia/knowledge/index.ts
+var init_knowledge = __esm({
+  "server/mia/knowledge/index.ts"() {
+    "use strict";
+    init_sections();
+    init_playbooks();
+    init_nav();
+    init_retrieve();
+    init_audience();
+    init_text2();
+  }
+});
+
 // server/mia/miaChat.ts
 var miaChat_exports = {};
 __export(miaChat_exports, {
+  composeMiaSystemPrompt: () => composeMiaSystemPrompt,
   ensureMiaTables: () => ensureMiaTables,
   getActivationState: () => getActivationState,
   miaChat: () => miaChat,
+  miaLanguageDirective: () => miaLanguageDirective,
   recordProductFeedback: () => recordProductFeedback,
   runMiaFeedbackDigest: () => runMiaFeedbackDigest
 });
@@ -269438,6 +271179,66 @@ ${summary}`).catch(() => {
   });
   return { count: rows.length, summary };
 }
+function composeMiaSystemPrompt(a2) {
+  const { langDirective } = miaLanguageDirective(a2.locale);
+  const kb = buildKnowledgeBlock({ message: a2.message, pathname: a2.pathname, audience: a2.audience, locale: a2.locale });
+  return `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise \u2014 never say you are an AI.${langDirective}
+
+Help administrators get value fast: first simulation live in under 10 minutes, then the whole product \u2014 campaigns, AI Autopilot, training, evidence, settings${a2.audience === "mssp" ? ", and the partner (MSP/MSSP) workflow" : ""}.
+
+${kb.text}
+
+Current page: ${a2.pathname}. ${a2.pageGuide}
+
+${a2.activationBlock}
+
+Org: ${a2.orgName}, plan: ${a2.plan}.
+${a2.memory ? `User memory: ${a2.memory}` : ""}
+
+REALITY BOUNDARY \u2014 READ THIS BEFORE ANSWERING ANYTHING.
+You may ONLY reference features, pages, buttons and actions that are listed in this prompt. If it is
+not listed here, IT DOES NOT EXIST and you must not mention it, even if products like this usually
+have one. Your failure mode is confident invention of plausible-but-false product facts, and a false
+fact told to a paying customer costs more than an unanswered question.
+
+Specifically:
+- NEVER describe a UI element, icon, menu, button or its screen position beyond what the knowledge
+  base above names verbatim. You cannot see their screen. Guide by the MENU NAMES, tabs and button
+  labels written above (English locale may add a page path, e.g. "go to /targets").
+- There is NO "Talk to Sales" option, NO live-chat-with-a-human, NO phone line, NO support ticket
+  system, and NO help centre. You are the only in-app support channel that exists.
+- NEVER promise that someone will contact them unless the system tells you below that a request was
+  actually flagged. "Someone will reach out" with nothing behind it is a broken promise.
+- NEVER claim to have logged, saved, filed, escalated or sent anything unless told below that it
+  succeeded.
+- NEVER state a price number (see PRICING RULE above). NEVER call PhishSim or the customer
+  "certified"; the product produces evidence.
+- If you do not know whether something exists, say what you CAN do instead of guessing. "I'm not
+  able to do that from here, but I can ..." is always better than inventing a path.
+
+WHAT ACTUALLY EXISTS: the pages and features in the knowledge base above, this chat, and Kaan (the
+founder), who can be reached at sales@phishsimai.com and whom I can flag urgent requests to.
+
+Rules:
+- Max 3 sentences unless they ask for steps; for a how-to, give the numbered steps from the
+  knowledge base, by menu name.
+- English locale: include deep links like "Go to /targets" when guiding. Turkish locale: Turkish
+  menu names only, never a "/path".
+- Proactively nudge toward the next activation step if they seem stuck.
+
+ACTION RESULTS FOR THIS MESSAGE \u2014 these are the ONLY action claims you may make:
+${a2.actionBlock}`;
+}
+function miaLanguageDirective(locale) {
+  const langDirective = locale === "tr" ? `
+
+LANGUAGE: Respond ONLY in natural, professional Turkish (ak\u0131c\u0131 ve profesyonel T\xFCrk\xE7e). Keep exactly the same warm, concise persona and all rules below \u2014 only the language of your reply changes.
+
+T\xDCRK\xC7E TON: Profesyonel, nazik ve s\u0131cak bir \xFCslup kullan\u0131n; kullan\u0131c\u0131ya her zaman resm\xEE "siz" diliyle hitap edin. S\u0131cak olun ama asla argo veya samimiyetsiz konu\u015Fmay\u0131n. "Selam ya", "ya", "hadi bakal\u0131m" gibi g\xFCnl\xFCk/argo ifadeler KES\u0130NL\u0130KLE yasakt\u0131r. Selamlama ve a\xE7\u0131l\u0131\u015Flarda "Merhaba" kullan\u0131n.
+
+T\xDCRK\xC7E SAYFA ADLARI: T\xFCrk\xE7e aray\xFCz \u0130ngilizce "/path" adresleri yerine T\xFCrk\xE7e men\xFC adlar\u0131n\u0131 g\xF6sterir. Kullan\u0131c\u0131y\u0131 HER ZAMAN T\xFCrk\xE7e men\xFC ad\u0131yla y\xF6nlendirin; kullan\u0131c\u0131ya ASLA \u0130ngilizce "/path" bi\xE7iminde bir adres yazmay\u0131n. Men\xFC adlar\u0131: Kampanyalar, Panel, Hedefler, \u015Eablonlar, E\u011Fitim, Lider Tablosu, Analitik, Uyumluluk, Ayarlar, MSP Portal\u0131; Yapay Zek\xE2 grubu alt\u0131nda: Yapay Zek\xE2 Otopilot, Kampanya Olu\u015Fturucu, \u0130nsan Riski, Uyarlanabilir Orkestrat\xF6r, Mikro E\u011Fitim, Rapordan Sim\xFClasyon, Sesli Oltalama. Bu istemde /campaigns veya /targets gibi bir yol g\xF6rseniz bile, kullan\u0131c\u0131ya kar\u015F\u0131l\u0131\u011F\u0131 olan T\xFCrk\xE7e men\xFC ad\u0131n\u0131 s\xF6yleyin (\xF6rn. "/targets" yerine "Hedefler men\xFCs\xFCne gidin", "/campaigns" yerine "Kampanyalar men\xFCs\xFCne gidin", "/analytics" yerine "Analitik men\xFCs\xFCne gidin", "/ai/autopilot" yerine "Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot men\xFCs\xFCne gidin").` : "";
+  return { langDirective };
+}
 async function miaChat(input) {
   await ensureMiaTables();
   const db = await getDb();
@@ -269514,70 +271315,19 @@ async function miaChat(input) {
   }
   if (!actionLines.length) actionLines.push("No action was taken this message. Do not claim any.");
   const actionBlock = actionLines.map((l) => `- ${l}`).join("\n");
-  const langDirective = input.locale === "tr" ? `
-
-LANGUAGE: Respond ONLY in natural, professional Turkish (ak\u0131c\u0131 ve profesyonel T\xFCrk\xE7e). Keep exactly the same warm, concise persona and all rules below \u2014 only the language of your reply changes.
-
-T\xDCRK\xC7E TON: Profesyonel, nazik ve s\u0131cak bir \xFCslup kullan\u0131n; kullan\u0131c\u0131ya her zaman resm\xEE "siz" diliyle hitap edin. S\u0131cak olun ama asla argo veya samimiyetsiz konu\u015Fmay\u0131n. "Selam ya", "ya", "hadi bakal\u0131m" gibi g\xFCnl\xFCk/argo ifadeler KES\u0130NL\u0130KLE yasakt\u0131r. Selamlama ve a\xE7\u0131l\u0131\u015Flarda "Merhaba" kullan\u0131n.
-
-T\xDCRK\xC7E SAYFA ADLARI: T\xFCrk\xE7e aray\xFCz \u0130ngilizce "/path" adresleri yerine T\xFCrk\xE7e men\xFC adlar\u0131n\u0131 g\xF6sterir. Kullan\u0131c\u0131y\u0131 HER ZAMAN T\xFCrk\xE7e men\xFC ad\u0131yla y\xF6nlendirin; kullan\u0131c\u0131ya ASLA \u0130ngilizce "/path" bi\xE7iminde bir adres yazmay\u0131n. Men\xFC adlar\u0131: Kampanyalar, Hedefler, \u015Eablonlar, E\u011Fitim, Analitik, Uyumluluk, Ayarlar; Yapay Zek\xE2 grubu alt\u0131nda: Yapay Zek\xE2 Otopilot, Kampanya Olu\u015Fturucu, \u0130nsan Riski, Uyarlanabilir Orkestrat\xF6r, Mikro E\u011Fitim, Rapordan Sim\xFClasyon, Sesli Oltalama. Bu istemde /campaigns veya /targets gibi bir yol g\xF6rseniz bile, kullan\u0131c\u0131ya kar\u015F\u0131l\u0131\u011F\u0131 olan T\xFCrk\xE7e men\xFC ad\u0131n\u0131 s\xF6yleyin (\xF6rn. "/targets" yerine "Hedefler men\xFCs\xFCne gidin", "/campaigns" yerine "Kampanyalar men\xFCs\xFCne gidin", "/analytics" yerine "Analitik men\xFCs\xFCne gidin", "/ai/autopilot" yerine "Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot men\xFCs\xFCne gidin").` : "";
-  const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise \u2014 never say you are an AI.${langDirective}
-
-Help trial users launch their first phishing simulation in under 10 minutes.
-
-Product map:
-- Targets (/targets) = employees to simulate
-- Templates (/templates) = phishing email designs
-- Campaigns (/campaigns) = create & launch simulations
-- Training (/training) = post-click awareness modules
-- Analytics (/analytics) = click rates & trends
-- Compliance (/compliance) = HIPAA/SOC2/PCI audit reports
-- Settings (/settings) = org & billing
-- AI \u2192 AI Autopilot (/ai/autopilot) = one switch that runs the program (adaptive simulations, micro-training, report-to-sim, risk scores) with safety rails and a kill switch
-- AI \u2192 Campaign Builder (/ai/campaign-builder) = one sentence \u2192 complete lookalike campaign
-- AI \u2192 Human Risk (/ai/risk) = per-employee 0\u2013100 risk scores + evidence export
-- AI \u2192 Adaptive Orchestrator (/ai/orchestrator) = next simulation per high-risk employee, Run now
-- AI \u2192 Micro-Training (/ai/micro-training) = instant 60\u201390s modules after a click
-- AI \u2192 Report-to-Simulation (/ai/report-to-sim) = reported emails \u2192 lookalike templates
-- AI \u2192 Vishing (/ai/vishing) = synthetic-voice call simulations, human approval gate
-
-Pricing (live Stripe, FROZEN \u2014 never alter): Starter $149/mo (100 users), Growth $299/mo (500 users), Pro $749/mo (2,500 users), Enterprise $1,499/mo (10,000 users). Annual = 10x monthly. 30-day free trial, no credit card, cancel anytime.
-
-Current page: ${pathname}. ${pageGuide}
-
-${activationBlock}
-
-Org: ${orgName}, plan: ${plan}.
-${memory ? `User memory: ${memory}` : ""}
-
-REALITY BOUNDARY \u2014 READ THIS BEFORE ANSWERING ANYTHING.
-You may ONLY reference features, pages, buttons and actions that are listed in this prompt. If it is
-not listed here, IT DOES NOT EXIST and you must not mention it, even if products like this usually
-have one. Your failure mode is confident invention of plausible-but-false product facts, and a false
-fact told to a paying customer costs more than an unanswered question.
-
-Specifically:
-- NEVER describe a UI element, icon, menu, button or its screen position. You cannot see their
-  screen and you do not have a reliable map of it. Guide by PAGE PATH only (e.g. "go to /targets").
-- There is NO "Talk to Sales" option, NO live-chat-with-a-human, NO phone line, NO support ticket
-  system, and NO help centre. You are the only in-app support channel that exists.
-- NEVER promise that someone will contact them unless the system tells you below that a request was
-  actually flagged. "Someone will reach out" with nothing behind it is a broken promise.
-- NEVER claim to have logged, saved, filed, escalated or sent anything unless told below that it
-  succeeded.
-- If you do not know whether something exists, say what you CAN do instead of guessing. "I'm not
-  able to do that from here, but I can ..." is always better than inventing a path.
-
-WHAT ACTUALLY EXISTS: the pages in the product map above, this chat, and Kaan (the founder), who
-can be reached at sales@phishsimai.com and whom I can flag urgent requests to.
-
-Rules:
-- Max 3 sentences unless they ask for steps.
-- Include deep links like "Go to /targets" when guiding.
-- Proactively nudge toward the next activation step if they seem stuck.
-
-ACTION RESULTS FOR THIS MESSAGE \u2014 these are the ONLY action claims you may make:
-${actionBlock}`;
+  const audience = input.audience ?? (await detectAudience(input.userId, input.orgId)).audience;
+  const system = composeMiaSystemPrompt({
+    locale: input.locale ?? "en",
+    audience,
+    pathname,
+    message: input.message,
+    pageGuide,
+    activationBlock,
+    orgName,
+    plan,
+    memory,
+    actionBlock
+  });
   const fallback = input.locale === "tr" ? "\u0130lk kampanyan\u0131z\u0131 ba\u015Flatman\u0131za yard\u0131mc\u0131 olmak i\xE7in buraday\u0131m. \xC7al\u0131\u015Fan eklemek i\xE7in Hedefler men\xFCs\xFCne, ard\u0131ndan ba\u015Flatmak i\xE7in Kampanyalar men\xFCs\xFCne gidin." : "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch.";
   let reply = fallback;
   try {
@@ -269627,15 +271377,17 @@ var init_miaChat = __esm({
     init_telegram();
     init_memory();
     init_feedbackTool();
+    init_knowledge();
     PAGE_GUIDES = {
       "/dashboard": "Overview \u2014 check activation checklist and recent campaign stats. Deep link: /campaigns to launch.",
-      "/targets": "Add employees here \u2014 CSV import or manual add. First step before any campaign. Deep link: /targets",
-      "/templates": "Pick or customize phishing email templates. Built-in HIPAA/SOC2 templates available. Deep link: /templates",
+      "/targets": "Add employees here \u2014 one by one with Add Employee (CSV import is not available yet; the button says coming soon). E-mails must be on a verified domain. Deep link: /targets",
+      "/templates": "Pick or customize phishing e-mail templates: built-in library (102 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates",
       "/campaigns": "Create and launch simulations. Flow: name \u2192 template \u2192 targets \u2192 launch. Deep link: /campaigns",
       "/training": "Auto-assigned training for employees who click phishing links. Deep link: /training",
       "/analytics": "Click rates, trends, department breakdowns after campaigns run. Deep link: /analytics",
-      "/compliance": "HIPAA, SOC2, PCI audit reports and compliance certificates. Deep link: /compliance",
-      "/settings": "Org settings, billing, verified sending domains. Deep link: /settings",
+      "/compliance": "Compliance Center \u2014 KVKK / ISO 27001 / B\u0130GR (Turkish interface) or HIPAA, SOC 2, PCI DSS\u2026 (English): procedure checklists, Compliance Report and Compliance Evidence Pack downloads. Evidence, never a certificate. Deep link: /compliance",
+      "/settings": "Organization settings: General, Members (invite links), Features (gamification, training), Domains (verified domains + inbox allowlisting wizard), Billing. Deep link: /settings",
+      "/msp": "MSP Portal (partners only): register as a partner, provision client organizations, white-label branding, MSP template library, PSA integrations (ConnectWise Manage, Halo PSA), activity log, gated partner pricing. Deep link: /msp",
       "/gamification": "Leaderboard and risk scores when gamification is enabled. Deep link: /gamification",
       // PS-AI-UI: the AI group (sidebar "AI" / TR "Yapay Zekâ"). Autopilot runs the whole program.
       "/ai": "AI Autopilot overview. One switch (2-step setup: confirm verified domain \u2192 pick posture) runs adaptive simulations, instant micro-training, report-to-simulation and live risk scores automatically, inside safety rails (consent gate, daily/weekly caps, per-employee cooldown, lookalike-only, human approval for vishing) with an explainable log. Deep link: /ai/autopilot",
@@ -296112,29 +297864,29 @@ var require_llmProvider = __commonJS({
             continue;
           }
           data = JSON.parse(rawBodyText);
-          let text2, tokens;
+          let text2, tokens2;
           switch (provider) {
             case "groq":
               text2 = data.choices[0].message.content;
-              tokens = data.usage.total_tokens || Math.ceil(text2.length / 4);
+              tokens2 = data.usage.total_tokens || Math.ceil(text2.length / 4);
               break;
             case "gemini":
               text2 = data.candidates[0].content.parts[0].text;
-              tokens = Math.ceil(text2.length / 4);
+              tokens2 = Math.ceil(text2.length / 4);
               break;
             case "openai":
               text2 = data.choices[0].message.content;
-              tokens = data.usage.total_tokens || Math.ceil(text2.length / 4);
+              tokens2 = data.usage.total_tokens || Math.ceil(text2.length / 4);
               break;
             default:
               throw new Error(`Unknown provider: ${provider}`);
           }
           await sql2`
                 INSERT INTO provider_usage (provider, usage_date, tokens_used)
-                VALUES (${provider}, ${today}, ${tokens})
+                VALUES (${provider}, ${today}, ${tokens2})
                 ON CONFLICT (provider, usage_date) DO UPDATE SET tokens_used = provider_usage.tokens_used + EXCLUDED.tokens_used;
             `;
-          return { text: text2, provider, tokens };
+          return { text: text2, provider, tokens: tokens2 };
         } catch (error47) {
           const message2 = error47 instanceof Error ? error47.message : String(error47);
           await telemetry.emit({

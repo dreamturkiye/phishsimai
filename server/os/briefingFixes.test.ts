@@ -53,7 +53,10 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-AI-UI / PS-AI-AUTOPILOT (2026-12-01): −1 (in-app admin UI screens DONE → Closed) and +4
     // (migration 0041 pending prod apply; SMS delivery rail; vishing telephony; backend-audit
     // non-blocking findings). Was 8.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(11)
+    // PS-MIA-KB (2026-12-01): +1 operator item (product gaps Mia now states honestly: CSV import UI,
+    // MSP provision access path, consolidated MSP report, Google Workspace allowlist, tenant staff
+    // audience). Was 11.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(12)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

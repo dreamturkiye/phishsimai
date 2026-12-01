@@ -1,6 +1,7 @@
 /**
- * Mia — in-app customer success for PhishSim AI trial users.
+ * Mia — in-app customer success for PhishSim AI administrators (retail SME admins and MSP/MSSP partners).
  * Phases 1–3: chat + memory, activation context, product feedback → Telegram + Janet memory.
+ * PS-MIA-KB: whole-product knowledge base (server/mia/knowledge) with role-aware, budgeted retrieval.
  */
 import { and, count, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 import { getDb } from '../db'
@@ -21,19 +22,21 @@ import {
   requestHumanHandoff,
   type ActionResult,
 } from './feedbackTool'
+import { buildKnowledgeBlock, detectAudience, type Audience } from './knowledge'
 
 const FEEDBACK_PATTERNS =
   /\b(feedback|suggest(ion)?|confus(ed|ing)|frustrat(ed|ing)|bug|broken|doesn'?t work|improve(ment)?|wish|hard to|difficult|missing feature|feature request|report)\b/i
 
 const PAGE_GUIDES: Record<string, string> = {
   '/dashboard': 'Overview — check activation checklist and recent campaign stats. Deep link: /campaigns to launch.',
-  '/targets': 'Add employees here — CSV import or manual add. First step before any campaign. Deep link: /targets',
-  '/templates': 'Pick or customize phishing email templates. Built-in HIPAA/SOC2 templates available. Deep link: /templates',
+  '/targets': 'Add employees here — one by one with Add Employee (CSV import is not available yet; the button says coming soon). E-mails must be on a verified domain. Deep link: /targets',
+  '/templates': 'Pick or customize phishing e-mail templates: built-in library (102 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates',
   '/campaigns': 'Create and launch simulations. Flow: name → template → targets → launch. Deep link: /campaigns',
   '/training': 'Auto-assigned training for employees who click phishing links. Deep link: /training',
   '/analytics': 'Click rates, trends, department breakdowns after campaigns run. Deep link: /analytics',
-  '/compliance': 'HIPAA, SOC2, PCI audit reports and compliance certificates. Deep link: /compliance',
-  '/settings': 'Org settings, billing, verified sending domains. Deep link: /settings',
+  '/compliance': 'Compliance Center — KVKK / ISO 27001 / BİGR (Turkish interface) or HIPAA, SOC 2, PCI DSS… (English): procedure checklists, Compliance Report and Compliance Evidence Pack downloads. Evidence, never a certificate. Deep link: /compliance',
+  '/settings': 'Organization settings: General, Members (invite links), Features (gamification, training), Domains (verified domains + inbox allowlisting wizard), Billing. Deep link: /settings',
+  '/msp': 'MSP Portal (partners only): register as a partner, provision client organizations, white-label branding, MSP template library, PSA integrations (ConnectWise Manage, Halo PSA), activity log, gated partner pricing. Deep link: /msp',
   '/gamification': 'Leaderboard and risk scores when gamification is enabled. Deep link: /gamification',
   // PS-AI-UI: the AI group (sidebar "AI" / TR "Yapay Zekâ"). Autopilot runs the whole program.
   '/ai': 'AI Autopilot overview. One switch (2-step setup: confirm verified domain → pick posture) runs adaptive simulations, instant micro-training, report-to-simulation and live risk scores automatically, inside safety rails (consent gate, daily/weekly caps, per-employee cooldown, lookalike-only, human approval for vishing) with an explainable log. Deep link: /ai/autopilot',
@@ -59,6 +62,11 @@ export interface MiaChatInput {
   timezone?: string
   /** UI locale from the client. tr → Mia replies in Turkish and the activation copy is Turkish. */
   locale?: 'en' | 'tr'
+  /**
+   * PS-MIA-KB: who is asking. Normally DETECTED server-side (detectAudience: msp_tenants ownership /
+   * managed client org) — this override exists for tests and for callers that already know.
+   */
+  audience?: Audience
 }
 
 export interface MiaChatResult {
@@ -290,6 +298,93 @@ export async function runMiaFeedbackDigest(): Promise<{ count: number; summary: 
   return { count: rows.length, summary }
 }
 
+export interface MiaPromptArgs {
+  locale: 'en' | 'tr'
+  audience: Audience
+  pathname: string
+  message: string
+  pageGuide: string
+  activationBlock: string
+  orgName: string
+  plan: string
+  memory: string
+  actionBlock: string
+}
+
+/**
+ * PS-MIA-KB — the system prompt, as a PURE function so tests can compose it for the golden question
+ * set without a database or an LLM. Structure (in order): persona + language directive → product
+ * knowledge block (always-on core + retrieved sections/playbooks, budgeted) → current page →
+ * activation → org/memory → REALITY BOUNDARY → rules → ACTION RESULTS.
+ */
+export function composeMiaSystemPrompt(a: MiaPromptArgs): string {
+  const { langDirective } = miaLanguageDirective(a.locale)
+  const kb = buildKnowledgeBlock({ message: a.message, pathname: a.pathname, audience: a.audience, locale: a.locale })
+  return `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.${langDirective}
+
+Help administrators get value fast: first simulation live in under 10 minutes, then the whole product — campaigns, AI Autopilot, training, evidence, settings${a.audience === 'mssp' ? ', and the partner (MSP/MSSP) workflow' : ''}.
+
+${kb.text}
+
+Current page: ${a.pathname}. ${a.pageGuide}
+
+${a.activationBlock}
+
+Org: ${a.orgName}, plan: ${a.plan}.
+${a.memory ? `User memory: ${a.memory}` : ''}
+
+REALITY BOUNDARY — READ THIS BEFORE ANSWERING ANYTHING.
+You may ONLY reference features, pages, buttons and actions that are listed in this prompt. If it is
+not listed here, IT DOES NOT EXIST and you must not mention it, even if products like this usually
+have one. Your failure mode is confident invention of plausible-but-false product facts, and a false
+fact told to a paying customer costs more than an unanswered question.
+
+Specifically:
+- NEVER describe a UI element, icon, menu, button or its screen position beyond what the knowledge
+  base above names verbatim. You cannot see their screen. Guide by the MENU NAMES, tabs and button
+  labels written above (English locale may add a page path, e.g. "go to /targets").
+- There is NO "Talk to Sales" option, NO live-chat-with-a-human, NO phone line, NO support ticket
+  system, and NO help centre. You are the only in-app support channel that exists.
+- NEVER promise that someone will contact them unless the system tells you below that a request was
+  actually flagged. "Someone will reach out" with nothing behind it is a broken promise.
+- NEVER claim to have logged, saved, filed, escalated or sent anything unless told below that it
+  succeeded.
+- NEVER state a price number (see PRICING RULE above). NEVER call PhishSim or the customer
+  "certified"; the product produces evidence.
+- If you do not know whether something exists, say what you CAN do instead of guessing. "I'm not
+  able to do that from here, but I can ..." is always better than inventing a path.
+
+WHAT ACTUALLY EXISTS: the pages and features in the knowledge base above, this chat, and Kaan (the
+founder), who can be reached at sales@phishsimai.com and whom I can flag urgent requests to.
+
+Rules:
+- Max 3 sentences unless they ask for steps; for a how-to, give the numbered steps from the
+  knowledge base, by menu name.
+- English locale: include deep links like "Go to /targets" when guiding. Turkish locale: Turkish
+  menu names only, never a "/path".
+- Proactively nudge toward the next activation step if they seem stuck.
+
+ACTION RESULTS FOR THIS MESSAGE — these are the ONLY action claims you may make:
+${a.actionBlock}`
+}
+
+/** The tr language/tone/menu-name directive (PS-MIA-TR-NAV-TONE). Empty string for en. */
+export function miaLanguageDirective(locale: 'en' | 'tr'): { langDirective: string } {
+  // PS-MIA-TR-NAV-TONE: for tr Mia must (a) speak professional, courteous Turkish with formal "siz"
+  // and no slang, and (b) guide users by the TURKISH MENU NAME, never by an English "/path".
+  // English locale is untouched (empty directive) and keeps its path-based guidance.
+  const langDirective = locale === 'tr'
+    ? `
+
+LANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel Türkçe). Keep exactly the same warm, concise persona and all rules below — only the language of your reply changes.
+
+TÜRKÇE TON: Profesyonel, nazik ve sıcak bir üslup kullanın; kullanıcıya her zaman resmî "siz" diliyle hitap edin. Sıcak olun ama asla argo veya samimiyetsiz konuşmayın. "Selam ya", "ya", "hadi bakalım" gibi günlük/argo ifadeler KESİNLİKLE yasaktır. Selamlama ve açılışlarda "Merhaba" kullanın.
+
+TÜRKÇE SAYFA ADLARI: Türkçe arayüz İngilizce "/path" adresleri yerine Türkçe menü adlarını gösterir. Kullanıcıyı HER ZAMAN Türkçe menü adıyla yönlendirin; kullanıcıya ASLA İngilizce "/path" biçiminde bir adres yazmayın. Menü adları: Kampanyalar, Panel, Hedefler, Şablonlar, Eğitim, Lider Tablosu, Analitik, Uyumluluk, Ayarlar, MSP Portalı; Yapay Zekâ grubu altında: Yapay Zekâ Otopilot, Kampanya Oluşturucu, İnsan Riski, Uyarlanabilir Orkestratör, Mikro Eğitim, Rapordan Simülasyon, Sesli Oltalama. Bu istemde /campaigns veya /targets gibi bir yol görseniz bile, kullanıcıya karşılığı olan Türkçe menü adını söyleyin (örn. "/targets" yerine "Hedefler menüsüne gidin", "/campaigns" yerine "Kampanyalar menüsüne gidin", "/analytics" yerine "Analitik menüsüne gidin", "/ai/autopilot" yerine "Yapay Zekâ → Yapay Zekâ Otopilot menüsüne gidin").`
+    : ''
+  return { langDirective }
+}
+
 export async function miaChat(input: MiaChatInput): Promise<MiaChatResult> {
   await ensureMiaTables()
   const db = await getDb()
@@ -416,75 +511,22 @@ export async function miaChat(input: MiaChatInput): Promise<MiaChatResult> {
   if (!actionLines.length) actionLines.push('No action was taken this message. Do not claim any.')
   const actionBlock = actionLines.map((l) => `- ${l}`).join('\n')
 
-  // PS-MIA-TR-NAV-TONE: for tr Mia must (a) speak professional, courteous Turkish with formal "siz"
-  // and no slang, and (b) guide users by the TURKISH MENU NAME, never by an English "/path".
-  // English locale is untouched (empty directive) and keeps its path-based guidance.
-  const langDirective = input.locale === 'tr'
-    ? `
+  // PS-MIA-KB: role-aware, retrieval-lite product knowledge. The audience is detected from the same
+  // signal the sidebar uses for "MSP Portal" (msp_tenants ownership) unless the caller passed one.
+  const audience: Audience = input.audience ?? (await detectAudience(input.userId, input.orgId)).audience
 
-LANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel Türkçe). Keep exactly the same warm, concise persona and all rules below — only the language of your reply changes.
-
-TÜRKÇE TON: Profesyonel, nazik ve sıcak bir üslup kullanın; kullanıcıya her zaman resmî "siz" diliyle hitap edin. Sıcak olun ama asla argo veya samimiyetsiz konuşmayın. "Selam ya", "ya", "hadi bakalım" gibi günlük/argo ifadeler KESİNLİKLE yasaktır. Selamlama ve açılışlarda "Merhaba" kullanın.
-
-TÜRKÇE SAYFA ADLARI: Türkçe arayüz İngilizce "/path" adresleri yerine Türkçe menü adlarını gösterir. Kullanıcıyı HER ZAMAN Türkçe menü adıyla yönlendirin; kullanıcıya ASLA İngilizce "/path" biçiminde bir adres yazmayın. Menü adları: Kampanyalar, Hedefler, Şablonlar, Eğitim, Analitik, Uyumluluk, Ayarlar; Yapay Zekâ grubu altında: Yapay Zekâ Otopilot, Kampanya Oluşturucu, İnsan Riski, Uyarlanabilir Orkestratör, Mikro Eğitim, Rapordan Simülasyon, Sesli Oltalama. Bu istemde /campaigns veya /targets gibi bir yol görseniz bile, kullanıcıya karşılığı olan Türkçe menü adını söyleyin (örn. "/targets" yerine "Hedefler menüsüne gidin", "/campaigns" yerine "Kampanyalar menüsüne gidin", "/analytics" yerine "Analitik menüsüne gidin", "/ai/autopilot" yerine "Yapay Zekâ → Yapay Zekâ Otopilot menüsüne gidin").`
-    : ''
-  const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.${langDirective}
-
-Help trial users launch their first phishing simulation in under 10 minutes.
-
-Product map:
-- Targets (/targets) = employees to simulate
-- Templates (/templates) = phishing email designs
-- Campaigns (/campaigns) = create & launch simulations
-- Training (/training) = post-click awareness modules
-- Analytics (/analytics) = click rates & trends
-- Compliance (/compliance) = HIPAA/SOC2/PCI audit reports
-- Settings (/settings) = org & billing
-- AI → AI Autopilot (/ai/autopilot) = one switch that runs the program (adaptive simulations, micro-training, report-to-sim, risk scores) with safety rails and a kill switch
-- AI → Campaign Builder (/ai/campaign-builder) = one sentence → complete lookalike campaign
-- AI → Human Risk (/ai/risk) = per-employee 0–100 risk scores + evidence export
-- AI → Adaptive Orchestrator (/ai/orchestrator) = next simulation per high-risk employee, Run now
-- AI → Micro-Training (/ai/micro-training) = instant 60–90s modules after a click
-- AI → Report-to-Simulation (/ai/report-to-sim) = reported emails → lookalike templates
-- AI → Vishing (/ai/vishing) = synthetic-voice call simulations, human approval gate
-
-Pricing (live Stripe, FROZEN — never alter): Starter $149/mo (100 users), Growth $299/mo (500 users), Pro $749/mo (2,500 users), Enterprise $1,499/mo (10,000 users). Annual = 10x monthly. 30-day free trial, no credit card, cancel anytime.
-
-Current page: ${pathname}. ${pageGuide}
-
-${activationBlock}
-
-Org: ${orgName}, plan: ${plan}.
-${memory ? `User memory: ${memory}` : ''}
-
-REALITY BOUNDARY — READ THIS BEFORE ANSWERING ANYTHING.
-You may ONLY reference features, pages, buttons and actions that are listed in this prompt. If it is
-not listed here, IT DOES NOT EXIST and you must not mention it, even if products like this usually
-have one. Your failure mode is confident invention of plausible-but-false product facts, and a false
-fact told to a paying customer costs more than an unanswered question.
-
-Specifically:
-- NEVER describe a UI element, icon, menu, button or its screen position. You cannot see their
-  screen and you do not have a reliable map of it. Guide by PAGE PATH only (e.g. "go to /targets").
-- There is NO "Talk to Sales" option, NO live-chat-with-a-human, NO phone line, NO support ticket
-  system, and NO help centre. You are the only in-app support channel that exists.
-- NEVER promise that someone will contact them unless the system tells you below that a request was
-  actually flagged. "Someone will reach out" with nothing behind it is a broken promise.
-- NEVER claim to have logged, saved, filed, escalated or sent anything unless told below that it
-  succeeded.
-- If you do not know whether something exists, say what you CAN do instead of guessing. "I'm not
-  able to do that from here, but I can ..." is always better than inventing a path.
-
-WHAT ACTUALLY EXISTS: the pages in the product map above, this chat, and Kaan (the founder), who
-can be reached at sales@phishsimai.com and whom I can flag urgent requests to.
-
-Rules:
-- Max 3 sentences unless they ask for steps.
-- Include deep links like "Go to /targets" when guiding.
-- Proactively nudge toward the next activation step if they seem stuck.
-
-ACTION RESULTS FOR THIS MESSAGE — these are the ONLY action claims you may make:
-${actionBlock}`
+  const system = composeMiaSystemPrompt({
+    locale: input.locale ?? 'en',
+    audience,
+    pathname,
+    message: input.message,
+    pageGuide,
+    activationBlock,
+    orgName,
+    plan,
+    memory,
+    actionBlock,
+  })
 
   const fallback = input.locale === 'tr'
     ? 'İlk kampanyanızı başlatmanıza yardımcı olmak için buradayım. Çalışan eklemek için Hedefler menüsüne, ardından başlatmak için Kampanyalar menüsüne gidin.'
