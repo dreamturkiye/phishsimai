@@ -51,7 +51,7 @@ function handleErr(res: Response, e: unknown) {
 export async function miaHttpChat(req: Request, res: Response) {
   try {
     const user = await authUser(req)
-    const { orgId, message, pathname, explicitFeedback, feedbackCategory, rating } = req.body ?? {}
+    const { orgId, message, pathname, explicitFeedback, feedbackCategory, rating, locale } = req.body ?? {}
     if (!orgId || !message) {
       res.status(400).json({ error: 'orgId and message required' })
       return
@@ -65,6 +65,7 @@ export async function miaHttpChat(req: Request, res: Response) {
       explicitFeedback: Boolean(explicitFeedback),
       feedbackCategory,
       rating: rating != null ? Number(rating) : undefined,
+      locale: locale === 'tr' ? 'tr' : 'en',
     })
     res.json({ ok: true, ...result })
   } catch (e) {
@@ -82,7 +83,7 @@ export async function miaHttpActivation(req: Request, res: Response) {
     }
     await requireOrgAccess(user.id, orgId)
     await ensureMiaTables()
-    const activation = await getActivationState(orgId)
+    const activation = await getActivationState(orgId, req.query.locale === 'tr' ? 'tr' : 'en')
     res.json({ ok: true, activation })
   } catch (e) {
     handleErr(res, e)

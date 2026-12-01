@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useLocation } from 'wouter'
+import { useT, useLocale } from '@/i18n'
 
 export interface MiaWidgetProps {
   orgId: number
@@ -33,13 +34,6 @@ const RING: Record<RingState, string> = {
 
 const PRIMARY = '#8FB8FF'
 
-const SUGGESTIONS = [
-  'Help me launch my first campaign',
-  'How do I import employees?',
-  'What compliance reports do you have?',
-  'I have feedback or a suggestion',
-]
-
 async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { ...init, credentials: 'include' })
   const d = await r.json()
@@ -48,13 +42,17 @@ async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
+  const t = useT()
+  const { locale } = useLocale()
   const [location] = useLocation()
+  // Suggestion chips: index 3 is the feedback chip (used to flag explicitFeedback, language-agnostic).
+  const SUGGESTIONS = [t('mia.sugLaunch'), t('mia.sugImport'), t('mia.sugReports'), t('mia.sugFeedback')]
   const [open, setOpen] = useState(false)
   const [ring, setRing] = useState<RingState>('idle')
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: 'mia',
-      text: `Hi! I'm Mia, your PhishSim AI guide 👋 I'll help you get your first phishing simulation live in about 10 minutes.${orgName ? ` (${orgName})` : ''}`,
+      text: `${t('mia.greeting')}${orgName ? ` (${orgName})` : ''}`,
     },
   ])
   const [input, setInput] = useState('')
@@ -71,11 +69,11 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
   const refreshActivation = useCallback(async () => {
     try {
       const d = await miaFetch<{ activation: ActivationState }>(
-        `/api/mia/activation?orgId=${orgId}`,
+        `/api/mia/activation?orgId=${orgId}&locale=${locale}`,
       )
       setActivation(d.activation)
     } catch { /* optional */ }
-  }, [orgId])
+  }, [orgId, locale])
 
   useEffect(() => {
     if (orgId && open) refreshActivation()
@@ -97,7 +95,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, locale }),
       })
       if (!res.ok) { setRing('idle'); return }
       const blob = await res.blob()
@@ -114,7 +112,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     } catch {
       setRing('idle')
     }
-  }, [])
+  }, [locale])
 
   const send = useCallback(async (text?: string, opts?: { explicitFeedback?: boolean }) => {
     const msg = (text ?? input).trim()
@@ -131,6 +129,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
           orgId,
           message: msg,
           pathname: location,
+          locale,
           explicitFeedback: opts?.explicitFeedback ?? /feedback|suggest/i.test(msg),
           // PS-MIA-CALLWINDOW-01. The browser's own zone, sent with every message so a handoff
           // request can resolve "9am" to an absolute instant. This is NOT the contact form (name /
@@ -139,7 +138,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
           timezone: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return undefined } })(),
         }),
       })
-      const reply = d.reply || 'Sorry, try again!'
+      const reply = d.reply || t('mia.fallback')
       setMessages(m => [...m, { role: 'mia', text: reply }])
       if (d.activation) setActivation(d.activation)
       setLoading(false)
@@ -147,17 +146,17 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
       const text = /sign in/i.test(raw)
-        ? 'Please refresh and sign in again.'
+        ? t('mia.errSignIn')
         : /workspace/i.test(raw)
-          ? 'I cannot see this workspace yet — refresh the page.'
+          ? t('mia.errWorkspace')
           : /temporarily unavailable|FORBIDDEN/i.test(raw)
-            ? 'I had a moment — try that again.'
-            : 'Oops, something went wrong. Try again!'
+            ? t('mia.errMoment')
+            : t('mia.errGeneric')
       setMessages(m => [...m, { role: 'mia', text }])
       setLoading(false)
       setRing('idle')
     }
-  }, [input, loading, orgId, location, speak])
+  }, [input, loading, orgId, location, speak, t, locale])
 
   const startPta = useCallback(() => {
     if (typeof window === 'undefined') return
@@ -169,7 +168,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     const rec = new SR()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-US'
+    rec.lang = locale === 'tr' ? 'tr-TR' : 'en-US'
     rec.onresult = (e: { results: SpeechRecognitionResultList }) => {
       let t = ''
       for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript
@@ -180,7 +179,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     rec.start()
     setPta(true)
     setRing('listening')
-  }, [])
+  }, [locale])
 
   const stopPta = useCallback(() => {
     recRef.current?.stop()
@@ -222,7 +221,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         onMouseUp={() => { if (pta) stopPta() }}
         onTouchStart={e => { e.preventDefault(); startPta() }}
         onTouchEnd={() => { if (pta) stopPta() }}
-        title="Hold to talk · Click to open Mia"
+        title={t('mia.holdToTalk')}
         style={{
           position: 'fixed', bottom: 24, right: 24,
           width: 60, height: 60, borderRadius: '50%',
@@ -249,7 +248,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         }}>
           <div style={{ padding: '12px 16px', background: '#021519', borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#E6F4F1', flex: 1 }}>Mia · Customer Success</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#E6F4F1', flex: 1 }}>{t('mia.title')}</div>
               <button type="button" onClick={() => setOpen(false)} style={{
                 border: 'none', background: 'transparent', color: '#888', cursor: 'pointer',
               }}>✕</button>
@@ -257,7 +256,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
             {activation && !activation.activated && (
               <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 8, background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.3)' }}>
                 <div style={{ fontSize: 10, color: '#8FB8FF', marginBottom: 4 }}>
-                  Setup {activation.step}/{activation.totalSteps}: {activation.label}
+                  {t('mia.setupLabel')} {activation.step}/{activation.totalSteps}: {activation.label}
                 </div>
                 <div style={{ fontSize: 11, color: '#8FB8FF', lineHeight: 1.4 }}>
                   {activation.nextAction}{' '}
@@ -277,11 +276,11 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
                 }}>{m.text}</div>
               </div>
             ))}
-            {loading && <div style={{ color: '#666', fontSize: 12 }}>Mia is thinking…</div>}
+            {loading && <div style={{ color: '#666', fontSize: 12 }}>{t('mia.thinking')}</div>}
             {messages.length === 1 && !loading && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                {SUGGESTIONS.map(s => (
-                  <button key={s} type="button" onClick={() => send(s, { explicitFeedback: s.includes('feedback') })} style={{
+                {SUGGESTIONS.map((s, si) => (
+                  <button key={s} type="button" onClick={() => send(s, { explicitFeedback: si === 3 })} style={{
                     padding: '6px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer',
                     border: '1px solid rgba(124,58,237,0.4)', background: 'rgba(124,58,237,0.1)', color: '#8FB8FF',
                   }}>{s}</button>
@@ -296,7 +295,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
-              placeholder="Ask Mia anything…"
+              placeholder={t('mia.placeholder')}
               style={{
                 flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 10, padding: '9px 12px', color: '#E6F4F1', fontSize: 13, outline: 'none',
@@ -305,7 +304,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
             <button type="button" onClick={() => send()} disabled={loading || !input.trim()} style={{
               padding: '9px 14px', borderRadius: 10, background: PRIMARY, border: 'none', color: '#fff', cursor: 'pointer',
               opacity: input.trim() ? 1 : 0.4,
-            }}>Send</button>
+            }}>{t('mia.send')}</button>
           </div>
         </div>
       )}
