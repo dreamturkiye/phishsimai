@@ -42,14 +42,19 @@ const RECOMMENDED_FRAMEWORKS = [
 
 // Icons/colours per slot; the words come from HOME_EN / HOME_TR (content/homeCopy.tsx). Concept A
 // accent rotation: glow (mint), sky, lure (pink), amber.
+// Aligned to the order of features.items in homeCopy.tsx. Indexed modulo its length at the call
+// site, so adding a feature never crashes the (pre)render even if a style is not added here.
 const FEATURE_STYLE = [
-  { icon: Brain, color: "text-glow", bg: "bg-glow/10" },
-  { icon: ShieldCheck, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-  { icon: Target, color: "text-lure", bg: "bg-lure/10" },
-  { icon: BarChart3, color: "text-glow", bg: "bg-glow/10" },
-  { icon: BookOpen, color: "text-amber-glow", bg: "bg-amber-glow/10" },
-  { icon: Award, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-  { icon: Layers, color: "text-lure", bg: "bg-lure/10" },
+  { icon: Brain, color: "text-glow", bg: "bg-glow/10" },            // AI template engine
+  { icon: Zap, color: "text-amber-glow", bg: "bg-amber-glow/10" },  // one-sentence campaign builder
+  { icon: TrendingUp, color: "text-sky-glow", bg: "bg-sky-glow/10" }, // adaptive orchestrator
+  { icon: BarChart3, color: "text-lure", bg: "bg-lure/10" },        // real-time human risk score
+  { icon: BookOpen, color: "text-glow", bg: "bg-glow/10" },         // instant micro-training
+  { icon: ShieldCheck, color: "text-sky-glow", bg: "bg-sky-glow/10" }, // consent-first
+  { icon: Target, color: "text-lure", bg: "bg-lure/10" },           // department targeting
+  { icon: BarChart3, color: "text-glow", bg: "bg-glow/10" },        // real-time analytics
+  { icon: BookOpen, color: "text-amber-glow", bg: "bg-amber-glow/10" }, // training modules
+  { icon: Award, color: "text-sky-glow", bg: "bg-sky-glow/10" },    // compliance certificates
 ];
 const STEP_STYLE = [
   { step: "01", icon: Users, color: "text-glow", bg: "bg-glow/10 border-glow/20" },
@@ -423,7 +428,7 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.features.items.map((f, i) => {
-              const { icon: Icon, color, bg } = FEATURE_STYLE[i];
+              const { icon: Icon, color, bg } = FEATURE_STYLE[i % FEATURE_STYLE.length];
               return (
                 <Card key={f.title} className="border-line bg-reef/40 hover:border-glow/40 transition-colors">
                   <CardContent className="p-6">

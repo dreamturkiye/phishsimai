@@ -10,6 +10,7 @@ import { registerTrackingRoutes } from './email/tracker'
 import { scheduledCampaignHandler } from './scheduledHandlers'
 import { miaSpeak, miaFeedbackDigest } from './mia/routes'
 import { miaHttpChat, miaHttpActivation, miaHttpFeedback } from './mia/http'
+import { mountAiApi } from './ai/http'
 import { initSentry } from './os/sentryServer'
 import { sentryErrorMiddleware } from './os/sentryExpress'
 
@@ -30,6 +31,10 @@ export function mountProductApi(app: Express): void {
   app.get('/api/mia/activation', miaHttpActivation)
   app.post('/api/mia/feedback', miaHttpFeedback)
   app.get('/api/scheduled/mia-feedback-digest', miaFeedbackDigest)
+
+  // PS-AI-CORE — the six new AI capabilities (risk, campaign builder, orchestrator,
+  // micro-training, report-to-sim, vishing). Bilingual, consent-gated, guarded.
+  mountAiApi(app)
 
   app.use(
     '/api/trpc',
