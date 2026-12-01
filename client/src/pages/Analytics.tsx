@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
 import { BarChart3, TrendingDown, Shield, Mail, MousePointer, KeyRound, Info } from "lucide-react";
+import { useT, useLocale } from "@/i18n";
 
 // Illustrative demo data shown when no real campaigns exist yet
 const demoTrend = [
@@ -31,6 +32,8 @@ const tooltipStyle = {
 };
 
 export default function Analytics() {
+  const t = useT();
+  const { locale } = useLocale();
   const { isAuthenticated } = useAuth();
 
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
@@ -57,15 +60,15 @@ export default function Analytics() {
   const chartDept = (!deptData || deptData.every(d => d.clickRate === 0)) ? demoDept : deptData;
 
   return (
-    <AppLayout title="Analytics">
+    <AppLayout title={t("an.title")}>
       <div className="space-y-6">
         {/* Top stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-            { label: "Open Rate", value: `${openRate}%`, icon: Mail, color: "text-glow", bg: "bg-glow/10" },
-            { label: "Click Rate", value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10", trend: "down" },
-            { label: "Credential Submit", value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10", trend: "down" },
+            { label: t("an.emailsSent"), value: sent.toLocaleString(), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: t("an.openRate"), value: `${openRate}%`, icon: Mail, color: "text-glow", bg: "bg-glow/10" },
+            { label: t("an.clickRate"), value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10", trend: "down" },
+            { label: t("an.credSubmit"), value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10", trend: "down" },
           ].map((s) => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-5">
@@ -76,7 +79,7 @@ export default function Analytics() {
                   {(s as any).trend === "down" && sent > 0 && (
                     <div className="flex items-center gap-1 text-xs font-medium text-emerald-400">
                       <TrendingDown className="w-3 h-3" />
-                      Improving
+                      {t("an.improving")}
                     </div>
                   )}
                 </div>
@@ -91,7 +94,7 @@ export default function Analytics() {
         {isDemo && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 border border-border/40 rounded-lg px-4 py-2.5">
             <Info className="w-3.5 h-3.5 flex-shrink-0" />
-            Charts below show illustrative data. Run campaigns to see your real performance trends.
+            {t("an.demoNotice")}
           </div>
         )}
 
@@ -99,8 +102,8 @@ export default function Analytics() {
         <Card className="border-border/60">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Campaign Performance Over Time</CardTitle>
-              {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">Demo Data</Badge>}
+              <CardTitle className="text-sm font-semibold">{t("an.campaignPerfOverTime")}</CardTitle>
+              {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">{t("an.demoData")}</Badge>}
             </div>
           </CardHeader>
           <CardContent>
@@ -111,9 +114,9 @@ export default function Analytics() {
                 <YAxis tick={{ fontSize: 11, fill: "oklch(0.55 0.02 260)" }} axisLine={false} tickLine={false} />
                 <Tooltip {...tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="openRate" stroke="oklch(0.62 0.22 265)" strokeWidth={2} dot={false} name="Open Rate %" />
-                <Line type="monotone" dataKey="clickRate" stroke="oklch(0.68 0.20 35)" strokeWidth={2} dot={false} name="Click Rate %" />
-                <Line type="monotone" dataKey="submitRate" stroke="oklch(0.60 0.22 25)" strokeWidth={2} dot={false} name="Submit Rate %" />
+                <Line type="monotone" dataKey="openRate" stroke="oklch(0.62 0.22 265)" strokeWidth={2} dot={false} name={t("an.openRatePct")} />
+                <Line type="monotone" dataKey="clickRate" stroke="oklch(0.68 0.20 35)" strokeWidth={2} dot={false} name={t("an.clickRatePct")} />
+                <Line type="monotone" dataKey="submitRate" stroke="oklch(0.60 0.22 25)" strokeWidth={2} dot={false} name={t("an.submitRatePct")} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
@@ -123,7 +126,7 @@ export default function Analytics() {
         {funnelData ? (
           <Card className="border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Funnel Conversion & Bottlenecks</CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("an.funnelTitle")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -143,10 +146,14 @@ export default function Analytics() {
                 <div className="mt-4 flex items-start gap-2 text-xs bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-lg px-3 py-2.5">
                   <TrendingDown className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                   <div>
-                    Biggest drop-off: <strong>{funnelData.bottleneck.lostPct}%</strong> of people who reached "
-                    {funnelData.stages.find((s) => s.key === funnelData.bottleneck!.fromKey)?.label}" did not reach "
-                    {funnelData.stages.find((s) => s.key === funnelData.bottleneck!.toKey)?.label}" (
-                    {funnelData.bottleneck.lostCount.toLocaleString()} people) — the highest-leverage stage to improve.
+                    {locale === "tr" ? (
+                      <>En büyük kayıp: "{funnelData.stages.find((s) => s.key === funnelData.bottleneck!.fromKey)?.label}" aşamasına ulaşanların <strong>%{funnelData.bottleneck.lostPct}</strong>&apos;i "{funnelData.stages.find((s) => s.key === funnelData.bottleneck!.toKey)?.label}" aşamasına ulaşmadı ({funnelData.bottleneck.lostCount.toLocaleString()} kişi) — iyileştirmek için en yüksek etkiye sahip aşama.</>
+                    ) : (
+                      <>Biggest drop-off: <strong>{funnelData.bottleneck.lostPct}%</strong> of people who reached "
+                      {funnelData.stages.find((s) => s.key === funnelData.bottleneck!.fromKey)?.label}" did not reach "
+                      {funnelData.stages.find((s) => s.key === funnelData.bottleneck!.toKey)?.label}" (
+                      {funnelData.bottleneck.lostCount.toLocaleString()} people) — the highest-leverage stage to improve.</>
+                    )}
                   </div>
                 </div>
               )}
@@ -155,7 +162,7 @@ export default function Analytics() {
         ) : (
           <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/50 border border-border/40 rounded-lg px-4 py-2.5">
             <Info className="w-3.5 h-3.5 flex-shrink-0" />
-            Run a campaign to see where employees drop off in the funnel.
+            {t("an.runToSeeFunnel")}
           </div>
         )}
 
@@ -164,8 +171,8 @@ export default function Analytics() {
           <Card className="border-border/60">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Click Rate by Department</CardTitle>
-                {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">Demo Data</Badge>}
+                <CardTitle className="text-sm font-semibold">{t("an.clickByDept")}</CardTitle>
+                {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">{t("an.demoData")}</Badge>}
               </div>
             </CardHeader>
             <CardContent>
@@ -175,7 +182,7 @@ export default function Analytics() {
                   <XAxis dataKey="dept" tick={{ fontSize: 10, fill: "oklch(0.55 0.02 260)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 10, fill: "oklch(0.55 0.02 260)" }} axisLine={false} tickLine={false} />
                   <Tooltip {...tooltipStyle} />
-                  <Bar dataKey="clickRate" fill="oklch(0.68 0.20 35)" radius={[4, 4, 0, 0]} name="Click Rate %" />
+                  <Bar dataKey="clickRate" fill="oklch(0.68 0.20 35)" radius={[4, 4, 0, 0]} name={t("an.clickRatePct")} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -184,8 +191,8 @@ export default function Analytics() {
           <Card className="border-border/60">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Department Risk Summary</CardTitle>
-                {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">Demo Data</Badge>}
+                <CardTitle className="text-sm font-semibold">{t("an.deptRiskSummary")}</CardTitle>
+                {isDemo && <Badge variant="outline" className="text-xs border-border/40 text-muted-foreground">{t("an.demoData")}</Badge>}
               </div>
             </CardHeader>
             <CardContent>
@@ -221,7 +228,7 @@ export default function Analytics() {
                             : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                       }`}
                     >
-                      {d.clickRate > 20 ? "High" : d.clickRate > 10 ? "Medium" : "Low"}
+                      {d.clickRate > 20 ? t("an.high") : d.clickRate > 10 ? t("an.medium") : t("an.low")}
                     </Badge>
                   </div>
                 ))}
@@ -238,16 +245,16 @@ export default function Analytics() {
                 <Shield className="w-7 h-7 text-primary" />
               </div>
               <div>
-                <div className="font-semibold text-lg">Overall Security Posture</div>
-                <div className="text-sm text-muted-foreground">Based on campaign results and training completion</div>
+                <div className="font-semibold text-lg">{t("an.overallPosture")}</div>
+                <div className="text-sm text-muted-foreground">{t("an.postureSub")}</div>
               </div>
             </div>
             <div className="text-right">
               {/* PS-POSTURE-HONEST-01: an unmeasured posture says so. Never 0, never a default 50. */}
               {analytics?.postureScore == null ? (
                 <>
-                  <div className="text-2xl font-semibold text-muted-foreground">Not enough data yet</div>
-                  <div className="text-sm text-muted-foreground">run a campaign to establish a baseline</div>
+                  <div className="text-2xl font-semibold text-muted-foreground">{t("an.notEnoughData")}</div>
+                  <div className="text-sm text-muted-foreground">{t("an.runBaseline")}</div>
                 </>
               ) : (
                 <>

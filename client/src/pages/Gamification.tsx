@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Trophy, Medal, Award, Shield, TrendingUp, TrendingDown, Minus, Star } from "lucide-react";
+import { useT } from "@/i18n";
 
 const mockLeaderboard = [
   { rank: 1, name: "Sarah Chen", dept: "IT", score: 98, trend: "up", badge: "Security Champion" },
@@ -31,6 +32,7 @@ const rankColors = ["text-yellow-400", "text-kelp", "text-amber-600"];
 const rankIcons = [Trophy, Medal, Award];
 
 export default function Gamification() {
+  const t = useT();
   const { isAuthenticated } = useAuth();
 
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
@@ -44,15 +46,15 @@ export default function Gamification() {
   const displayLeaderboard = (leaderboard?.scores && leaderboard.scores.length > 0) ? leaderboard.scores : mockLeaderboard;
 
   return (
-    <AppLayout title="Leaderboard & Risk Scores">
+    <AppLayout title={t("gam.title")}>
       <div className="space-y-6">
         {/* Org posture */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Org Security Score", value: "76", icon: Shield, color: "text-primary", bg: "bg-primary/10", suffix: "/100" },
-            { label: "Top Performers", value: "3", icon: Trophy, color: "text-yellow-400", bg: "bg-yellow-500/10", suffix: " champions" },
-            { label: "At-Risk Employees", value: "12", icon: TrendingDown, color: "text-red-400", bg: "bg-red-500/10", suffix: " flagged" },
-            { label: "Avg Improvement", value: "+14%", icon: TrendingUp, color: "text-emerald-400", bg: "bg-emerald-500/10", suffix: " this month" },
+            { label: t("gam.orgScore"), value: "76", icon: Shield, color: "text-primary", bg: "bg-primary/10", suffix: t("common.outOf100") },
+            { label: t("gam.topPerformers"), value: "3", icon: Trophy, color: "text-yellow-400", bg: "bg-yellow-500/10", suffix: t("gam.sfxChampions") },
+            { label: t("gam.atRisk"), value: "12", icon: TrendingDown, color: "text-red-400", bg: "bg-red-500/10", suffix: t("gam.sfxFlagged") },
+            { label: t("gam.avgImprovement"), value: "+14%", icon: TrendingUp, color: "text-emerald-400", bg: "bg-emerald-500/10", suffix: t("gam.sfxThisMonth") },
           ].map((s) => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-5">
@@ -72,7 +74,7 @@ export default function Gamification() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-yellow-400" />
-                Employee Leaderboard
+                {t("gam.employeeLeaderboard")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -114,7 +116,7 @@ export default function Gamification() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Shield className="w-4 h-4 text-primary" />
-                Department Risk Scores
+                {t("gam.deptRiskScores")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -123,7 +125,7 @@ export default function Gamification() {
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{d.dept}</span>
-                      <span className="text-xs text-muted-foreground">{d.employees} employees</span>
+                      <span className="text-xs text-muted-foreground">{t("gam.employees", { n: d.employees })}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge
@@ -136,7 +138,7 @@ export default function Gamification() {
                               : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                         }`}
                       >
-                        {d.risk} risk
+                        {t("gam.risk." + d.risk)}
                       </Badge>
                       <span className={`font-bold text-sm ${
                         d.score >= 80 ? "text-emerald-400" : d.score >= 60 ? "text-amber-400" : "text-red-400"

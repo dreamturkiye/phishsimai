@@ -13,8 +13,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Search, Users, Building2, Trash2, UserCheck, UserX, Upload } from "lucide-react";
+import { useT } from "@/i18n";
 
 export default function Targets() {
+  const t = useT();
   const { isAuthenticated } = useAuth();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("employees");
@@ -30,22 +32,22 @@ export default function Targets() {
   const { data: departments, refetch: refetchDepts } = trpc.departments.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
 
   const createTargetMutation = trpc.targets.create.useMutation({
-    onSuccess: () => { toast.success("Employee added!"); setShowAddEmployee(false); refetchTargets(); setEmpForm({ firstName: "", lastName: "", email: "", title: "", departmentId: "" }); },
+    onSuccess: () => { toast.success(t("tg.employeeAdded")); setShowAddEmployee(false); refetchTargets(); setEmpForm({ firstName: "", lastName: "", email: "", title: "", departmentId: "" }); },
     onError: (e) => toast.error(e.message),
   });
 
   const deleteTargetMutation = trpc.targets.delete.useMutation({
-    onSuccess: () => { toast.success("Employee removed"); refetchTargets(); },
+    onSuccess: () => { toast.success(t("tg.employeeRemoved")); refetchTargets(); },
     onError: (e) => toast.error(e.message),
   });
 
   const createDeptMutation = trpc.departments.create.useMutation({
-    onSuccess: () => { toast.success("Department created!"); setShowAddDept(false); refetchDepts(); setDeptForm({ name: "", description: "" }); },
+    onSuccess: () => { toast.success(t("tg.deptCreated")); setShowAddDept(false); refetchDepts(); setDeptForm({ name: "", description: "" }); },
     onError: (e) => toast.error(e.message),
   });
 
   const deleteDeptMutation = trpc.departments.delete.useMutation({
-    onSuccess: () => { toast.success("Department deleted"); refetchDepts(); },
+    onSuccess: () => { toast.success(t("tg.deptDeleted")); refetchDepts(); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -57,23 +59,23 @@ export default function Targets() {
 
   return (
     <AppLayout
-      title="Targets"
+      title={t("tg.title")}
       actions={
         tab === "employees" ? (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => toast.info("CSV import coming soon")}>
+            <Button size="sm" variant="outline" onClick={() => toast.info(t("tg.csvSoon"))}>
               <Upload className="w-3.5 h-3.5 mr-1.5" />
-              Import CSV
+              {t("tg.importCsv")}
             </Button>
             <Button size="sm" onClick={() => setShowAddEmployee(true)}>
               <Plus className="w-3.5 h-3.5 mr-1.5" />
-              Add Employee
+              {t("tg.addEmployee")}
             </Button>
           </div>
         ) : (
           <Button size="sm" onClick={() => setShowAddDept(true)}>
             <Plus className="w-3.5 h-3.5 mr-1.5" />
-            Add Department
+            {t("tg.addDepartment")}
           </Button>
         )
       }
@@ -84,17 +86,17 @@ export default function Targets() {
             <TabsList className="bg-card border border-border/60 h-8">
               <TabsTrigger value="employees" className="text-xs h-6 px-3">
                 <Users className="w-3 h-3 mr-1.5" />
-                Employees ({targets?.length ?? 0})
+                {t("tg.employeesTab", { n: targets?.length ?? 0 })}
               </TabsTrigger>
               <TabsTrigger value="departments" className="text-xs h-6 px-3">
                 <Building2 className="w-3 h-3 mr-1.5" />
-                Departments ({departments?.length ?? 0})
+                {t("tg.departmentsTab", { n: departments?.length ?? 0 })}
               </TabsTrigger>
             </TabsList>
             {tab === "employees" && (
               <div className="relative max-w-xs flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <Input placeholder="Search employees..." className="pl-8 h-8 text-xs bg-card border-border/60" value={search} onChange={e => setSearch(e.target.value)} />
+                <Input placeholder={t("tg.searchEmployees")} className="pl-8 h-8 text-xs bg-card border-border/60" value={search} onChange={e => setSearch(e.target.value)} />
               </div>
             )}
           </div>
@@ -104,11 +106,11 @@ export default function Targets() {
               <Card className="border-border/60">
                 <CardContent className="py-16 text-center">
                   <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-                  <h3 className="font-semibold mb-2">No employees yet</h3>
-                  <p className="text-sm text-muted-foreground mb-4">Add employees to target in your phishing campaigns.</p>
+                  <h3 className="font-semibold mb-2">{t("tg.noEmployeesTitle")}</h3>
+                  <p className="text-sm text-muted-foreground mb-4">{t("tg.noEmployeesDesc")}</p>
                   <Button size="sm" onClick={() => setShowAddEmployee(true)}>
                     <Plus className="w-3.5 h-3.5 mr-1.5" />
-                    Add Employee
+                    {t("tg.addEmployee")}
                   </Button>
                 </CardContent>
               </Card>
@@ -117,11 +119,11 @@ export default function Targets() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border/50 bg-card/50">
-                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">Name</th>
-                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">Email</th>
-                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">Department</th>
-                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">Title</th>
-                      <th className="text-center py-3 px-4 text-xs text-muted-foreground font-medium">Status</th>
+                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">{t("tg.colName")}</th>
+                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">{t("tg.colEmail")}</th>
+                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">{t("tg.colDepartment")}</th>
+                      <th className="text-left py-3 px-4 text-xs text-muted-foreground font-medium">{t("tg.colTitle")}</th>
+                      <th className="text-center py-3 px-4 text-xs text-muted-foreground font-medium">{t("tg.colStatus")}</th>
                       <th className="w-10" />
                     </tr>
                   </thead>
@@ -208,31 +210,31 @@ export default function Targets() {
       {/* Add Employee dialog */}
       <Dialog open={showAddEmployee} onOpenChange={setShowAddEmployee}>
         <DialogContent className="sm:max-w-md bg-card border-border/60">
-          <DialogHeader><DialogTitle>Add Employee</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t("tg.addEmployee")}</DialogTitle></DialogHeader>
           <div className="space-y-3 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">First Name</Label>
+                <Label className="text-xs">{t("tg.firstName")}</Label>
                 <Input value={empForm.firstName} onChange={e => setEmpForm(f => ({ ...f, firstName: e.target.value }))} className="bg-background border-border/60" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Last Name</Label>
+                <Label className="text-xs">{t("tg.lastName")}</Label>
                 <Input value={empForm.lastName} onChange={e => setEmpForm(f => ({ ...f, lastName: e.target.value }))} className="bg-background border-border/60" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Email</Label>
+              <Label className="text-xs">{t("tg.colEmail")}</Label>
               <Input type="email" value={empForm.email} onChange={e => setEmpForm(f => ({ ...f, email: e.target.value }))} className="bg-background border-border/60" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">Title (optional)</Label>
+                <Label className="text-xs">{t("tg.titleOptional")}</Label>
                 <Input value={empForm.title} onChange={e => setEmpForm(f => ({ ...f, title: e.target.value }))} className="bg-background border-border/60" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Department</Label>
+                <Label className="text-xs">{t("tg.colDepartment")}</Label>
                 <Select value={empForm.departmentId} onValueChange={v => setEmpForm(f => ({ ...f, departmentId: v }))}>
-                  <SelectTrigger className="bg-background border-border/60"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger className="bg-background border-border/60"><SelectValue placeholder={t("tg.selectPh")} /></SelectTrigger>
                   <SelectContent>
                     {(departments ?? []).map(d => (
                       <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
@@ -243,7 +245,7 @@ export default function Targets() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddEmployee(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddEmployee(false)}>{t("common.cancel")}</Button>
             <Button
               disabled={!empForm.firstName || !empForm.lastName || !empForm.email || createTargetMutation.isPending}
               onClick={() => createTargetMutation.mutate({
@@ -255,7 +257,7 @@ export default function Targets() {
                 departmentId: empForm.departmentId ? parseInt(empForm.departmentId) : undefined,
               })}
             >
-              {createTargetMutation.isPending ? "Adding..." : "Add Employee"}
+              {createTargetMutation.isPending ? t("tg.adding") : t("tg.addEmployee")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -264,21 +266,21 @@ export default function Targets() {
       {/* Add Department dialog */}
       <Dialog open={showAddDept} onOpenChange={setShowAddDept}>
         <DialogContent className="sm:max-w-sm bg-card border-border/60">
-          <DialogHeader><DialogTitle>Add Department</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t("tg.addDepartment")}</DialogTitle></DialogHeader>
           <div className="space-y-3 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs">Department Name</Label>
-              <Input value={deptForm.name} onChange={e => setDeptForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Engineering" className="bg-background border-border/60" />
+              <Label className="text-xs">{t("tg.deptName")}</Label>
+              <Input value={deptForm.name} onChange={e => setDeptForm(f => ({ ...f, name: e.target.value }))} placeholder={t("tg.deptNamePh")} className="bg-background border-border/60" />
             </div>
 
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddDept(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddDept(false)}>{t("common.cancel")}</Button>
             <Button
               disabled={!deptForm.name || createDeptMutation.isPending}
               onClick={() => createDeptMutation.mutate({ orgId: orgId!, name: deptForm.name })}
             >
-              {createDeptMutation.isPending ? "Creating..." : "Create Department"}
+              {createDeptMutation.isPending ? t("tg.creating") : t("tg.createDept")}
             </Button>
           </DialogFooter>
         </DialogContent>
