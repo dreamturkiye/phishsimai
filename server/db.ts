@@ -109,6 +109,13 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   await db.insert(users).values(values).onConflictDoUpdate({ target: users.openId, set: updateSet });
 }
 
+/** PS-I18N-APP: persist the account's UI locale (users.locale). Only en|tr are written by the app. */
+export async function setUserLocale(userId: number, locale: "en" | "tr"): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ locale }).where(eq(users.id, userId));
+}
+
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) return undefined;

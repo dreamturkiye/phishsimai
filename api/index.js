@@ -36438,7 +36438,13 @@ var init_schema2 = __esm({
       createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
       updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull(),
       lastSignedIn: timestamp("lastSignedIn", { withTimezone: true }).defaultNow().notNull(),
-      passwordHash: varchar("passwordHash", { length: 255 })
+      passwordHash: varchar("passwordHash", { length: 255 }),
+      // PS-I18N-APP (2026-12-01): per-account UI locale. Mirrors the APPLIED prod column exactly
+      // (docs/migrations/PS-I18N-LOCALE.sql, verified 2026-12-01: udt `language`, NOT NULL, default
+      // 'en'). Reuses the existing `language` enum ('en','es','tr'); the app only ever writes en|tr.
+      // No new drizzle migration was generated for this column — it was applied by hand through
+      // Vercel Storage → phishsim-prod → Query (see CLAUDE.md "Production database").
+      locale: language("locale").default("en").notNull()
     });
     organizations = pgTable("organizations", {
       id: serial("id").primaryKey(),
@@ -37024,6 +37030,7 @@ __export(db_exports, {
   recordTrainingCompletion: () => recordTrainingCompletion,
   removeMember: () => removeMember,
   removeVerifiedDomain: () => removeVerifiedDomain,
+  setUserLocale: () => setUserLocale,
   skipOrgAllowlist: () => skipOrgAllowlist,
   trackEvent: () => trackEvent,
   updateCampaign: () => updateCampaign,
@@ -37096,6 +37103,11 @@ async function upsertUser(user) {
   if (!values.lastSignedIn) values.lastSignedIn = /* @__PURE__ */ new Date();
   if (Object.keys(updateSet).length === 0) updateSet.lastSignedIn = /* @__PURE__ */ new Date();
   await db.insert(users).values(values).onConflictDoUpdate({ target: users.openId, set: updateSet });
+}
+async function setUserLocale(userId, locale) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set({ locale }).where(eq(users.id, userId));
 }
 async function getUserByOpenId(openId) {
   const db = await getDb();
@@ -338507,6 +338519,15 @@ var appRouter = router({
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true };
+    })
+  }),
+  // ─── Users (account-level preferences) ──────────────────────────────────────
+  users: router({
+    // PS-I18N-APP: persist the EN/TR UI locale on the account. The saved value is exposed on
+    // `auth.me` as `user.locale` and wins over the browser default on the next app load.
+    setLocale: protectedProcedure.input(external_exports.object({ locale: external_exports.enum(["en", "tr"]) })).mutation(async ({ ctx, input }) => {
+      await setUserLocale(ctx.user.id, input.locale);
+      return { locale: input.locale };
     })
   }),
   // ─── Organizations ──────────────────────────────────────────────────────────

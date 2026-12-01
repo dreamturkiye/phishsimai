@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Shield, LayoutDashboard, Mail, BookTemplate, Users, BarChart3,
   Settings, LogOut, ChevronDown, ChevronRight, Trophy, BookOpen,
@@ -132,8 +132,29 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children, title, actions }: AppLayoutProps) {
   const t = useT();
-  const { locale, setLocale } = useLocale();
+  const { locale, setLocale, adoptAccountLocale } = useLocale();
   const { user, isAuthenticated, loading, logout } = useAuth();
+  const utils = trpc.useUtils();
+  // PS-I18N-APP (2026-12-01): account-level locale. (a) When `me` resolves for a signed-in user,
+  // adopt the saved `users.locale` once per user — it wins over the browser default. (b) When the
+  // user flips EN/TR, persist it to the account via users.setLocale; localStorage stays the
+  // instant local cache (setLocale already writes it).
+  const setLocaleMutation = trpc.users.setLocale.useMutation({
+    onSuccess: ({ locale: saved }) => {
+      utils.auth.me.setData(undefined, (prev) => (prev ? { ...prev, locale: saved } : prev));
+    },
+  });
+  const adoptedForUserId = useRef<number | null>(null);
+  useEffect(() => {
+    if (!user) { adoptedForUserId.current = null; return; }
+    if (adoptedForUserId.current === user.id) return;
+    adoptedForUserId.current = user.id;
+    adoptAccountLocale(user.locale);
+  }, [user, adoptAccountLocale]);
+  const persistLocale = (lc: Locale) => {
+    setLocale(lc);
+    if (isAuthenticated) setLocaleMutation.mutate({ locale: lc });
+  };
   const [, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   // BUG-06 FIX: multi-org switcher. Persist the selected index so a refresh restores
@@ -338,7 +359,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
           <div role="group" aria-label={t("appLayout.language")} className="ml-auto flex items-center rounded-md border border-border/60 text-xs font-semibold overflow-hidden">
             {(["en", "tr"] as Locale[]).map((lc) => (
               <button key={lc} type="button" aria-pressed={locale === lc}
-                onClick={() => setLocale(lc)}
+                onClick={() => persistLocale(lc)}
                 className={"px-2 py-1 transition-colors " + (locale === lc ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}>
                 {lc.toUpperCase()}
               </button>
