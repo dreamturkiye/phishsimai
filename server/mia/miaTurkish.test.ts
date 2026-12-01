@@ -81,3 +81,69 @@ describe('PS-MIA-TR — Mia voice: Turkish TTS for tr, English unchanged', () =>
     expect(r).toContain("process.env.ELEVENLABS_VOICE_ID_TR || DEFAULT_VOICE")
   })
 })
+
+// PS-MIA-TR-NAV-TONE: Turkish Mia must guide by the Turkish MENU NAME (never an English "/path") and
+// speak a professional, courteous register with formal "siz" (no "Selam ya" / slang). EN untouched.
+describe('PS-MIA-TR-NAV-TONE — Turkish menu names + professional register', () => {
+  const src = read('server/mia/miaChat.ts')
+
+  it('the tr langDirective carries the exact catalog TR menu names and forbids English "/path" output', () => {
+    for (const key of [
+      'nav.campaigns', 'nav.targets', 'nav.templates', 'nav.training',
+      'nav.analytics', 'nav.compliance', 'nav.settings',
+    ] as const) {
+      // the label in the prompt is exactly the one the Turkish UI shows (drift guard against catalog)
+      expect(src, `langDirective must name ${key} = "${TR[key]}"`).toContain(TR[key])
+    }
+    expect(src).toContain('TÜRKÇE SAYFA ADLARI')
+    expect(src).toMatch(/ASLA İngilizce "\/path"/)
+    // instruct to translate an internal path to the menu name (example present)
+    expect(src).toContain('"/targets" yerine "Hedefler menüsüne gidin"')
+    // the old "paths stay in English" instruction is removed
+    expect(src).not.toContain('stay in English')
+  })
+
+  it('the tr langDirective sets a formal "siz", professional tone and bans casual interjections', () => {
+    expect(src).toContain('Respond ONLY in natural, professional Turkish')
+    expect(src).toContain('TÜRKÇE TON')
+    expect(src).toContain('"siz"')
+    expect(src).toContain('Selam ya')        // explicitly named as forbidden
+    expect(src).toMatch(/KESİNLİKLE yasak/)
+    expect(src).toContain('Merhaba')         // greetings/openers use Merhaba
+    // en path still contributes an empty directive → English system prompt byte-for-byte unchanged
+    expect(src).toContain("input.locale === 'tr'")
+    expect(src).toContain('${langDirective}')
+  })
+
+  it('no Turkish-facing Mia string prints an English "/path" (activation + fallback)', async () => {
+    // reachable activation copy (no DB) names a Turkish menu, not a path
+    const tr = await getActivationState(1, 'tr')
+    expect(tr.nextAction).not.toMatch(/\/(targets|campaigns|analytics|templates|training|compliance|settings)/)
+    // the cleaned tr activation + fallback strings are present in source (English parentheticals gone)
+    expect(src).toContain('Hedefler menüsünden en az bir çalışan ekleyin')
+    expect(src).toContain('Sonuçları Analitik menüsünde inceleyin')
+    expect(src).toContain('Hedefler menüsüne, ardından başlatmak için Kampanyalar menüsüne gidin')
+    expect(src).not.toContain('Hedefler (Targets)')
+    expect(src).not.toContain('Analitik (/analytics)')
+    // EN activation + guidance keep their English paths
+    const en = await getActivationState(1, 'en')
+    expect(en.nextAction).toBe('Add employees under Targets')
+    expect(src).toContain('Go to /targets to add employees, then /campaigns to launch.')
+  })
+})
+
+// PS-MIA-GREETING-CLEAN: the internal org/test label (e.g. "(PhishSim Internal)") must never appear
+// in Mia's greeting, in either locale. It used to be appended as " (${orgName})".
+describe('PS-MIA-GREETING-CLEAN — greeting shows no internal org label', () => {
+  it('the widget greeting is the clean catalog string with no org-name append', () => {
+    const w = read('client/src/components/MiaWidget.tsx')
+    expect(w).toContain("text: t('mia.greeting'),")
+    expect(w).not.toContain('${orgName}')
+    expect(w).not.toContain('orgName ? ')
+  })
+
+  it('neither locale greeting carries an org/internal label', () => {
+    expect(EN['mia.greeting']).not.toMatch(/PhishSim Internal|\(/)
+    expect(TR['mia.greeting']).not.toMatch(/PhishSim Internal|\(/)
+  })
+})

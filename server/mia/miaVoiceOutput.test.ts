@@ -57,3 +57,30 @@ describe('PS-MIA-VOICE-OUT — Mia plays her voice, with autoplay unlock + mute 
     expect(ROUTES).toContain('process.env.ELEVENLABS_API_KEY')
   })
 })
+
+// PS-MIA-PANEL: pressing the mic (push-to-talk) and releasing must NOT close the panel — the panel
+// closes only from the explicit header ✕. Opening the panel auto-speaks the greeting (voice ON).
+describe('PS-MIA-PANEL — mic release keeps the panel open; greeting auto-plays on open', () => {
+  it('the avatar OPENS the panel (never toggles closed) and a push-to-talk suppresses the trailing click', () => {
+    expect(W).toContain('const openPanel = useCallback')
+    expect(W).toContain('ptaGestureRef')
+    // the click that trails a mic gesture is swallowed instead of toggling the panel
+    expect(W).toContain('if (ptaGestureRef.current) { ptaGestureRef.current = false; return }')
+    // press opens the panel and starts listening in the same gesture
+    expect(W).toContain('onMouseDown={e => { e.preventDefault(); openPanel(); startPta() }}')
+    expect(W).toContain('onTouchStart={e => { e.preventDefault(); openPanel(); startPta() }}')
+    // the old close-on-click toggle is gone (this was the window-closes-on-mic-release bug)
+    expect(W).not.toContain('if (!pta) setOpen(o => !o)')
+    // the ONLY way to close remains the explicit header ✕
+    expect(W).toContain('stopAudio(); setOpen(false)')
+  })
+
+  it('the greeting is auto-spoken once per open when voice is ON', () => {
+    expect(W).toContain('greetedRef')
+    expect(W).toContain('void playText(greeting, 0)')
+    // fires once per open and is not re-triggered by a voice toggle
+    expect(W).toContain('if (greetedRef.current) return')
+    // opening primes the audio element inside the gesture so playback is allowed
+    expect(W).toMatch(/const openPanel = useCallback[\s\S]*?if \(voiceOn\) unlockAudio\(\)/)
+  })
+})

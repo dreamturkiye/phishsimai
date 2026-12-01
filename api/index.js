@@ -269320,7 +269320,7 @@ async function getActivationState(orgId, locale = "en") {
   const activated = launchedCount > 0;
   let step = 1;
   let label = tr2 ? "\xC7al\u0131\u015Fan ekleyin" : "Add employees";
-  let nextAction = tr2 ? "Hedefler (Targets) alt\u0131nda en az bir \xE7al\u0131\u015Fan ekleyin veya i\xE7e aktar\u0131n \u2014 2 dakika s\xFCrer." : "Import or add at least one employee under Targets \u2014 takes 2 minutes.";
+  let nextAction = tr2 ? "Hedefler men\xFCs\xFCnden en az bir \xE7al\u0131\u015Fan ekleyin veya i\xE7e aktar\u0131n \u2014 2 dakika s\xFCrer." : "Import or add at least one employee under Targets \u2014 takes 2 minutes.";
   let nextLink = "/targets";
   if (targetCount > 0) {
     step = 2;
@@ -269337,7 +269337,7 @@ async function getActivationState(orgId, locale = "en") {
   if (activated) {
     step = 3;
     label = tr2 ? "Etkinle\u015Ftirildi" : "Activated";
-    nextAction = tr2 ? "Sonu\xE7lar\u0131 Analitik (/analytics) b\xF6l\xFCm\xFCnde inceleyin veya bir Uyumluluk raporu olu\u015Fturun." : "Review results in Analytics or generate a Compliance report.";
+    nextAction = tr2 ? "Sonu\xE7lar\u0131 Analitik men\xFCs\xFCnde inceleyin veya bir Uyumluluk raporu olu\u015Fturun." : "Review results in Analytics or generate a Compliance report.";
     nextLink = "/analytics";
   }
   return {
@@ -269502,7 +269502,13 @@ async function miaChat(input) {
   }
   if (!actionLines.length) actionLines.push("No action was taken this message. Do not claim any.");
   const actionBlock = actionLines.map((l) => `- ${l}`).join("\n");
-  const langDirective = input.locale === "tr" ? "\n\nLANGUAGE: Respond ONLY in natural, professional Turkish (ak\u0131c\u0131 ve profesyonel T\xFCrk\xE7e). Keep exactly the same warm, concise persona and all rules below \u2014 only the language of your reply changes. Product page paths like /targets stay in English." : "";
+  const langDirective = input.locale === "tr" ? `
+
+LANGUAGE: Respond ONLY in natural, professional Turkish (ak\u0131c\u0131 ve profesyonel T\xFCrk\xE7e). Keep exactly the same warm, concise persona and all rules below \u2014 only the language of your reply changes.
+
+T\xDCRK\xC7E TON: Profesyonel, nazik ve s\u0131cak bir \xFCslup kullan\u0131n; kullan\u0131c\u0131ya her zaman resm\xEE "siz" diliyle hitap edin. S\u0131cak olun ama asla argo veya samimiyetsiz konu\u015Fmay\u0131n. "Selam ya", "ya", "hadi bakal\u0131m" gibi g\xFCnl\xFCk/argo ifadeler KES\u0130NL\u0130KLE yasakt\u0131r. Selamlama ve a\xE7\u0131l\u0131\u015Flarda "Merhaba" kullan\u0131n.
+
+T\xDCRK\xC7E SAYFA ADLARI: T\xFCrk\xE7e aray\xFCz \u0130ngilizce "/path" adresleri yerine T\xFCrk\xE7e men\xFC adlar\u0131n\u0131 g\xF6sterir. Kullan\u0131c\u0131y\u0131 HER ZAMAN T\xFCrk\xE7e men\xFC ad\u0131yla y\xF6nlendirin; kullan\u0131c\u0131ya ASLA \u0130ngilizce "/path" bi\xE7iminde bir adres yazmay\u0131n. Men\xFC adlar\u0131: Kampanyalar, Hedefler, \u015Eablonlar, E\u011Fitim, Analitik, Uyumluluk, Ayarlar. Bu istemde /campaigns veya /targets gibi bir yol g\xF6rseniz bile, kullan\u0131c\u0131ya kar\u015F\u0131l\u0131\u011F\u0131 olan T\xFCrk\xE7e men\xFC ad\u0131n\u0131 s\xF6yleyin (\xF6rn. "/targets" yerine "Hedefler men\xFCs\xFCne gidin", "/campaigns" yerine "Kampanyalar men\xFCs\xFCne gidin", "/analytics" yerine "Analitik men\xFCs\xFCne gidin").` : "";
   const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise \u2014 never say you are an AI.${langDirective}
 
 Help trial users launch their first phishing simulation in under 10 minutes.
@@ -269553,7 +269559,7 @@ Rules:
 
 ACTION RESULTS FOR THIS MESSAGE \u2014 these are the ONLY action claims you may make:
 ${actionBlock}`;
-  const fallback = input.locale === "tr" ? "\u0130lk kampanyan\u0131z\u0131 ba\u015Flatman\u0131za yard\u0131mc\u0131 olmak i\xE7in buraday\u0131m. \xC7al\u0131\u015Fan eklemek i\xE7in /targets, ard\u0131ndan ba\u015Flatmak i\xE7in /campaigns sayfas\u0131na gidin." : "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch.";
+  const fallback = input.locale === "tr" ? "\u0130lk kampanyan\u0131z\u0131 ba\u015Flatman\u0131za yard\u0131mc\u0131 olmak i\xE7in buraday\u0131m. \xC7al\u0131\u015Fan eklemek i\xE7in Hedefler men\xFCs\xFCne, ard\u0131ndan ba\u015Flatmak i\xE7in Kampanyalar men\xFCs\xFCne gidin." : "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch.";
   let reply = fallback;
   try {
     const chat = await llmComplete({

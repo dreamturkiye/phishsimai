@@ -137,7 +137,7 @@ export async function getActivationState(orgId: number, locale: 'en' | 'tr' = 'e
 
   let step = 1
   let label = tr ? 'Çalışan ekleyin' : 'Add employees'
-  let nextAction = tr ? 'Hedefler (Targets) altında en az bir çalışan ekleyin veya içe aktarın — 2 dakika sürer.' : 'Import or add at least one employee under Targets — takes 2 minutes.'
+  let nextAction = tr ? 'Hedefler menüsünden en az bir çalışan ekleyin veya içe aktarın — 2 dakika sürer.' : 'Import or add at least one employee under Targets — takes 2 minutes.'
   let nextLink = '/targets'
 
   if (targetCount > 0) {
@@ -155,7 +155,7 @@ export async function getActivationState(orgId: number, locale: 'en' | 'tr' = 'e
   if (activated) {
     step = 3
     label = tr ? 'Etkinleştirildi' : 'Activated'
-    nextAction = tr ? 'Sonuçları Analitik (/analytics) bölümünde inceleyin veya bir Uyumluluk raporu oluşturun.' : 'Review results in Analytics or generate a Compliance report.'
+    nextAction = tr ? 'Sonuçları Analitik menüsünde inceleyin veya bir Uyumluluk raporu oluşturun.' : 'Review results in Analytics or generate a Compliance report.'
     nextLink = '/analytics'
   }
 
@@ -407,8 +407,17 @@ export async function miaChat(input: MiaChatInput): Promise<MiaChatResult> {
   if (!actionLines.length) actionLines.push('No action was taken this message. Do not claim any.')
   const actionBlock = actionLines.map((l) => `- ${l}`).join('\n')
 
+  // PS-MIA-TR-NAV-TONE: for tr Mia must (a) speak professional, courteous Turkish with formal "siz"
+  // and no slang, and (b) guide users by the TURKISH MENU NAME, never by an English "/path".
+  // English locale is untouched (empty directive) and keeps its path-based guidance.
   const langDirective = input.locale === 'tr'
-    ? '\n\nLANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel Türkçe). Keep exactly the same warm, concise persona and all rules below — only the language of your reply changes. Product page paths like /targets stay in English.'
+    ? `
+
+LANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel Türkçe). Keep exactly the same warm, concise persona and all rules below — only the language of your reply changes.
+
+TÜRKÇE TON: Profesyonel, nazik ve sıcak bir üslup kullanın; kullanıcıya her zaman resmî "siz" diliyle hitap edin. Sıcak olun ama asla argo veya samimiyetsiz konuşmayın. "Selam ya", "ya", "hadi bakalım" gibi günlük/argo ifadeler KESİNLİKLE yasaktır. Selamlama ve açılışlarda "Merhaba" kullanın.
+
+TÜRKÇE SAYFA ADLARI: Türkçe arayüz İngilizce "/path" adresleri yerine Türkçe menü adlarını gösterir. Kullanıcıyı HER ZAMAN Türkçe menü adıyla yönlendirin; kullanıcıya ASLA İngilizce "/path" biçiminde bir adres yazmayın. Menü adları: Kampanyalar, Hedefler, Şablonlar, Eğitim, Analitik, Uyumluluk, Ayarlar. Bu istemde /campaigns veya /targets gibi bir yol görseniz bile, kullanıcıya karşılığı olan Türkçe menü adını söyleyin (örn. "/targets" yerine "Hedefler menüsüne gidin", "/campaigns" yerine "Kampanyalar menüsüne gidin", "/analytics" yerine "Analitik menüsüne gidin").`
     : ''
   const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.${langDirective}
 
@@ -462,7 +471,7 @@ ACTION RESULTS FOR THIS MESSAGE — these are the ONLY action claims you may mak
 ${actionBlock}`
 
   const fallback = input.locale === 'tr'
-    ? 'İlk kampanyanızı başlatmanıza yardımcı olmak için buradayım. Çalışan eklemek için /targets, ardından başlatmak için /campaigns sayfasına gidin.'
+    ? 'İlk kampanyanızı başlatmanıza yardımcı olmak için buradayım. Çalışan eklemek için Hedefler menüsüne, ardından başlatmak için Kampanyalar menüsüne gidin.'
     : "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch."
   let reply = fallback
   try {
