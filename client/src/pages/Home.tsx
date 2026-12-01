@@ -89,6 +89,9 @@ function LangSwitch({ lang }: { lang: HomeLang }) {
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  // PS-PRICE-RETAIL-ANNUAL: Monthly/Annual toggle, default Monthly. Display-only — switching only
+  // changes the number shown (annual = monthly×10 from the SOT); every CTA stays trial/contact.
+  const [annual, setAnnual] = useState(false);
   const [location] = useLocation();
   const seo = seoForPath(location); // PS-SEO-02: shared with the prerender so raw HTML == hydrated
   const t = homeCopyFor(location); // PS-TR-01: "/" -> EN, "/tr" -> TR. Same layout, injected words.
@@ -220,6 +223,22 @@ export default function Home() {
           <div className="text-center mb-12">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.pricing.title}</h2>
             <p className="text-kelp text-lg max-w-2xl mx-auto">{t.pricing.sub}</p>
+            {/* Monthly / Annual toggle — default Monthly. Display-only: no live charge either way. */}
+            <div className="mt-7 flex items-center justify-center gap-3">
+              <span className={"text-sm font-medium " + (!annual ? "text-foam" : "text-kelp")}>{t.pricing.billingMonthly}</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={annual}
+                aria-label={t.pricing.billingAnnual}
+                onClick={() => setAnnual((a) => !a)}
+                className={"relative w-12 h-6 rounded-full transition-colors " + (annual ? "bg-glow" : "bg-line")}
+              >
+                <span className={"absolute top-0.5 w-5 h-5 rounded-full bg-foam transition-all " + (annual ? "left-6" : "left-0.5")} />
+              </button>
+              <span className={"text-sm font-medium " + (annual ? "text-foam" : "text-kelp")}>{t.pricing.billingAnnual}</span>
+              <span className="text-xs text-glow font-semibold ml-1">{t.pricing.annualNote}</span>
+            </div>
           </div>
           {/* PS-RETAIL-01: retail per-seat tiers. Prices are DRAFT placeholders (see homeCopy.tsx) —
               no public MSSP pricing. */}
@@ -234,10 +253,13 @@ export default function Home() {
                 <div className="mb-6">
                   <div className="font-bold text-lg mb-1 text-foam">{plan.name}</div>
                   <div className="flex items-baseline gap-1 mb-2">
-                    <span className="ca-display text-4xl text-foam">{plan.price}</span>
-                    <span className="text-kelp text-sm">{plan.period}</span>
+                    <span className="ca-display text-4xl text-foam">{annual ? plan.annualPrice : plan.price}</span>
+                    <span className="text-kelp text-sm">{annual ? plan.annualPeriod : plan.period}</span>
                   <div className="text-xs text-glow font-semibold mt-1">{plan.perUser}</div>
                   </div>
+                  {annual && !plan.contactSales && (
+                    <div className="text-xs text-glow font-semibold mb-1">{t.pricing.annualNote}</div>
+                  )}
                   <p className="text-sm text-kelp">{plan.description}</p>
                 </div>
                 <ul className="space-y-2.5 mb-8 flex-1">
