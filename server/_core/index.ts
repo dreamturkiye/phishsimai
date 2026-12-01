@@ -23,6 +23,7 @@ import {
 } from '../os/routes';
 import { miaSpeak, miaFeedbackDigest } from '../mia/routes';
 import { mountMiaApi } from '../mia/vercelMount';
+import { mountAiApi } from '../ai/http';
 import { outreachDiscoverHandler, outreachSequenceHandler, outreachLinkedInHandler } from "../outreach/outreachCrons";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -214,6 +215,8 @@ async function startServer() {
   app.get("/api/os/v4/agent/:name", v4AgentTalk);
   app.post("/api/os/v4/agent/:name", v4AgentTalk);
   mountMiaApi(app);
+  // PS-AI-CORE — six new AI capabilities (same handlers as the Vercel path).
+  mountAiApi(app);
   // ────────────────────────────────────────────────────────────────────────
 
 

@@ -48,7 +48,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
     // PS-I18N-01 (2026-11-30): +1 operator item (PS-I18N-APP — remaining authed-page translation). Was 2.
     // PS-MIA-TR (2026-12-01): +1 operator item (optional Turkish-native voice id for Mia). Was 3.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(4)
+    // PS-AI-CORE (2026-12-01): +4 operator items (AI-core migrations pending prod apply; in-app admin
+    // UI screens; evidence export print-to-PDF vs native binary PDF; vishing video skipped). Was 4.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(8)
   })
 
   it('signup canary pings the live register route without creating an account', () => {
