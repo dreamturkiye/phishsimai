@@ -62,3 +62,10 @@ Last reviewed: 2026-11-30
 
 *Sister file: `docs/OPEN-COMMITMENTS.md` in dreamturkiye/ugc-agency for ScrollFuel and the
 Defne/fanagent work.*
+
+- [2026-12-01] PS-MIA-TR-VOICE — native Turkish voice provisioning (owner: Kaan).
+  `ELEVENLABS_VOICE_ID_TR` is set to `4XsbOSxQHw4NUVaEeo2o`, but that voice is not in PhishSim's
+  own ElevenLabs account, so ElevenLabs rejects it and `/api/mia/speak` now falls back to the
+  premade multilingual voice (PS-MIA-TR-VOICE-02 — correct Turkish, non-native accent). To use the
+  chosen native voice: add/share that voice into PhishSim's ElevenLabs account (or point
+  `ELEVENLABS_API_KEY` at the account that owns it), then confirm `ELEVENLABS_VOICE_ID_TR`.
