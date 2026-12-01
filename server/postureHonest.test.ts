@@ -21,6 +21,7 @@ import fs from 'node:fs'
 const DB = fs.readFileSync('server/db.ts', 'utf8')
 const DASH = fs.readFileSync('client/src/pages/Dashboard.tsx', 'utf8')
 const ANALYTICS = fs.readFileSync('client/src/pages/Analytics.tsx', 'utf8')
+const CAT = fs.readFileSync('client/src/i18n/catalog.ts', 'utf8')
 
 /** The function body, isolated so assertions can't accidentally match neighbouring code. */
 const FN = DB.slice(
@@ -67,8 +68,11 @@ describe('neither render site turns null back into a number', () => {
   })
 
   it('the Analytics page says so in words and offers the next action', () => {
-    expect(ANALYTICS).toContain('Not enough data yet')
-    expect(ANALYTICS).toContain('run a campaign to establish a baseline')
+    // PS-I18N-APP: honest copy is now i18n keys; the verbatim English lives in the catalog.
+    expect(ANALYTICS).toContain('an.notEnoughData')
+    expect(ANALYTICS).toContain('an.runBaseline')
+    expect(CAT).toContain('Not enough data yet')
+    expect(CAT).toContain('run a campaign to establish a baseline')
   })
 
   it('the Analytics page no longer coalesces to 0', () => {

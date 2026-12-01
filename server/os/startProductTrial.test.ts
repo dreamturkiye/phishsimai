@@ -77,7 +77,7 @@ describe('/trial offer strip + prerender SEO', () => {
     expect(trial).toContain('t("trial.offerStrip")')
     const cat = readFileSync('client/src/i18n/catalog.ts', 'utf8')
     expect(cat).toContain('Start your 30-day free trial')
-    expect(cat).toContain('60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.')
+    expect(cat).toContain('$179/mo for 100 users · 30-day, no card · live in 10 min.')
     expect(trial).toContain('seoForPath("/trial")')
   })
 

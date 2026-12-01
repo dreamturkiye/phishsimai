@@ -180,6 +180,6 @@ describe('spam-safe rails stay on', () => {
     expect(readFileSync('client/src/pages/KnowBe4Alternative.tsx', 'utf8')).toContain('getTrialUrl({ campaign: "knowbe4_alternative" })')
     expect(readFileSync('client/src/pages/KnowBe4Alternative.tsx', 'utf8')).toContain('href={TRIAL}')
     expect(readFileSync('client/src/pages/KnowBe4Alternative.tsx', 'utf8')).toMatch(/60¢|\$299/)
-    expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toMatch(/\$299/) // PS-I18N-01: offer strip English in catalog
+    expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toMatch(/\$179/) // PS-I18N-APP: offer strip aligned to retail SOT
   })
 })

@@ -70,7 +70,7 @@ describe('trial-start paths', () => {
     const page = readFileSync('client/src/pages/TrialStart.tsx', 'utf8')
     // PS-I18N-01: the frozen offer strip is now an i18n key; the verbatim English lives in the catalog.
     expect(page).toContain('t("trial.offerStrip")')
-    expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toContain('60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.')
+    expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toContain('$179/mo for 100 users · 30-day, no card · live in 10 min.')
     expect(page).toContain('seoForPath("/trial")')
     expect(readFileSync('scripts/gen-sitemap.mjs', 'utf8')).toContain('r === "/trial"')
   })

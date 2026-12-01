@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, Clock, CheckCircle2, Lock, Play, Award, Shield } from "lucide-react";
+import { useT } from "@/i18n";
 
 const topicColors: Record<string, string> = {
   compliance: "bg-sky-glow/10 text-sky-glow",
@@ -19,6 +20,8 @@ const topicColors: Record<string, string> = {
 };
 
 export default function Training() {
+  const t = useT();
+  const topicLabel = (tp: string) => (["compliance","security","awareness","technical"].includes(tp) ? t("train.topic." + tp) : tp);
   const { isAuthenticated } = useAuth();
   const [activeModule, setActiveModule] = useState<any | null>(null);
   const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
@@ -36,7 +39,7 @@ export default function Training() {
 
   const completeMutation = trpc.training.complete.useMutation({
     onSuccess: () => {
-      toast.success("Module completed! Great work.");
+      toast.success(t("train.moduleCompleted"));
       refetchCompletions();
       setActiveModule(null);
       setQuizAnswer(null);
@@ -76,19 +79,19 @@ export default function Training() {
   };
 
   return (
-    <AppLayout title="Security Training">
+    <AppLayout title={t("train.title")}>
       <div className="space-y-6">
         {/* Progress overview */}
         <Card className="border-border/60 bg-gradient-to-r from-primary/5 to-glow/5">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="font-semibold text-lg">Your Training Progress</h2>
-                <p className="text-sm text-muted-foreground">{completedCount} of {totalCount} modules completed</p>
+                <h2 className="font-semibold text-lg">{t("train.yourProgress")}</h2>
+                <p className="text-sm text-muted-foreground">{t("train.modulesCompleted", { done: completedCount, total: totalCount })}</p>
               </div>
               <div className="text-right">
                 <div className="text-3xl font-bold text-primary">{completionPct}%</div>
-                <div className="text-xs text-muted-foreground">Complete</div>
+                <div className="text-xs text-muted-foreground">{t("train.complete")}</div>
               </div>
             </div>
             <Progress value={completionPct} className="h-2" />
@@ -115,7 +118,7 @@ export default function Training() {
                     {isCompleted && (
                       <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs">
                         <CheckCircle2 className="w-2.5 h-2.5 mr-1" />
-                        Done
+                        {t("train.done")}
                       </Badge>
                     )}
                   </div>
@@ -127,10 +130,10 @@ export default function Training() {
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {mod.durationMinutes} min
+                        {t("train.min", { n: mod.durationMinutes })}
                       </span>
                       <Badge variant="secondary" className={`text-xs h-4 px-1.5 ${topicColor}`}>
-                        {mod.topic}
+                        {topicLabel(mod.topic)}
                       </Badge>
                     </div>
                     <Button
@@ -139,7 +142,7 @@ export default function Training() {
                       className="h-7 px-3 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={(e) => { e.stopPropagation(); handleStartModule(mod); }}
                     >
-                      {isCompleted ? "Review" : <><Play className="w-2.5 h-2.5 mr-1" />Start</>}
+                      {isCompleted ? t("train.review") : <><Play className="w-2.5 h-2.5 mr-1" />{t("train.start")}</>}
                     </Button>
                   </div>
                 </CardContent>
@@ -152,8 +155,8 @@ export default function Training() {
           <Card className="border-border/60">
             <CardContent className="py-16 text-center">
               <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <h3 className="font-semibold mb-2">No training modules available</h3>
-              <p className="text-sm text-muted-foreground">Training modules will appear here once configured.</p>
+              <h3 className="font-semibold mb-2">{t("train.noModulesTitle")}</h3>
+              <p className="text-sm text-muted-foreground">{t("train.noModulesDesc")}</p>
             </CardContent>
           </Card>
         )}
@@ -166,9 +169,9 @@ export default function Training() {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="secondary" className="text-xs">{activeModule.topic}</Badge>
+                  <Badge variant="secondary" className="text-xs">{topicLabel(activeModule.topic)}</Badge>
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />{activeModule.durationMinutes} min
+                    <Clock className="w-3 h-3" />{t("train.min", { n: activeModule.durationMinutes })}
                   </span>
                 </div>
                 <DialogTitle>{activeModule.title}</DialogTitle>
@@ -187,7 +190,7 @@ export default function Training() {
                   <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
                     <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
                       <Shield className="w-4 h-4 text-primary" />
-                      Key Takeaways
+                      {t("train.keyTakeaways")}
                     </h4>
                     <ul className="space-y-2">
                       {activeModule.keyPoints.map((point: string, i: number) => (
@@ -203,7 +206,7 @@ export default function Training() {
                 {/* Quiz */}
                 {activeModule.quizQuestion && (
                   <div className="rounded-lg border border-border/60 p-4">
-                    <h4 className="font-semibold text-sm mb-3">Quick Check</h4>
+                    <h4 className="font-semibold text-sm mb-3">{t("train.quickCheck")}</h4>
                     <p className="text-sm mb-4">{activeModule.quizQuestion}</p>
                     <div className="space-y-2">
                       {(activeModule.quizOptions ?? []).map((opt: string, i: number) => (
@@ -229,7 +232,7 @@ export default function Training() {
                     </div>
                     {quizSubmitted && (
                       <div className={`mt-3 text-sm font-medium ${score === 100 ? "text-emerald-400" : "text-amber-400"}`}>
-                        {score === 100 ? "✓ Correct! Well done." : "✗ Not quite — see the correct answer highlighted above."}
+                        {score === 100 ? t("train.correct") : t("train.incorrect")}
                       </div>
                     )}
                   </div>
@@ -237,10 +240,10 @@ export default function Training() {
               </div>
 
               <DialogFooter>
-                <Button variant="outline" onClick={() => setActiveModule(null)}>Close</Button>
+                <Button variant="outline" onClick={() => setActiveModule(null)}>{t("train.close")}</Button>
                 {!quizSubmitted && activeModule.quizQuestion ? (
                   <Button disabled={quizAnswer === null} onClick={handleSubmitQuiz}>
-                    Submit Answer
+                    {t("train.submitAnswer")}
                   </Button>
                 ) : (
                   <Button
@@ -249,7 +252,7 @@ export default function Training() {
                     className="bg-emerald-600 hover:bg-emerald-700 text-white"
                   >
                     <Award className="w-3.5 h-3.5 mr-1.5" />
-                    {completeMutation.isPending ? "Saving..." : "Mark Complete"}
+                    {completeMutation.isPending ? t("train.saving") : t("train.markComplete")}
                   </Button>
                 )}
               </DialogFooter>
