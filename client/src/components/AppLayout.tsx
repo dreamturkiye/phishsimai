@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MiaWidget from "@/components/MiaWidget";
+import { useT, useLocale, type Locale } from "@/i18n";
 
 interface NavLeaf {
   label: string;
@@ -32,23 +33,24 @@ function NavIcon({ icon: Icon, className }: { icon?: React.ElementType; classNam
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "nav.dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
-    label: "Phishing", href: "/campaigns", icon: Mail,
+    label: "nav.phishing", href: "/campaigns", icon: Mail,
     children: [
-      { label: "Campaigns", href: "/campaigns", icon: Mail },
-      { label: "Templates", href: "/templates", icon: BookTemplate },
-      { label: "Targets", href: "/targets", icon: Users },
-      { label: "Training", href: "/training", icon: BookOpen },
-      { label: "Leaderboard", href: "/gamification", icon: Trophy },
+      { label: "nav.campaigns", href: "/campaigns", icon: Mail },
+      { label: "nav.templates", href: "/templates", icon: BookTemplate },
+      { label: "nav.targets", href: "/targets", icon: Users },
+      { label: "nav.training", href: "/training", icon: BookOpen },
+      { label: "nav.leaderboard", href: "/gamification", icon: Trophy },
     ],
   },
-  { label: "Analytics", href: "/analytics", icon: BarChart3 },
-  { label: "Compliance", href: "/compliance", icon: ShieldCheck },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "nav.analytics", href: "/analytics", icon: BarChart3 },
+  { label: "nav.compliance", href: "/compliance", icon: ShieldCheck },
+  { label: "nav.settings", href: "/settings", icon: Settings },
 ];
 
 function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
+  const t = useT();
   const [location, navigate] = useLocation();
   const [open, setOpen] = useState(() =>
     item.children?.some(c => location.startsWith(c.href)) || location.startsWith(item.href)
@@ -70,7 +72,7 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
           )}
         >
           <NavIcon icon={item.icon} className="w-4 h-4 flex-shrink-0" />
-          <span className="flex-1 text-left">{item.label}</span>
+          <span className="flex-1 text-left">{t(item.label)}</span>
           {open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </button>
         {open && (
@@ -95,7 +97,7 @@ function NavLink({ item, depth = 0 }: { item: NavItem; depth?: number }) {
       )}
     >
       <NavIcon icon={item.icon} className="w-4 h-4 flex-shrink-0" />
-      <span>{item.label}</span>
+      <span>{t(item.label)}</span>
       {item.badge && (
         <Badge variant="secondary" className="ml-auto text-xs py-0 px-1.5 h-4">
           {item.badge}
@@ -112,6 +114,8 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({ children, title, actions }: AppLayoutProps) {
+  const t = useT();
+  const { locale, setLocale } = useLocale();
   const { user, isAuthenticated, loading, logout } = useAuth();
   const [, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -234,7 +238,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
         {/* MSP Portal — only visible to registered MSP partners */}
         {isMsp && (
           <div className="mt-2 pt-2 border-t border-sidebar-border/50">
-            <NavLink item={{ label: "MSP Portal", href: "/msp", icon: Network, badge: "MSP" }} />
+            <NavLink item={{ label: "nav.mspPortal", href: "/msp", icon: Network, badge: "MSP" }} />
           </div>
         )}
       </nav>
@@ -248,7 +252,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium truncate">{user?.name ?? "User"}</div>
+            <div className="text-xs font-medium truncate">{user?.name ?? t("appLayout.user")}</div>
             <div className="text-xs text-muted-foreground truncate">{user?.email ?? ""}</div>
           </div>
           <Button
@@ -256,7 +260,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
             size="icon"
             className="w-7 h-7 text-muted-foreground hover:text-foreground flex-shrink-0"
             onClick={() => logout()}
-            title="Sign out"
+            title={t("appLayout.signOut")}
           >
             <LogOut className="w-3.5 h-3.5" />
           </Button>
@@ -272,7 +276,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
         <div className="sticky top-0 z-50 bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-amber-400">
             <Building2 className="w-4 h-4 flex-shrink-0" />
-            <span>Managing customer: <strong>{mspManagedOrg.orgName}</strong></span>
+            <span>{t("appLayout.managingCustomer")} <strong>{mspManagedOrg.orgName}</strong></span>
           </div>
           <Button
             size="sm"
@@ -281,7 +285,7 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
             onClick={() => { localStorage.removeItem("msp_managed_org"); navigate("/msp"); }}
           >
             <ExternalLink className="w-3 h-3 mr-1.5" />
-            Return to MSP Portal
+            {t("appLayout.returnToMsp")}
           </Button>
         </div>
       )}
@@ -314,7 +318,16 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
             <Menu className="w-4 h-4" />
           </Button>
           {title && <h1 className="font-semibold text-base flex-1">{title}</h1>}
-          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+          <div role="group" aria-label={t("appLayout.language")} className="ml-auto flex items-center rounded-md border border-border/60 text-xs font-semibold overflow-hidden">
+            {(["en", "tr"] as Locale[]).map((lc) => (
+              <button key={lc} type="button" aria-pressed={locale === lc}
+                onClick={() => setLocale(lc)}
+                className={"px-2 py-1 transition-colors " + (locale === lc ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                {lc.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
 
         {/* PS-TRIAL-01: trial countdown / upgrade nudge */}

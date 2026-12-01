@@ -72,7 +72,12 @@ describe('register actually starts the 30-day trial', () => {
 describe('/trial offer strip + prerender SEO', () => {
   it('shows the live LinkedIn offer under the H1', () => {
     const trial = readFileSync('client/src/pages/TrialStart.tsx', 'utf8')
-    expect(trial).toMatch(/<h1[\s\S]*Start your 30-day free trial[\s\S]*60¢\/user · \$299\/mo for 500 · 30-day, no card · live in 10 min\./)
+    // PS-I18N-01: H1 + offer strip are i18n keys now; the verbatim English lives in the catalog.
+    expect(trial).toContain('t("trial.title")')
+    expect(trial).toContain('t("trial.offerStrip")')
+    const cat = readFileSync('client/src/i18n/catalog.ts', 'utf8')
+    expect(cat).toContain('Start your 30-day free trial')
+    expect(cat).toContain('60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.')
     expect(trial).toContain('seoForPath("/trial")')
   })
 

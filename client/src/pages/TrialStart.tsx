@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Seo } from "@/components/Seo";
 import { seoForPath } from "@/lib/seoMeta";
 import { CheckCircle2, ArrowRight } from "lucide-react";
+import { useT } from "@/i18n";
 
 const UTM_STORAGE = "ps_trial_utm";
 
@@ -52,6 +53,7 @@ function readRedirect(): string {
  * CTAs must land on. /login?mode=register redirects here so old emails still convert.
  */
 export default function TrialStart() {
+  const t = useT();
   const seo = seoForPath("/trial");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -98,12 +100,12 @@ export default function TrialStart() {
           window.location.href = "/login" + (q ? `?${q}` : "");
           return;
         }
-        setError(typeof data.error === "string" ? data.error : "Something went wrong");
+        setError(typeof data.error === "string" ? data.error : t("trial.errGeneric"));
         return;
       }
       window.location.href = readRedirect();
     } catch {
-      setError("Network error — please try again");
+      setError(t("trial.errNetwork"));
     } finally {
       setLoading(false);
     }
@@ -117,22 +119,22 @@ export default function TrialStart() {
           <a href="/" className="inline-flex items-center justify-center mb-6">
             <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-8 w-auto" />
           </a>
-          <h1 className="text-3xl font-black tracking-tight mb-3">Start your 30-day free trial</h1>
+          <h1 className="text-3xl font-black tracking-tight mb-3">{t("trial.title")}</h1>
           <p className="rounded-lg border border-glow/30 bg-reef/40 px-3 py-2 text-sm font-semibold text-glow leading-snug">
-            60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.
+            {t("trial.offerStrip")}
           </p>
           <p className="text-muted-foreground text-sm leading-relaxed mt-3">
-            Full access. No credit card. Live in 10 minutes.
+            {t("trial.sub")}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-border/60 bg-card/40 p-6">
           <div className="space-y-1.5">
-            <Label htmlFor="email">Work email</Label>
+            <Label htmlFor="email">{t("trial.workEmail")}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@company.com"
+              placeholder={t("trial.emailPh")}
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
@@ -140,11 +142,11 @@ export default function TrialStart() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("trial.password")}</Label>
             <Input
               id="password"
               type="password"
-              placeholder="At least 8 characters"
+              placeholder={t("trial.passwordPh")}
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
@@ -154,26 +156,26 @@ export default function TrialStart() {
           </div>
           <details className="rounded-lg border border-border/50 bg-background/40 px-3 py-2">
             <summary className="cursor-pointer text-sm text-muted-foreground">
-              Add name & company (optional)
+              {t("trial.addNameCompany")}
             </summary>
             <div className="mt-3 space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="name">Your name (optional)</Label>
+                <Label htmlFor="name">{t("trial.yourName")}</Label>
                 <Input
                   id="name"
                   type="text"
-                  placeholder="First name"
+                  placeholder={t("trial.yourNamePh")}
                   value={name}
                   onChange={e => setName(e.target.value)}
                   autoComplete="name"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="company">Company (optional)</Label>
+                <Label htmlFor="company">{t("trial.company")}</Label>
                 <Input
                   id="company"
                   type="text"
-                  placeholder="Your MSP / company"
+                  placeholder={t("trial.companyPh")}
                   value={company}
                   onChange={e => setCompany(e.target.value)}
                   autoComplete="organization"
@@ -185,22 +187,22 @@ export default function TrialStart() {
             <p className="text-sm text-red-500">{error}</p>
           )}
           <Button type="submit" className="w-full h-11 bg-lure hover:bg-lure" disabled={loading}>
-            {loading ? "Starting your trial…" : (
-              <>Start 30-day trial <ArrowRight className="w-4 h-4 ml-2" /></>
+            {loading ? t("trial.starting") : (
+              <>{t("trial.start")} <ArrowRight className="w-4 h-4 ml-2" /></>
             )}
           </Button>
           <div className="flex flex-col gap-1.5 pt-1 text-xs text-muted-foreground">
-            {["No credit card required", "No email verification to start", "Cancel anytime after the trial"].map(t => (
-              <span key={t} className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />{t}
+            {[t("trial.check1"), t("trial.check2"), t("trial.check3")].map(c => (
+              <span key={c} className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />{c}
               </span>
             ))}
           </div>
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <a href="/login" className="text-glow hover:underline font-medium">Sign in</a>
+          {t("trial.alreadyHave")}{" "}
+          <a href="/login" className="text-glow hover:underline font-medium">{t("trial.signIn")}</a>
         </p>
       </div>
     </div>

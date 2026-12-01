@@ -7,8 +7,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Shield, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { getLoginUrl } from "@/const";
+import { useT } from "@/i18n";
 
 export default function AcceptInvite() {
+  const t = useT();
   const { isAuthenticated, loading } = useAuth();
   const [, navigate] = useLocation();
   // BUG-03 FIX: read token from route path param /invite/:token
@@ -46,10 +48,10 @@ export default function AcceptInvite() {
         <Card className="w-full max-w-sm border-border/60">
           <CardContent className="p-8 text-center">
             <Shield className="w-12 h-12 text-primary mx-auto mb-4" />
-            <h2 className="font-bold text-lg mb-2">You've been invited!</h2>
-            <p className="text-sm text-muted-foreground mb-6">Sign in to accept your invitation to join a PhishSim AI organization.</p>
+            <h2 className="font-bold text-lg mb-2">{t("invite.invitedTitle")}</h2>
+            <p className="text-sm text-muted-foreground mb-6">{t("invite.invitedDesc")}</p>
             <Button className="w-full" onClick={() => window.location.href = getLoginUrl(`/invite/${token}`)}>
-              Sign In to Accept
+              {t("invite.signInToAccept")}
             </Button>
           </CardContent>
         </Card>
@@ -64,22 +66,22 @@ export default function AcceptInvite() {
           {status === "success" ? (
             <>
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto mb-4" />
-              <h2 className="font-bold text-lg mb-2">Invitation Accepted!</h2>
-              <p className="text-sm text-muted-foreground">Redirecting you to the dashboard...</p>
+              <h2 className="font-bold text-lg mb-2">{t("invite.acceptedTitle")}</h2>
+              <p className="text-sm text-muted-foreground">{t("invite.acceptedDesc")}</p>
             </>
           ) : status === "error" ? (
             <>
               <XCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-              <h2 className="font-bold text-lg mb-2">Invalid Invitation</h2>
-              <p className="text-sm text-muted-foreground mb-6">This invitation link may have expired or already been used.</p>
-              <Button variant="outline" onClick={() => navigate("/")}>Go Home</Button>
+              <h2 className="font-bold text-lg mb-2">{t("invite.invalidTitle")}</h2>
+              <p className="text-sm text-muted-foreground mb-6">{t("invite.invalidDesc")}</p>
+              <Button variant="outline" onClick={() => navigate("/")}>{t("invite.goHome")}</Button>
             </>
           ) : (
             <>
               <Shield className="w-12 h-12 text-primary mx-auto mb-4" />
-              <h2 className="font-bold text-lg mb-2">Accept Invitation</h2>
+              <h2 className="font-bold text-lg mb-2">{t("invite.acceptTitle")}</h2>
               <p className="text-sm text-muted-foreground mb-6">
-                {token ? "Click below to join the organization." : "No invitation token found in the URL."}
+                {token ? t("invite.clickToJoin") : t("invite.noToken")}
               </p>
               <Button
                 className="w-full"
@@ -87,8 +89,8 @@ export default function AcceptInvite() {
                 onClick={handleAccept}
               >
                 {status === "accepting" ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Accepting...</>
-                ) : "Accept Invitation"}
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("invite.accepting")}</>
+                ) : t("invite.accept")}
               </Button>
             </>
           )}

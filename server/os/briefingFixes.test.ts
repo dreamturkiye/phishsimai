@@ -46,7 +46,8 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(2)
+    // PS-I18N-01 (2026-11-30): +1 operator item (PS-I18N-APP — remaining authed-page translation). Was 2.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(3)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

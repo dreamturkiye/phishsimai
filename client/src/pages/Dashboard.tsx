@@ -13,6 +13,7 @@ import {
   BookOpen, Users, BarChart3, TrendingDown, Zap, ChevronRight, Target
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useT, useLocale, fmtDate, fmtNumber } from "@/i18n";
 
 const mockTrend = [
   { month: "Nov", clickRate: 32 },
@@ -33,6 +34,8 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 };
 
 export default function Dashboard() {
+  const t = useT();
+  const { locale } = useLocale();
   const { isAuthenticated, user } = useAuth();
   const [, navigate] = useLocation();
 
@@ -46,7 +49,7 @@ export default function Dashboard() {
   const { data: targets } = trpc.targets.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
 
   const seedMutation = trpc.seed.seedBuiltIns.useMutation({
-    onSuccess: () => toast.success("Built-in templates and training modules loaded!"),
+    onSuccess: () => toast.success(t("dashboard.seedSuccess")),
     onError: (e) => toast.error(e.message),
   });
 
@@ -64,20 +67,20 @@ export default function Dashboard() {
   const firstName = user?.name?.split(" ")[0] ?? "there";
 
   return (
-    <AppLayout title="Dashboard">
+    <AppLayout title={t("dashboard.title")}>
       <div className="space-y-6">
         {/* Welcome banner */}
         <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/8 via-primary/4 to-transparent p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold mb-1">Welcome back, {firstName} 👋</h2>
+              <h2 className="text-xl font-bold mb-1">{t("dashboard.welcomeBack", { name: firstName })}</h2>
               <p className="text-sm text-muted-foreground">
-                {activeOrgName ?? org?.name} · {activeCampaigns > 0 ? `${activeCampaigns} active campaign${activeCampaigns > 1 ? "s" : ""}` : "No active campaigns"}
+                {activeOrgName ?? org?.name} · {activeCampaigns > 0 ? t("dashboard.activeCampaigns", { n: activeCampaigns, s: activeCampaigns > 1 ? "s" : "" }) : t("dashboard.noActiveCampaigns")}
               </p>
             </div>
             <Button onClick={() => navigate("/campaigns")} className="hidden sm:flex">
               <Plus className="w-4 h-4 mr-2" />
-              New Campaign
+              {t("dashboard.newCampaign")}
             </Button>
           </div>
         </div>
@@ -85,14 +88,13 @@ export default function Dashboard() {
         {campaigns && campaigns.length === 0 && (
           <Card className="border-glow/30 bg-glow/5">
             <CardContent className="p-6">
-              <h3 className="text-lg font-bold mb-1">Your trial is live — first value is 3 clicks</h3>
+              <h3 className="text-lg font-bold mb-1">{t("dashboard.trialLiveTitle")}</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                1. Add employees under Targets · 2. Pick a template · 3. Launch. About 10 minutes.
-                That first sim shows who would fall for a real attack.
+                {t("dashboard.trialLiveDesc")}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => navigate("/targets")}>Add employees</Button>
-                <Button variant="outline" onClick={() => navigate("/campaigns")}>Launch first campaign</Button>
+                <Button onClick={() => navigate("/targets")}>{t("dashboard.addEmployees")}</Button>
+                <Button variant="outline" onClick={() => navigate("/campaigns")}>{t("dashboard.launchFirst")}</Button>
               </div>
             </CardContent>
           </Card>
@@ -103,21 +105,21 @@ export default function Dashboard() {
         <Card className="border-border/60 mb-4">
           <CardContent className="p-6 flex items-center justify-between gap-6">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">Human Risk Score</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">{t("dashboard.humanRiskScore")}</div>
               {humanRisk?.score == null ? (
                 <>
-                  <div className="text-2xl font-semibold text-muted-foreground">Not enough data yet</div>
-                  <div className="text-xs text-muted-foreground mt-1">Run a campaign to establish a baseline</div>
+                  <div className="text-2xl font-semibold text-muted-foreground">{t("dashboard.notEnoughData")}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{t("dashboard.runToBaseline")}</div>
                 </>
               ) : (
                 <>
                   <div className="text-5xl font-black text-primary leading-none">{humanRisk.score}<span className="text-xl text-muted-foreground font-medium">/100</span></div>
-                  <div className="text-xs text-muted-foreground mt-2">{humanRisk.measured} of {humanRisk.total} dimensions measured{humanRisk.measured < humanRisk.total ? " — partial, honestly labelled" : ""}</div>
+                  <div className="text-xs text-muted-foreground mt-2">{t("dashboard.dimensionsMeasured", { m: humanRisk.measured, t: humanRisk.total, partial: humanRisk.measured < humanRisk.total ? t("dashboard.dimensionsPartial") : "" })}</div>
                 </>
               )}
             </div>
             <div className="hidden sm:block max-w-xs text-xs text-muted-foreground leading-relaxed">
-              One number for your QBR: phishing behaviour + training completion, rolled up. Lower is safer. A missing dimension is omitted, never invented.
+              {t("dashboard.hrBlurb")}
             </div>
           </CardContent>
         </Card>
@@ -125,10 +127,10 @@ export default function Dashboard() {
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Emails Sent", value: sent.toLocaleString(), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-            { label: "Avg Click Rate", value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
-            { label: "Cred Submissions", value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
-            { label: "Security Score", value: analytics?.postureScore == null ? "Not enough data yet" : `${analytics.postureScore}`, icon: Shield, color: "text-primary", bg: "bg-primary/10", suffix: analytics?.postureScore == null ? "" : "/100" },
+            { label: t("dashboard.emailsSent"), value: fmtNumber(sent, locale), icon: Mail, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+            { label: t("dashboard.avgClickRate"), value: `${clickRate}%`, icon: MousePointer, color: "text-amber-400", bg: "bg-amber-500/10" },
+            { label: t("dashboard.credSubmissions"), value: `${submitRate}%`, icon: KeyRound, color: "text-red-400", bg: "bg-red-500/10" },
+            { label: t("dashboard.securityScore"), value: analytics?.postureScore == null ? t("dashboard.notEnoughData") : `${analytics.postureScore}`, icon: Shield, color: "text-primary", bg: "bg-primary/10", suffix: analytics?.postureScore == null ? "" : "/100" },
           ].map((s) => (
             <Card key={s.label} className="border-border/60">
               <CardContent className="p-5">
@@ -150,10 +152,10 @@ export default function Dashboard() {
           <Card className="lg:col-span-2 border-border/60">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Click Rate Trend</CardTitle>
+                <CardTitle className="text-sm font-semibold">{t("dashboard.clickRateTrend")}</CardTitle>
                 <div className="flex items-center gap-1 text-xs font-medium text-emerald-400">
                   <TrendingDown className="w-3.5 h-3.5" />
-                  -75% over 7 months
+                  {t("dashboard.trendDelta")}
                 </div>
               </div>
             </CardHeader>
@@ -172,7 +174,7 @@ export default function Dashboard() {
                   <Tooltip
                     contentStyle={{ background: "oklch(0.13 0.015 260)", border: "1px solid oklch(0.22 0.02 260)", borderRadius: "8px", fontSize: 12 }}
                   />
-                  <Area type="monotone" dataKey="clickRate" stroke="oklch(0.62 0.22 265)" strokeWidth={2} fill="url(#clickGrad)" name="Click Rate %" />
+                  <Area type="monotone" dataKey="clickRate" stroke="oklch(0.62 0.22 265)" strokeWidth={2} fill="url(#clickGrad)" name={t("dashboard.clickRatePct")} />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
@@ -181,15 +183,15 @@ export default function Dashboard() {
           {/* Quick actions */}
           <Card className="border-border/60">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">Quick Actions</CardTitle>
+              <CardTitle className="text-sm font-semibold">{t("dashboard.quickActions")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {[
-                { label: "Create Campaign", desc: "Launch a new phishing test", icon: Target, path: "/campaigns", color: "text-primary bg-primary/10" },
-                { label: "Add Employees", desc: `${targets?.length ?? 0} employees in system`, icon: Users, path: "/targets", color: "text-sky-glow bg-sky-glow/10" },
-                { label: "Browse Templates", desc: "AI-powered template library", icon: Mail, path: "/templates", color: "text-glow bg-glow/10" },
-                { label: "View Analytics", desc: "Department risk breakdown", icon: BarChart3, path: "/analytics", color: "text-amber-400 bg-amber-500/10" },
-                { label: "Start Training", desc: "15+ security modules", icon: BookOpen, path: "/training", color: "text-emerald-400 bg-emerald-500/10" },
+                { label: t("dashboard.qaCreate"), desc: t("dashboard.qaCreateDesc"), icon: Target, path: "/campaigns", color: "text-primary bg-primary/10" },
+                { label: t("dashboard.qaAddEmployees"), desc: t("dashboard.qaAddEmployeesDesc", { n: targets?.length ?? 0 }), icon: Users, path: "/targets", color: "text-sky-glow bg-sky-glow/10" },
+                { label: t("dashboard.qaBrowseTemplates"), desc: t("dashboard.qaBrowseTemplatesDesc"), icon: Mail, path: "/templates", color: "text-glow bg-glow/10" },
+                { label: t("dashboard.qaAnalytics"), desc: t("dashboard.qaAnalyticsDesc"), icon: BarChart3, path: "/analytics", color: "text-amber-400 bg-amber-500/10" },
+                { label: t("dashboard.qaTraining"), desc: t("dashboard.qaTrainingDesc"), icon: BookOpen, path: "/training", color: "text-emerald-400 bg-emerald-500/10" },
               ].map((a) => (
                 <button
                   key={a.label}
@@ -213,19 +215,19 @@ export default function Dashboard() {
         {/* Recent campaigns */}
         <Card className="border-border/60">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-semibold">Recent Campaigns</CardTitle>
+            <CardTitle className="text-sm font-semibold">{t("dashboard.recentCampaigns")}</CardTitle>
             <Button variant="ghost" size="sm" className="text-xs h-7 text-muted-foreground" onClick={() => navigate("/campaigns")}>
-              View all <ArrowRight className="w-3 h-3 ml-1" />
+              {t("dashboard.viewAll")} <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
           </CardHeader>
           <CardContent>
             {recentCampaigns.length === 0 ? (
               <div className="text-center py-8">
                 <Mail className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground mb-3">No campaigns yet. Create your first one!</p>
+                <p className="text-sm text-muted-foreground mb-3">{t("dashboard.noCampaignsYet")}</p>
                 <Button size="sm" onClick={() => navigate("/campaigns")}>
                   <Plus className="w-3.5 h-3.5 mr-1.5" />
-                  Create Campaign
+                  {t("dashboard.createCampaign")}
                 </Button>
               </div>
             ) : (
@@ -243,10 +245,10 @@ export default function Dashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-sm truncate">{c.name}</div>
-                        <div className="text-xs text-muted-foreground">{new Date(c.createdAt).toLocaleDateString()}</div>
+                        <div className="text-xs text-muted-foreground">{fmtDate(c.createdAt, locale)}</div>
                       </div>
                       <Badge variant="outline" className={`text-xs border flex-shrink-0 ${sc.className}`}>
-                        {sc.label}
+                        {t("status." + (statusConfig[c.status] ? c.status : "draft"))}
                       </Badge>
                     </div>
                   );
@@ -265,8 +267,8 @@ export default function Dashboard() {
                   <Zap className="w-4 h-4 text-glow" />
                 </div>
                 <div>
-                  <div className="font-medium text-sm">Load Built-in Content</div>
-                  <div className="text-xs text-muted-foreground">Seed templates and training modules to get started quickly.</div>
+                  <div className="font-medium text-sm">{t("dashboard.loadBuiltinTitle")}</div>
+                  <div className="text-xs text-muted-foreground">{t("dashboard.loadBuiltinDesc")}</div>
                 </div>
               </div>
               <Button
@@ -275,7 +277,7 @@ export default function Dashboard() {
                 disabled={seedMutation.isPending}
                 onClick={() => seedMutation.mutate()}
               >
-                {seedMutation.isPending ? "Loading..." : "Load Content"}
+                {seedMutation.isPending ? t("dashboard.loading") : t("dashboard.loadContent")}
               </Button>
             </CardContent>
           </Card>

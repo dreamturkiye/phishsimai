@@ -68,7 +68,9 @@ describe('trial-start paths', () => {
     expect(seo).toContain('pathname === "/trial"')
     expect(seo).toContain('Start your 30-day free trial — PhishSim AI')
     const page = readFileSync('client/src/pages/TrialStart.tsx', 'utf8')
-    expect(page).toContain('60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.')
+    // PS-I18N-01: the frozen offer strip is now an i18n key; the verbatim English lives in the catalog.
+    expect(page).toContain('t("trial.offerStrip")')
+    expect(readFileSync('client/src/i18n/catalog.ts', 'utf8')).toContain('60¢/user · $299/mo for 500 · 30-day, no card · live in 10 min.')
     expect(page).toContain('seoForPath("/trial")')
     expect(readFileSync('scripts/gen-sitemap.mjs', 'utf8')).toContain('r === "/trial"')
   })
@@ -129,7 +131,7 @@ describe('trial-start paths', () => {
     expect(vercel).toMatch(/"source": "\/register"[\s\S]*"destination": "\/trial\/index\.html"/)
     const page = readFileSync('client/src/pages/TrialStart.tsx', 'utf8')
     expect(page.indexOf('htmlFor="email"')).toBeLessThan(page.indexOf('htmlFor="company"'))
-    expect(page).toContain('Add name & company (optional)')
+    expect(page).toContain('t("trial.addNameCompany")') // PS-I18N-01: English verbatim in the catalog
   })
 
   it('KnowBe4 + phishing-training meta, FAQ JSON-LD, and internal links are crawlable', () => {
