@@ -34,6 +34,12 @@ const RING: Record<RingState, string> = {
 
 const PRIMARY = '#8FB8FF'
 
+// A tiny silent clip used to UNLOCK audio playback inside a user gesture (browser autoplay policy):
+// playing real TTS happens after async fetches, by which point the click's activation has expired,
+// so we prime this persistent element during the gesture and reuse it for the real audio.
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQgAAAAAAAAAAAA='
+const VOICE_KEY = 'mia_voice'
+
 async function miaFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { ...init, credentials: 'include' })
   const d = await r.json()
@@ -59,12 +65,24 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
   const [loading, setLoading] = useState(false)
   const [pta, setPta] = useState(false)
   const [activation, setActivation] = useState<ActivationState | null>(null)
+  // Voice OUTPUT: ON by default, persisted in localStorage. When ON, Mia auto-speaks each reply.
+  const [voiceOn, setVoiceOn] = useState<boolean>(() => {
+    try { return localStorage.getItem(VOICE_KEY) !== 'off' } catch { return true }
+  })
+  // Index of the message currently being spoken (for the per-message stop control); -1 = auto-speak
+  // of the latest reply (header stop control), null = nothing playing.
+  const [playingIdx, setPlayingIdx] = useState<number | null>(null)
 
   const bottomRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const unlockedRef = useRef(false)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef = useRef<any>(null)
   const transcriptR = useRef('')
+
+  useEffect(() => {
+    try { localStorage.setItem(VOICE_KEY, voiceOn ? 'on' : 'off') } catch { /* ignore */ }
+  }, [voiceOn])
 
   const refreshActivation = useCallback(async () => {
     try {
@@ -88,35 +106,61 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     audioRef.current?.pause()
   }, [])
 
-  const speak = useCallback(async (text: string) => {
+  // Unlock audio INSIDE a user gesture (click/tap/hold) so a later programmatic play() — which runs
+  // after the chat + TTS round-trips, past the gesture window — is allowed by the browser.
+  const unlockAudio = useCallback(() => {
+    const a = audioRef.current
+    if (!a || unlockedRef.current) return
     try {
-      setRing('speaking')
+      a.src = SILENT_WAV
+      a.muted = true
+      const p = a.play()
+      const done = () => { try { a.pause(); a.currentTime = 0 } catch { /* noop */ } a.muted = false; unlockedRef.current = true }
+      if (p && typeof (p as Promise<void>).then === 'function') (p as Promise<void>).then(done).catch(() => { a.muted = false })
+      else done()
+    } catch { a.muted = false }
+  }, [])
+
+  const stopAudio = useCallback(() => {
+    const a = audioRef.current
+    try { a?.pause() } catch { /* noop */ }
+    setRing('idle'); setPlayingIdx(null)
+  }, [])
+
+  // Fetch TTS for `text` and play it on the single persistent <audio> element. idx marks which
+  // message is speaking (null = auto-speak of the latest reply). Fails silently to text-only.
+  const playText = useCallback(async (text: string, idx: number | null) => {
+    const a = audioRef.current
+    if (!a || !text.trim()) return
+    try {
+      try { a.pause() } catch { /* noop */ } // never overlap two playbacks
+      setRing('speaking'); setPlayingIdx(idx)
       const res = await fetch('/api/mia/speak', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ text, locale }),
       })
-      if (!res.ok) { setRing('idle'); return }
+      if (!res.ok) { setRing('idle'); setPlayingIdx(null); return }
       const blob = await res.blob()
+      if (!blob || blob.size === 0) { setRing('idle'); setPlayingIdx(null); return }
+      if (a.src && a.src.startsWith('blob:')) URL.revokeObjectURL(a.src)
       const url = URL.createObjectURL(blob)
-      if (audioRef.current) {
-        audioRef.current.pause()
-        URL.revokeObjectURL(audioRef.current.src)
-      }
-      const audio = new Audio(url)
-      audioRef.current = audio
-      audio.onended = () => { setRing('idle'); URL.revokeObjectURL(url) }
-      audio.onerror = () => setRing('idle')
-      await audio.play()
+      a.src = url; a.muted = false
+      a.onended = () => { setRing('idle'); setPlayingIdx(null); URL.revokeObjectURL(url) }
+      a.onerror = () => { setRing('idle'); setPlayingIdx(null) }
+      await a.play()
     } catch {
-      setRing('idle')
+      // autoplay blocked, network error, or no audio → stay text-only, never break the chat.
+      setRing('idle'); setPlayingIdx(null)
     }
   }, [locale])
 
   const send = useCallback(async (text?: string, opts?: { explicitFeedback?: boolean }) => {
     const msg = (text ?? input).trim()
     if (!msg || loading) return
+    // Prime audio inside this gesture so the reply can speak once it arrives (autoplay policy).
+    if (voiceOn) unlockAudio()
     setInput('')
     setMessages(m => [...m, { role: 'user', text: msg }])
     setLoading(true)
@@ -142,7 +186,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
       setMessages(m => [...m, { role: 'mia', text: reply }])
       if (d.activation) setActivation(d.activation)
       setLoading(false)
-      await speak(reply)
+      if (voiceOn) void playText(reply, null) // auto-speak; fire-and-forget, fails to text-only
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
       const text = /sign in/i.test(raw)
@@ -156,7 +200,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
       setLoading(false)
       setRing('idle')
     }
-  }, [input, loading, orgId, location, speak, t, locale])
+  }, [input, loading, orgId, location, playText, unlockAudio, voiceOn, t, locale])
 
   const startPta = useCallback(() => {
     if (typeof window === 'undefined') return
@@ -164,6 +208,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     const w = window as any
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition
     if (!SR) return
+    if (voiceOn) unlockAudio() // prime playback inside this hold gesture so the reply can speak
     transcriptR.current = ''
     const rec = new SR()
     rec.continuous = true
@@ -179,7 +224,7 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
     rec.start()
     setPta(true)
     setRing('listening')
-  }, [locale])
+  }, [locale, voiceOn, unlockAudio])
 
   const stopPta = useCallback(() => {
     recRef.current?.stop()
@@ -212,6 +257,10 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
         .mia-listen { animation: mia-pulse 0.8s ease-in-out infinite }
         .mia-speak  { animation: mia-shake 0.4s ease-in-out infinite }
       `}</style>
+
+      {/* Single persistent audio element for Mia's voice — primed on a gesture, reused for every
+          reply so playback survives the async chat/TTS round-trip. */}
+      <audio ref={audioRef} hidden preload="auto" />
 
       <button
         className={btnClass}
@@ -249,7 +298,31 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
           <div style={{ padding: '12px 16px', background: '#021519', borderBottom: '1px solid rgba(255,255,255,0.07)', flexShrink: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: '#E6F4F1', flex: 1 }}>{t('mia.title')}</div>
-              <button type="button" onClick={() => setOpen(false)} style={{
+              {ring === 'speaking' && (
+                <button
+                  type="button"
+                  onClick={stopAudio}
+                  title={t('mia.stop')}
+                  style={{ border: 'none', background: 'transparent', color: '#22c55e', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4 }}
+                >
+                  <span style={{ animation: 'mia-dot 1s ease-in-out infinite' }}>●</span>{t('mia.speaking')} ⏹
+                </button>
+              )}
+              {/* Voice ON/OFF — persisted; clicking is a gesture so it also unlocks playback. */}
+              <button
+                type="button"
+                aria-pressed={voiceOn}
+                title={voiceOn ? t('mia.muteOn') : t('mia.muteOff')}
+                onClick={() => {
+                  setVoiceOn(v => {
+                    const next = !v
+                    if (next) unlockAudio(); else stopAudio()
+                    return next
+                  })
+                }}
+                style={{ border: 'none', background: 'transparent', color: voiceOn ? '#8FB8FF' : '#888', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}
+              >{voiceOn ? '🔊' : '🔇'}</button>
+              <button type="button" onClick={() => { stopAudio(); setOpen(false) }} style={{
                 border: 'none', background: 'transparent', color: '#888', cursor: 'pointer',
               }}>✕</button>
             </div>
@@ -268,12 +341,20 @@ export default function MiaWidget({ orgId, orgName, hidden }: MiaWidgetProps) {
 
           <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}>
             {messages.map((m, i) => (
-              <div key={i} style={{ marginBottom: 10, display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+              <div key={i} style={{ marginBottom: 10, display: 'flex', flexDirection: 'column', alignItems: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
                 <div style={{
                   maxWidth: '82%', padding: '9px 12px', fontSize: 13, lineHeight: 1.5,
                   borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '4px 14px 14px 14px',
                   background: m.role === 'user' ? PRIMARY : 'rgba(255,255,255,0.06)', color: '#E6F4F1',
                 }}>{m.text}</div>
+                {m.role === 'mia' && m.text.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => (playingIdx === i ? stopAudio() : playText(m.text, i))}
+                    title={playingIdx === i ? t('mia.stop') : t('mia.play')}
+                    style={{ marginTop: 3, border: 'none', background: 'transparent', color: playingIdx === i ? '#22c55e' : '#5f7e8a', cursor: 'pointer', fontSize: 11, padding: '0 4px', lineHeight: 1.2 }}
+                  >{playingIdx === i ? '⏹' : '▶'}</button>
+                )}
               </div>
             ))}
             {loading && <div style={{ color: '#666', fontSize: 12 }}>{t('mia.thinking')}</div>}
