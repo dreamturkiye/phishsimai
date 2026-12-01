@@ -118,6 +118,33 @@ export const SECTIONS: KbSection[] = [
       ],
     },
   },
+  // ─── Microsoft 365 / Entra ID directory sync (PS-ENTRA-DIRSYNC-01) ───────────
+  {
+    id: 'directory-sync',
+    area: 'targets',
+    title: { en: 'Microsoft 365 / Entra ID directory sync', tr: 'Microsoft 365 / Entra ID dizin eşitlemesi' },
+    routes: ['/targets'],
+    navKeys: [],
+    keywords: {
+      en: ['microsoft 365', 'm365', 'entra', 'entra id', 'azure ad', 'azure active directory', 'directory sync', 'sso', 'connect tenant', 'auto import', 'graph', 'roster sync', 'office 365'],
+      tr: ['microsoft 365', 'm365', 'entra', 'entra id', 'azure ad', 'dizin eşitleme', 'dizin senkronizasyonu', 'kiracı bağla', 'otomatik içe aktarma', 'graph', 'office 365', 'çalışan senkronu'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'On Targets (Employees tab) there is a "Microsoft 365 / Entra ID directory" card. An admin can connect the organization\'s Microsoft 365 tenant so the employee roster is populated and kept current automatically, instead of manual CSV upload.',
+        'Connecting uses Microsoft admin consent (OAuth): the admin is redirected to Microsoft to grant read-only Graph directory access, then returns and an initial import runs. It stays current three ways — the initial import, a "Sync now" button, and a scheduled daily resync. Leavers (disabled or removed in Entra) are deactivated, not deleted; re-runs never create duplicates.',
+        'The SAME compliance floor as CSV applies: only employees whose e-mail is on a verified/enrolled domain (Settings → Domains) are imported; anyone on an unverified domain is counted as skipped and never added. The card shows the tenant, last sync time, imported/skipped/removed counts and the covered domains.',
+        'If this deployment has not been configured for Microsoft 365 yet (the Azure app credentials are not set), the card shows an honest "not configured yet" state and does nothing — no connection is possible until an operator sets it up.',
+      ],
+      tr: [
+        'Hedefler sayfasında (Çalışanlar sekmesi) bir "Microsoft 365 / Entra ID dizini" kartı vardır. Yönetici, kuruluşun Microsoft 365 kiracısını bağlayabilir; böylece çalışan listesi elle CSV yüklemek yerine otomatik olarak oluşturulur ve güncel kalır.',
+        'Bağlantı, Microsoft yönetici onamıyla (OAuth) kurulur: yönetici salt-okunur Graph dizin erişimini vermek için Microsoft\'a yönlendirilir, geri döner ve ilk içe aktarma çalışır. Güncel kalması üç yolla olur — ilk içe aktarma, "Şimdi eşitle" düğmesi ve günlük zamanlanmış yeniden eşitleme. Ayrılanlar (Entra\'da devre dışı bırakılan veya silinen) silinmez, devre dışı bırakılır; tekrar çalıştırmak asla yinelenen kayıt oluşturmaz.',
+        'CSV ile AYNI uyumluluk zemini geçerlidir: yalnızca e-postası doğrulanmış/kayıtlı bir alan adında olan çalışanlar (Ayarlar → Alan Adları) içe aktarılır; doğrulanmamış alan adındaki herkes atlanmış sayılır ve asla eklenmez. Kart; kiracıyı, son eşitleme zamanını, içe aktarılan/atlanan/çıkarılan sayılarını ve kapsanan alan adlarını gösterir.',
+        'Bu kurulum henüz Microsoft 365 için yapılandırılmadıysa (Azure uygulama kimlik bilgileri ayarlı değilse) kart dürüst bir "henüz yapılandırılmadı" durumu gösterir ve hiçbir şey yapmaz — bir operatör kurmadan bağlantı mümkün değildir.',
+      ],
+    },
+  },
   // ─── Campaigns ─────────────────────────────────────────────────────────────
   {
     id: 'campaigns',

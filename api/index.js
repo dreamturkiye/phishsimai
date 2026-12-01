@@ -21490,15 +21490,15 @@ var require_request = __commonJS({
 var require_cookie_signature = __commonJS({
   "node_modules/.pnpm/cookie-signature@1.0.6/node_modules/cookie-signature/index.js"(exports2) {
     var crypto5 = require("crypto");
-    exports2.sign = function(val, secret) {
+    exports2.sign = function(val, secret2) {
       if ("string" != typeof val) throw new TypeError("Cookie value must be provided as a string.");
-      if ("string" != typeof secret) throw new TypeError("Secret string must be provided.");
-      return val + "." + crypto5.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      if ("string" != typeof secret2) throw new TypeError("Secret string must be provided.");
+      return val + "." + crypto5.createHmac("sha256", secret2).update(val).digest("base64").replace(/\=+$/, "");
     };
-    exports2.unsign = function(val, secret) {
+    exports2.unsign = function(val, secret2) {
       if ("string" != typeof val) throw new TypeError("Signed cookie string must be provided.");
-      if ("string" != typeof secret) throw new TypeError("Secret string must be provided.");
-      var str3 = val.slice(0, val.lastIndexOf(".")), mac = exports2.sign(str3, secret);
+      if ("string" != typeof secret2) throw new TypeError("Secret string must be provided.");
+      var str3 = val.slice(0, val.lastIndexOf(".")), mac = exports2.sign(str3, secret2);
       return sha1(mac) == sha1(val) ? str3 : false;
     };
     function sha1(str3) {
@@ -22109,14 +22109,14 @@ var require_response = __commonJS({
     };
     res.cookie = function(name2, value, options) {
       var opts = merge3({}, options);
-      var secret = this.req.secret;
+      var secret2 = this.req.secret;
       var signed = opts.signed;
-      if (signed && !secret) {
+      if (signed && !secret2) {
         throw new Error('cookieParser("secret") required for signed cookies');
       }
       var val = typeof value === "object" ? "j:" + JSON.stringify(value) : String(value);
       if (signed) {
-        val = "s:" + sign(val, secret);
+        val = "s:" + sign(val, secret2);
       }
       if (opts.maxAge != null) {
         var maxAge = opts.maxAge - 0;
@@ -36371,6 +36371,8 @@ __export(schema_exports, {
   complianceCertificates: () => complianceCertificates,
   complianceRecords: () => complianceRecords,
   departments: () => departments,
+  entraConnections: () => entraConnections,
+  entraSyncRuns: () => entraSyncRuns,
   feedbackCategory: () => feedbackCategory,
   gamificationScores: () => gamificationScores,
   invites: () => invites,
@@ -36403,7 +36405,7 @@ __export(schema_exports, {
   userRole: () => userRole,
   users: () => users
 });
-var userRole, memberRole, orgPlan, language, attackType, templateDifficulty, campaignStatus, moduleDifficulty, orgStatus, subscriptionPlan, subscriptionStatus, feedbackCategory, loginPageBrand, users, organizations, orgMembers, invites, departments, targets, templates, campaigns, campaignResults, trainingModules, trainingCompletions, trainingAssignments, gamificationScores, complianceRecords, complianceCertificates, mspTenants, mspCustomerOrgs, mspActivityLog, orgVerifiedDomains, miaMemory, productFeedback, psaProvider, psaConnections, psaCompanyMappings, phishReports;
+var userRole, memberRole, orgPlan, language, attackType, templateDifficulty, campaignStatus, moduleDifficulty, orgStatus, subscriptionPlan, subscriptionStatus, feedbackCategory, loginPageBrand, users, organizations, orgMembers, invites, departments, targets, templates, campaigns, campaignResults, trainingModules, trainingCompletions, trainingAssignments, gamificationScores, complianceRecords, complianceCertificates, mspTenants, mspCustomerOrgs, mspActivityLog, orgVerifiedDomains, miaMemory, productFeedback, psaProvider, psaConnections, psaCompanyMappings, phishReports, entraConnections, entraSyncRuns;
 var init_schema2 = __esm({
   "drizzle/schema.ts"() {
     "use strict";
@@ -36503,11 +36505,18 @@ var init_schema2 = __esm({
       email: varchar("email", { length: 320 }).notNull(),
       title: varchar("title", { length: 150 }),
       isActive: boolean4("isActive").default(true).notNull(),
+      // PS-ENTRA-DIRSYNC-01: provenance. 'manual' = added by hand / CSV; 'entra' = pulled from a
+      // Microsoft 365 / Entra ID directory sync. externalId is the Entra user object id, so a resync
+      // can match, reactivate and (for leavers) deactivate exactly the rows it owns — never the
+      // manually-added ones. Both nullable/defaulted so existing rows and the CSV path are untouched.
+      source: varchar("source", { length: 16 }).default("manual").notNull(),
+      externalId: varchar("externalId", { length: 128 }),
       createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
       updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
     }, (t2) => [
       index("targets_orgId_idx").on(t2.orgId),
-      index("targets_departmentId_idx").on(t2.departmentId)
+      index("targets_departmentId_idx").on(t2.departmentId),
+      index("targets_externalId_idx").on(t2.orgId, t2.externalId)
     ]);
     templates = pgTable("templates", {
       id: serial("id").primaryKey(),
@@ -36869,6 +36878,58 @@ var init_schema2 = __esm({
       index("phish_reports_orgId_idx").on(t2.orgId),
       index("phish_reports_createdAt_idx").on(t2.createdAt),
       uniqueIndex("phish_reports_idempotency_uniq").on(t2.idempotencyKey)
+    ]);
+    entraConnections = pgTable("entra_connections", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      tenantId: varchar("tenantId", { length: 64 }).notNull(),
+      // Entra directory (tenant) id
+      tenantDisplayName: varchar("tenantDisplayName", { length: 255 }),
+      connectedByUserId: integer2("connectedByUserId"),
+      // AES-256-GCM ciphertext of the Graph refresh token. Never selected into any client response.
+      refreshTokenEnc: text("refreshTokenEnc"),
+      scopes: text("scopes"),
+      // space-joined granted scopes
+      status: varchar("status", { length: 16 }).default("connected").notNull(),
+      // connected | error | disconnected
+      // Last-sync summary (also the per-run detail lives in entra_sync_runs). importedCount is the
+      // running roster size attributable to this directory; the others are the last run's deltas.
+      lastSyncAt: timestamp("lastSyncAt", { withTimezone: true }),
+      lastSyncTrigger: varchar("lastSyncTrigger", { length: 16 }),
+      // initial | manual | scheduled
+      lastImported: integer2("lastImported").default(0).notNull(),
+      lastSkipped: integer2("lastSkipped").default(0).notNull(),
+      lastRemoved: integer2("lastRemoved").default(0).notNull(),
+      lastError: text("lastError"),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+      updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
+    }, (t2) => [
+      uniqueIndex("entra_connections_orgId_uniq").on(t2.orgId)
+    ]);
+    entraSyncRuns = pgTable("entra_sync_runs", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      trigger: varchar("trigger", { length: 16 }).notNull(),
+      // initial | manual | scheduled
+      status: varchar("status", { length: 16 }).notNull(),
+      // ok | error
+      imported: integer2("imported").default(0).notNull(),
+      // new targets created
+      reactivated: integer2("reactivated").default(0).notNull(),
+      // previously-deactivated, now re-enabled
+      skipped: integer2("skipped").default(0).notNull(),
+      // unverified domain / over cap
+      removed: integer2("removed").default(0).notNull(),
+      // leavers deactivated
+      scanned: integer2("scanned").default(0).notNull(),
+      // directory users read
+      skippedDomains: jsonb("skippedDomains").$type().default([]),
+      error: text("error"),
+      startedAt: timestamp("startedAt", { withTimezone: true }).defaultNow().notNull(),
+      finishedAt: timestamp("finishedAt", { withTimezone: true })
+    }, (t2) => [
+      index("entra_sync_runs_orgId_idx").on(t2.orgId),
+      index("entra_sync_runs_startedAt_idx").on(t2.startedAt)
     ]);
   }
 });
@@ -42594,24 +42655,24 @@ var require_dist = __commonJS({
     };
     exports2.WebhookVerificationError = WebhookVerificationError;
     var Webhook2 = class _Webhook {
-      constructor(secret, options) {
-        if (!secret) {
+      constructor(secret2, options) {
+        if (!secret2) {
           throw new Error("Secret can't be empty.");
         }
         if ((options === null || options === void 0 ? void 0 : options.format) === "raw") {
-          if (secret instanceof Uint8Array) {
-            this.key = secret;
+          if (secret2 instanceof Uint8Array) {
+            this.key = secret2;
           } else {
-            this.key = Uint8Array.from(secret, (c) => c.charCodeAt(0));
+            this.key = Uint8Array.from(secret2, (c) => c.charCodeAt(0));
           }
         } else {
-          if (typeof secret !== "string") {
+          if (typeof secret2 !== "string") {
             throw new Error("Expected secret to be of type string");
           }
-          if (secret.startsWith(_Webhook.prefix)) {
-            secret = secret.substring(_Webhook.prefix.length);
+          if (secret2.startsWith(_Webhook.prefix)) {
+            secret2 = secret2.substring(_Webhook.prefix.length);
           }
-          this.key = base643.decode(secret);
+          this.key = base643.decode(secret2);
         }
       }
       verify(payload, headers_) {
@@ -99026,7 +99087,7 @@ var init_CryptoProvider = __esm({
        * - computeHMACSignature('', 'test_secret') => 'f7f9bd47fb987337b5796fdc1fdb9ba221d0d5396814bfcaf9521f43fd8927fd'
        * - computeHMACSignature('\ud83d\ude00', 'test_secret') => '837da296d05c4fe31f61d5d7ead035099d9585a5bcde87de952012a78f0b0c43
        */
-      computeHMACSignature(payload, secret) {
+      computeHMACSignature(payload, secret2) {
         throw new Error("computeHMACSignature not implemented.");
       }
       /**
@@ -99040,7 +99101,7 @@ var init_CryptoProvider = __esm({
        * - computeHMACSignature('', 'test_secret') => 'f7f9bd47fb987337b5796fdc1fdb9ba221d0d5396814bfcaf9521f43fd8927fd'
        * - computeHMACSignature('\ud83d\ude00', 'test_secret') => '837da296d05c4fe31f61d5d7ead035099d9585a5bcde87de952012a78f0b0c43
        */
-      computeHMACSignatureAsync(payload, secret) {
+      computeHMACSignatureAsync(payload, secret2) {
         throw new Error("computeHMACSignatureAsync not implemented.");
       }
       /**
@@ -99063,12 +99124,12 @@ var init_NodeCryptoProvider = __esm({
     init_CryptoProvider();
     NodeCryptoProvider = class extends CryptoProvider {
       /** @override */
-      computeHMACSignature(payload, secret) {
-        return crypto3.createHmac("sha256", secret).update(payload, "utf8").digest("hex");
+      computeHMACSignature(payload, secret2) {
+        return crypto3.createHmac("sha256", secret2).update(payload, "utf8").digest("hex");
       }
       /** @override */
-      async computeHMACSignatureAsync(payload, secret) {
-        const signature = await this.computeHMACSignature(payload, secret);
+      async computeHMACSignatureAsync(payload, secret2) {
+        const signature = await this.computeHMACSignature(payload, secret2);
         return signature;
       }
       /** @override */
@@ -99307,13 +99368,13 @@ var init_SubtleCryptoProvider = __esm({
         this.subtleCrypto = subtleCrypto || crypto.subtle;
       }
       /** @override */
-      computeHMACSignature(payload, secret) {
+      computeHMACSignature(payload, secret2) {
         throw new CryptoProviderOnlySupportsAsyncError("SubtleCryptoProvider cannot be used in a synchronous context.");
       }
       /** @override */
-      async computeHMACSignatureAsync(payload, secret) {
+      async computeHMACSignatureAsync(payload, secret2) {
         const encoder2 = new TextEncoder();
-        const key = await this.subtleCrypto.importKey("raw", encoder2.encode(secret), {
+        const key = await this.subtleCrypto.importKey("raw", encoder2.encode(secret2), {
           name: "HMAC",
           hash: { name: "SHA-256" }
         }, false, ["sign"]);
@@ -99562,13 +99623,13 @@ function createWebhooks(platformFunctions) {
   const Webhook2 = {
     DEFAULT_TOLERANCE: 300,
     signature: null,
-    constructEvent(payload, header, secret, tolerance, cryptoProvider, receivedAt) {
+    constructEvent(payload, header, secret2, tolerance, cryptoProvider, receivedAt) {
       try {
         if (!this.signature) {
           throw new Error("ERR: missing signature helper, unable to verify");
         }
         cryptoProvider = cryptoProvider || getCryptoProvider();
-        this.signature.verifyHeader(payload, header, secret, tolerance || Webhook2.DEFAULT_TOLERANCE, cryptoProvider, receivedAt);
+        this.signature.verifyHeader(payload, header, secret2, tolerance || Webhook2.DEFAULT_TOLERANCE, cryptoProvider, receivedAt);
       } catch (e) {
         if (e instanceof CryptoProviderOnlySupportsAsyncError) {
           e.message += "\nUse `await constructEventAsync(...)` instead of `constructEvent(...)`";
@@ -99581,12 +99642,12 @@ function createWebhooks(platformFunctions) {
       }
       return jsonPayload;
     },
-    async constructEventAsync(payload, header, secret, tolerance, cryptoProvider, receivedAt) {
+    async constructEventAsync(payload, header, secret2, tolerance, cryptoProvider, receivedAt) {
       if (!this.signature) {
         throw new Error("ERR: missing signature helper, unable to verify");
       }
       cryptoProvider = cryptoProvider || getCryptoProvider();
-      await this.signature.verifyHeaderAsync(payload, header, secret, tolerance || Webhook2.DEFAULT_TOLERANCE, cryptoProvider, receivedAt);
+      await this.signature.verifyHeaderAsync(payload, header, secret2, tolerance || Webhook2.DEFAULT_TOLERANCE, cryptoProvider, receivedAt);
       const jsonPayload = payload instanceof Uint8Array ? JSON.parse(new TextDecoder("utf8").decode(payload)) : JSON.parse(payload);
       if (jsonPayload && jsonPayload.object === "v2.core.event") {
         throw new Error("You passed an event notification to stripe.webhooks.constructEvent, which expects a webhook payload. Use stripe.parseEventNotificationAsync instead.");
@@ -99617,19 +99678,19 @@ function createWebhooks(platformFunctions) {
   };
   const signature = {
     EXPECTED_SCHEME: "v1",
-    verifyHeader(encodedPayload, encodedHeader, secret, tolerance, cryptoProvider, receivedAt) {
+    verifyHeader(encodedPayload, encodedHeader, secret2, tolerance, cryptoProvider, receivedAt) {
       const { decodedHeader: header, decodedPayload: payload, details, suspectPayloadType } = parseEventDetails(encodedPayload, encodedHeader, this.EXPECTED_SCHEME);
-      const secretContainsWhitespace = /\s/.test(secret);
+      const secretContainsWhitespace = /\s/.test(secret2);
       cryptoProvider = cryptoProvider || getCryptoProvider();
-      const expectedSignature = cryptoProvider.computeHMACSignature(makeHMACContent(payload, details), secret);
+      const expectedSignature = cryptoProvider.computeHMACSignature(makeHMACContent(payload, details), secret2);
       validateComputedSignature(payload, header, details, expectedSignature, tolerance || 0, suspectPayloadType, secretContainsWhitespace, receivedAt);
       return true;
     },
-    async verifyHeaderAsync(encodedPayload, encodedHeader, secret, tolerance, cryptoProvider, receivedAt) {
+    async verifyHeaderAsync(encodedPayload, encodedHeader, secret2, tolerance, cryptoProvider, receivedAt) {
       const { decodedHeader: header, decodedPayload: payload, details, suspectPayloadType } = parseEventDetails(encodedPayload, encodedHeader, this.EXPECTED_SCHEME);
-      const secretContainsWhitespace = /\s/.test(secret);
+      const secretContainsWhitespace = /\s/.test(secret2);
       cryptoProvider = cryptoProvider || getCryptoProvider();
-      const expectedSignature = await cryptoProvider.computeHMACSignatureAsync(makeHMACContent(payload, details), secret);
+      const expectedSignature = await cryptoProvider.computeHMACSignatureAsync(makeHMACContent(payload, details), secret2);
       return validateComputedSignature(payload, header, details, expectedSignature, tolerance || 0, suspectPayloadType, secretContainsWhitespace, receivedAt);
     }
   };
@@ -115605,11 +115666,11 @@ var init_stripe_esm_node = __esm({
       getApiField(key) {
         return this._api[key];
       }
-      parseEventNotification(payload, header, secret, tolerance, cryptoProvider, receivedAt) {
+      parseEventNotification(payload, header, secret2, tolerance, cryptoProvider, receivedAt) {
         if (!this.webhooks.signature) {
           throw new Error("ERR: missing signature helper, unable to verify");
         }
-        this.webhooks.signature.verifyHeader(payload, header, secret, tolerance || this.webhooks.DEFAULT_TOLERANCE, cryptoProvider || this._platformFunctions.createDefaultCryptoProvider(), receivedAt);
+        this.webhooks.signature.verifyHeader(payload, header, secret2, tolerance || this.webhooks.DEFAULT_TOLERANCE, cryptoProvider || this._platformFunctions.createDefaultCryptoProvider(), receivedAt);
         const eventNotification = payload instanceof Uint8Array ? JSON.parse(new TextDecoder("utf8").decode(payload)) : JSON.parse(payload);
         if (eventNotification && eventNotification.object === "event") {
           throw new Error("You passed a webhook payload to stripe.parseEventNotification, which expects an event notification. Use stripe.webhooks.constructEvent instead.");
@@ -115638,11 +115699,11 @@ var init_stripe_esm_node = __esm({
         };
         return eventNotification;
       }
-      async parseEventNotificationAsync(payload, header, secret, tolerance, cryptoProvider, receivedAt) {
+      async parseEventNotificationAsync(payload, header, secret2, tolerance, cryptoProvider, receivedAt) {
         if (!this.webhooks.signature) {
           throw new Error("ERR: missing signature helper, unable to verify");
         }
-        await this.webhooks.signature.verifyHeaderAsync(payload, header, secret, tolerance || this.webhooks.DEFAULT_TOLERANCE, cryptoProvider || this._platformFunctions.createDefaultCryptoProvider(), receivedAt);
+        await this.webhooks.signature.verifyHeaderAsync(payload, header, secret2, tolerance || this.webhooks.DEFAULT_TOLERANCE, cryptoProvider || this._platformFunctions.createDefaultCryptoProvider(), receivedAt);
         const eventNotification = payload instanceof Uint8Array ? JSON.parse(new TextDecoder("utf8").decode(payload)) : JSON.parse(payload);
         if (eventNotification && eventNotification.object === "event") {
           throw new Error("You passed a webhook payload to stripe.parseEventNotificationAsync, which expects an event notification. Use stripe.webhooks.constructEventAsync instead.");
@@ -115946,6 +116007,7 @@ var init_mobileOptimizedTemplates = __esm({
 var janet_exports = {};
 __export(janet_exports, {
   sendInsurancePackEmail: () => sendInsurancePackEmail,
+  sendMspClientInviteEmail: () => sendMspClientInviteEmail,
   sendTrialActivation: () => sendTrialActivation,
   sendTrialDay14: () => sendTrialDay14,
   sendTrialDay25: () => sendTrialDay25,
@@ -115979,6 +116041,13 @@ async function sendLifecycle(tag2, to, subject, html) {
 async function sendWelcomeEmail(to, orgName) {
   const mail = trialStartedEmail({ orgName, dashboardUrl: `${APP_URL}/dashboard` });
   await sendLifecycle("D0", to, mail.subject, mail.html);
+}
+async function sendMspClientInviteEmail(to, opts) {
+  const inviteUrl = `${APP_URL}/invite/${opts.inviteToken}`;
+  const by = opts.partnerName ? ` by <strong>${opts.partnerName}</strong>` : "";
+  const byTr = opts.partnerName ? ` <strong>${opts.partnerName}</strong> taraf\u0131ndan` : "";
+  const html = `<div style="font-family:-apple-system,sans-serif;max-width:600px;margin:0 auto;background:#0f172a;color:#e2e8f0;border-radius:12px;overflow:hidden"><div style="background:#0f172a;padding:28px 32px;border-bottom:1px solid #1e293b"><h1 style="margin:0;font-size:20px;color:#fff;font-weight:700">You've been invited to ${opts.clientOrgName}</h1></div><div style="padding:32px;font-size:15px;line-height:1.7;color:#e2e8f0"><p style="margin:0 0 16px">A security-awareness workspace for <strong>${opts.clientOrgName}</strong> has been set up for you${by} on PhishSim AI. Accept the invitation below to join it as an administrator \u2014 the link is valid for 7 days.</p><p style="margin:0 0 24px;color:#94a3b8"><strong>${opts.clientOrgName}</strong> i\xE7in bir g\xFCvenlik fark\u0131ndal\u0131\u011F\u0131 \xE7al\u0131\u015Fma alan\u0131${byTr} sizin ad\u0131n\u0131za haz\u0131rland\u0131. Y\xF6netici olarak kat\u0131lmak i\xE7in a\u015Fa\u011F\u0131daki daveti kabul edin \u2014 ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir.</p><a href="${inviteUrl}" style="display:inline-block;background:#6366f1;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Accept invitation / Daveti kabul et</a><p style="color:#64748b;font-size:13px;margin-top:28px">If you weren't expecting this invitation, you can ignore this e-mail. / Bu daveti beklemiyorsan\u0131z bu e-postay\u0131 yok sayabilirsiniz.</p></div></div>`;
+  return sendLifecycle("MSP-INVITE", to, `You've been invited to ${opts.clientOrgName} on PhishSim AI`, html);
 }
 async function sendInsurancePackEmail(to, orgName) {
   const html = '<div style="font-family:-apple-system,sans-serif;max-width:600px;margin:0 auto;background:#0f172a;color:#e2e8f0;border-radius:12px;overflow:hidden"><div style="background:#0f172a;padding:28px 32px;border-bottom:1px solid #1e293b"><h1 style="margin:0;font-size:20px;color:#fff;font-weight:700">Your Cyber Insurance Renewal Pack is waiting</h1></div><div style="padding:32px"><p style="color:#e2e8f0;font-size:15px;line-height:1.7">Hi ' + orgName + ' team, Coalition At-Bay Travelers and Chubb now require documented phishing simulation data at every renewal. Run one campaign and we generate the 5-page broker-ready PDF automatically.</p><div style="background:#1e293b;border-radius:10px;padding:20px;margin:24px 0;border:1px solid #334155"><p style="margin:0 0 8px;color:#e2e8f0;font-size:14px">Carrier supplemental checklist - all 5 controls PASS</p><p style="margin:0 0 8px;color:#e2e8f0;font-size:14px">Timestamped campaign history log</p><p style="margin:0;color:#e2e8f0;font-size:14px">Attestation page with signature line for broker</p></div><a href="' + APP_URL + '/dashboard" style="display:inline-block;background:#6366f1;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Generate My Evidence Pack</a><p style="color:#64748b;font-size:13px;margin-top:28px">Janet, PhishSim AI Customer Success</p></div></div>';
@@ -116051,6 +116120,2208 @@ var init_janet = __esm({
     FROM = "Janet from PhishSim AI <janet@phishsimai.com>";
     APP_URL = process.env.VITE_APP_URL ?? "https://phishsimai.com";
     pctOf = (n, d2) => d2 > 0 ? Math.round(n / d2 * 100) + "%" : "\u2014";
+  }
+});
+
+// server/entra/config.ts
+var config_exports = {};
+__export(config_exports, {
+  DEFAULT_SCOPES: () => DEFAULT_SCOPES,
+  buildAuthorizeUrl: () => buildAuthorizeUrl,
+  entraConfigured: () => entraConfigured,
+  getEntraConfig: () => getEntraConfig,
+  tokenEndpoint: () => tokenEndpoint
+});
+function entraConfigured() {
+  return !!process.env.MS_ENTRA_CLIENT_ID?.trim() && !!process.env.MS_ENTRA_CLIENT_SECRET?.trim() && !!process.env.MS_ENTRA_REDIRECT_URI?.trim();
+}
+function getEntraConfig() {
+  if (!entraConfigured()) return null;
+  const authority = process.env.MS_ENTRA_AUTHORITY?.trim() || "https://login.microsoftonline.com/organizations";
+  const scopes = process.env.MS_ENTRA_SCOPES?.trim() ? process.env.MS_ENTRA_SCOPES.trim().split(/[\s,]+/).filter(Boolean) : DEFAULT_SCOPES;
+  return {
+    clientId: process.env.MS_ENTRA_CLIENT_ID.trim(),
+    clientSecret: process.env.MS_ENTRA_CLIENT_SECRET.trim(),
+    redirectUri: process.env.MS_ENTRA_REDIRECT_URI.trim(),
+    authority: authority.replace(/\/+$/, ""),
+    scopes
+  };
+}
+function buildAuthorizeUrl(cfg, state) {
+  const q = new URLSearchParams({
+    client_id: cfg.clientId,
+    response_type: "code",
+    redirect_uri: cfg.redirectUri,
+    response_mode: "query",
+    scope: cfg.scopes.join(" "),
+    state,
+    // Force the admin-consent prompt so tenant-wide Graph read is granted in one step.
+    prompt: "consent"
+  });
+  return `${cfg.authority}/oauth2/v2.0/authorize?${q.toString()}`;
+}
+function tokenEndpoint(cfg) {
+  return `${cfg.authority}/oauth2/v2.0/token`;
+}
+var DEFAULT_SCOPES;
+var init_config = __esm({
+  "server/entra/config.ts"() {
+    "use strict";
+    DEFAULT_SCOPES = [
+      "offline_access",
+      "https://graph.microsoft.com/User.Read.All",
+      "https://graph.microsoft.com/Group.Read.All",
+      "https://graph.microsoft.com/Directory.Read.All"
+    ];
+  }
+});
+
+// server/entra/crypto.ts
+var crypto_exports = {};
+__export(crypto_exports, {
+  decryptToken: () => decryptToken,
+  encryptToken: () => encryptToken,
+  entraTokenKeyConfigured: () => entraTokenKeyConfigured
+});
+function secretMaterial() {
+  const dedicated = process.env.MS_ENTRA_TOKEN_KEY?.trim();
+  if (dedicated && dedicated.length >= 16) return dedicated;
+  const fallback = process.env.JWT_SECRET?.trim();
+  if (fallback && fallback.length >= 16) return fallback;
+  return null;
+}
+function keyFromEnv() {
+  const secret2 = secretMaterial();
+  if (!secret2) {
+    throw new Error(
+      "No token-encryption key available (set MS_ENTRA_TOKEN_KEY, or a JWT_SECRET of >=16 chars) \u2014 the server will not store the Microsoft Graph refresh token in the clear."
+    );
+  }
+  return (0, import_node_crypto2.scryptSync)(secret2, KDF_SALT, 32);
+}
+function entraTokenKeyConfigured() {
+  return secretMaterial() !== null;
+}
+function encryptToken(plaintext) {
+  const key = keyFromEnv();
+  const iv = (0, import_node_crypto2.randomBytes)(12);
+  const cipher = (0, import_node_crypto2.createCipheriv)(ALGO, key, iv);
+  const ct2 = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  const tag2 = cipher.getAuthTag();
+  return ["v1", iv.toString("base64url"), tag2.toString("base64url"), ct2.toString("base64url")].join(".");
+}
+function decryptToken(blob) {
+  const parts = blob.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") throw new Error("Malformed Entra token blob");
+  const key = keyFromEnv();
+  const iv = Buffer.from(parts[1], "base64url");
+  const tag2 = Buffer.from(parts[2], "base64url");
+  const ct2 = Buffer.from(parts[3], "base64url");
+  const decipher = (0, import_node_crypto2.createDecipheriv)(ALGO, key, iv);
+  decipher.setAuthTag(tag2);
+  return Buffer.concat([decipher.update(ct2), decipher.final()]).toString("utf8");
+}
+var import_node_crypto2, ALGO, KDF_SALT;
+var init_crypto = __esm({
+  "server/entra/crypto.ts"() {
+    "use strict";
+    import_node_crypto2 = require("node:crypto");
+    ALGO = "aes-256-gcm";
+    KDF_SALT = "phishsim-entra-v1";
+  }
+});
+
+// server/entra/ensure.ts
+async function ensureEntraTables() {
+  if (_ensured) return true;
+  try {
+    const db = await getDb();
+    if (!db) return false;
+    for (const stmt of STATEMENTS) {
+      await db.execute(sql.raw(stmt));
+    }
+    _ensured = true;
+    return true;
+  } catch (e) {
+    console.warn("[entra] ensureEntraTables (will degrade gracefully):", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+var _ensured, STATEMENTS;
+var init_ensure = __esm({
+  "server/entra/ensure.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    _ensured = false;
+    STATEMENTS = [
+      // Provenance columns on the shared targets table (additive; CSV/manual rows default to 'manual').
+      `ALTER TABLE targets ADD COLUMN IF NOT EXISTS "source" varchar(16) NOT NULL DEFAULT 'manual'`,
+      `ALTER TABLE targets ADD COLUMN IF NOT EXISTS "externalId" varchar(128)`,
+      `CREATE INDEX IF NOT EXISTS targets_externalId_idx ON targets ("orgId", "externalId")`,
+      `CREATE TABLE IF NOT EXISTS entra_connections (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "tenantId" varchar(64) NOT NULL,
+     "tenantDisplayName" varchar(255),
+     "connectedByUserId" integer,
+     "refreshTokenEnc" text,
+     "scopes" text,
+     "status" varchar(16) NOT NULL DEFAULT 'connected',
+     "lastSyncAt" timestamptz,
+     "lastSyncTrigger" varchar(16),
+     "lastImported" integer NOT NULL DEFAULT 0,
+     "lastSkipped" integer NOT NULL DEFAULT 0,
+     "lastRemoved" integer NOT NULL DEFAULT 0,
+     "lastError" text,
+     "createdAt" timestamptz NOT NULL DEFAULT now(),
+     "updatedAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS entra_connections_orgId_uniq ON entra_connections ("orgId")`,
+      `CREATE TABLE IF NOT EXISTS entra_sync_runs (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "trigger" varchar(16) NOT NULL,
+     "status" varchar(16) NOT NULL,
+     "imported" integer NOT NULL DEFAULT 0,
+     "reactivated" integer NOT NULL DEFAULT 0,
+     "skipped" integer NOT NULL DEFAULT 0,
+     "removed" integer NOT NULL DEFAULT 0,
+     "scanned" integer NOT NULL DEFAULT 0,
+     "skippedDomains" jsonb DEFAULT '[]'::jsonb,
+     "error" text,
+     "startedAt" timestamptz NOT NULL DEFAULT now(),
+     "finishedAt" timestamptz
+   )`,
+      `CREATE INDEX IF NOT EXISTS entra_sync_runs_orgId_idx ON entra_sync_runs ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS entra_sync_runs_startedAt_idx ON entra_sync_runs ("startedAt")`
+    ];
+  }
+});
+
+// server/entra/store.ts
+var store_exports = {};
+__export(store_exports, {
+  deactivateTargets: () => deactivateTargets,
+  disconnectEntra: () => disconnectEntra,
+  finishConnectionSync: () => finishConnectionSync,
+  getEntraConnection: () => getEntraConnection,
+  getLeanTargets: () => getLeanTargets,
+  listConnectedOrgIds: () => listConnectedOrgIds,
+  recordSyncRun: () => recordSyncRun,
+  setConnectionError: () => setConnectionError,
+  updateRefreshToken: () => updateRefreshToken,
+  upsertDirectoryTargets: () => upsertDirectoryTargets,
+  upsertEntraConnection: () => upsertEntraConnection
+});
+async function getEntraConnection(orgId) {
+  try {
+    const db = await getDb();
+    if (!db) return null;
+    await ensureEntraTables();
+    const [row] = await db.select().from(entraConnections).where(eq(entraConnections.orgId, orgId)).limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+async function upsertEntraConnection(input) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await ensureEntraTables();
+  await db.insert(entraConnections).values({
+    orgId: input.orgId,
+    tenantId: input.tenantId,
+    tenantDisplayName: input.tenantDisplayName,
+    connectedByUserId: input.connectedByUserId,
+    refreshTokenEnc: input.refreshTokenEnc,
+    scopes: input.scopes,
+    status: "connected",
+    lastError: null
+  }).onConflictDoUpdate({
+    target: entraConnections.orgId,
+    set: {
+      tenantId: input.tenantId,
+      tenantDisplayName: input.tenantDisplayName,
+      connectedByUserId: input.connectedByUserId,
+      refreshTokenEnc: input.refreshTokenEnc,
+      scopes: input.scopes,
+      status: "connected",
+      lastError: null,
+      updatedAt: /* @__PURE__ */ new Date()
+    }
+  });
+}
+async function updateRefreshToken(orgId, refreshTokenEnc) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(entraConnections).set({ refreshTokenEnc, updatedAt: /* @__PURE__ */ new Date() }).where(eq(entraConnections.orgId, orgId));
+}
+async function disconnectEntra(orgId) {
+  const db = await getDb();
+  if (!db) return;
+  await ensureEntraTables();
+  await db.delete(entraConnections).where(eq(entraConnections.orgId, orgId));
+}
+async function setConnectionError(orgId, message2) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(entraConnections).set({ status: "error", lastError: message2.slice(0, 500), updatedAt: /* @__PURE__ */ new Date() }).where(eq(entraConnections.orgId, orgId));
+}
+async function finishConnectionSync(orgId, input) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(entraConnections).set({
+    status: "connected",
+    lastError: null,
+    lastSyncAt: /* @__PURE__ */ new Date(),
+    lastSyncTrigger: input.trigger,
+    lastImported: input.imported,
+    lastSkipped: input.skipped,
+    lastRemoved: input.removed,
+    updatedAt: /* @__PURE__ */ new Date()
+  }).where(eq(entraConnections.orgId, orgId));
+}
+async function recordSyncRun(input) {
+  const db = await getDb();
+  if (!db) return;
+  await ensureEntraTables();
+  await db.insert(entraSyncRuns).values({ ...input, finishedAt: /* @__PURE__ */ new Date() });
+}
+async function getLeanTargets(orgId) {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db.select({
+    id: targets.id,
+    email: targets.email,
+    source: targets.source,
+    externalId: targets.externalId,
+    isActive: targets.isActive
+  }).from(targets).where(eq(targets.orgId, orgId));
+  return rows;
+}
+async function upsertDirectoryTargets(orgId, mapped, deptIdByFoldedName, foldName2) {
+  const db = await getDb();
+  if (!db) return { imported: 0, reactivated: 0 };
+  const existing = await getLeanTargets(orgId);
+  const byEmail = new Map(existing.map((t2) => [t2.email.toLowerCase(), t2]));
+  let imported = 0;
+  let reactivated = 0;
+  for (const m2 of mapped) {
+    const email3 = m2.email.toLowerCase();
+    const departmentId = m2.department ? deptIdByFoldedName.get(foldName2(m2.department)) ?? null : null;
+    const hit = byEmail.get(email3);
+    if (hit) {
+      const set2 = {
+        source: "entra",
+        externalId: m2.externalId,
+        firstName: m2.firstName || "",
+        lastName: m2.lastName || "",
+        title: m2.title,
+        updatedAt: /* @__PURE__ */ new Date()
+      };
+      if (departmentId !== null) set2.departmentId = departmentId;
+      if (!hit.isActive) {
+        set2.isActive = true;
+        reactivated += 1;
+      }
+      await db.update(targets).set(set2).where(and(eq(targets.id, hit.id), eq(targets.orgId, orgId)));
+    } else {
+      await db.insert(targets).values({
+        orgId,
+        email: email3,
+        firstName: m2.firstName || "",
+        lastName: m2.lastName || "",
+        title: m2.title,
+        departmentId,
+        isActive: true,
+        source: "entra",
+        externalId: m2.externalId
+      });
+      imported += 1;
+    }
+  }
+  return { imported, reactivated };
+}
+async function deactivateTargets(orgId, ids) {
+  if (ids.length === 0) return 0;
+  const db = await getDb();
+  if (!db) return 0;
+  await db.update(targets).set({ isActive: false, updatedAt: /* @__PURE__ */ new Date() }).where(and(eq(targets.orgId, orgId), inArray(targets.id, ids)));
+  return ids.length;
+}
+async function listConnectedOrgIds() {
+  try {
+    const db = await getDb();
+    if (!db) return [];
+    await ensureEntraTables();
+    const rows = await db.select({ orgId: entraConnections.orgId }).from(entraConnections).where(eq(entraConnections.status, "connected"));
+    return rows.map((r) => r.orgId);
+  } catch {
+    return [];
+  }
+}
+var init_store = __esm({
+  "server/entra/store.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    init_ensure();
+    init_schema2();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/buffer_utils.js
+function concat2(...buffers) {
+  const size = buffers.reduce((acc, { length }) => acc + length, 0);
+  const buf = new Uint8Array(size);
+  let i = 0;
+  for (const buffer of buffers) {
+    buf.set(buffer, i);
+    i += buffer.length;
+  }
+  return buf;
+}
+var encoder, decoder, MAX_INT32;
+var init_buffer_utils = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/buffer_utils.js"() {
+    encoder = new TextEncoder();
+    decoder = new TextDecoder();
+    MAX_INT32 = 2 ** 32;
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/base64.js
+function encodeBase64(input) {
+  if (Uint8Array.prototype.toBase64) {
+    return input.toBase64();
+  }
+  const CHUNK_SIZE2 = 32768;
+  const arr = [];
+  for (let i = 0; i < input.length; i += CHUNK_SIZE2) {
+    arr.push(String.fromCharCode.apply(null, input.subarray(i, i + CHUNK_SIZE2)));
+  }
+  return btoa(arr.join(""));
+}
+function decodeBase643(encoded) {
+  if (Uint8Array.fromBase64) {
+    return Uint8Array.fromBase64(encoded);
+  }
+  const binary = atob(encoded);
+  const bytes2 = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes2[i] = binary.charCodeAt(i);
+  }
+  return bytes2;
+}
+var init_base64 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/base64.js"() {
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/base64url.js
+function decode3(input) {
+  if (Uint8Array.fromBase64) {
+    return Uint8Array.fromBase64(typeof input === "string" ? input : decoder.decode(input), {
+      alphabet: "base64url"
+    });
+  }
+  let encoded = input;
+  if (encoded instanceof Uint8Array) {
+    encoded = decoder.decode(encoded);
+  }
+  encoded = encoded.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "");
+  try {
+    return decodeBase643(encoded);
+  } catch {
+    throw new TypeError("The input to be decoded is not correctly encoded.");
+  }
+}
+function encode3(input) {
+  let unencoded = input;
+  if (typeof unencoded === "string") {
+    unencoded = encoder.encode(unencoded);
+  }
+  if (Uint8Array.prototype.toBase64) {
+    return unencoded.toBase64({ alphabet: "base64url", omitPadding: true });
+  }
+  return encodeBase64(unencoded).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+var init_base64url = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/base64url.js"() {
+    init_buffer_utils();
+    init_base64();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/errors.js
+var JOSEError, JWTClaimValidationFailed, JWTExpired, JOSEAlgNotAllowed, JOSENotSupported, JWSInvalid, JWTInvalid, JWSSignatureVerificationFailed;
+var init_errors3 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/errors.js"() {
+    JOSEError = class extends Error {
+      static code = "ERR_JOSE_GENERIC";
+      code = "ERR_JOSE_GENERIC";
+      constructor(message2, options) {
+        super(message2, options);
+        this.name = this.constructor.name;
+        Error.captureStackTrace?.(this, this.constructor);
+      }
+    };
+    JWTClaimValidationFailed = class extends JOSEError {
+      static code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+      code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
+      claim;
+      reason;
+      payload;
+      constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
+        super(message2, { cause: { claim, reason, payload } });
+        this.claim = claim;
+        this.reason = reason;
+        this.payload = payload;
+      }
+    };
+    JWTExpired = class extends JOSEError {
+      static code = "ERR_JWT_EXPIRED";
+      code = "ERR_JWT_EXPIRED";
+      claim;
+      reason;
+      payload;
+      constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
+        super(message2, { cause: { claim, reason, payload } });
+        this.claim = claim;
+        this.reason = reason;
+        this.payload = payload;
+      }
+    };
+    JOSEAlgNotAllowed = class extends JOSEError {
+      static code = "ERR_JOSE_ALG_NOT_ALLOWED";
+      code = "ERR_JOSE_ALG_NOT_ALLOWED";
+    };
+    JOSENotSupported = class extends JOSEError {
+      static code = "ERR_JOSE_NOT_SUPPORTED";
+      code = "ERR_JOSE_NOT_SUPPORTED";
+    };
+    JWSInvalid = class extends JOSEError {
+      static code = "ERR_JWS_INVALID";
+      code = "ERR_JWS_INVALID";
+    };
+    JWTInvalid = class extends JOSEError {
+      static code = "ERR_JWT_INVALID";
+      code = "ERR_JWT_INVALID";
+    };
+    JWSSignatureVerificationFailed = class extends JOSEError {
+      static code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+      code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
+      constructor(message2 = "signature verification failed", options) {
+        super(message2, options);
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/crypto_key.js
+function unusable(name2, prop = "algorithm.name") {
+  return new TypeError(`CryptoKey does not support this operation, its ${prop} must be ${name2}`);
+}
+function isAlgorithm(algorithm, name2) {
+  return algorithm.name === name2;
+}
+function getHashLength(hash2) {
+  return parseInt(hash2.name.slice(4), 10);
+}
+function getNamedCurve(alg) {
+  switch (alg) {
+    case "ES256":
+      return "P-256";
+    case "ES384":
+      return "P-384";
+    case "ES512":
+      return "P-521";
+    default:
+      throw new Error("unreachable");
+  }
+}
+function checkUsage(key, usage) {
+  if (usage && !key.usages.includes(usage)) {
+    throw new TypeError(`CryptoKey does not support this operation, its usages must include ${usage}.`);
+  }
+}
+function checkSigCryptoKey(key, alg, usage) {
+  switch (alg) {
+    case "HS256":
+    case "HS384":
+    case "HS512": {
+      if (!isAlgorithm(key.algorithm, "HMAC"))
+        throw unusable("HMAC");
+      const expected = parseInt(alg.slice(2), 10);
+      const actual = getHashLength(key.algorithm.hash);
+      if (actual !== expected)
+        throw unusable(`SHA-${expected}`, "algorithm.hash");
+      break;
+    }
+    case "RS256":
+    case "RS384":
+    case "RS512": {
+      if (!isAlgorithm(key.algorithm, "RSASSA-PKCS1-v1_5"))
+        throw unusable("RSASSA-PKCS1-v1_5");
+      const expected = parseInt(alg.slice(2), 10);
+      const actual = getHashLength(key.algorithm.hash);
+      if (actual !== expected)
+        throw unusable(`SHA-${expected}`, "algorithm.hash");
+      break;
+    }
+    case "PS256":
+    case "PS384":
+    case "PS512": {
+      if (!isAlgorithm(key.algorithm, "RSA-PSS"))
+        throw unusable("RSA-PSS");
+      const expected = parseInt(alg.slice(2), 10);
+      const actual = getHashLength(key.algorithm.hash);
+      if (actual !== expected)
+        throw unusable(`SHA-${expected}`, "algorithm.hash");
+      break;
+    }
+    case "Ed25519":
+    case "EdDSA": {
+      if (!isAlgorithm(key.algorithm, "Ed25519"))
+        throw unusable("Ed25519");
+      break;
+    }
+    case "ML-DSA-44":
+    case "ML-DSA-65":
+    case "ML-DSA-87": {
+      if (!isAlgorithm(key.algorithm, alg))
+        throw unusable(alg);
+      break;
+    }
+    case "ES256":
+    case "ES384":
+    case "ES512": {
+      if (!isAlgorithm(key.algorithm, "ECDSA"))
+        throw unusable("ECDSA");
+      const expected = getNamedCurve(alg);
+      const actual = key.algorithm.namedCurve;
+      if (actual !== expected)
+        throw unusable(expected, "algorithm.namedCurve");
+      break;
+    }
+    default:
+      throw new TypeError("CryptoKey does not support this operation");
+  }
+  checkUsage(key, usage);
+}
+var init_crypto_key = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/crypto_key.js"() {
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/invalid_key_input.js
+function message(msg, actual, ...types) {
+  types = types.filter(Boolean);
+  if (types.length > 2) {
+    const last = types.pop();
+    msg += `one of type ${types.join(", ")}, or ${last}.`;
+  } else if (types.length === 2) {
+    msg += `one of type ${types[0]} or ${types[1]}.`;
+  } else {
+    msg += `of type ${types[0]}.`;
+  }
+  if (actual == null) {
+    msg += ` Received ${actual}`;
+  } else if (typeof actual === "function" && actual.name) {
+    msg += ` Received function ${actual.name}`;
+  } else if (typeof actual === "object" && actual != null) {
+    if (actual.constructor?.name) {
+      msg += ` Received an instance of ${actual.constructor.name}`;
+    }
+  }
+  return msg;
+}
+function withAlg(alg, actual, ...types) {
+  return message(`Key for the ${alg} algorithm must be `, actual, ...types);
+}
+var invalid_key_input_default;
+var init_invalid_key_input = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/invalid_key_input.js"() {
+    invalid_key_input_default = (actual, ...types) => {
+      return message("Key must be ", actual, ...types);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_key_like.js
+function isCryptoKey(key) {
+  return key?.[Symbol.toStringTag] === "CryptoKey";
+}
+function isKeyObject(key) {
+  return key?.[Symbol.toStringTag] === "KeyObject";
+}
+var is_key_like_default;
+var init_is_key_like = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_key_like.js"() {
+    is_key_like_default = (key) => {
+      return isCryptoKey(key) || isKeyObject(key);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_disjoint.js
+var is_disjoint_default;
+var init_is_disjoint = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_disjoint.js"() {
+    is_disjoint_default = (...headers) => {
+      const sources = headers.filter(Boolean);
+      if (sources.length === 0 || sources.length === 1) {
+        return true;
+      }
+      let acc;
+      for (const header of sources) {
+        const parameters = Object.keys(header);
+        if (!acc || acc.size === 0) {
+          acc = new Set(parameters);
+          continue;
+        }
+        for (const parameter of parameters) {
+          if (acc.has(parameter)) {
+            return false;
+          }
+          acc.add(parameter);
+        }
+      }
+      return true;
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_object.js
+function isObjectLike2(value) {
+  return typeof value === "object" && value !== null;
+}
+var is_object_default;
+var init_is_object = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_object.js"() {
+    is_object_default = (input) => {
+      if (!isObjectLike2(input) || Object.prototype.toString.call(input) !== "[object Object]") {
+        return false;
+      }
+      if (Object.getPrototypeOf(input) === null) {
+        return true;
+      }
+      let proto = input;
+      while (Object.getPrototypeOf(proto) !== null) {
+        proto = Object.getPrototypeOf(proto);
+      }
+      return Object.getPrototypeOf(input) === proto;
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_length.js
+var check_key_length_default;
+var init_check_key_length = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_length.js"() {
+    check_key_length_default = (alg, key) => {
+      if (alg.startsWith("RS") || alg.startsWith("PS")) {
+        const { modulusLength } = key.algorithm;
+        if (typeof modulusLength !== "number" || modulusLength < 2048) {
+          throw new TypeError(`${alg} requires key modulusLength to be 2048 bits or larger`);
+        }
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwk_to_key.js
+function subtleMapping(jwk) {
+  let algorithm;
+  let keyUsages;
+  switch (jwk.kty) {
+    case "AKP": {
+      switch (jwk.alg) {
+        case "ML-DSA-44":
+        case "ML-DSA-65":
+        case "ML-DSA-87":
+          algorithm = { name: jwk.alg };
+          keyUsages = jwk.priv ? ["sign"] : ["verify"];
+          break;
+        default:
+          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+      }
+      break;
+    }
+    case "RSA": {
+      switch (jwk.alg) {
+        case "PS256":
+        case "PS384":
+        case "PS512":
+          algorithm = { name: "RSA-PSS", hash: `SHA-${jwk.alg.slice(-3)}` };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "RS256":
+        case "RS384":
+        case "RS512":
+          algorithm = { name: "RSASSA-PKCS1-v1_5", hash: `SHA-${jwk.alg.slice(-3)}` };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "RSA-OAEP":
+        case "RSA-OAEP-256":
+        case "RSA-OAEP-384":
+        case "RSA-OAEP-512":
+          algorithm = {
+            name: "RSA-OAEP",
+            hash: `SHA-${parseInt(jwk.alg.slice(-3), 10) || 1}`
+          };
+          keyUsages = jwk.d ? ["decrypt", "unwrapKey"] : ["encrypt", "wrapKey"];
+          break;
+        default:
+          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+      }
+      break;
+    }
+    case "EC": {
+      switch (jwk.alg) {
+        case "ES256":
+          algorithm = { name: "ECDSA", namedCurve: "P-256" };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "ES384":
+          algorithm = { name: "ECDSA", namedCurve: "P-384" };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "ES512":
+          algorithm = { name: "ECDSA", namedCurve: "P-521" };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "ECDH-ES":
+        case "ECDH-ES+A128KW":
+        case "ECDH-ES+A192KW":
+        case "ECDH-ES+A256KW":
+          algorithm = { name: "ECDH", namedCurve: jwk.crv };
+          keyUsages = jwk.d ? ["deriveBits"] : [];
+          break;
+        default:
+          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+      }
+      break;
+    }
+    case "OKP": {
+      switch (jwk.alg) {
+        case "Ed25519":
+        case "EdDSA":
+          algorithm = { name: "Ed25519" };
+          keyUsages = jwk.d ? ["sign"] : ["verify"];
+          break;
+        case "ECDH-ES":
+        case "ECDH-ES+A128KW":
+        case "ECDH-ES+A192KW":
+        case "ECDH-ES+A256KW":
+          algorithm = { name: jwk.crv };
+          keyUsages = jwk.d ? ["deriveBits"] : [];
+          break;
+        default:
+          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
+      }
+      break;
+    }
+    default:
+      throw new JOSENotSupported('Invalid or unsupported JWK "kty" (Key Type) Parameter value');
+  }
+  return { algorithm, keyUsages };
+}
+var jwk_to_key_default;
+var init_jwk_to_key = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwk_to_key.js"() {
+    init_errors3();
+    jwk_to_key_default = async (jwk) => {
+      if (!jwk.alg) {
+        throw new TypeError('"alg" argument is required when "jwk.alg" is not present');
+      }
+      const { algorithm, keyUsages } = subtleMapping(jwk);
+      const keyData = { ...jwk };
+      if (keyData.kty !== "AKP") {
+        delete keyData.alg;
+      }
+      delete keyData.use;
+      return crypto.subtle.importKey("jwk", keyData, algorithm, jwk.ext ?? (jwk.d || jwk.priv ? false : true), jwk.key_ops ?? keyUsages);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_crit.js
+var validate_crit_default;
+var init_validate_crit = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_crit.js"() {
+    init_errors3();
+    validate_crit_default = (Err, recognizedDefault, recognizedOption, protectedHeader, joseHeader) => {
+      if (joseHeader.crit !== void 0 && protectedHeader?.crit === void 0) {
+        throw new Err('"crit" (Critical) Header Parameter MUST be integrity protected');
+      }
+      if (!protectedHeader || protectedHeader.crit === void 0) {
+        return /* @__PURE__ */ new Set();
+      }
+      if (!Array.isArray(protectedHeader.crit) || protectedHeader.crit.length === 0 || protectedHeader.crit.some((input) => typeof input !== "string" || input.length === 0)) {
+        throw new Err('"crit" (Critical) Header Parameter MUST be an array of non-empty strings when present');
+      }
+      let recognized;
+      if (recognizedOption !== void 0) {
+        recognized = new Map([...Object.entries(recognizedOption), ...recognizedDefault.entries()]);
+      } else {
+        recognized = recognizedDefault;
+      }
+      for (const parameter of protectedHeader.crit) {
+        if (!recognized.has(parameter)) {
+          throw new JOSENotSupported(`Extension Header Parameter "${parameter}" is not recognized`);
+        }
+        if (joseHeader[parameter] === void 0) {
+          throw new Err(`Extension Header Parameter "${parameter}" is missing`);
+        }
+        if (recognized.get(parameter) && protectedHeader[parameter] === void 0) {
+          throw new Err(`Extension Header Parameter "${parameter}" MUST be integrity protected`);
+        }
+      }
+      return new Set(protectedHeader.crit);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_algorithms.js
+var validate_algorithms_default;
+var init_validate_algorithms = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_algorithms.js"() {
+    validate_algorithms_default = (option, algorithms) => {
+      if (algorithms !== void 0 && (!Array.isArray(algorithms) || algorithms.some((s) => typeof s !== "string"))) {
+        throw new TypeError(`"${option}" option must be an array of strings`);
+      }
+      if (!algorithms) {
+        return void 0;
+      }
+      return new Set(algorithms);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_jwk.js
+function isJWK(key) {
+  return is_object_default(key) && typeof key.kty === "string";
+}
+function isPrivateJWK(key) {
+  return key.kty !== "oct" && (key.kty === "AKP" && typeof key.priv === "string" || typeof key.d === "string");
+}
+function isPublicJWK(key) {
+  return key.kty !== "oct" && typeof key.d === "undefined" && typeof key.priv === "undefined";
+}
+function isSecretJWK(key) {
+  return key.kty === "oct" && typeof key.k === "string";
+}
+var init_is_jwk = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_jwk.js"() {
+    init_is_object();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/normalize_key.js
+var cache, handleJWK, handleKeyObject, normalize_key_default;
+var init_normalize_key = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/normalize_key.js"() {
+    init_is_jwk();
+    init_base64url();
+    init_jwk_to_key();
+    init_is_key_like();
+    handleJWK = async (key, jwk, alg, freeze = false) => {
+      cache ||= /* @__PURE__ */ new WeakMap();
+      let cached3 = cache.get(key);
+      if (cached3?.[alg]) {
+        return cached3[alg];
+      }
+      const cryptoKey = await jwk_to_key_default({ ...jwk, alg });
+      if (freeze)
+        Object.freeze(key);
+      if (!cached3) {
+        cache.set(key, { [alg]: cryptoKey });
+      } else {
+        cached3[alg] = cryptoKey;
+      }
+      return cryptoKey;
+    };
+    handleKeyObject = (keyObject, alg) => {
+      cache ||= /* @__PURE__ */ new WeakMap();
+      let cached3 = cache.get(keyObject);
+      if (cached3?.[alg]) {
+        return cached3[alg];
+      }
+      const isPublic = keyObject.type === "public";
+      const extractable = isPublic ? true : false;
+      let cryptoKey;
+      if (keyObject.asymmetricKeyType === "x25519") {
+        switch (alg) {
+          case "ECDH-ES":
+          case "ECDH-ES+A128KW":
+          case "ECDH-ES+A192KW":
+          case "ECDH-ES+A256KW":
+            break;
+          default:
+            throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+        }
+        cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, isPublic ? [] : ["deriveBits"]);
+      }
+      if (keyObject.asymmetricKeyType === "ed25519") {
+        if (alg !== "EdDSA" && alg !== "Ed25519") {
+          throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+        }
+        cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, [
+          isPublic ? "verify" : "sign"
+        ]);
+      }
+      switch (keyObject.asymmetricKeyType) {
+        case "ml-dsa-44":
+        case "ml-dsa-65":
+        case "ml-dsa-87": {
+          if (alg !== keyObject.asymmetricKeyType.toUpperCase()) {
+            throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+          }
+          cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, [
+            isPublic ? "verify" : "sign"
+          ]);
+        }
+      }
+      if (keyObject.asymmetricKeyType === "rsa") {
+        let hash2;
+        switch (alg) {
+          case "RSA-OAEP":
+            hash2 = "SHA-1";
+            break;
+          case "RS256":
+          case "PS256":
+          case "RSA-OAEP-256":
+            hash2 = "SHA-256";
+            break;
+          case "RS384":
+          case "PS384":
+          case "RSA-OAEP-384":
+            hash2 = "SHA-384";
+            break;
+          case "RS512":
+          case "PS512":
+          case "RSA-OAEP-512":
+            hash2 = "SHA-512";
+            break;
+          default:
+            throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+        }
+        if (alg.startsWith("RSA-OAEP")) {
+          return keyObject.toCryptoKey({
+            name: "RSA-OAEP",
+            hash: hash2
+          }, extractable, isPublic ? ["encrypt"] : ["decrypt"]);
+        }
+        cryptoKey = keyObject.toCryptoKey({
+          name: alg.startsWith("PS") ? "RSA-PSS" : "RSASSA-PKCS1-v1_5",
+          hash: hash2
+        }, extractable, [isPublic ? "verify" : "sign"]);
+      }
+      if (keyObject.asymmetricKeyType === "ec") {
+        const nist = /* @__PURE__ */ new Map([
+          ["prime256v1", "P-256"],
+          ["secp384r1", "P-384"],
+          ["secp521r1", "P-521"]
+        ]);
+        const namedCurve = nist.get(keyObject.asymmetricKeyDetails?.namedCurve);
+        if (!namedCurve) {
+          throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+        }
+        if (alg === "ES256" && namedCurve === "P-256") {
+          cryptoKey = keyObject.toCryptoKey({
+            name: "ECDSA",
+            namedCurve
+          }, extractable, [isPublic ? "verify" : "sign"]);
+        }
+        if (alg === "ES384" && namedCurve === "P-384") {
+          cryptoKey = keyObject.toCryptoKey({
+            name: "ECDSA",
+            namedCurve
+          }, extractable, [isPublic ? "verify" : "sign"]);
+        }
+        if (alg === "ES512" && namedCurve === "P-521") {
+          cryptoKey = keyObject.toCryptoKey({
+            name: "ECDSA",
+            namedCurve
+          }, extractable, [isPublic ? "verify" : "sign"]);
+        }
+        if (alg.startsWith("ECDH-ES")) {
+          cryptoKey = keyObject.toCryptoKey({
+            name: "ECDH",
+            namedCurve
+          }, extractable, isPublic ? [] : ["deriveBits"]);
+        }
+      }
+      if (!cryptoKey) {
+        throw new TypeError("given KeyObject instance cannot be used for this algorithm");
+      }
+      if (!cached3) {
+        cache.set(keyObject, { [alg]: cryptoKey });
+      } else {
+        cached3[alg] = cryptoKey;
+      }
+      return cryptoKey;
+    };
+    normalize_key_default = async (key, alg) => {
+      if (key instanceof Uint8Array) {
+        return key;
+      }
+      if (isCryptoKey(key)) {
+        return key;
+      }
+      if (isKeyObject(key)) {
+        if (key.type === "secret") {
+          return key.export();
+        }
+        if ("toCryptoKey" in key && typeof key.toCryptoKey === "function") {
+          try {
+            return handleKeyObject(key, alg);
+          } catch (err) {
+            if (err instanceof TypeError) {
+              throw err;
+            }
+          }
+        }
+        let jwk = key.export({ format: "jwk" });
+        return handleJWK(key, jwk, alg);
+      }
+      if (isJWK(key)) {
+        if (key.k) {
+          return decode3(key.k);
+        }
+        return handleJWK(key, key, alg, true);
+      }
+      throw new Error("unreachable");
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_type.js
+var tag, jwkMatchesOp, symmetricTypeCheck, asymmetricTypeCheck, check_key_type_default;
+var init_check_key_type = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_type.js"() {
+    init_invalid_key_input();
+    init_is_key_like();
+    init_is_jwk();
+    tag = (key) => key?.[Symbol.toStringTag];
+    jwkMatchesOp = (alg, key, usage) => {
+      if (key.use !== void 0) {
+        let expected;
+        switch (usage) {
+          case "sign":
+          case "verify":
+            expected = "sig";
+            break;
+          case "encrypt":
+          case "decrypt":
+            expected = "enc";
+            break;
+        }
+        if (key.use !== expected) {
+          throw new TypeError(`Invalid key for this operation, its "use" must be "${expected}" when present`);
+        }
+      }
+      if (key.alg !== void 0 && key.alg !== alg) {
+        throw new TypeError(`Invalid key for this operation, its "alg" must be "${alg}" when present`);
+      }
+      if (Array.isArray(key.key_ops)) {
+        let expectedKeyOp;
+        switch (true) {
+          case (usage === "sign" || usage === "verify"):
+          case alg === "dir":
+          case alg.includes("CBC-HS"):
+            expectedKeyOp = usage;
+            break;
+          case alg.startsWith("PBES2"):
+            expectedKeyOp = "deriveBits";
+            break;
+          case /^A\d{3}(?:GCM)?(?:KW)?$/.test(alg):
+            if (!alg.includes("GCM") && alg.endsWith("KW")) {
+              expectedKeyOp = usage === "encrypt" ? "wrapKey" : "unwrapKey";
+            } else {
+              expectedKeyOp = usage;
+            }
+            break;
+          case (usage === "encrypt" && alg.startsWith("RSA")):
+            expectedKeyOp = "wrapKey";
+            break;
+          case usage === "decrypt":
+            expectedKeyOp = alg.startsWith("RSA") ? "unwrapKey" : "deriveBits";
+            break;
+        }
+        if (expectedKeyOp && key.key_ops?.includes?.(expectedKeyOp) === false) {
+          throw new TypeError(`Invalid key for this operation, its "key_ops" must include "${expectedKeyOp}" when present`);
+        }
+      }
+      return true;
+    };
+    symmetricTypeCheck = (alg, key, usage) => {
+      if (key instanceof Uint8Array)
+        return;
+      if (isJWK(key)) {
+        if (isSecretJWK(key) && jwkMatchesOp(alg, key, usage))
+          return;
+        throw new TypeError(`JSON Web Key for symmetric algorithms must have JWK "kty" (Key Type) equal to "oct" and the JWK "k" (Key Value) present`);
+      }
+      if (!is_key_like_default(key)) {
+        throw new TypeError(withAlg(alg, key, "CryptoKey", "KeyObject", "JSON Web Key", "Uint8Array"));
+      }
+      if (key.type !== "secret") {
+        throw new TypeError(`${tag(key)} instances for symmetric algorithms must be of type "secret"`);
+      }
+    };
+    asymmetricTypeCheck = (alg, key, usage) => {
+      if (isJWK(key)) {
+        switch (usage) {
+          case "decrypt":
+          case "sign":
+            if (isPrivateJWK(key) && jwkMatchesOp(alg, key, usage))
+              return;
+            throw new TypeError(`JSON Web Key for this operation be a private JWK`);
+          case "encrypt":
+          case "verify":
+            if (isPublicJWK(key) && jwkMatchesOp(alg, key, usage))
+              return;
+            throw new TypeError(`JSON Web Key for this operation be a public JWK`);
+        }
+      }
+      if (!is_key_like_default(key)) {
+        throw new TypeError(withAlg(alg, key, "CryptoKey", "KeyObject", "JSON Web Key"));
+      }
+      if (key.type === "secret") {
+        throw new TypeError(`${tag(key)} instances for asymmetric algorithms must not be of type "secret"`);
+      }
+      if (key.type === "public") {
+        switch (usage) {
+          case "sign":
+            throw new TypeError(`${tag(key)} instances for asymmetric algorithm signing must be of type "private"`);
+          case "decrypt":
+            throw new TypeError(`${tag(key)} instances for asymmetric algorithm decryption must be of type "private"`);
+          default:
+            break;
+        }
+      }
+      if (key.type === "private") {
+        switch (usage) {
+          case "verify":
+            throw new TypeError(`${tag(key)} instances for asymmetric algorithm verifying must be of type "public"`);
+          case "encrypt":
+            throw new TypeError(`${tag(key)} instances for asymmetric algorithm encryption must be of type "public"`);
+          default:
+            break;
+        }
+      }
+    };
+    check_key_type_default = (alg, key, usage) => {
+      const symmetric = alg.startsWith("HS") || alg === "dir" || alg.startsWith("PBES2") || /^A(?:128|192|256)(?:GCM)?(?:KW)?$/.test(alg) || /^A(?:128|192|256)CBC-HS(?:256|384|512)$/.test(alg);
+      if (symmetric) {
+        symmetricTypeCheck(alg, key, usage);
+      } else {
+        asymmetricTypeCheck(alg, key, usage);
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/subtle_dsa.js
+var subtle_dsa_default;
+var init_subtle_dsa = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/subtle_dsa.js"() {
+    init_errors3();
+    subtle_dsa_default = (alg, algorithm) => {
+      const hash2 = `SHA-${alg.slice(-3)}`;
+      switch (alg) {
+        case "HS256":
+        case "HS384":
+        case "HS512":
+          return { hash: hash2, name: "HMAC" };
+        case "PS256":
+        case "PS384":
+        case "PS512":
+          return { hash: hash2, name: "RSA-PSS", saltLength: parseInt(alg.slice(-3), 10) >> 3 };
+        case "RS256":
+        case "RS384":
+        case "RS512":
+          return { hash: hash2, name: "RSASSA-PKCS1-v1_5" };
+        case "ES256":
+        case "ES384":
+        case "ES512":
+          return { hash: hash2, name: "ECDSA", namedCurve: algorithm.namedCurve };
+        case "Ed25519":
+        case "EdDSA":
+          return { name: "Ed25519" };
+        case "ML-DSA-44":
+        case "ML-DSA-65":
+        case "ML-DSA-87":
+          return { name: alg };
+        default:
+          throw new JOSENotSupported(`alg ${alg} is not supported either by JOSE or your javascript runtime`);
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/get_sign_verify_key.js
+var get_sign_verify_key_default;
+var init_get_sign_verify_key = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/get_sign_verify_key.js"() {
+    init_crypto_key();
+    init_invalid_key_input();
+    get_sign_verify_key_default = async (alg, key, usage) => {
+      if (key instanceof Uint8Array) {
+        if (!alg.startsWith("HS")) {
+          throw new TypeError(invalid_key_input_default(key, "CryptoKey", "KeyObject", "JSON Web Key"));
+        }
+        return crypto.subtle.importKey("raw", key, { hash: `SHA-${alg.slice(-3)}`, name: "HMAC" }, false, [usage]);
+      }
+      checkSigCryptoKey(key, alg, usage);
+      return key;
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/verify.js
+var verify_default;
+var init_verify = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/verify.js"() {
+    init_subtle_dsa();
+    init_check_key_length();
+    init_get_sign_verify_key();
+    verify_default = async (alg, key, signature, data) => {
+      const cryptoKey = await get_sign_verify_key_default(alg, key, "verify");
+      check_key_length_default(alg, cryptoKey);
+      const algorithm = subtle_dsa_default(alg, cryptoKey.algorithm);
+      try {
+        return await crypto.subtle.verify(algorithm, cryptoKey, signature, data);
+      } catch {
+        return false;
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/verify.js
+async function flattenedVerify(jws, key, options) {
+  if (!is_object_default(jws)) {
+    throw new JWSInvalid("Flattened JWS must be an object");
+  }
+  if (jws.protected === void 0 && jws.header === void 0) {
+    throw new JWSInvalid('Flattened JWS must have either of the "protected" or "header" members');
+  }
+  if (jws.protected !== void 0 && typeof jws.protected !== "string") {
+    throw new JWSInvalid("JWS Protected Header incorrect type");
+  }
+  if (jws.payload === void 0) {
+    throw new JWSInvalid("JWS Payload missing");
+  }
+  if (typeof jws.signature !== "string") {
+    throw new JWSInvalid("JWS Signature missing or incorrect type");
+  }
+  if (jws.header !== void 0 && !is_object_default(jws.header)) {
+    throw new JWSInvalid("JWS Unprotected Header incorrect type");
+  }
+  let parsedProt = {};
+  if (jws.protected) {
+    try {
+      const protectedHeader = decode3(jws.protected);
+      parsedProt = JSON.parse(decoder.decode(protectedHeader));
+    } catch {
+      throw new JWSInvalid("JWS Protected Header is invalid");
+    }
+  }
+  if (!is_disjoint_default(parsedProt, jws.header)) {
+    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+  }
+  const joseHeader = {
+    ...parsedProt,
+    ...jws.header
+  };
+  const extensions = validate_crit_default(JWSInvalid, /* @__PURE__ */ new Map([["b64", true]]), options?.crit, parsedProt, joseHeader);
+  let b64 = true;
+  if (extensions.has("b64")) {
+    b64 = parsedProt.b64;
+    if (typeof b64 !== "boolean") {
+      throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+    }
+  }
+  const { alg } = joseHeader;
+  if (typeof alg !== "string" || !alg) {
+    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+  }
+  const algorithms = options && validate_algorithms_default("algorithms", options.algorithms);
+  if (algorithms && !algorithms.has(alg)) {
+    throw new JOSEAlgNotAllowed('"alg" (Algorithm) Header Parameter value not allowed');
+  }
+  if (b64) {
+    if (typeof jws.payload !== "string") {
+      throw new JWSInvalid("JWS Payload must be a string");
+    }
+  } else if (typeof jws.payload !== "string" && !(jws.payload instanceof Uint8Array)) {
+    throw new JWSInvalid("JWS Payload must be a string or an Uint8Array instance");
+  }
+  let resolvedKey = false;
+  if (typeof key === "function") {
+    key = await key(parsedProt, jws);
+    resolvedKey = true;
+  }
+  check_key_type_default(alg, key, "verify");
+  const data = concat2(encoder.encode(jws.protected ?? ""), encoder.encode("."), typeof jws.payload === "string" ? encoder.encode(jws.payload) : jws.payload);
+  let signature;
+  try {
+    signature = decode3(jws.signature);
+  } catch {
+    throw new JWSInvalid("Failed to base64url decode the signature");
+  }
+  const k = await normalize_key_default(key, alg);
+  const verified = await verify_default(alg, k, signature, data);
+  if (!verified) {
+    throw new JWSSignatureVerificationFailed();
+  }
+  let payload;
+  if (b64) {
+    try {
+      payload = decode3(jws.payload);
+    } catch {
+      throw new JWSInvalid("Failed to base64url decode the payload");
+    }
+  } else if (typeof jws.payload === "string") {
+    payload = encoder.encode(jws.payload);
+  } else {
+    payload = jws.payload;
+  }
+  const result = { payload };
+  if (jws.protected !== void 0) {
+    result.protectedHeader = parsedProt;
+  }
+  if (jws.header !== void 0) {
+    result.unprotectedHeader = jws.header;
+  }
+  if (resolvedKey) {
+    return { ...result, key: k };
+  }
+  return result;
+}
+var init_verify2 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/verify.js"() {
+    init_base64url();
+    init_verify();
+    init_errors3();
+    init_buffer_utils();
+    init_is_disjoint();
+    init_is_object();
+    init_check_key_type();
+    init_validate_crit();
+    init_validate_algorithms();
+    init_normalize_key();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/verify.js
+async function compactVerify(jws, key, options) {
+  if (jws instanceof Uint8Array) {
+    jws = decoder.decode(jws);
+  }
+  if (typeof jws !== "string") {
+    throw new JWSInvalid("Compact JWS must be a string or Uint8Array");
+  }
+  const { 0: protectedHeader, 1: payload, 2: signature, length } = jws.split(".");
+  if (length !== 3) {
+    throw new JWSInvalid("Invalid Compact JWS");
+  }
+  const verified = await flattenedVerify({ payload, protected: protectedHeader, signature }, key, options);
+  const result = { payload: verified.payload, protectedHeader: verified.protectedHeader };
+  if (typeof key === "function") {
+    return { ...result, key: verified.key };
+  }
+  return result;
+}
+var init_verify3 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/verify.js"() {
+    init_verify2();
+    init_errors3();
+    init_buffer_utils();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/epoch.js
+var epoch_default;
+var init_epoch = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/epoch.js"() {
+    epoch_default = (date6) => Math.floor(date6.getTime() / 1e3);
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/secs.js
+var minute, hour, day, week, year, REGEX, secs_default;
+var init_secs = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/secs.js"() {
+    minute = 60;
+    hour = minute * 60;
+    day = hour * 24;
+    week = day * 7;
+    year = day * 365.25;
+    REGEX = /^(\+|\-)? ?(\d+|\d+\.\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)(?: (ago|from now))?$/i;
+    secs_default = (str3) => {
+      const matched = REGEX.exec(str3);
+      if (!matched || matched[4] && matched[1]) {
+        throw new TypeError("Invalid time period format");
+      }
+      const value = parseFloat(matched[2]);
+      const unit = matched[3].toLowerCase();
+      let numericDate;
+      switch (unit) {
+        case "sec":
+        case "secs":
+        case "second":
+        case "seconds":
+        case "s":
+          numericDate = Math.round(value);
+          break;
+        case "minute":
+        case "minutes":
+        case "min":
+        case "mins":
+        case "m":
+          numericDate = Math.round(value * minute);
+          break;
+        case "hour":
+        case "hours":
+        case "hr":
+        case "hrs":
+        case "h":
+          numericDate = Math.round(value * hour);
+          break;
+        case "day":
+        case "days":
+        case "d":
+          numericDate = Math.round(value * day);
+          break;
+        case "week":
+        case "weeks":
+        case "w":
+          numericDate = Math.round(value * week);
+          break;
+        default:
+          numericDate = Math.round(value * year);
+          break;
+      }
+      if (matched[1] === "-" || matched[4] === "ago") {
+        return -numericDate;
+      }
+      return numericDate;
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwt_claims_set.js
+function validateInput(label, input) {
+  if (!Number.isFinite(input)) {
+    throw new TypeError(`Invalid ${label} input`);
+  }
+  return input;
+}
+function validateClaimsSet(protectedHeader, encodedPayload, options = {}) {
+  let payload;
+  try {
+    payload = JSON.parse(decoder.decode(encodedPayload));
+  } catch {
+  }
+  if (!is_object_default(payload)) {
+    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object");
+  }
+  const { typ } = options;
+  if (typ && (typeof protectedHeader.typ !== "string" || normalizeTyp(protectedHeader.typ) !== normalizeTyp(typ))) {
+    throw new JWTClaimValidationFailed('unexpected "typ" JWT header value', payload, "typ", "check_failed");
+  }
+  const { requiredClaims = [], issuer, subject, audience, maxTokenAge } = options;
+  const presenceCheck = [...requiredClaims];
+  if (maxTokenAge !== void 0)
+    presenceCheck.push("iat");
+  if (audience !== void 0)
+    presenceCheck.push("aud");
+  if (subject !== void 0)
+    presenceCheck.push("sub");
+  if (issuer !== void 0)
+    presenceCheck.push("iss");
+  for (const claim of new Set(presenceCheck.reverse())) {
+    if (!(claim in payload)) {
+      throw new JWTClaimValidationFailed(`missing required "${claim}" claim`, payload, claim, "missing");
+    }
+  }
+  if (issuer && !(Array.isArray(issuer) ? issuer : [issuer]).includes(payload.iss)) {
+    throw new JWTClaimValidationFailed('unexpected "iss" claim value', payload, "iss", "check_failed");
+  }
+  if (subject && payload.sub !== subject) {
+    throw new JWTClaimValidationFailed('unexpected "sub" claim value', payload, "sub", "check_failed");
+  }
+  if (audience && !checkAudiencePresence(payload.aud, typeof audience === "string" ? [audience] : audience)) {
+    throw new JWTClaimValidationFailed('unexpected "aud" claim value', payload, "aud", "check_failed");
+  }
+  let tolerance;
+  switch (typeof options.clockTolerance) {
+    case "string":
+      tolerance = secs_default(options.clockTolerance);
+      break;
+    case "number":
+      tolerance = options.clockTolerance;
+      break;
+    case "undefined":
+      tolerance = 0;
+      break;
+    default:
+      throw new TypeError("Invalid clockTolerance option type");
+  }
+  const { currentDate } = options;
+  const now = epoch_default(currentDate || /* @__PURE__ */ new Date());
+  if ((payload.iat !== void 0 || maxTokenAge) && typeof payload.iat !== "number") {
+    throw new JWTClaimValidationFailed('"iat" claim must be a number', payload, "iat", "invalid");
+  }
+  if (payload.nbf !== void 0) {
+    if (typeof payload.nbf !== "number") {
+      throw new JWTClaimValidationFailed('"nbf" claim must be a number', payload, "nbf", "invalid");
+    }
+    if (payload.nbf > now + tolerance) {
+      throw new JWTClaimValidationFailed('"nbf" claim timestamp check failed', payload, "nbf", "check_failed");
+    }
+  }
+  if (payload.exp !== void 0) {
+    if (typeof payload.exp !== "number") {
+      throw new JWTClaimValidationFailed('"exp" claim must be a number', payload, "exp", "invalid");
+    }
+    if (payload.exp <= now - tolerance) {
+      throw new JWTExpired('"exp" claim timestamp check failed', payload, "exp", "check_failed");
+    }
+  }
+  if (maxTokenAge) {
+    const age = now - payload.iat;
+    const max2 = typeof maxTokenAge === "number" ? maxTokenAge : secs_default(maxTokenAge);
+    if (age - tolerance > max2) {
+      throw new JWTExpired('"iat" claim timestamp check failed (too far in the past)', payload, "iat", "check_failed");
+    }
+    if (age < 0 - tolerance) {
+      throw new JWTClaimValidationFailed('"iat" claim timestamp check failed (it should be in the past)', payload, "iat", "check_failed");
+    }
+  }
+  return payload;
+}
+var normalizeTyp, checkAudiencePresence, JWTClaimsBuilder;
+var init_jwt_claims_set = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwt_claims_set.js"() {
+    init_errors3();
+    init_buffer_utils();
+    init_epoch();
+    init_secs();
+    init_is_object();
+    init_buffer_utils();
+    normalizeTyp = (value) => {
+      if (value.includes("/")) {
+        return value.toLowerCase();
+      }
+      return `application/${value.toLowerCase()}`;
+    };
+    checkAudiencePresence = (audPayload, audOption) => {
+      if (typeof audPayload === "string") {
+        return audOption.includes(audPayload);
+      }
+      if (Array.isArray(audPayload)) {
+        return audOption.some(Set.prototype.has.bind(new Set(audPayload)));
+      }
+      return false;
+    };
+    JWTClaimsBuilder = class {
+      #payload;
+      constructor(payload) {
+        if (!is_object_default(payload)) {
+          throw new TypeError("JWT Claims Set MUST be an object");
+        }
+        this.#payload = structuredClone(payload);
+      }
+      data() {
+        return encoder.encode(JSON.stringify(this.#payload));
+      }
+      get iss() {
+        return this.#payload.iss;
+      }
+      set iss(value) {
+        this.#payload.iss = value;
+      }
+      get sub() {
+        return this.#payload.sub;
+      }
+      set sub(value) {
+        this.#payload.sub = value;
+      }
+      get aud() {
+        return this.#payload.aud;
+      }
+      set aud(value) {
+        this.#payload.aud = value;
+      }
+      set jti(value) {
+        this.#payload.jti = value;
+      }
+      set nbf(value) {
+        if (typeof value === "number") {
+          this.#payload.nbf = validateInput("setNotBefore", value);
+        } else if (value instanceof Date) {
+          this.#payload.nbf = validateInput("setNotBefore", epoch_default(value));
+        } else {
+          this.#payload.nbf = epoch_default(/* @__PURE__ */ new Date()) + secs_default(value);
+        }
+      }
+      set exp(value) {
+        if (typeof value === "number") {
+          this.#payload.exp = validateInput("setExpirationTime", value);
+        } else if (value instanceof Date) {
+          this.#payload.exp = validateInput("setExpirationTime", epoch_default(value));
+        } else {
+          this.#payload.exp = epoch_default(/* @__PURE__ */ new Date()) + secs_default(value);
+        }
+      }
+      set iat(value) {
+        if (typeof value === "undefined") {
+          this.#payload.iat = epoch_default(/* @__PURE__ */ new Date());
+        } else if (value instanceof Date) {
+          this.#payload.iat = validateInput("setIssuedAt", epoch_default(value));
+        } else if (typeof value === "string") {
+          this.#payload.iat = validateInput("setIssuedAt", epoch_default(/* @__PURE__ */ new Date()) + secs_default(value));
+        } else {
+          this.#payload.iat = validateInput("setIssuedAt", value);
+        }
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/verify.js
+async function jwtVerify(jwt2, key, options) {
+  const verified = await compactVerify(jwt2, key, options);
+  if (verified.protectedHeader.crit?.includes("b64") && verified.protectedHeader.b64 === false) {
+    throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
+  }
+  const payload = validateClaimsSet(verified.protectedHeader, verified.payload, options);
+  const result = { payload, protectedHeader: verified.protectedHeader };
+  if (typeof key === "function") {
+    return { ...result, key: verified.key };
+  }
+  return result;
+}
+var init_verify4 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/verify.js"() {
+    init_verify3();
+    init_jwt_claims_set();
+    init_errors3();
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/sign.js
+var sign_default;
+var init_sign = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/sign.js"() {
+    init_subtle_dsa();
+    init_check_key_length();
+    init_get_sign_verify_key();
+    sign_default = async (alg, key, data) => {
+      const cryptoKey = await get_sign_verify_key_default(alg, key, "sign");
+      check_key_length_default(alg, cryptoKey);
+      const signature = await crypto.subtle.sign(subtle_dsa_default(alg, cryptoKey.algorithm), cryptoKey, data);
+      return new Uint8Array(signature);
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/sign.js
+var FlattenedSign;
+var init_sign2 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/sign.js"() {
+    init_base64url();
+    init_sign();
+    init_is_disjoint();
+    init_errors3();
+    init_buffer_utils();
+    init_check_key_type();
+    init_validate_crit();
+    init_normalize_key();
+    FlattenedSign = class {
+      #payload;
+      #protectedHeader;
+      #unprotectedHeader;
+      constructor(payload) {
+        if (!(payload instanceof Uint8Array)) {
+          throw new TypeError("payload must be an instance of Uint8Array");
+        }
+        this.#payload = payload;
+      }
+      setProtectedHeader(protectedHeader) {
+        if (this.#protectedHeader) {
+          throw new TypeError("setProtectedHeader can only be called once");
+        }
+        this.#protectedHeader = protectedHeader;
+        return this;
+      }
+      setUnprotectedHeader(unprotectedHeader) {
+        if (this.#unprotectedHeader) {
+          throw new TypeError("setUnprotectedHeader can only be called once");
+        }
+        this.#unprotectedHeader = unprotectedHeader;
+        return this;
+      }
+      async sign(key, options) {
+        if (!this.#protectedHeader && !this.#unprotectedHeader) {
+          throw new JWSInvalid("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
+        }
+        if (!is_disjoint_default(this.#protectedHeader, this.#unprotectedHeader)) {
+          throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
+        }
+        const joseHeader = {
+          ...this.#protectedHeader,
+          ...this.#unprotectedHeader
+        };
+        const extensions = validate_crit_default(JWSInvalid, /* @__PURE__ */ new Map([["b64", true]]), options?.crit, this.#protectedHeader, joseHeader);
+        let b64 = true;
+        if (extensions.has("b64")) {
+          b64 = this.#protectedHeader.b64;
+          if (typeof b64 !== "boolean") {
+            throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
+          }
+        }
+        const { alg } = joseHeader;
+        if (typeof alg !== "string" || !alg) {
+          throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
+        }
+        check_key_type_default(alg, key, "sign");
+        let payload = this.#payload;
+        if (b64) {
+          payload = encoder.encode(encode3(payload));
+        }
+        let protectedHeader;
+        if (this.#protectedHeader) {
+          protectedHeader = encoder.encode(encode3(JSON.stringify(this.#protectedHeader)));
+        } else {
+          protectedHeader = encoder.encode("");
+        }
+        const data = concat2(protectedHeader, encoder.encode("."), payload);
+        const k = await normalize_key_default(key, alg);
+        const signature = await sign_default(alg, k, data);
+        const jws = {
+          signature: encode3(signature),
+          payload: ""
+        };
+        if (b64) {
+          jws.payload = decoder.decode(payload);
+        }
+        if (this.#unprotectedHeader) {
+          jws.header = this.#unprotectedHeader;
+        }
+        if (this.#protectedHeader) {
+          jws.protected = decoder.decode(protectedHeader);
+        }
+        return jws;
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/sign.js
+var CompactSign;
+var init_sign3 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/sign.js"() {
+    init_sign2();
+    CompactSign = class {
+      #flattened;
+      constructor(payload) {
+        this.#flattened = new FlattenedSign(payload);
+      }
+      setProtectedHeader(protectedHeader) {
+        this.#flattened.setProtectedHeader(protectedHeader);
+        return this;
+      }
+      async sign(key, options) {
+        const jws = await this.#flattened.sign(key, options);
+        if (jws.payload === void 0) {
+          throw new TypeError("use the flattened module for creating JWS with b64: false");
+        }
+        return `${jws.protected}.${jws.payload}.${jws.signature}`;
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/sign.js
+var SignJWT;
+var init_sign4 = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/sign.js"() {
+    init_sign3();
+    init_errors3();
+    init_jwt_claims_set();
+    SignJWT = class {
+      #protectedHeader;
+      #jwt;
+      constructor(payload = {}) {
+        this.#jwt = new JWTClaimsBuilder(payload);
+      }
+      setIssuer(issuer) {
+        this.#jwt.iss = issuer;
+        return this;
+      }
+      setSubject(subject) {
+        this.#jwt.sub = subject;
+        return this;
+      }
+      setAudience(audience) {
+        this.#jwt.aud = audience;
+        return this;
+      }
+      setJti(jwtId) {
+        this.#jwt.jti = jwtId;
+        return this;
+      }
+      setNotBefore(input) {
+        this.#jwt.nbf = input;
+        return this;
+      }
+      setExpirationTime(input) {
+        this.#jwt.exp = input;
+        return this;
+      }
+      setIssuedAt(input) {
+        this.#jwt.iat = input;
+        return this;
+      }
+      setProtectedHeader(protectedHeader) {
+        this.#protectedHeader = protectedHeader;
+        return this;
+      }
+      async sign(key, options) {
+        const sig = new CompactSign(this.#jwt.data());
+        sig.setProtectedHeader(this.#protectedHeader);
+        if (Array.isArray(this.#protectedHeader?.crit) && this.#protectedHeader.crit.includes("b64") && this.#protectedHeader.b64 === false) {
+          throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
+        }
+        return sig.sign(key, options);
+      }
+    };
+  }
+});
+
+// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/index.js
+var init_webapi = __esm({
+  "node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/index.js"() {
+    init_verify4();
+    init_sign4();
+    init_errors3();
+    init_base64url();
+  }
+});
+
+// server/entra/state.ts
+var state_exports = {};
+__export(state_exports, {
+  signState: () => signState,
+  verifyState: () => verifyState
+});
+function secret() {
+  const s = process.env.JWT_SECRET?.trim();
+  if (!s) throw new Error("JWT_SECRET is not set \u2014 cannot sign the OAuth state token.");
+  return new TextEncoder().encode(s);
+}
+async function signState(orgId, uid) {
+  return new SignJWT({ orgId, uid }).setProtectedHeader({ alg: "HS256", typ: "JWT" }).setAudience(AUD).setIssuedAt().setExpirationTime(Math.floor(Date.now() / 1e3) + STATE_TTL_SECONDS).sign(secret());
+}
+async function verifyState(token) {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"], audience: AUD });
+    const orgId = Number(payload.orgId);
+    const uid = Number(payload.uid);
+    if (!Number.isInteger(orgId) || orgId <= 0 || !Number.isInteger(uid) || uid <= 0) return null;
+    return { orgId, uid };
+  } catch {
+    return null;
+  }
+}
+var STATE_TTL_SECONDS, AUD;
+var init_state = __esm({
+  "server/entra/state.ts"() {
+    "use strict";
+    init_webapi();
+    STATE_TTL_SECONDS = 600;
+    AUD = "ps-entra-oauth-state";
+  }
+});
+
+// server/entra/graph.ts
+function tenantFromIdToken(idToken) {
+  if (!idToken) return null;
+  try {
+    const payload = idToken.split(".")[1];
+    if (!payload) return null;
+    const json4 = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return typeof json4.tid === "string" ? json4.tid : null;
+  } catch {
+    return null;
+  }
+}
+async function postToken(cfg, body, fetchImpl) {
+  const res = await fetchImpl(tokenEndpoint(cfg), {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(body).toString()
+  });
+  const text2 = await res.text();
+  let json4 = {};
+  try {
+    json4 = text2 ? JSON.parse(text2) : {};
+  } catch {
+  }
+  if (!res.ok) {
+    const code = json4?.error || `http_${res.status}`;
+    const desc3 = (json4?.error_description || "").split("\n")[0]?.slice(0, 200) || "";
+    throw new Error(`Microsoft token endpoint error: ${code}${desc3 ? ` \u2014 ${desc3}` : ""}`);
+  }
+  return {
+    accessToken: String(json4.access_token ?? ""),
+    refreshToken: json4.refresh_token ? String(json4.refresh_token) : null,
+    expiresIn: Number(json4.expires_in ?? 3600),
+    scope: String(json4.scope ?? ""),
+    tenantId: tenantFromIdToken(json4.id_token),
+    tenantDisplayName: null
+  };
+}
+async function exchangeCodeForTokens(cfg, code, fetchImpl = fetch) {
+  return postToken(
+    cfg,
+    {
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: cfg.redirectUri,
+      scope: cfg.scopes.join(" ")
+    },
+    fetchImpl
+  );
+}
+async function refreshAccessToken(cfg, refreshToken, fetchImpl = fetch) {
+  return postToken(
+    cfg,
+    {
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+      scope: cfg.scopes.join(" ")
+    },
+    fetchImpl
+  );
+}
+async function fetchAllUsers(accessToken, fetchImpl = fetch, opts = {}) {
+  const pageSize = opts.pageSize ?? 999;
+  const maxPages = opts.maxPages ?? 200;
+  const out = [];
+  let url2 = `${GRAPH_BASE}/users?$select=${USER_SELECT}&$top=${pageSize}`;
+  let pages = 0;
+  while (url2 && pages < maxPages) {
+    const res = await fetchImpl(url2, {
+      headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" }
+    });
+    const text2 = await res.text();
+    let json4 = {};
+    try {
+      json4 = text2 ? JSON.parse(text2) : {};
+    } catch {
+      json4 = {};
+    }
+    if (!res.ok) {
+      const code = json4?.error?.code || `http_${res.status}`;
+      throw new Error(`Microsoft Graph /users error: ${code}`);
+    }
+    for (const u of json4.value ?? []) out.push(u);
+    url2 = typeof json4["@odata.nextLink"] === "string" ? json4["@odata.nextLink"] : null;
+    pages += 1;
+  }
+  return out;
+}
+var GRAPH_BASE, USER_SELECT;
+var init_graph = __esm({
+  "server/entra/graph.ts"() {
+    "use strict";
+    init_config();
+    GRAPH_BASE = "https://graph.microsoft.com/v1.0";
+    USER_SELECT = "id,mail,userPrincipalName,displayName,givenName,surname,jobTitle,department,accountEnabled";
+  }
+});
+
+// server/entra/map.ts
+function graphEmail(u) {
+  const mail = (u.mail ?? "").trim().toLowerCase();
+  if (mail && mail.includes("@")) return mail;
+  const upn = (u.userPrincipalName ?? "").trim().toLowerCase();
+  if (upn && upn.includes("@") && !upn.includes("#")) return upn;
+  return null;
+}
+function splitName(u, email3) {
+  const given = (u.givenName ?? "").trim();
+  const sur = (u.surname ?? "").trim();
+  if (given || sur) return { firstName: given, lastName: sur };
+  const dn2 = (u.displayName ?? "").trim();
+  if (dn2) {
+    const parts = dn2.split(/\s+/);
+    if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+    return { firstName: parts.slice(0, -1).join(" "), lastName: parts[parts.length - 1] };
+  }
+  const local = email3.split("@")[0] ?? email3;
+  return { firstName: local, lastName: "" };
+}
+function mapGraphUsersToTargets(users2, opts) {
+  const verified = opts.verifiedDomains ?? [];
+  const importable = [];
+  const skipped = [];
+  const skippedDomains = /* @__PURE__ */ new Set();
+  const seenEmail = /* @__PURE__ */ new Set();
+  let room = opts.remainingCap;
+  for (const u of users2) {
+    const email3 = graphEmail(u);
+    if (!email3) {
+      skipped.push({ externalId: u.id, email: null, reason: "no_email" });
+      continue;
+    }
+    if (u.accountEnabled === false) {
+      skipped.push({ externalId: u.id, email: email3, reason: "disabled" });
+      continue;
+    }
+    const domain2 = email3.split("@")[1]?.toLowerCase() ?? "";
+    if (!domain2 || !domainEnrolled(domain2, verified)) {
+      if (domain2) skippedDomains.add(domain2);
+      skipped.push({ externalId: u.id, email: email3, reason: "unverified_domain" });
+      continue;
+    }
+    if (seenEmail.has(email3)) continue;
+    if (room !== null && room <= 0) {
+      skipped.push({ externalId: u.id, email: email3, reason: "over_cap" });
+      continue;
+    }
+    seenEmail.add(email3);
+    if (room !== null) room -= 1;
+    const { firstName, lastName } = splitName(u, email3);
+    importable.push({
+      externalId: u.id,
+      email: email3,
+      firstName,
+      lastName,
+      title: (u.jobTitle ?? "").trim() || null,
+      department: (u.department ?? "").trim() || null,
+      accountEnabled: true
+    });
+  }
+  return { importable, skipped, skippedDomains: Array.from(skippedDomains).sort() };
+}
+function planLeavers(existing, enabledExternalIds) {
+  const deactivateIds = [];
+  for (const t2 of existing) {
+    if (t2.source !== "entra") continue;
+    if (!t2.isActive) continue;
+    if (!t2.externalId || !enabledExternalIds.has(t2.externalId)) deactivateIds.push(t2.id);
+  }
+  return { deactivateIds };
+}
+var init_map = __esm({
+  "server/entra/map.ts"() {
+    "use strict";
+    init_complianceGuard();
+  }
+});
+
+// server/entra/sync.ts
+var sync_exports = {};
+__export(sync_exports, {
+  syncOrgDirectory: () => syncOrgDirectory
+});
+function foldName(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
+}
+async function syncOrgDirectory(orgId, trigger, fetchImpl = fetch) {
+  const startedAt = /* @__PURE__ */ new Date();
+  const cfg = getEntraConfig();
+  if (!cfg || !entraTokenKeyConfigured()) {
+    return { ok: true, ranSync: false, reason: "not_configured" };
+  }
+  const conn = await getEntraConnection(orgId);
+  if (!conn || conn.status === "disconnected" || !conn.refreshTokenEnc) {
+    return { ok: true, ranSync: false, reason: "not_connected" };
+  }
+  try {
+    const refreshToken = decryptToken(conn.refreshTokenEnc);
+    const token = await refreshAccessToken(cfg, refreshToken, fetchImpl);
+    if (token.refreshToken && token.refreshToken !== refreshToken) {
+      await updateRefreshToken(orgId, encryptToken(token.refreshToken));
+    }
+    const users2 = await fetchAllUsers(token.accessToken, fetchImpl);
+    const org = await getOrgById(orgId);
+    const ent = entitlementsFor(org ?? { plan: "free", planExpiresAt: null });
+    let remainingCap = null;
+    if (!ent.full) {
+      const current = (await getTargets(orgId)).length;
+      remainingCap = Math.max(0, ent.limits.targets - current);
+    }
+    const verifiedDomains = await getVerifiedDomains(orgId);
+    const mapped = mapGraphUsersToTargets(users2, { verifiedDomains, remainingCap });
+    const depts = await getDepartments(orgId);
+    const deptIdByFoldedName = new Map(depts.map((d2) => [foldName(d2.name), d2.id]));
+    const { imported, reactivated } = await upsertDirectoryTargets(orgId, mapped.importable, deptIdByFoldedName, foldName);
+    const enabledExternalIds = new Set(mapped.importable.map((m2) => m2.externalId));
+    const existing = await getLeanTargets(orgId);
+    const { deactivateIds } = planLeavers(existing, enabledExternalIds);
+    const removed = await deactivateTargets(orgId, deactivateIds);
+    const skipped = mapped.skipped.length;
+    await finishConnectionSync(orgId, { trigger, imported, skipped, removed });
+    await recordSyncRun({
+      orgId,
+      trigger,
+      status: "ok",
+      imported,
+      reactivated,
+      skipped,
+      removed,
+      scanned: users2.length,
+      skippedDomains: mapped.skippedDomains,
+      error: null,
+      startedAt
+    });
+    return { ok: true, ranSync: true, imported, reactivated, skipped, removed, scanned: users2.length, skippedDomains: mapped.skippedDomains };
+  } catch (e) {
+    const message2 = e instanceof Error ? e.message : String(e);
+    await setConnectionError(orgId, message2).catch(() => {
+    });
+    await recordSyncRun({
+      orgId,
+      trigger,
+      status: "error",
+      imported: 0,
+      reactivated: 0,
+      skipped: 0,
+      removed: 0,
+      scanned: 0,
+      skippedDomains: [],
+      error: message2.slice(0, 500),
+      startedAt
+    }).catch(() => {
+    });
+    return { ok: false, ranSync: true, reason: message2 };
+  }
+}
+var init_sync = __esm({
+  "server/entra/sync.ts"() {
+    "use strict";
+    init_config();
+    init_crypto();
+    init_graph();
+    init_map();
+    init_store();
+    init_db2();
+    init_entitlements();
   }
 });
 
@@ -116174,7 +118445,7 @@ var require_utils7 = __commonJS({
     exports2.createHasher = createHasher;
     exports2.createOptHasher = createOptHasher;
     exports2.createXOFer = createXOFer;
-    exports2.randomBytes = randomBytes3;
+    exports2.randomBytes = randomBytes4;
     var crypto_1 = require_cryptoNode();
     function isBytes(a2) {
       return a2 instanceof Uint8Array || ArrayBuffer.isView(a2) && a2.constructor.name === "Uint8Array";
@@ -116372,7 +118643,7 @@ var require_utils7 = __commonJS({
     exports2.wrapConstructor = createHasher;
     exports2.wrapConstructorWithOpts = createOptHasher;
     exports2.wrapXOFConstructorWithOpts = createXOFer;
-    function randomBytes3(bytesLength = 32) {
+    function randomBytes4(bytesLength = 32) {
       if (crypto_1.crypto && typeof crypto_1.crypto.getRandomValues === "function") {
         return crypto_1.crypto.getRandomValues(new Uint8Array(bytesLength));
       }
@@ -261942,7 +264213,7 @@ var require_pdfkit = __commonJS({
       }
       return output;
     }
-    function randomBytes3(length) {
+    function randomBytes4(length) {
       const bytes2 = new Uint8Array(length);
       globalThis.crypto.getRandomValues(bytes2);
       return bytes2;
@@ -262047,7 +264318,7 @@ var require_pdfkit = __commonJS({
         return Buffer.from(md5Hash(infoStr));
       }
       static generateRandomWordArray(bytes2) {
-        return randomBytes3(bytes2);
+        return randomBytes4(bytes2);
       }
       static create(document2, options = {}) {
         if (!options.ownerPassword && !options.userPassword) {
@@ -268021,9 +270292,9 @@ var init_connectwise = __esm({
     CW_SUMMARY_MAX = 100;
     DEFAULT_TIMEOUT_MS2 = 2e4;
     ConnectwiseAdapter = class {
-      constructor(cfg, secret) {
+      constructor(cfg, secret2) {
         this.cfg = cfg;
-        this.secret = secret;
+        this.secret = secret2;
       }
       provider = "connectwise_manage";
       base() {
@@ -268111,9 +270382,9 @@ var init_halo = __esm({
     "use strict";
     DEFAULT_TIMEOUT_MS3 = 2e4;
     HaloAdapter = class {
-      constructor(cfg, secret) {
+      constructor(cfg, secret2) {
         this.cfg = cfg;
-        this.secret = secret;
+        this.secret = secret2;
       }
       provider = "halo";
       base() {
@@ -268179,29 +270450,29 @@ var init_halo = __esm({
 });
 
 // server/psa/crypto.ts
-var crypto_exports = {};
-__export(crypto_exports, {
+var crypto_exports2 = {};
+__export(crypto_exports2, {
   decryptSecret: () => decryptSecret,
   encryptSecret: () => encryptSecret,
   psaSecretKeyConfigured: () => psaSecretKeyConfigured
 });
-function keyFromEnv() {
-  const secret = process.env.PSA_SECRET_KEY?.trim();
-  if (!secret || secret.length < 16) {
+function keyFromEnv2() {
+  const secret2 = process.env.PSA_SECRET_KEY?.trim();
+  if (!secret2 || secret2.length < 16) {
     throw new Error(
       "PSA_SECRET_KEY is not set (or too short). Set a strong PSA_SECRET_KEY in the environment before configuring PSA credentials \u2014 the server will not store integration secrets in the clear."
     );
   }
-  return (0, import_node_crypto2.scryptSync)(secret, KDF_SALT, 32);
+  return (0, import_node_crypto3.scryptSync)(secret2, KDF_SALT2, 32);
 }
 function psaSecretKeyConfigured() {
-  const secret = process.env.PSA_SECRET_KEY?.trim();
-  return !!secret && secret.length >= 16;
+  const secret2 = process.env.PSA_SECRET_KEY?.trim();
+  return !!secret2 && secret2.length >= 16;
 }
 function encryptSecret(plaintext) {
-  const key = keyFromEnv();
-  const iv = (0, import_node_crypto2.randomBytes)(12);
-  const cipher = (0, import_node_crypto2.createCipheriv)(ALGO, key, iv);
+  const key = keyFromEnv2();
+  const iv = (0, import_node_crypto3.randomBytes)(12);
+  const cipher = (0, import_node_crypto3.createCipheriv)(ALGO2, key, iv);
   const ct2 = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   const tag2 = cipher.getAuthTag();
   return ["v1", iv.toString("base64url"), tag2.toString("base64url"), ct2.toString("base64url")].join(".");
@@ -268209,21 +270480,21 @@ function encryptSecret(plaintext) {
 function decryptSecret(blob) {
   const parts = blob.split(".");
   if (parts.length !== 4 || parts[0] !== "v1") throw new Error("Malformed PSA secret blob");
-  const key = keyFromEnv();
+  const key = keyFromEnv2();
   const iv = Buffer.from(parts[1], "base64url");
   const tag2 = Buffer.from(parts[2], "base64url");
   const ct2 = Buffer.from(parts[3], "base64url");
-  const decipher = (0, import_node_crypto2.createDecipheriv)(ALGO, key, iv);
+  const decipher = (0, import_node_crypto3.createDecipheriv)(ALGO2, key, iv);
   decipher.setAuthTag(tag2);
   return Buffer.concat([decipher.update(ct2), decipher.final()]).toString("utf8");
 }
-var import_node_crypto2, ALGO, KDF_SALT;
-var init_crypto = __esm({
+var import_node_crypto3, ALGO2, KDF_SALT2;
+var init_crypto2 = __esm({
   "server/psa/crypto.ts"() {
     "use strict";
-    import_node_crypto2 = require("node:crypto");
-    ALGO = "aes-256-gcm";
-    KDF_SALT = "phishsim-psa-v1";
+    import_node_crypto3 = require("node:crypto");
+    ALGO2 = "aes-256-gcm";
+    KDF_SALT2 = "phishsim-psa-v1";
   }
 });
 
@@ -268243,15 +270514,15 @@ __export(psa_exports, {
 function buildAdapter(conn) {
   if (!conn.secretEnc) throw new Error("PSA connection has no stored credentials");
   const secretJson = decryptSecret(conn.secretEnc);
-  const secret = JSON.parse(secretJson);
-  return buildAdapterFromPlain(conn.provider, conn.config, secret);
+  const secret2 = JSON.parse(secretJson);
+  return buildAdapterFromPlain(conn.provider, conn.config, secret2);
 }
-function buildAdapterFromPlain(provider, config2, secret) {
+function buildAdapterFromPlain(provider, config2, secret2) {
   switch (provider) {
     case "connectwise_manage":
-      return new ConnectwiseAdapter(config2, secret);
+      return new ConnectwiseAdapter(config2, secret2);
     case "halo":
-      return new HaloAdapter(config2, secret);
+      return new HaloAdapter(config2, secret2);
     default:
       throw new Error(`Unknown PSA provider: ${provider}`);
   }
@@ -268261,7 +270532,7 @@ var init_psa = __esm({
     "use strict";
     init_connectwise();
     init_halo();
-    init_crypto();
+    init_crypto2();
     init_types5();
   }
 });
@@ -269356,13 +271627,40 @@ var init_sections = __esm({
         facts: {
           en: [
             'Targets has two tabs: "Employees" and "Departments". "Add Employee" asks for First name, Last name, E-mail, Department and optional Title; "Add Department" asks for a name. Employees can be searched and removed from the list.',
-            'CSV import is NOT available yet: the "Import CSV" button on Targets currently shows "CSV import coming soon". Add employees one by one with "Add Employee".',
+            "Import CSV on Targets is live: upload a CSV of employees \u2014 comma or semicolon separated, UTF-8 with or without BOM, English or Turkish headers (email/e-posta, first+last name or one full-name column, title/unvan, department/departman); Excel exports work as-is. Rows are validated before anything is imported (e-mail format, duplicates, employees already in the list, unverified domains) with a per-row error summary, and a downloadable CSV template is provided in the dialog.",
             "An employee's e-mail must be on a verified domain (Settings \u2192 Domains), otherwise the add is rejected. Every campaign, the AI screens and vishing only ever pick from these enrolled employees."
           ],
           tr: [
             'Hedefler sayfas\u0131nda iki sekme vard\u0131r: "\xC7al\u0131\u015Fanlar" ve "Departmanlar". "\xC7al\u0131\u015Fan Ekle" Ad, Soyad, E-posta, Departman ve iste\u011Fe ba\u011Fl\u0131 Unvan ister; "Departman Ekle" yaln\u0131zca Departman Ad\u0131 ister. \xC7al\u0131\u015Fanlar aranabilir ve listeden kald\u0131r\u0131labilir.',
-            'CSV ile i\xE7e aktarma HEN\xDCZ kullan\u0131lam\u0131yor: Hedefler sayfas\u0131ndaki "CSV \u0130\xE7e Aktar" d\xFC\u011Fmesi \u015Fu an "CSV i\xE7e aktarma yak\u0131nda" uyar\u0131s\u0131 verir. \xC7al\u0131\u015Fanlar\u0131 "\xC7al\u0131\u015Fan Ekle" ile tek tek ekleyin.',
+            '"CSV \u0130\xE7e Aktar" art\u0131k kullan\u0131labilir: \xE7al\u0131\u015Fan CSV dosyan\u0131z virg\xFCl veya noktal\u0131 virg\xFCl ayra\xE7l\u0131 olabilir, UTF-8 BOM sorun de\u011Fildir; T\xFCrk\xE7e veya \u0130ngilizce ba\u015Fl\u0131klar (e-posta/email, ad+soyad ya da tek isim s\xFCtunu, unvan, departman) tan\u0131n\u0131r \u2014 Excel d\u0131\u015Fa aktar\u0131mlar\u0131 oldu\u011Fu gibi \xE7al\u0131\u015F\u0131r. Sat\u0131rlar i\xE7e aktar\u0131lmadan \xF6nce do\u011Frulan\u0131r (e-posta bi\xE7imi, yinelenenler, listede zaten olan \xE7al\u0131\u015Fanlar, do\u011Frulanmam\u0131\u015F alan adlar\u0131) ve sat\u0131r bazl\u0131 hata \xF6zeti g\xF6sterilir; pencereden indirilebilir bir CSV \u015Fablonu da vard\u0131r.',
             "\xC7al\u0131\u015Fan\u0131n e-postas\u0131 do\u011Frulanm\u0131\u015F bir alan ad\u0131nda olmal\u0131d\u0131r (Ayarlar \u2192 Alan Adlar\u0131); aksi h\xE2lde ekleme reddedilir. T\xFCm kampanyalar, Yapay Zek\xE2 ekranlar\u0131 ve sesli oltalama yaln\u0131zca bu kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar aras\u0131ndan se\xE7im yapar."
+          ]
+        }
+      },
+      // ─── Microsoft 365 / Entra ID directory sync (PS-ENTRA-DIRSYNC-01) ───────────
+      {
+        id: "directory-sync",
+        area: "targets",
+        title: { en: "Microsoft 365 / Entra ID directory sync", tr: "Microsoft 365 / Entra ID dizin e\u015Fitlemesi" },
+        routes: ["/targets"],
+        navKeys: [],
+        keywords: {
+          en: ["microsoft 365", "m365", "entra", "entra id", "azure ad", "azure active directory", "directory sync", "sso", "connect tenant", "auto import", "graph", "roster sync", "office 365"],
+          tr: ["microsoft 365", "m365", "entra", "entra id", "azure ad", "dizin e\u015Fitleme", "dizin senkronizasyonu", "kirac\u0131 ba\u011Fla", "otomatik i\xE7e aktarma", "graph", "office 365", "\xE7al\u0131\u015Fan senkronu"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            `On Targets (Employees tab) there is a "Microsoft 365 / Entra ID directory" card. An admin can connect the organization's Microsoft 365 tenant so the employee roster is populated and kept current automatically, instead of manual CSV upload.`,
+            'Connecting uses Microsoft admin consent (OAuth): the admin is redirected to Microsoft to grant read-only Graph directory access, then returns and an initial import runs. It stays current three ways \u2014 the initial import, a "Sync now" button, and a scheduled daily resync. Leavers (disabled or removed in Entra) are deactivated, not deleted; re-runs never create duplicates.',
+            "The SAME compliance floor as CSV applies: only employees whose e-mail is on a verified/enrolled domain (Settings \u2192 Domains) are imported; anyone on an unverified domain is counted as skipped and never added. The card shows the tenant, last sync time, imported/skipped/removed counts and the covered domains.",
+            'If this deployment has not been configured for Microsoft 365 yet (the Azure app credentials are not set), the card shows an honest "not configured yet" state and does nothing \u2014 no connection is possible until an operator sets it up.'
+          ],
+          tr: [
+            'Hedefler sayfas\u0131nda (\xC7al\u0131\u015Fanlar sekmesi) bir "Microsoft 365 / Entra ID dizini" kart\u0131 vard\u0131r. Y\xF6netici, kurulu\u015Fun Microsoft 365 kirac\u0131s\u0131n\u0131 ba\u011Flayabilir; b\xF6ylece \xE7al\u0131\u015Fan listesi elle CSV y\xFCklemek yerine otomatik olarak olu\u015Fturulur ve g\xFCncel kal\u0131r.',
+            `Ba\u011Flant\u0131, Microsoft y\xF6netici onam\u0131yla (OAuth) kurulur: y\xF6netici salt-okunur Graph dizin eri\u015Fimini vermek i\xE7in Microsoft'a y\xF6nlendirilir, geri d\xF6ner ve ilk i\xE7e aktarma \xE7al\u0131\u015F\u0131r. G\xFCncel kalmas\u0131 \xFC\xE7 yolla olur \u2014 ilk i\xE7e aktarma, "\u015Eimdi e\u015Fitle" d\xFC\u011Fmesi ve g\xFCnl\xFCk zamanlanm\u0131\u015F yeniden e\u015Fitleme. Ayr\u0131lanlar (Entra'da devre d\u0131\u015F\u0131 b\u0131rak\u0131lan veya silinen) silinmez, devre d\u0131\u015F\u0131 b\u0131rak\u0131l\u0131r; tekrar \xE7al\u0131\u015Ft\u0131rmak asla yinelenen kay\u0131t olu\u015Fturmaz.`,
+            "CSV ile AYNI uyumluluk zemini ge\xE7erlidir: yaln\u0131zca e-postas\u0131 do\u011Frulanm\u0131\u015F/kay\u0131tl\u0131 bir alan ad\u0131nda olan \xE7al\u0131\u015Fanlar (Ayarlar \u2192 Alan Adlar\u0131) i\xE7e aktar\u0131l\u0131r; do\u011Frulanmam\u0131\u015F alan ad\u0131ndaki herkes atlanm\u0131\u015F say\u0131l\u0131r ve asla eklenmez. Kart; kirac\u0131y\u0131, son e\u015Fitleme zaman\u0131n\u0131, i\xE7e aktar\u0131lan/atlanan/\xE7\u0131kar\u0131lan say\u0131lar\u0131n\u0131 ve kapsanan alan adlar\u0131n\u0131 g\xF6sterir.",
+            'Bu kurulum hen\xFCz Microsoft 365 i\xE7in yap\u0131land\u0131r\u0131lmad\u0131ysa (Azure uygulama kimlik bilgileri ayarl\u0131 de\u011Filse) kart d\xFCr\xFCst bir "hen\xFCz yap\u0131land\u0131r\u0131lmad\u0131" durumu g\xF6sterir ve hi\xE7bir \u015Fey yapmaz \u2014 bir operat\xF6r kurmadan ba\u011Flant\u0131 m\xFCmk\xFCn de\u011Fildir.'
           ]
         }
       },
@@ -269867,13 +272165,13 @@ var init_sections = __esm({
           en: [
             'MSP Portal (/msp): "Become a PhishSim AI Partner" \u2192 Register your MSP account (Company Name, Contact E-mail, optional Phone and Website) \u2192 "Register as MSP Partner". After that a "MSP Portal" item (badge MSP) appears at the bottom of the sidebar \u2014 only registered partners see it.',
             "Portal: KPIs (Total Customers, Active, Suspended, Customer Limit \u2014 10 client organizations by default) and tabs Customers, Template Library, White-Label, Integrations, Activity Log.",
-            `"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter \u2014 up to 50 employees / Professional \u2014 up to 500 / Enterprise \u2014 unlimited), optional Notes. This creates the client's own organization linked to your partner account. The admin e-mail is recorded; NO invitation e-mail is sent automatically \u2014 to give a client admin access, e-mail sales@phishsimai.com so Kaan can connect that person to the provisioned workspace.`,
+            `"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter \u2014 up to 50 employees / Professional \u2014 up to 500 / Enterprise \u2014 unlimited), optional Notes. This creates the client's own organization linked to your partner account, and an invitation e-mail is sent automatically to the Admin E-mail \u2014 the client admin opens the link, signs in (or registers) and joins the workspace as an administrator (link valid 7 days). Your own partner account is NOT added as a member automatically; if you need to work inside the client workspace, have the client admin invite you from Settings \u2192 Members.`,
             'Per customer: Set Active / Suspend / Set Pending, and "Manage" \u2014 it opens a "Managing customer: <name>" banner with "Return to MSP Portal". Your own campaigns run in your own organization; to work inside a client workspace your account must be a member of that organization (then "Switch Organization" appears in the sidebar).'
           ],
           tr: [
             'MSP Portal\u0131: "PhishSim AI \u0130\u015F Orta\u011F\u0131 Olun" \u2192 MSP Hesab\u0131n\u0131z\u0131 Kaydedin (\u015Eirket Ad\u0131, \u0130leti\u015Fim E-postas\u0131, iste\u011Fe ba\u011Fl\u0131 Telefon ve Web Sitesi) \u2192 "MSP \u0130\u015F Orta\u011F\u0131 Olarak Kaydol". Ard\u0131ndan sol men\xFCn\xFCn alt\u0131nda "MSP Portal\u0131" (MSP rozetli) g\xF6r\xFCn\xFCr \u2014 yaln\u0131zca kay\u0131tl\u0131 i\u015F ortaklar\u0131 g\xF6r\xFCr.',
             "Portal: KPI'lar (Toplam M\xFC\u015Fteri, Aktif, Ask\u0131ya Al\u0131nan, M\xFC\u015Fteri Limiti \u2014 varsay\u0131lan 10 m\xFC\u015Fteri kurulu\u015Fu) ve sekmeler M\xFC\u015Fteriler, \u015Eablon K\xFCt\xFCphanesi, Markaya \xD6zel, Entegrasyonlar, Etkinlik G\xFCnl\xFC\u011F\xFC.",
-            '"M\xFC\u015Fteri Haz\u0131rla": Kurulu\u015F Ad\u0131, URL K\u0131sa Ad\u0131 (k\xFC\xE7\xFCk harf, bo\u015Fluksuz), Y\xF6netici E-postas\u0131, Plan (Ba\u015Flang\u0131\xE7 \u2014 50 \xE7al\u0131\u015Fana kadar / Profesyonel \u2014 500 \xE7al\u0131\u015Fana kadar / Kurumsal \u2014 s\u0131n\u0131rs\u0131z), iste\u011Fe ba\u011Fl\u0131 Notlar. Bu, m\xFC\u015Fterinin kendi kurulu\u015Funu olu\u015Fturur ve i\u015F orta\u011F\u0131 hesab\u0131n\u0131za ba\u011Flar. Y\xF6netici e-postas\u0131 kaydedilir; otomatik davet e-postas\u0131 G\xD6NDER\u0130LMEZ \u2014 m\xFC\u015Fteri y\xF6neticisine eri\u015Fim vermek i\xE7in sales@phishsimai.com adresine yaz\u0131n, Kaan o ki\u015Fiyi haz\u0131rlanan \xE7al\u0131\u015Fma alan\u0131na ba\u011Flas\u0131n.',
+            '"M\xFC\u015Fteri Haz\u0131rla": Kurulu\u015F Ad\u0131, URL K\u0131sa Ad\u0131 (k\xFC\xE7\xFCk harf, bo\u015Fluksuz), Y\xF6netici E-postas\u0131, Plan (Ba\u015Flang\u0131\xE7 \u2014 50 \xE7al\u0131\u015Fana kadar / Profesyonel \u2014 500 \xE7al\u0131\u015Fana kadar / Kurumsal \u2014 s\u0131n\u0131rs\u0131z), iste\u011Fe ba\u011Fl\u0131 Notlar. Bu, m\xFC\u015Fterinin kendi kurulu\u015Funu olu\u015Fturur ve i\u015F orta\u011F\u0131 hesab\u0131n\u0131za ba\u011Flar; Y\xF6netici E-postas\u0131na davet e-postas\u0131 otomatik olarak g\xF6nderilir \u2014 m\xFC\u015Fteri y\xF6neticisi ba\u011Flant\u0131y\u0131 a\xE7ar, giri\u015F yapar (ya da kaydolur) ve \xE7al\u0131\u015Fma alan\u0131na y\xF6netici olarak kat\u0131l\u0131r (ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir). Kendi i\u015F orta\u011F\u0131 hesab\u0131n\u0131z otomatik olarak \xFCye YAPILMAZ; m\xFC\u015Fteri \xE7al\u0131\u015Fma alan\u0131n\u0131n i\xE7inde \xE7al\u0131\u015Fman\u0131z gerekiyorsa m\xFC\u015Fteri y\xF6neticisinden Ayarlar \u2192 \xDCyeler \xFCzerinden sizi davet etmesini isteyin.',
             'M\xFC\u015Fteri ba\u015F\u0131na: Aktif Yap / Ask\u0131ya Al / Beklemeye Al ve "Y\xF6net" \u2014 "Y\xF6netilen m\xFC\u015Fteri: <ad>" \u015Feridi a\xE7\u0131l\u0131r, "MSP Portal\u0131na d\xF6n" ile \xE7\u0131k\u0131l\u0131r. Kendi kampanyalar\u0131n\u0131z kendi kurulu\u015Funuzda \xE7al\u0131\u015F\u0131r; bir m\xFC\u015Fteri \xE7al\u0131\u015Fma alan\u0131n\u0131n i\xE7inde \xE7al\u0131\u015Fmak i\xE7in hesab\u0131n\u0131z\u0131n o kurulu\u015Fa \xFCye olmas\u0131 gerekir (o zaman sol men\xFCde "Switch Organization" g\xF6r\xFCn\xFCr).'
           ]
         }
@@ -270047,7 +272345,7 @@ var init_playbooks = __esm({
             "Create your organization (Create Organization) if you have not yet.",
             'Settings \u2192 Domains \u2192 Verified Domains: add your company domain, publish the DNS TXT record, click "Check verification".',
             `Same tab \u2192 Inbox delivery (allowlisting): follow the Microsoft 365 Advanced Delivery steps and click "I've configured this" (or "Skip for now").`,
-            'Targets \u2192 "Add Employee": add a few employees on the verified domain (CSV import is not available yet).',
+            'Targets \u2192 "Add Employee" or "Import CSV": add your employees on the verified domain (the CSV template is downloadable in the import dialog; Turkish or English headers, comma or semicolon).',
             'Either AI \u2192 AI Autopilot \u2192 confirm domain \u2192 pick a posture \u2192 "Turn on Autopilot", or Campaigns \u2192 "New Campaign" \u2192 Basics \u2192 Template \u2192 Targets \u2192 "Create Campaign" \u2192 open it \u2192 "Launch".',
             "Results: open the campaign (Individual Results) and Analytics; evidence under Compliance."
           ],
@@ -270055,7 +272353,7 @@ var init_playbooks = __esm({
             'Hen\xFCz yapmad\u0131ysan\u0131z kurulu\u015Funuzu olu\u015Fturun ("Kurulu\u015F Olu\u015Ftur").',
             'Ayarlar \u2192 Alan Adlar\u0131 \u2192 Verified Domains: \u015Firket alan ad\u0131n\u0131z\u0131 ekleyin, DNS TXT kayd\u0131n\u0131 yay\u0131mlay\u0131n, "Check verification" d\xFC\u011Fmesine t\u0131klay\u0131n.',
             `Ayn\u0131 sekmede Inbox delivery (allowlisting): Microsoft 365 Advanced Delivery ad\u0131mlar\u0131n\u0131 uygulay\u0131n ve "I've configured this" (ya da "Skip for now") deyin.`,
-            'Hedefler \u2192 "\xC7al\u0131\u015Fan Ekle": do\u011Frulanm\u0131\u015F alan ad\u0131nda birka\xE7 \xE7al\u0131\u015Fan ekleyin (CSV i\xE7e aktarma hen\xFCz yok).',
+            'Hedefler \u2192 "\xC7al\u0131\u015Fan Ekle" ya da "CSV \u0130\xE7e Aktar": do\u011Frulanm\u0131\u015F alan ad\u0131ndaki \xE7al\u0131\u015Fanlar\u0131n\u0131z\u0131 ekleyin (CSV \u015Fablonu i\xE7e aktarma penceresinden indirilebilir; T\xFCrk\xE7e veya \u0130ngilizce ba\u015Fl\u0131klar, virg\xFCl veya noktal\u0131 virg\xFCl).',
             `Ya Yapay Zek\xE2 \u2192 Yapay Zek\xE2 Otopilot \u2192 alan ad\u0131n\u0131 onaylay\u0131n \u2192 tempo se\xE7in \u2192 "Otopilot'u a\xE7"; ya da Kampanyalar \u2192 "Yeni Kampanya" \u2192 Temel \u2192 \u015Eablon \u2192 Hedefler \u2192 "Kampanya Olu\u015Ftur" \u2192 kampanyay\u0131 a\xE7\u0131n \u2192 "Ba\u015Flat".`,
             "Sonu\xE7lar: kampanyay\u0131 a\xE7\u0131n (Bireysel Sonu\xE7lar) ve Analitik; kan\u0131t i\xE7in Uyumluluk."
           ]
@@ -270333,6 +272631,30 @@ var init_playbooks = __esm({
           ]
         }
       },
+      {
+        id: "r-connect-microsoft365",
+        track: "retail",
+        title: { en: "Connect Microsoft 365 / Entra ID to auto-populate employees", tr: "\xC7al\u0131\u015Fanlar\u0131 otomatik eklemek i\xE7in Microsoft 365 / Entra ID ba\u011Flama" },
+        routes: ["/targets", "/settings"],
+        keywords: {
+          en: ["microsoft 365", "m365", "entra", "azure ad", "directory sync", "connect tenant", "auto import employees", "office 365", "sync employees"],
+          tr: ["microsoft 365", "m365", "entra", "azure ad", "dizin e\u015Fitleme", "kirac\u0131 ba\u011Fla", "\xE7al\u0131\u015Fanlar\u0131 otomatik ekle", "office 365", "\xE7al\u0131\u015Fan e\u015Fitle"]
+        },
+        steps: {
+          en: [
+            `Settings \u2192 Domains: add and verify the company domain your employees' e-mail uses (publish the DNS TXT record, "Check verification"). Only verified domains are imported.`,
+            'Targets \u2192 Employees: on the "Microsoft 365 / Entra ID directory" card click "Connect Microsoft 365" (admins only). If the card says "not configured yet", the integration is not set up on this deployment yet \u2014 use Import CSV meanwhile.',
+            "You are redirected to Microsoft to sign in and grant read-only directory access (admin consent). Approve, and you return to Targets; the first import runs automatically.",
+            'The roster then stays current on its own (a daily resync) and you can press "Sync now" any time. Employees on unverified domains are shown as skipped; leavers are deactivated, not deleted. "Disconnect" stops auto-updates but keeps the people already imported.'
+          ],
+          tr: [
+            'Ayarlar \u2192 Alan Adlar\u0131: \xE7al\u0131\u015Fanlar\u0131n\u0131z\u0131n e-postas\u0131n\u0131n kulland\u0131\u011F\u0131 \u015Firket alan ad\u0131n\u0131 ekleyin ve do\u011Frulay\u0131n (DNS TXT kayd\u0131n\u0131 yay\u0131mlay\u0131n, "Check verification"). Yaln\u0131zca do\u011Frulanm\u0131\u015F alan adlar\u0131 i\xE7e aktar\u0131l\u0131r.',
+            `Hedefler \u2192 \xC7al\u0131\u015Fanlar: "Microsoft 365 / Entra ID dizini" kart\u0131nda "Microsoft 365'i ba\u011Fla" d\xFC\u011Fmesine t\u0131klay\u0131n (yaln\u0131zca y\xF6neticiler). Kart "hen\xFCz yap\u0131land\u0131r\u0131lmad\u0131" diyorsa entegrasyon bu kurulumda hen\xFCz ayarl\u0131 de\u011Fildir \u2014 bu arada CSV \u0130\xE7e Aktar'\u0131 kullan\u0131n.`,
+            "Oturum a\xE7\u0131p salt-okunur dizin eri\u015Fimini (y\xF6netici onam\u0131) vermek i\xE7in Microsoft'a y\xF6nlendirilirsiniz. Onaylay\u0131n; Hedefler'e d\xF6nersiniz ve ilk i\xE7e aktarma otomatik \xE7al\u0131\u015F\u0131r.",
+            'Liste bundan sonra kendili\u011Finden g\xFCncel kal\u0131r (g\xFCnl\xFCk yeniden e\u015Fitleme) ve istedi\u011Finiz an "\u015Eimdi e\u015Fitle" diyebilirsiniz. Do\u011Frulanmam\u0131\u015F alan ad\u0131ndaki \xE7al\u0131\u015Fanlar atlanm\u0131\u015F g\xF6r\xFCn\xFCr; ayr\u0131lanlar silinmez, devre d\u0131\u015F\u0131 b\u0131rak\u0131l\u0131r. "Ba\u011Flant\u0131y\u0131 kes" otomatik g\xFCncellemeyi durdurur ama \xF6nceden i\xE7e aktar\u0131lan ki\u015Fileri korur.'
+          ]
+        }
+      },
       // ─── MSP / MSSP partner track ──────────────────────────────────────────────
       {
         id: "m-register-partner",
@@ -270370,14 +272692,14 @@ var init_playbooks = __esm({
             'MSP Portal \u2192 Customers \u2192 "Provision Customer".',
             "Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter / Professional / Enterprise), optional Notes \u2192 provision.",
             "The client organization is created and linked to your partner account; it shows under Customers with status Active.",
-            "No invitation e-mail is sent automatically: to connect the client's admin (and your own account) to the new workspace, e-mail sales@phishsimai.com with the organization name and the admin address.",
+            "An invitation e-mail is sent automatically to the Admin E-mail: the client admin opens the link, signs in (or registers) and joins the workspace as an administrator (link valid 7 days). Your own partner account is not added automatically \u2014 ask the client admin to invite you from Settings \u2192 Members if you need to work inside.",
             "Then, inside the client workspace: verify the client's domain, set up allowlisting, add employees, launch or turn on Autopilot \u2014 same steps as a direct customer."
           ],
           tr: [
             'MSP Portal\u0131 \u2192 M\xFC\u015Fteriler \u2192 "M\xFC\u015Fteri Haz\u0131rla".',
             "Kurulu\u015F Ad\u0131, URL K\u0131sa Ad\u0131 (k\xFC\xE7\xFCk harf, bo\u015Fluksuz), Y\xF6netici E-postas\u0131, Plan (Ba\u015Flang\u0131\xE7 / Profesyonel / Kurumsal), iste\u011Fe ba\u011Fl\u0131 Notlar \u2192 haz\u0131rlay\u0131n.",
             "M\xFC\u015Fteri kurulu\u015Fu olu\u015Fturulur ve i\u015F orta\u011F\u0131 hesab\u0131n\u0131za ba\u011Flan\u0131r; M\xFC\u015Fteriler alt\u0131nda Aktif durumunda g\xF6r\xFCn\xFCr.",
-            "Otomatik davet e-postas\u0131 g\xF6nderilmez: m\xFC\u015Fterinin y\xF6neticisini (ve kendi hesab\u0131n\u0131z\u0131) yeni \xE7al\u0131\u015Fma alan\u0131na ba\u011Flamak i\xE7in kurulu\u015F ad\u0131 ve y\xF6netici adresiyle sales@phishsimai.com adresine yaz\u0131n.",
+            "Y\xF6netici E-postas\u0131na davet e-postas\u0131 otomatik olarak g\xF6nderilir: m\xFC\u015Fteri y\xF6neticisi ba\u011Flant\u0131y\u0131 a\xE7ar, giri\u015F yapar (ya da kaydolur) ve \xE7al\u0131\u015Fma alan\u0131na y\xF6netici olarak kat\u0131l\u0131r (ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir). Kendi i\u015F orta\u011F\u0131 hesab\u0131n\u0131z otomatik eklenmez \u2014 i\xE7eride \xE7al\u0131\u015Fman\u0131z gerekiyorsa m\xFC\u015Fteri y\xF6neticisinden Ayarlar \u2192 \xDCyeler \xFCzerinden davet isteyin.",
             "Ard\u0131ndan m\xFC\u015Fteri \xE7al\u0131\u015Fma alan\u0131nda: m\xFC\u015Fterinin alan ad\u0131n\u0131 do\u011Frulay\u0131n, izin listesini kurun, \xE7al\u0131\u015Fan ekleyin, ba\u015Flat\u0131n ya da Otopilot'u a\xE7\u0131n \u2014 do\u011Frudan m\xFC\u015Fteriyle ayn\u0131 ad\u0131mlar."
           ]
         }
@@ -270541,6 +272863,30 @@ var init_playbooks = __esm({
           tr: [
             'MSP Portal\u0131 \u2192 \u015Eablon K\xFCt\xFCphanesi \u2192 "Yeni MSP \u015Eablonu": ad, konu, sald\u0131r\u0131 t\xFCr\xFC, sekt\xF6r, etiketler, HTML g\xF6vde \u2192 "MSP \u015Eablonunu Kaydet".',
             `\u015Eablon kart\u0131nda "T\xFCm\xFCne G\xF6nder (n)" d\xFC\u011Fmesine t\u0131klay\u0131n. Her m\xFC\u015Fteri kurulu\u015Funa kopyalan\u0131r ve Etkinlik G\xFCnl\xFC\u011F\xFC'ne kaydedilir.`
+          ]
+        }
+      },
+      {
+        id: "m-connect-client-microsoft365",
+        track: "mssp",
+        title: { en: "Connect a client's Microsoft 365 / Entra ID directory", tr: "Bir m\xFC\u015Fterinin Microsoft 365 / Entra ID dizinini ba\u011Flama" },
+        routes: ["/targets", "/settings", "/msp"],
+        keywords: {
+          en: ["client microsoft 365", "client entra", "client azure ad", "onboard client directory", "sync client employees", "client tenant", "mssp directory sync"],
+          tr: ["m\xFC\u015Fteri microsoft 365", "m\xFC\u015Fteri entra", "m\xFC\u015Fteri azure ad", "m\xFC\u015Fteri dizinini ba\u011Fla", "m\xFC\u015Fteri \xE7al\u0131\u015Fanlar\u0131n\u0131 e\u015Fitle", "m\xFC\u015Fteri kirac\u0131s\u0131", "mssp dizin e\u015Fitleme"]
+        },
+        steps: {
+          en: [
+            'MSP Portal \u2192 Customers: open (manage) the client organization so you are acting inside that org \u2014 the banner shows "Managing customer".',
+            `Settings \u2192 Domains: add and verify that client's company domain (DNS TXT \u2192 "Check verification"). The directory import only ever brings in that client's verified-domain employees.`,
+            `Targets \u2192 Employees \u2192 "Microsoft 365 / Entra ID directory" card \u2192 "Connect Microsoft 365". You (as the client's admin) grant read-only directory access at Microsoft; the client's roster imports automatically. Each client connects its own tenant \u2014 connections never cross between clients.`,
+            'It stays current with a daily resync and a "Sync now" button; leavers are deactivated, unverified-domain users are skipped. Repeat per client. "Disconnect" stops auto-updates but keeps the imported people.'
+          ],
+          tr: [
+            'MSP Portal\u0131 \u2192 M\xFC\u015Fteriler: m\xFC\u015Fteri kurulu\u015Funu a\xE7\u0131n (y\xF6netin); b\xF6ylece o kurulu\u015Fun i\xE7inde \xE7al\u0131\u015F\u0131rs\u0131n\u0131z \u2014 \u015Feritte "M\xFC\u015Fteriyi y\xF6netiyorsunuz" g\xF6r\xFCn\xFCr.',
+            'Ayarlar \u2192 Alan Adlar\u0131: o m\xFC\u015Fterinin \u015Firket alan ad\u0131n\u0131 ekleyin ve do\u011Frulay\u0131n (DNS TXT \u2192 "Check verification"). Dizin i\xE7e aktarmas\u0131 yaln\u0131zca o m\xFC\u015Fterinin do\u011Frulanm\u0131\u015F alan ad\u0131ndaki \xE7al\u0131\u015Fanlar\u0131n\u0131 getirir.',
+            `Hedefler \u2192 \xC7al\u0131\u015Fanlar \u2192 "Microsoft 365 / Entra ID dizini" kart\u0131 \u2192 "Microsoft 365'i ba\u011Fla". M\xFC\u015Fterinin y\xF6neticisi olarak Microsoft'ta salt-okunur dizin eri\u015Fimi verirsiniz; m\xFC\u015Fterinin listesi otomatik i\xE7e aktar\u0131l\u0131r. Her m\xFC\u015Fteri kendi kirac\u0131s\u0131n\u0131 ba\u011Flar \u2014 ba\u011Flant\u0131lar m\xFC\u015Fteriler aras\u0131nda asla kar\u0131\u015Fmaz.`,
+            'G\xFCnl\xFCk yeniden e\u015Fitleme ve "\u015Eimdi e\u015Fitle" d\xFC\u011Fmesiyle g\xFCncel kal\u0131r; ayr\u0131lanlar devre d\u0131\u015F\u0131 b\u0131rak\u0131l\u0131r, do\u011Frulanmam\u0131\u015F alan ad\u0131ndaki kullan\u0131c\u0131lar atlan\u0131r. Her m\xFC\u015Fteri i\xE7in tekrarlay\u0131n. "Ba\u011Flant\u0131y\u0131 kes" otomatik g\xFCncellemeyi durdurur ama i\xE7e aktar\u0131lan ki\u015Fileri korur.'
           ]
         }
       }
@@ -270906,7 +273252,7 @@ function coreBlock(locale, audience) {
   const tr2 = locale === "tr";
   const role = audience === "mssp" ? tr2 ? 'KULLANICI ROL\xDC: MSP/MSSP i\u015F orta\u011F\u0131 (birden \xE7ok m\xFC\u015Fteri kurulu\u015Fu y\xF6netir). \xD6rnekleri ve "sonraki ad\u0131m" \xF6nerilerini i\u015F orta\u011F\u0131 ak\u0131\u015F\u0131na g\xF6re verin: MSP Portal\u0131, m\xFC\u015Fteri kirac\u0131lar\u0131, markaya \xF6zel, PSA.' : "USER ROLE: MSP/MSSP partner (manages multiple client organizations). Tailor examples and the suggested next step to the partner flow: MSP Portal, client tenants, white-label, PSA." : tr2 ? "KULLANICI ROL\xDC: Do\u011Frudan m\xFC\u015Fteri y\xF6neticisi (kendi kurulu\u015Fu i\xE7in KOB\u0130 y\xF6neticisi). \u0130\u015F orta\u011F\u0131/MSP ak\u0131\u015F\u0131ndan s\xF6z etmeyin; sorulmad\u0131k\xE7a MSP Portal\u0131'na y\xF6nlendirmeyin." : "USER ROLE: Direct (retail) SME administrator running their own organization. Do not bring up the partner/MSP flow or the MSP Portal unless they ask.";
   const pricing = tr2 ? "F\u0130YAT KURALI: Hi\xE7bir fiyat rakam\u0131 s\xF6ylemeyin. Politika: 30 g\xFCn \xFCcretsiz deneme, kredi kart\u0131 gerekmez, istedi\u011Finiz zaman iptal; kademeler 50 / 100 / 250 kullan\u0131c\u0131 + \xF6zel teklif; ayl\u0131k veya y\u0131ll\u0131k, y\u0131ll\u0131k = 10 ay (2 ay hediye). Rakam i\xE7in web sitesindeki fiyatland\u0131rma b\xF6l\xFCm\xFCne ve Ayarlar \u2192 Faturaland\u0131rma'ya y\xF6nlendirin." : "PRICING RULE: never state a price number. Policy: 30-day free trial, no credit card, cancel anytime; tiers 50 / 100 / 250 users + custom offer; monthly or annual, annual = 10 months (2 months free). For numbers point to the pricing section on the website and Settings \u2192 Billing.";
-  const honesty = tr2 ? 'D\xDCR\xDCSTL\xDCK: PhishSim "sertifikal\u0131" de\u011Fildir ve sertifika vermez \u2014 kan\u0131t \xFCretir. \u015Eablonlar ger\xE7ek marka kullanmaz (kurgusal taklit markalar). Ger\xE7ek kimlik bilgileri asla saklanmaz. CSV i\xE7e aktarma hen\xFCz yok. Google Workspace izin listesi y\xF6nergesi hen\xFCz yok. SMS e-posta ile iletilir; telefon \xE7evirme altyap\u0131s\u0131 yok.' : 'HONESTY: PhishSim is not "certified" and does not certify \u2014 it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. CSV import is not available yet. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.';
+  const honesty = tr2 ? 'D\xDCR\xDCSTL\xDCK: PhishSim "sertifikal\u0131" de\u011Fildir ve sertifika vermez \u2014 kan\u0131t \xFCretir. \u015Eablonlar ger\xE7ek marka kullanmaz (kurgusal taklit markalar). Ger\xE7ek kimlik bilgileri asla saklanmaz. Google Workspace izin listesi y\xF6nergesi hen\xFCz yok. SMS e-posta ile iletilir; telefon \xE7evirme altyap\u0131s\u0131 yok.' : 'HONESTY: PhishSim is not "certified" and does not certify \u2014 it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.';
   return [menuMapLine(locale, audience), role, pricing, honesty].join("\n");
 }
 function buildKnowledgeBlock(opts) {
@@ -271559,6 +273905,38 @@ var require_dist3 = __commonJS({
     function isDate(val) {
       return __toString.call(val) === "[object Date]";
     }
+  }
+});
+
+// server/os/cronAuth.ts
+function equalSecret(actual, expected) {
+  if (!expected) return false;
+  const a2 = Buffer.from(actual);
+  const b3 = Buffer.from(expected);
+  return a2.length === b3.length && (0, import_node_crypto4.timingSafeEqual)(a2, b3);
+}
+function bearerToken(req) {
+  const header = req.headers?.authorization;
+  if (typeof header !== "string" || !header.startsWith("Bearer ")) return null;
+  const token = header.slice("Bearer ".length);
+  return token.length > 0 ? token : null;
+}
+function isTrustedCronRequest(req) {
+  const bearer = bearerToken(req);
+  if (bearer && (equalSecret(bearer, process.env.CRON_SECRET) || equalSecret(bearer, process.env.HQ_SECRET))) return true;
+  const hqHeader = req.headers?.["x-hq-secret"];
+  return typeof hqHeader === "string" && equalSecret(hqHeader, process.env.HQ_SECRET);
+}
+function requireTrustedCron(req, res) {
+  if (isTrustedCronRequest(req)) return true;
+  res.status(401).json({ error: "Unauthorized" });
+  return false;
+}
+var import_node_crypto4;
+var init_cronAuth = __esm({
+  "server/os/cronAuth.ts"() {
+    "use strict";
+    import_node_crypto4 = require("node:crypto");
   }
 });
 
@@ -290239,16 +292617,16 @@ async function getMarcusWakeAt(companyId) {
 async function pingMarcusWakeUrl(product) {
   const base = process.env.MARCUS_WAKE_URL?.trim();
   if (!base) return false;
-  const secret = String(
+  const secret2 = String(
     process.env.MARCUS_WAKE_SECRET || process.env.HQ_SECRET
   );
-  const url2 = base.includes("?") ? `${base}&secret=${secret}` : `${base}?secret=${secret}`;
+  const url2 = base.includes("?") ? `${base}&secret=${secret2}` : `${base}?secret=${secret2}`;
   try {
     const res = await fetch(url2, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Marcus-Secret": secret
+        "X-Marcus-Secret": secret2
       },
       body: JSON.stringify({ product: product || "all", source: "janet_queue" }),
       signal: AbortSignal.timeout(4e3)
@@ -290407,7 +292785,7 @@ var init_autonomyGate = __esm({
 
 // server/os/circuitBreaker.ts
 function sha256(s) {
-  return (0, import_node_crypto3.createHash)("sha256").update(s).digest("hex");
+  return (0, import_node_crypto5.createHash)("sha256").update(s).digest("hex");
 }
 function primaryFingerprint(productId, taskId) {
   return sha256(`${productId}:${taskId}`);
@@ -290680,11 +293058,11 @@ function makeSqlBreakerStore(sql2) {
 function makeSqlBreakerDeps() {
   return { store: makeSqlBreakerStore(getSql()), now: () => Date.now() };
 }
-var import_node_crypto3, HOUR_MS, BASE_COOLDOWN_MS, MAX_COOLDOWN_MS, TRIP_THRESHOLD, MAX_FILES_DELETED, MAX_NET_LINES_REMOVED, PROTECTED_CATEGORIES, PROTECTED_PATH_RES, HardStopError;
+var import_node_crypto5, HOUR_MS, BASE_COOLDOWN_MS, MAX_COOLDOWN_MS, TRIP_THRESHOLD, MAX_FILES_DELETED, MAX_NET_LINES_REMOVED, PROTECTED_CATEGORIES, PROTECTED_PATH_RES, HardStopError;
 var init_circuitBreaker = __esm({
   "server/os/circuitBreaker.ts"() {
     "use strict";
-    import_node_crypto3 = require("node:crypto");
+    import_node_crypto5 = require("node:crypto");
     init_conn();
     init_version5();
     init_autonomyGate();
@@ -292786,7 +295164,7 @@ async function queueJanetArchitectTask(opts) {
     if (normHit) {
       return keepArchitectTask(sql2, normHit, opts.task);
     }
-    const id = (0, import_crypto3.randomUUID)();
+    const id = (0, import_crypto5.randomUUID)();
     await sql2`
       INSERT INTO os_architect_tasks (id, task, source, status, notes, bug_id)
       VALUES (${id}, ${opts.task.slice(0, 4e3)}, ${opts.source || "janet"}, 'queued', ${opts.notes || "Janet \u2192 Marcus: autonomous self-heal"}, ${opts.bugId || null})
@@ -292846,11 +295224,11 @@ ${deployNotes.slice(0, 200)}`);
   }
   return { resolved: false, alreadyResolved: false };
 }
-var import_crypto3, ALERT_NOTIFY_COOLDOWN_MS;
+var import_crypto5, ALERT_NOTIFY_COOLDOWN_MS;
 var init_selfHeal = __esm({
   "server/os/selfHeal.ts"() {
     "use strict";
-    import_crypto3 = require("crypto");
+    import_crypto5 = require("crypto");
     init_conn();
     init_telegram();
     init_memory();
@@ -299917,8 +302295,8 @@ async function ensureRefillColumn(sql2) {
   }
 }
 async function cronSanitizeRefill(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -301187,7 +303565,7 @@ async function ensureSequenceOutbox(sql2 = getSql()) {
 async function claimSequenceSend(sql2, leadId, touch, recipient) {
   await ensureSequenceOutbox(sql2);
   const key = sequenceIdempotencyKey(leadId, touch);
-  const claimToken = (0, import_node_crypto5.randomUUID)();
+  const claimToken = (0, import_node_crypto7.randomUUID)();
   const claimed = await sql2`
     INSERT INTO outreach_sequence_outbox
       (idempotency_key, lead_id, touch, recipient, status, claim_token, claim_expires_at, attempts)
@@ -302129,7 +304507,7 @@ ${CANSPAM_TEXT}`.replace(/\{\{TOKEN\}\}/g, token);
   }
   return out;
 }
-var import_node_crypto5, FROM2, REPLY_TO, DAILY_SEND_LIMIT, PAUSE_ON_BOUNCE_RATE, RAMP_START, RAMP_MAX, RAMP, sequenceOutboxReady, SEQUENCE, TOUCH2_BATCH1_LIMIT, TOUCH2_EPOCH, TOUCH2_SCALE_KEY, SEND_ALLOWED_COUNTRIES, GEO2, runSequence, WARM_CONVERSION_TOUCH, WARM_FOLLOWUP_TOUCHES, WARM_CTA_TOUCHES, WARM_CTA_COOLDOWN_DAYS, CRISIS_WARM_FOLLOWUP_HOURS, EMPTY_WARM_POOL;
+var import_node_crypto7, FROM2, REPLY_TO, DAILY_SEND_LIMIT, PAUSE_ON_BOUNCE_RATE, RAMP_START, RAMP_MAX, RAMP, sequenceOutboxReady, SEQUENCE, TOUCH2_BATCH1_LIMIT, TOUCH2_EPOCH, TOUCH2_SCALE_KEY, SEND_ALLOWED_COUNTRIES, GEO2, runSequence, WARM_CONVERSION_TOUCH, WARM_FOLLOWUP_TOUCHES, WARM_CTA_TOUCHES, WARM_CTA_COOLDOWN_DAYS, CRISIS_WARM_FOLLOWUP_HOURS, EMPTY_WARM_POOL;
 var init_sequences = __esm({
   "server/os/sequences.ts"() {
     "use strict";
@@ -302146,7 +304524,7 @@ var init_sequences = __esm({
     init_version5();
     init_cleanDays();
     init_outreachThrottle();
-    import_node_crypto5 = require("node:crypto");
+    import_node_crypto7 = require("node:crypto");
     init_cgoMandate();
     init_trueTrials();
     init_trialCta();
@@ -303640,7 +306018,7 @@ async function getPreviewByToken(token) {
 async function savePreviewForReview(input) {
   await ensureSocialPreviewColumns();
   const sql2 = getSql();
-  const token = (0, import_crypto4.randomUUID)().replace(/-/g, "").slice(0, 24);
+  const token = (0, import_crypto6.randomUUID)().replace(/-/g, "").slice(0, 24);
   const platform2 = input.platform || "linkedin";
   const imageUrl = platform2 === "linkedin" ? linkedInHeroUrlOrReference(input.imageUrl) : input.imageUrl || null;
   const previewBase = {
@@ -303860,11 +306238,11 @@ function renderSocialPreviewPage(item, token, flash, autopostBlocked) {
 </body>
 </html>`;
 }
-var import_crypto4, BASE_URL;
+var import_crypto6, BASE_URL;
 var init_socialPreviewPage = __esm({
   "server/os/social/socialPreviewPage.ts"() {
     "use strict";
-    import_crypto4 = require("crypto");
+    import_crypto6 = require("crypto");
     init_conn();
     init_telegram();
     init_memory();
@@ -304397,38 +306775,6 @@ Start: ${TRIAL_CTA_URL}`;
   }
 });
 
-// server/os/cronAuth.ts
-function equalSecret(actual, expected) {
-  if (!expected) return false;
-  const a2 = Buffer.from(actual);
-  const b3 = Buffer.from(expected);
-  return a2.length === b3.length && (0, import_node_crypto6.timingSafeEqual)(a2, b3);
-}
-function bearerToken(req) {
-  const header = req.headers?.authorization;
-  if (typeof header !== "string" || !header.startsWith("Bearer ")) return null;
-  const token = header.slice("Bearer ".length);
-  return token.length > 0 ? token : null;
-}
-function isTrustedCronRequest(req) {
-  const bearer = bearerToken(req);
-  if (bearer && (equalSecret(bearer, process.env.CRON_SECRET) || equalSecret(bearer, process.env.HQ_SECRET))) return true;
-  const hqHeader = req.headers?.["x-hq-secret"];
-  return typeof hqHeader === "string" && equalSecret(hqHeader, process.env.HQ_SECRET);
-}
-function requireTrustedCron(req, res) {
-  if (isTrustedCronRequest(req)) return true;
-  res.status(401).json({ error: "Unauthorized" });
-  return false;
-}
-var import_node_crypto6;
-var init_cronAuth = __esm({
-  "server/os/cronAuth.ts"() {
-    "use strict";
-    import_node_crypto6 = require("node:crypto");
-  }
-});
-
 // server/os/agents/salesReplies.ts
 var salesReplies_exports = {};
 __export(salesReplies_exports, {
@@ -304571,7 +306917,7 @@ async function reopenFalseAutoReplies(sql2, opts = {}) {
   return n;
 }
 async function claimReplyQueue(sql2, limit = 50) {
-  const claimToken = (0, import_node_crypto7.randomUUID)();
+  const claimToken = (0, import_node_crypto8.randomUUID)();
   const rows = await sql2.query(
     `WITH candidates AS (
        SELECT d.id
@@ -304734,7 +307080,7 @@ async function cronSalesReplies(req, res) {
     return res.status(500).json({ success: false, error: String(e?.message || e) });
   }
 }
-var import_node_crypto7, TRIAL_URL, SUPPRESSING, SUPPRESS_MIN_CONFIDENCE, UNSUB_RE, HOSTILE_RE, AUTO_RE, INTEREST_RE, OBJECTION_RE, INTERNAL_EXCLUSION_SQL, EMPTY_LINE;
+var import_node_crypto8, TRIAL_URL, SUPPRESSING, SUPPRESS_MIN_CONFIDENCE, UNSUB_RE, HOSTILE_RE, AUTO_RE, INTEREST_RE, OBJECTION_RE, INTERNAL_EXCLUSION_SQL, EMPTY_LINE;
 var init_salesReplies = __esm({
   "server/os/agents/salesReplies.ts"() {
     "use strict";
@@ -304742,7 +307088,7 @@ var init_salesReplies = __esm({
     init_llmChat();
     init_telegram();
     init_cronAuth();
-    import_node_crypto7 = require("node:crypto");
+    import_node_crypto8 = require("node:crypto");
     init_trialCta();
     TRIAL_URL = TRIAL_CTA_URL;
     SUPPRESSING = ["unsubscribe", "hostile"];
@@ -305074,8 +307420,8 @@ async function runTrialActivationNudges(sqlOverride, opts) {
   return { scanned: orgs.length, sent, skipped };
 }
 async function cronTrialActivation(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -305266,8 +307612,8 @@ async function runGreyBoxPaidNudge(sqlOverride) {
   }
 }
 async function cronTrialNudges(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -306762,7 +309108,7 @@ async function issueTask(agentId, task, companyId = COMPANY_ID, opts = {}) {
     return { task_id: dup.id, agent: agent.name, title: task.title, deduped: true };
   }
   const now = (/* @__PURE__ */ new Date()).toISOString();
-  const evidenceId = `issuance:${companyId}:${agentId}:${(0, import_node_crypto8.createHash)("sha256").update(`${normalizeTaskTitle(task.title)}:${now.slice(0, 10)}`).digest("hex").slice(0, 16)}`;
+  const evidenceId = `issuance:${companyId}:${agentId}:${(0, import_node_crypto9.createHash)("sha256").update(`${normalizeTaskTitle(task.title)}:${now.slice(0, 10)}`).digest("hex").slice(0, 16)}`;
   const evidenceIds = task.evidenceIds?.length ? task.evidenceIds : [evidenceId];
   const dependencyReports = task.dependencyReports?.length ? task.dependencyReports : evidenceIds.map((reportId) => ({
     reportId,
@@ -306770,9 +309116,9 @@ async function issueTask(agentId, task, companyId = COMPANY_ID, opts = {}) {
     maxAgeMs: Math.max(import_os_core4.AGENT_REGISTRY[agentId].healthCadenceMs * 2, 60 * 60 * 1e3)
   }));
   const permittedCapability = task.permittedCapability ?? import_os_core4.AGENT_REGISTRY[agentId].allowedTaskCapabilities[0];
-  const token = (0, import_node_crypto8.createHash)("sha256").update(`${companyId}:${agentId}:${normalizeTaskTitle(task.title)}`).digest("hex").slice(0, 16);
+  const token = (0, import_node_crypto9.createHash)("sha256").update(`${companyId}:${agentId}:${normalizeTaskTitle(task.title)}`).digest("hex").slice(0, 16);
   const durableTask = {
-    id: (0, import_node_crypto8.randomUUID)(),
+    id: (0, import_node_crypto9.randomUUID)(),
     companyId,
     productId: companyId,
     owner: agentId,
@@ -306932,7 +309278,7 @@ function buildVerifiedTaskExecution(task, output, at = (/* @__PURE__ */ new Date
   if (!isSubstantiveTaskOutput(output)) {
     throw new Error("Task output is prose acknowledgement or lacks substantive evidence sections");
   }
-  const digest = `sha256:${(0, import_node_crypto8.createHash)("sha256").update(output).digest("hex")}`;
+  const digest = `sha256:${(0, import_node_crypto9.createHash)("sha256").update(output).digest("hex")}`;
   const artifact = {
     id: `artifact:${task.id}`,
     taskId: task.id,
@@ -306944,7 +309290,7 @@ function buildVerifiedTaskExecution(task, output, at = (/* @__PURE__ */ new Date
     evidenceIds: [...task.evidenceIds],
     createdAt: at
   };
-  const digestVerified = artifact.digest === `sha256:${(0, import_node_crypto8.createHash)("sha256").update(output).digest("hex")}`;
+  const digestVerified = artifact.digest === `sha256:${(0, import_node_crypto9.createHash)("sha256").update(output).digest("hex")}`;
   const verification = {
     id: `verification:${task.id}`,
     taskId: task.id,
@@ -307899,13 +310245,13 @@ async function getOSStatus(companyId = COMPANY_ID) {
     system: "Kaan AI OS v4 \u2014 Janet CGO + 8 Specialists"
   };
 }
-var import_node_crypto8, import_os_core4, PRODUCT_AGENT_DETAILS, AGENTS, PLAN_PRICING, INTERNAL_RECIPIENT_DOMAINS, MIN_RATE_DENOMINATOR, TASK_DEDUPE_WINDOW_HOURS, VOID_PREMISE_TASKS, ANALYSIS_SCORE_CEILING, CRISIS_ANALYSIS_SCORE_CEILING, HONEST_BLOCKER_SCORE_FLOOR, IDLE_THEATER_SCORE_CEILING, TASK_MAX_ATTEMPTS, STUCK_IN_PROGRESS_MINUTES, PASS_BAR, SUPERSEDE_RE, AGENT_REPORT_LIMIT;
+var import_node_crypto9, import_os_core4, PRODUCT_AGENT_DETAILS, AGENTS, PLAN_PRICING, INTERNAL_RECIPIENT_DOMAINS, MIN_RATE_DENOMINATOR, TASK_DEDUPE_WINDOW_HOURS, VOID_PREMISE_TASKS, ANALYSIS_SCORE_CEILING, CRISIS_ANALYSIS_SCORE_CEILING, HONEST_BLOCKER_SCORE_FLOOR, IDLE_THEATER_SCORE_CEILING, TASK_MAX_ATTEMPTS, STUCK_IN_PROGRESS_MINUTES, PASS_BAR, SUPERSEDE_RE, AGENT_REPORT_LIMIT;
 var init_kaan_os_v4 = __esm({
   "server/lib/kaan_os_v4.ts"() {
     "use strict";
     init_llmChat();
     init_serverless();
-    import_node_crypto8 = require("node:crypto");
+    import_node_crypto9 = require("node:crypto");
     import_os_core4 = __toESM(require_dist4(), 1);
     init_memory();
     init_telegram();
@@ -308971,7 +311317,7 @@ ${text2.slice(0, 6e3)}` }
   }
 }
 function proposalSignature(agentId, sourceSlug, claim) {
-  const h = (0, import_node_crypto9.createHash)("sha256").update(`${sourceSlug}|${claim.toLowerCase()}`).digest("hex").slice(0, 16);
+  const h = (0, import_node_crypto10.createHash)("sha256").update(`${sourceSlug}|${claim.toLowerCase()}`).digest("hex").slice(0, 16);
   return `${agentId}:currency:${h}`;
 }
 function formatProposal(src, f, capturedISO, screen) {
@@ -309032,11 +311378,11 @@ function currencyLine(run2) {
   const ref = run2.refused ? ` \xB7 ${run2.refused} REFUSED (touched protected doctrine \u2014 pricing/voice/honesty/guardrails)` : "";
   return `Currency: ${run2.fetched}/${run2.sourcesConfigured} sources read \xB7 ${run2.proposals} new cited proposal(s) recorded for human review${ref}${nc}. Proposals are NOT adopted doctrine.`;
 }
-var import_node_crypto9, COMPANY2, FETCH_TIMEOUT_MS, MAX_PROPOSALS_PER_RUN, PROTECTED;
+var import_node_crypto10, COMPANY2, FETCH_TIMEOUT_MS, MAX_PROPOSALS_PER_RUN, PROTECTED;
 var init_currency = __esm({
   "server/os/agents/currency.ts"() {
     "use strict";
-    import_node_crypto9 = require("node:crypto");
+    import_node_crypto10 = require("node:crypto");
     init_conn();
     init_llmChat();
     COMPANY2 = "phishsimai";
@@ -310624,7 +312970,7 @@ function normalisePage(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
 function hashContent(text2) {
-  return (0, import_node_crypto10.createHash)("sha256").update(text2).digest("hex").slice(0, 32);
+  return (0, import_node_crypto11.createHash)("sha256").update(text2).digest("hex").slice(0, 32);
 }
 async function fetchPage(url2) {
   const ctl = new AbortController();
@@ -310760,9 +313106,9 @@ function competitorIntelLine(run2) {
   return `Competitor intel: ${run2.ok}/${run2.checked} fetched, ${run2.changes.length} CHANGE(S) \u2014 ${lines.join(" \xB7 ")}${more}${nc}. Read against our position: $299/500 users (60\xA2) and a 30-day no-card trial. PhishSim pricing is FROZEN \u2014 this informs Kaan and must NOT be used to propose a price change.`;
 }
 async function cronCompetitorIntel(req, res) {
-  const secret = req.query?.secret ?? req.headers?.["x-cron-secret"];
-  const okCron2 = !!process.env.CRON_SECRET && secret === process.env.CRON_SECRET;
-  const okHq = !!process.env.HQ_SECRET && secret === process.env.HQ_SECRET;
+  const secret2 = req.query?.secret ?? req.headers?.["x-cron-secret"];
+  const okCron2 = !!process.env.CRON_SECRET && secret2 === process.env.CRON_SECRET;
+  const okHq = !!process.env.HQ_SECRET && secret2 === process.env.HQ_SECRET;
   const viaVercel = !!req.headers?.["x-vercel-cron"];
   if (!okCron2 && !okHq && !viaVercel) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -310772,11 +313118,11 @@ async function cronCompetitorIntel(req, res) {
     return res.status(500).json({ ok: false, error: String(e?.message || e) });
   }
 }
-var import_node_crypto10, COMPANY6, FETCH_TIMEOUT_MS2, COMPETITORS, FIELDS;
+var import_node_crypto11, COMPANY6, FETCH_TIMEOUT_MS2, COMPETITORS, FIELDS;
 var init_competitorIntel = __esm({
   "server/os/competitorIntel.ts"() {
     "use strict";
-    import_node_crypto10 = require("node:crypto");
+    import_node_crypto11 = require("node:crypto");
     init_conn();
     init_llmChat();
     COMPANY6 = "phishsimai";
@@ -312667,8 +315013,8 @@ var init_heartbeat = __esm({
 
 // server/os/magicLink.ts
 function generateMagicCheckoutLink(leadId, tier = "starter") {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET || "dev";
-  const sig = (0, import_crypto5.createHmac)("sha256", secret).update(leadId + ":" + tier).digest("hex").slice(0, 16);
+  const secret2 = process.env.STRIPE_WEBHOOK_SECRET || "dev";
+  const sig = (0, import_crypto7.createHmac)("sha256", secret2).update(leadId + ":" + tier).digest("hex").slice(0, 16);
   const base = process.env.APP_URL || "https://phishsimai.com";
   return `${base}/checkout?lead=${leadId}&plan=${tier}&sig=${sig}`;
 }
@@ -312684,11 +315030,11 @@ function buildCheckoutEmail(leadName, company, checkoutUrl, tier = "starter") {
 <p>Sarah<br><a href="https://phishsimai.com" style="color:#e53e3e">PhishSimAI</a></p>
 </div>`;
 }
-var import_crypto5, TIER_PRICE_LABEL;
+var import_crypto7, TIER_PRICE_LABEL;
 var init_magicLink = __esm({
   "server/os/magicLink.ts"() {
     "use strict";
-    import_crypto5 = require("crypto");
+    import_crypto7 = require("crypto");
     TIER_PRICE_LABEL = {
       starter: "$149/mo \u2014 100 users",
       growth: "$299/mo \u2014 500 users, 60c each",
@@ -315739,7 +318085,7 @@ async function ensureAnalyticsTables() {
 function visitorHash(companyId, ip, ua) {
   const salt = process.env.ANALYTICS_SALT || "kaan-os-analytics-v4.5";
   const day2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  return (0, import_crypto6.createHash)("sha256").update(`${salt}:${companyId}:${day2}:${ip}:${ua}`).digest("hex").slice(0, 16);
+  return (0, import_crypto8.createHash)("sha256").update(`${salt}:${companyId}:${day2}:${ip}:${ua}`).digest("hex").slice(0, 16);
 }
 function parseBrowser(ua = "") {
   if (/bot|crawl|spider|slurp/i.test(ua)) return "bot";
@@ -315857,11 +318203,11 @@ async function buildAnalyticsView(companyId) {
     browsers: browsers.map((r) => ({ browser: r.browser, views: Number(r.views) }))
   };
 }
-var import_crypto6;
+var import_crypto8;
 var init_siteAnalytics = __esm({
   "server/os/siteAnalytics.ts"() {
     "use strict";
-    import_crypto6 = require("crypto");
+    import_crypto8 = require("crypto");
     init_conn();
   }
 });
@@ -316350,8 +318696,8 @@ async function autonomyMonitorLines(sql2, companyId, dayIso) {
   return lines;
 }
 async function cronAutonomyPromotion(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -316711,8 +319057,8 @@ async function harvestMspHub(sqlOverride, perRun = PER_RUN_DEFAULT) {
   return result;
 }
 async function cronMspHubHarvest(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -316795,8 +319141,8 @@ ${r.current.toLocaleString()} left, burning to zero in ~${r.daysLeft} day(s). Ac
   return out;
 }
 async function cronOutreachFunnel(req, res) {
-  const secret = process.env.CRON_SECRET;
-  const okCron2 = !!secret && req.headers?.authorization === `Bearer ${secret}`;
+  const secret2 = process.env.CRON_SECRET;
+  const okCron2 = !!secret2 && req.headers?.authorization === `Bearer ${secret2}`;
   const okHq = !!process.env.HQ_SECRET && req.query?.secret === process.env.HQ_SECRET;
   if (!okCron2 && !okHq) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -317277,9 +319623,9 @@ async function runWeeklyReflection(sql2, now, agents = REFLECTING_AGENTS) {
   return { weekKey, reflected, insufficient, adjustments, line: line2 };
 }
 async function cronReflection(req, res) {
-  const secret = req.query?.secret ?? req.headers?.["x-cron-secret"];
-  const okCron2 = !!process.env.CRON_SECRET && secret === process.env.CRON_SECRET;
-  const okHq = !!process.env.HQ_SECRET && secret === process.env.HQ_SECRET;
+  const secret2 = req.query?.secret ?? req.headers?.["x-cron-secret"];
+  const okCron2 = !!process.env.CRON_SECRET && secret2 === process.env.CRON_SECRET;
+  const okHq = !!process.env.HQ_SECRET && secret2 === process.env.HQ_SECRET;
   const viaVercel = !!req.headers?.["x-vercel-cron"];
   if (!okCron2 && !okHq && !viaVercel) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -317494,9 +319840,9 @@ function landscapeLine(run2) {
   return `Landscape: ${verified.length} verified finding(s) \u2014 ${head}${run2.unverified ? ` \xB7 ${run2.unverified} unverified proposal(s)` : ""}${nc}. Each carries a source + on-page quote; these are PROPOSALS for Kaan, not adopted doctrine.`;
 }
 async function cronScoutLandscape(req, res) {
-  const secret = req.query?.secret ?? req.headers?.["x-cron-secret"];
-  const okCron2 = !!process.env.CRON_SECRET && secret === process.env.CRON_SECRET;
-  const okHq = !!process.env.HQ_SECRET && secret === process.env.HQ_SECRET;
+  const secret2 = req.query?.secret ?? req.headers?.["x-cron-secret"];
+  const okCron2 = !!process.env.CRON_SECRET && secret2 === process.env.CRON_SECRET;
+  const okHq = !!process.env.HQ_SECRET && secret2 === process.env.HQ_SECRET;
   const viaVercel = !!req.headers?.["x-vercel-cron"];
   if (!okCron2 && !okHq && !viaVercel) return res.status(401).json({ error: "Unauthorized" });
   try {
@@ -318315,8 +320661,8 @@ __export(architectPending_exports, {
   architectPending: () => architectPending
 });
 function okHQ(req) {
-  const secret = req.headers["x-os-secret"] || req.query.secret;
-  return !!HQ && secret === HQ;
+  const secret2 = req.headers["x-os-secret"] || req.query.secret;
+  return !!HQ && secret2 === HQ;
 }
 async function ensureTaskColumns() {
   const sql2 = getSql();
@@ -318487,8 +320833,8 @@ __export(architectWake_exports, {
   architectWake: () => architectWake
 });
 function okHQ2(req) {
-  const secret = req.headers["x-os-secret"] || req.query.secret;
-  return !!HQ2 && secret === HQ2;
+  const secret2 = req.headers["x-os-secret"] || req.query.secret;
+  return !!HQ2 && secret2 === HQ2;
 }
 async function architectWake(req, res) {
   if (!okHQ2(req)) {
@@ -319236,8 +321582,8 @@ async function hqJanetSignedUrl(req, res) {
   });
 }
 async function hqJanetTool(req, res) {
-  const secret = req.query.secret || req.headers["x-janet-tool-secret"];
-  if (!secret || secret !== process.env.HQ_SECRET && secret !== process.env.CRON_SECRET) {
+  const secret2 = req.query.secret || req.headers["x-janet-tool-secret"];
+  if (!secret2 || secret2 !== process.env.HQ_SECRET && secret2 !== process.env.CRON_SECRET) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
@@ -319355,8 +321701,8 @@ async function qaSmokePS(req, res) {
   }
 }
 function okV4(req, res) {
-  const secret = req.headers["x-os-secret"] || req.query.secret;
-  if (secret !== HQ3 && !checkCron(req)) {
+  const secret2 = req.headers["x-os-secret"] || req.query.secret;
+  if (secret2 !== HQ3 && !checkCron(req)) {
     res.status(401).json({ error: "Unauthorized" });
     return false;
   }
@@ -319494,8 +321840,8 @@ async function hqDirective(req, res) {
   }
 }
 async function janetReport(req, res) {
-  const secret = req.query.secret || req.headers["x-report-secret"];
-  if (secret !== HQ3 && secret !== (process.env.REPORT_SECRET || "ps-migrate-2026")) {
+  const secret2 = req.query.secret || req.headers["x-report-secret"];
+  if (secret2 !== HQ3 && secret2 !== (process.env.REPORT_SECRET || "ps-migrate-2026")) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
@@ -319991,14 +322337,14 @@ __export(checkout_exports, {
   checkoutRedirect: () => checkoutRedirect
 });
 function expectedSig(leadId, plan) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET || "dev";
-  return (0, import_crypto7.createHmac)("sha256", secret).update(leadId + ":" + plan).digest("hex").slice(0, 16);
+  const secret2 = process.env.STRIPE_WEBHOOK_SECRET || "dev";
+  return (0, import_crypto9.createHmac)("sha256", secret2).update(leadId + ":" + plan).digest("hex").slice(0, 16);
 }
 function sigOk(a2, b3) {
   const ab = Buffer.from(a2);
   const bb = Buffer.from(b3);
   if (ab.length !== bb.length) return false;
-  return (0, import_crypto7.timingSafeEqual)(ab, bb);
+  return (0, import_crypto9.timingSafeEqual)(ab, bb);
 }
 function errPage(title, msg) {
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -320062,11 +322408,11 @@ async function checkoutRedirect(req, res) {
     res.status(500).send(errPage("Something went wrong", "We could not start checkout. Reply to your email and we will set it up for you."));
   }
 }
-var import_crypto7, VALID_PLANS;
+var import_crypto9, VALID_PLANS;
 var init_checkout = __esm({
   "server/os/checkout.ts"() {
     "use strict";
-    import_crypto7 = require("crypto");
+    import_crypto9 = require("crypto");
     init_stripe_esm_node();
     init_conn();
     init_prices();
@@ -340519,9 +342865,89 @@ var appRouter = router({
       }))
     })).mutation(async ({ ctx, input }) => {
       await requireOrgMember(input.orgId, ctx.user.id, true);
-      const rows = input.targets.map((t2) => ({ ...t2, orgId: input.orgId, isActive: true }));
+      const rows = input.targets.map((t2) => ({ ...t2, email: t2.email.toLowerCase().trim(), orgId: input.orgId, isActive: true }));
+      const verifiedDomains = await getVerifiedDomains(input.orgId);
+      const { domainEnrolled: domainEnrolled2 } = await Promise.resolve().then(() => (init_complianceGuard(), complianceGuard_exports));
+      const blocked = rows.filter((r) => {
+        const domain2 = r.email.split("@")[1]?.toLowerCase();
+        return !domain2 || !domainEnrolled2(domain2, verifiedDomains);
+      });
+      if (blocked.length > 0) {
+        const badDomains = Array.from(new Set(blocked.map((r) => r.email.split("@")[1]))).join(", ");
+        throw new TRPCError({ code: "BAD_REQUEST", message: `Cannot import: ${blocked.length} target(s) on unverified domains: ${badDomains}. Verify domain ownership (Settings \u2192 Verified Domains) first.` });
+      }
+      const impEnt = entitlementsFor(await getOrgById(input.orgId) ?? { plan: "free", planExpiresAt: null });
+      if (!impEnt.full) {
+        const current = (await getTargets(input.orgId)).length;
+        if (current + rows.length > impEnt.limits.targets) {
+          throw new TRPCError({ code: "FORBIDDEN", message: upgradeMessage("targets", `Your free plan includes ${impEnt.limits.targets} targets (you have ${current}). Upgrade to import your full team.`) });
+        }
+      }
       const count2 = await bulkCreateTargets(rows);
       return { count: count2 };
+    })
+  }),
+  // ─── Microsoft Entra ID / Microsoft 365 directory integration (PS-ENTRA-DIRSYNC-01) ──
+  // Connect an org's M365 tenant and auto-populate/keep current the `targets` roster from Graph.
+  // Same authorization controls as every other import: only users on a VERIFIED enrolled domain are
+  // imported. App credentials come ONLY from env — when absent, `configured:false` and nothing runs.
+  entra: router({
+    // Honest connection + config state for the UI. Never returns the stored refresh token.
+    status: protectedProcedure.input(external_exports.object({ orgId: external_exports.number() })).query(async ({ ctx, input }) => {
+      await requireOrgMember(input.orgId, ctx.user.id);
+      const { entraConfigured: entraConfigured2 } = await Promise.resolve().then(() => (init_config(), config_exports));
+      const { entraTokenKeyConfigured: entraTokenKeyConfigured2 } = await Promise.resolve().then(() => (init_crypto(), crypto_exports));
+      const { getEntraConnection: getEntraConnection2 } = await Promise.resolve().then(() => (init_store(), store_exports));
+      const configured = entraConfigured2() && entraTokenKeyConfigured2();
+      const conn = await getEntraConnection2(input.orgId);
+      const coveredDomains = await getVerifiedDomains(input.orgId);
+      return {
+        configured,
+        connected: !!conn && conn.status !== "disconnected" && !!conn.refreshTokenEnc,
+        tenantId: conn?.tenantId ?? null,
+        tenantDisplayName: conn?.tenantDisplayName ?? null,
+        status: conn?.status ?? null,
+        lastSyncAt: conn?.lastSyncAt ?? null,
+        lastSyncTrigger: conn?.lastSyncTrigger ?? null,
+        lastImported: conn?.lastImported ?? 0,
+        lastSkipped: conn?.lastSkipped ?? 0,
+        lastRemoved: conn?.lastRemoved ?? 0,
+        lastError: conn?.lastError ?? null,
+        coveredDomains
+      };
+    }),
+    // Build the Microsoft admin-consent authorize URL (admin only). The client redirects to it.
+    connectUrl: protectedProcedure.input(external_exports.object({ orgId: external_exports.number() })).mutation(async ({ ctx, input }) => {
+      await requireOrgMember(input.orgId, ctx.user.id, true);
+      const { entraConfigured: entraConfigured2, getEntraConfig: getEntraConfig2, buildAuthorizeUrl: buildAuthorizeUrl2 } = await Promise.resolve().then(() => (init_config(), config_exports));
+      const { entraTokenKeyConfigured: entraTokenKeyConfigured2 } = await Promise.resolve().then(() => (init_crypto(), crypto_exports));
+      if (!entraConfigured2() || !entraTokenKeyConfigured2()) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Microsoft 365 / Entra ID integration is not configured on this deployment yet." });
+      }
+      const { signState: signState2 } = await Promise.resolve().then(() => (init_state(), state_exports));
+      const state = await signState2(input.orgId, ctx.user.id);
+      return { url: buildAuthorizeUrl2(getEntraConfig2(), state) };
+    }),
+    // Run a sync immediately (admin only). Returns the real counts.
+    syncNow: protectedProcedure.input(external_exports.object({ orgId: external_exports.number() })).mutation(async ({ ctx, input }) => {
+      await requireOrgMember(input.orgId, ctx.user.id, true);
+      const { entraConfigured: entraConfigured2 } = await Promise.resolve().then(() => (init_config(), config_exports));
+      const { entraTokenKeyConfigured: entraTokenKeyConfigured2 } = await Promise.resolve().then(() => (init_crypto(), crypto_exports));
+      if (!entraConfigured2() || !entraTokenKeyConfigured2()) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Microsoft 365 / Entra ID integration is not configured on this deployment yet." });
+      }
+      const { syncOrgDirectory: syncOrgDirectory2 } = await Promise.resolve().then(() => (init_sync(), sync_exports));
+      const out = await syncOrgDirectory2(input.orgId, "manual");
+      if (!out.ranSync) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "No Microsoft 365 directory is connected for this organization yet." });
+      if (!out.ok) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: out.reason || "Directory sync failed." });
+      return { imported: out.imported ?? 0, reactivated: out.reactivated ?? 0, skipped: out.skipped ?? 0, removed: out.removed ?? 0, scanned: out.scanned ?? 0 };
+    }),
+    // Disconnect: removes the connection and the stored token. Imported employees stay.
+    disconnect: protectedProcedure.input(external_exports.object({ orgId: external_exports.number() })).mutation(async ({ ctx, input }) => {
+      await requireOrgMember(input.orgId, ctx.user.id, true);
+      const { disconnectEntra: disconnectEntra2 } = await Promise.resolve().then(() => (init_store(), store_exports));
+      await disconnectEntra2(input.orgId);
+      return { success: true };
     })
   }),
   // ─── Templates ──────────────────────────────────────────────────────────────
@@ -341249,14 +343675,29 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         adminEmail: input.adminEmail,
         notes: input.notes ?? null
       });
+      const inviteToken = nanoid(64);
+      await createInvite({
+        orgId: org.id,
+        email: input.adminEmail,
+        token: inviteToken,
+        role: "admin",
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1e3)
+        // 7 days, same as orgs.invite
+      });
+      const { sendMspClientInviteEmail: sendMspClientInviteEmail2 } = await Promise.resolve().then(() => (init_janet(), janet_exports));
+      const inviteSent = await sendMspClientInviteEmail2(input.adminEmail, {
+        clientOrgName: input.orgName,
+        partnerName: tenant.companyName,
+        inviteToken
+      });
       await db.insert(mspActivityLog2).values({
         mspTenantId: tenant.id,
         actorUserId: ctx.user.id,
         action: "provision_customer",
         targetOrgId: org.id,
-        details: `Provisioned org '${input.orgName}' (${input.orgSlug}) for ${input.adminEmail}`
+        details: `Provisioned org '${input.orgName}' (${input.orgSlug}) for ${input.adminEmail}; admin invite ${inviteSent ? "e-mailed" : "created (e-mail NOT delivered \u2014 see invite list)"}`
       });
-      return { success: true, orgId: org.id, orgSlug: org.slug };
+      return { success: true, orgId: org.id, orgSlug: org.slug, inviteSent, adminEmail: input.adminEmail };
     }),
     // Update customer status (suspend/activate)
     updateCustomerStatus: protectedProcedure.input(external_exports.object({
@@ -341447,7 +343888,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
     getConnections: protectedProcedure.query(async ({ ctx }) => {
       const tenant = await requireMspTenant(ctx.user.id);
       const { getConnections: getConnections2 } = await Promise.resolve().then(() => (init_db3(), db_exports2));
-      const { psaSecretKeyConfigured: psaSecretKeyConfigured2 } = await Promise.resolve().then(() => (init_crypto(), crypto_exports));
+      const { psaSecretKeyConfigured: psaSecretKeyConfigured2 } = await Promise.resolve().then(() => (init_crypto2(), crypto_exports2));
       const rows = await getConnections2(tenant.id);
       return {
         secretKeyConfigured: psaSecretKeyConfigured2(),
@@ -341477,7 +343918,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       const { upsertConnection: upsertConnection2 } = await Promise.resolve().then(() => (init_db3(), db_exports2));
       let secretEnc;
       if (input.secret && Object.keys(input.secret).length) {
-        const { encryptSecret: encryptSecret2 } = await Promise.resolve().then(() => (init_crypto(), crypto_exports));
+        const { encryptSecret: encryptSecret2 } = await Promise.resolve().then(() => (init_crypto2(), crypto_exports2));
         try {
           secretEnc = encryptSecret2(JSON.stringify(input.secret));
         } catch (e) {
@@ -341719,1351 +344160,7 @@ var ForbiddenError = (msg) => new HttpError(403, msg);
 
 // server/_core/sdk.ts
 var import_cookie2 = __toESM(require_dist3(), 1);
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/buffer_utils.js
-var encoder = new TextEncoder();
-var decoder = new TextDecoder();
-var MAX_INT32 = 2 ** 32;
-function concat2(...buffers) {
-  const size = buffers.reduce((acc, { length }) => acc + length, 0);
-  const buf = new Uint8Array(size);
-  let i = 0;
-  for (const buffer of buffers) {
-    buf.set(buffer, i);
-    i += buffer.length;
-  }
-  return buf;
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/base64.js
-function encodeBase64(input) {
-  if (Uint8Array.prototype.toBase64) {
-    return input.toBase64();
-  }
-  const CHUNK_SIZE2 = 32768;
-  const arr = [];
-  for (let i = 0; i < input.length; i += CHUNK_SIZE2) {
-    arr.push(String.fromCharCode.apply(null, input.subarray(i, i + CHUNK_SIZE2)));
-  }
-  return btoa(arr.join(""));
-}
-function decodeBase643(encoded) {
-  if (Uint8Array.fromBase64) {
-    return Uint8Array.fromBase64(encoded);
-  }
-  const binary = atob(encoded);
-  const bytes2 = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes2[i] = binary.charCodeAt(i);
-  }
-  return bytes2;
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/base64url.js
-function decode3(input) {
-  if (Uint8Array.fromBase64) {
-    return Uint8Array.fromBase64(typeof input === "string" ? input : decoder.decode(input), {
-      alphabet: "base64url"
-    });
-  }
-  let encoded = input;
-  if (encoded instanceof Uint8Array) {
-    encoded = decoder.decode(encoded);
-  }
-  encoded = encoded.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "");
-  try {
-    return decodeBase643(encoded);
-  } catch {
-    throw new TypeError("The input to be decoded is not correctly encoded.");
-  }
-}
-function encode3(input) {
-  let unencoded = input;
-  if (typeof unencoded === "string") {
-    unencoded = encoder.encode(unencoded);
-  }
-  if (Uint8Array.prototype.toBase64) {
-    return unencoded.toBase64({ alphabet: "base64url", omitPadding: true });
-  }
-  return encodeBase64(unencoded).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/util/errors.js
-var JOSEError = class extends Error {
-  static code = "ERR_JOSE_GENERIC";
-  code = "ERR_JOSE_GENERIC";
-  constructor(message2, options) {
-    super(message2, options);
-    this.name = this.constructor.name;
-    Error.captureStackTrace?.(this, this.constructor);
-  }
-};
-var JWTClaimValidationFailed = class extends JOSEError {
-  static code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
-  code = "ERR_JWT_CLAIM_VALIDATION_FAILED";
-  claim;
-  reason;
-  payload;
-  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
-    super(message2, { cause: { claim, reason, payload } });
-    this.claim = claim;
-    this.reason = reason;
-    this.payload = payload;
-  }
-};
-var JWTExpired = class extends JOSEError {
-  static code = "ERR_JWT_EXPIRED";
-  code = "ERR_JWT_EXPIRED";
-  claim;
-  reason;
-  payload;
-  constructor(message2, payload, claim = "unspecified", reason = "unspecified") {
-    super(message2, { cause: { claim, reason, payload } });
-    this.claim = claim;
-    this.reason = reason;
-    this.payload = payload;
-  }
-};
-var JOSEAlgNotAllowed = class extends JOSEError {
-  static code = "ERR_JOSE_ALG_NOT_ALLOWED";
-  code = "ERR_JOSE_ALG_NOT_ALLOWED";
-};
-var JOSENotSupported = class extends JOSEError {
-  static code = "ERR_JOSE_NOT_SUPPORTED";
-  code = "ERR_JOSE_NOT_SUPPORTED";
-};
-var JWSInvalid = class extends JOSEError {
-  static code = "ERR_JWS_INVALID";
-  code = "ERR_JWS_INVALID";
-};
-var JWTInvalid = class extends JOSEError {
-  static code = "ERR_JWT_INVALID";
-  code = "ERR_JWT_INVALID";
-};
-var JWSSignatureVerificationFailed = class extends JOSEError {
-  static code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
-  code = "ERR_JWS_SIGNATURE_VERIFICATION_FAILED";
-  constructor(message2 = "signature verification failed", options) {
-    super(message2, options);
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/crypto_key.js
-function unusable(name2, prop = "algorithm.name") {
-  return new TypeError(`CryptoKey does not support this operation, its ${prop} must be ${name2}`);
-}
-function isAlgorithm(algorithm, name2) {
-  return algorithm.name === name2;
-}
-function getHashLength(hash2) {
-  return parseInt(hash2.name.slice(4), 10);
-}
-function getNamedCurve(alg) {
-  switch (alg) {
-    case "ES256":
-      return "P-256";
-    case "ES384":
-      return "P-384";
-    case "ES512":
-      return "P-521";
-    default:
-      throw new Error("unreachable");
-  }
-}
-function checkUsage(key, usage) {
-  if (usage && !key.usages.includes(usage)) {
-    throw new TypeError(`CryptoKey does not support this operation, its usages must include ${usage}.`);
-  }
-}
-function checkSigCryptoKey(key, alg, usage) {
-  switch (alg) {
-    case "HS256":
-    case "HS384":
-    case "HS512": {
-      if (!isAlgorithm(key.algorithm, "HMAC"))
-        throw unusable("HMAC");
-      const expected = parseInt(alg.slice(2), 10);
-      const actual = getHashLength(key.algorithm.hash);
-      if (actual !== expected)
-        throw unusable(`SHA-${expected}`, "algorithm.hash");
-      break;
-    }
-    case "RS256":
-    case "RS384":
-    case "RS512": {
-      if (!isAlgorithm(key.algorithm, "RSASSA-PKCS1-v1_5"))
-        throw unusable("RSASSA-PKCS1-v1_5");
-      const expected = parseInt(alg.slice(2), 10);
-      const actual = getHashLength(key.algorithm.hash);
-      if (actual !== expected)
-        throw unusable(`SHA-${expected}`, "algorithm.hash");
-      break;
-    }
-    case "PS256":
-    case "PS384":
-    case "PS512": {
-      if (!isAlgorithm(key.algorithm, "RSA-PSS"))
-        throw unusable("RSA-PSS");
-      const expected = parseInt(alg.slice(2), 10);
-      const actual = getHashLength(key.algorithm.hash);
-      if (actual !== expected)
-        throw unusable(`SHA-${expected}`, "algorithm.hash");
-      break;
-    }
-    case "Ed25519":
-    case "EdDSA": {
-      if (!isAlgorithm(key.algorithm, "Ed25519"))
-        throw unusable("Ed25519");
-      break;
-    }
-    case "ML-DSA-44":
-    case "ML-DSA-65":
-    case "ML-DSA-87": {
-      if (!isAlgorithm(key.algorithm, alg))
-        throw unusable(alg);
-      break;
-    }
-    case "ES256":
-    case "ES384":
-    case "ES512": {
-      if (!isAlgorithm(key.algorithm, "ECDSA"))
-        throw unusable("ECDSA");
-      const expected = getNamedCurve(alg);
-      const actual = key.algorithm.namedCurve;
-      if (actual !== expected)
-        throw unusable(expected, "algorithm.namedCurve");
-      break;
-    }
-    default:
-      throw new TypeError("CryptoKey does not support this operation");
-  }
-  checkUsage(key, usage);
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/invalid_key_input.js
-function message(msg, actual, ...types) {
-  types = types.filter(Boolean);
-  if (types.length > 2) {
-    const last = types.pop();
-    msg += `one of type ${types.join(", ")}, or ${last}.`;
-  } else if (types.length === 2) {
-    msg += `one of type ${types[0]} or ${types[1]}.`;
-  } else {
-    msg += `of type ${types[0]}.`;
-  }
-  if (actual == null) {
-    msg += ` Received ${actual}`;
-  } else if (typeof actual === "function" && actual.name) {
-    msg += ` Received function ${actual.name}`;
-  } else if (typeof actual === "object" && actual != null) {
-    if (actual.constructor?.name) {
-      msg += ` Received an instance of ${actual.constructor.name}`;
-    }
-  }
-  return msg;
-}
-var invalid_key_input_default = (actual, ...types) => {
-  return message("Key must be ", actual, ...types);
-};
-function withAlg(alg, actual, ...types) {
-  return message(`Key for the ${alg} algorithm must be `, actual, ...types);
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_key_like.js
-function isCryptoKey(key) {
-  return key?.[Symbol.toStringTag] === "CryptoKey";
-}
-function isKeyObject(key) {
-  return key?.[Symbol.toStringTag] === "KeyObject";
-}
-var is_key_like_default = (key) => {
-  return isCryptoKey(key) || isKeyObject(key);
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_disjoint.js
-var is_disjoint_default = (...headers) => {
-  const sources = headers.filter(Boolean);
-  if (sources.length === 0 || sources.length === 1) {
-    return true;
-  }
-  let acc;
-  for (const header of sources) {
-    const parameters = Object.keys(header);
-    if (!acc || acc.size === 0) {
-      acc = new Set(parameters);
-      continue;
-    }
-    for (const parameter of parameters) {
-      if (acc.has(parameter)) {
-        return false;
-      }
-      acc.add(parameter);
-    }
-  }
-  return true;
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_object.js
-function isObjectLike2(value) {
-  return typeof value === "object" && value !== null;
-}
-var is_object_default = (input) => {
-  if (!isObjectLike2(input) || Object.prototype.toString.call(input) !== "[object Object]") {
-    return false;
-  }
-  if (Object.getPrototypeOf(input) === null) {
-    return true;
-  }
-  let proto = input;
-  while (Object.getPrototypeOf(proto) !== null) {
-    proto = Object.getPrototypeOf(proto);
-  }
-  return Object.getPrototypeOf(input) === proto;
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_length.js
-var check_key_length_default = (alg, key) => {
-  if (alg.startsWith("RS") || alg.startsWith("PS")) {
-    const { modulusLength } = key.algorithm;
-    if (typeof modulusLength !== "number" || modulusLength < 2048) {
-      throw new TypeError(`${alg} requires key modulusLength to be 2048 bits or larger`);
-    }
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwk_to_key.js
-function subtleMapping(jwk) {
-  let algorithm;
-  let keyUsages;
-  switch (jwk.kty) {
-    case "AKP": {
-      switch (jwk.alg) {
-        case "ML-DSA-44":
-        case "ML-DSA-65":
-        case "ML-DSA-87":
-          algorithm = { name: jwk.alg };
-          keyUsages = jwk.priv ? ["sign"] : ["verify"];
-          break;
-        default:
-          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
-      }
-      break;
-    }
-    case "RSA": {
-      switch (jwk.alg) {
-        case "PS256":
-        case "PS384":
-        case "PS512":
-          algorithm = { name: "RSA-PSS", hash: `SHA-${jwk.alg.slice(-3)}` };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "RS256":
-        case "RS384":
-        case "RS512":
-          algorithm = { name: "RSASSA-PKCS1-v1_5", hash: `SHA-${jwk.alg.slice(-3)}` };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "RSA-OAEP":
-        case "RSA-OAEP-256":
-        case "RSA-OAEP-384":
-        case "RSA-OAEP-512":
-          algorithm = {
-            name: "RSA-OAEP",
-            hash: `SHA-${parseInt(jwk.alg.slice(-3), 10) || 1}`
-          };
-          keyUsages = jwk.d ? ["decrypt", "unwrapKey"] : ["encrypt", "wrapKey"];
-          break;
-        default:
-          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
-      }
-      break;
-    }
-    case "EC": {
-      switch (jwk.alg) {
-        case "ES256":
-          algorithm = { name: "ECDSA", namedCurve: "P-256" };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "ES384":
-          algorithm = { name: "ECDSA", namedCurve: "P-384" };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "ES512":
-          algorithm = { name: "ECDSA", namedCurve: "P-521" };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "ECDH-ES":
-        case "ECDH-ES+A128KW":
-        case "ECDH-ES+A192KW":
-        case "ECDH-ES+A256KW":
-          algorithm = { name: "ECDH", namedCurve: jwk.crv };
-          keyUsages = jwk.d ? ["deriveBits"] : [];
-          break;
-        default:
-          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
-      }
-      break;
-    }
-    case "OKP": {
-      switch (jwk.alg) {
-        case "Ed25519":
-        case "EdDSA":
-          algorithm = { name: "Ed25519" };
-          keyUsages = jwk.d ? ["sign"] : ["verify"];
-          break;
-        case "ECDH-ES":
-        case "ECDH-ES+A128KW":
-        case "ECDH-ES+A192KW":
-        case "ECDH-ES+A256KW":
-          algorithm = { name: jwk.crv };
-          keyUsages = jwk.d ? ["deriveBits"] : [];
-          break;
-        default:
-          throw new JOSENotSupported('Invalid or unsupported JWK "alg" (Algorithm) Parameter value');
-      }
-      break;
-    }
-    default:
-      throw new JOSENotSupported('Invalid or unsupported JWK "kty" (Key Type) Parameter value');
-  }
-  return { algorithm, keyUsages };
-}
-var jwk_to_key_default = async (jwk) => {
-  if (!jwk.alg) {
-    throw new TypeError('"alg" argument is required when "jwk.alg" is not present');
-  }
-  const { algorithm, keyUsages } = subtleMapping(jwk);
-  const keyData = { ...jwk };
-  if (keyData.kty !== "AKP") {
-    delete keyData.alg;
-  }
-  delete keyData.use;
-  return crypto.subtle.importKey("jwk", keyData, algorithm, jwk.ext ?? (jwk.d || jwk.priv ? false : true), jwk.key_ops ?? keyUsages);
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_crit.js
-var validate_crit_default = (Err, recognizedDefault, recognizedOption, protectedHeader, joseHeader) => {
-  if (joseHeader.crit !== void 0 && protectedHeader?.crit === void 0) {
-    throw new Err('"crit" (Critical) Header Parameter MUST be integrity protected');
-  }
-  if (!protectedHeader || protectedHeader.crit === void 0) {
-    return /* @__PURE__ */ new Set();
-  }
-  if (!Array.isArray(protectedHeader.crit) || protectedHeader.crit.length === 0 || protectedHeader.crit.some((input) => typeof input !== "string" || input.length === 0)) {
-    throw new Err('"crit" (Critical) Header Parameter MUST be an array of non-empty strings when present');
-  }
-  let recognized;
-  if (recognizedOption !== void 0) {
-    recognized = new Map([...Object.entries(recognizedOption), ...recognizedDefault.entries()]);
-  } else {
-    recognized = recognizedDefault;
-  }
-  for (const parameter of protectedHeader.crit) {
-    if (!recognized.has(parameter)) {
-      throw new JOSENotSupported(`Extension Header Parameter "${parameter}" is not recognized`);
-    }
-    if (joseHeader[parameter] === void 0) {
-      throw new Err(`Extension Header Parameter "${parameter}" is missing`);
-    }
-    if (recognized.get(parameter) && protectedHeader[parameter] === void 0) {
-      throw new Err(`Extension Header Parameter "${parameter}" MUST be integrity protected`);
-    }
-  }
-  return new Set(protectedHeader.crit);
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/validate_algorithms.js
-var validate_algorithms_default = (option, algorithms) => {
-  if (algorithms !== void 0 && (!Array.isArray(algorithms) || algorithms.some((s) => typeof s !== "string"))) {
-    throw new TypeError(`"${option}" option must be an array of strings`);
-  }
-  if (!algorithms) {
-    return void 0;
-  }
-  return new Set(algorithms);
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/is_jwk.js
-function isJWK(key) {
-  return is_object_default(key) && typeof key.kty === "string";
-}
-function isPrivateJWK(key) {
-  return key.kty !== "oct" && (key.kty === "AKP" && typeof key.priv === "string" || typeof key.d === "string");
-}
-function isPublicJWK(key) {
-  return key.kty !== "oct" && typeof key.d === "undefined" && typeof key.priv === "undefined";
-}
-function isSecretJWK(key) {
-  return key.kty === "oct" && typeof key.k === "string";
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/normalize_key.js
-var cache;
-var handleJWK = async (key, jwk, alg, freeze = false) => {
-  cache ||= /* @__PURE__ */ new WeakMap();
-  let cached3 = cache.get(key);
-  if (cached3?.[alg]) {
-    return cached3[alg];
-  }
-  const cryptoKey = await jwk_to_key_default({ ...jwk, alg });
-  if (freeze)
-    Object.freeze(key);
-  if (!cached3) {
-    cache.set(key, { [alg]: cryptoKey });
-  } else {
-    cached3[alg] = cryptoKey;
-  }
-  return cryptoKey;
-};
-var handleKeyObject = (keyObject, alg) => {
-  cache ||= /* @__PURE__ */ new WeakMap();
-  let cached3 = cache.get(keyObject);
-  if (cached3?.[alg]) {
-    return cached3[alg];
-  }
-  const isPublic = keyObject.type === "public";
-  const extractable = isPublic ? true : false;
-  let cryptoKey;
-  if (keyObject.asymmetricKeyType === "x25519") {
-    switch (alg) {
-      case "ECDH-ES":
-      case "ECDH-ES+A128KW":
-      case "ECDH-ES+A192KW":
-      case "ECDH-ES+A256KW":
-        break;
-      default:
-        throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-    }
-    cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, isPublic ? [] : ["deriveBits"]);
-  }
-  if (keyObject.asymmetricKeyType === "ed25519") {
-    if (alg !== "EdDSA" && alg !== "Ed25519") {
-      throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-    }
-    cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, [
-      isPublic ? "verify" : "sign"
-    ]);
-  }
-  switch (keyObject.asymmetricKeyType) {
-    case "ml-dsa-44":
-    case "ml-dsa-65":
-    case "ml-dsa-87": {
-      if (alg !== keyObject.asymmetricKeyType.toUpperCase()) {
-        throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-      }
-      cryptoKey = keyObject.toCryptoKey(keyObject.asymmetricKeyType, extractable, [
-        isPublic ? "verify" : "sign"
-      ]);
-    }
-  }
-  if (keyObject.asymmetricKeyType === "rsa") {
-    let hash2;
-    switch (alg) {
-      case "RSA-OAEP":
-        hash2 = "SHA-1";
-        break;
-      case "RS256":
-      case "PS256":
-      case "RSA-OAEP-256":
-        hash2 = "SHA-256";
-        break;
-      case "RS384":
-      case "PS384":
-      case "RSA-OAEP-384":
-        hash2 = "SHA-384";
-        break;
-      case "RS512":
-      case "PS512":
-      case "RSA-OAEP-512":
-        hash2 = "SHA-512";
-        break;
-      default:
-        throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-    }
-    if (alg.startsWith("RSA-OAEP")) {
-      return keyObject.toCryptoKey({
-        name: "RSA-OAEP",
-        hash: hash2
-      }, extractable, isPublic ? ["encrypt"] : ["decrypt"]);
-    }
-    cryptoKey = keyObject.toCryptoKey({
-      name: alg.startsWith("PS") ? "RSA-PSS" : "RSASSA-PKCS1-v1_5",
-      hash: hash2
-    }, extractable, [isPublic ? "verify" : "sign"]);
-  }
-  if (keyObject.asymmetricKeyType === "ec") {
-    const nist = /* @__PURE__ */ new Map([
-      ["prime256v1", "P-256"],
-      ["secp384r1", "P-384"],
-      ["secp521r1", "P-521"]
-    ]);
-    const namedCurve = nist.get(keyObject.asymmetricKeyDetails?.namedCurve);
-    if (!namedCurve) {
-      throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-    }
-    if (alg === "ES256" && namedCurve === "P-256") {
-      cryptoKey = keyObject.toCryptoKey({
-        name: "ECDSA",
-        namedCurve
-      }, extractable, [isPublic ? "verify" : "sign"]);
-    }
-    if (alg === "ES384" && namedCurve === "P-384") {
-      cryptoKey = keyObject.toCryptoKey({
-        name: "ECDSA",
-        namedCurve
-      }, extractable, [isPublic ? "verify" : "sign"]);
-    }
-    if (alg === "ES512" && namedCurve === "P-521") {
-      cryptoKey = keyObject.toCryptoKey({
-        name: "ECDSA",
-        namedCurve
-      }, extractable, [isPublic ? "verify" : "sign"]);
-    }
-    if (alg.startsWith("ECDH-ES")) {
-      cryptoKey = keyObject.toCryptoKey({
-        name: "ECDH",
-        namedCurve
-      }, extractable, isPublic ? [] : ["deriveBits"]);
-    }
-  }
-  if (!cryptoKey) {
-    throw new TypeError("given KeyObject instance cannot be used for this algorithm");
-  }
-  if (!cached3) {
-    cache.set(keyObject, { [alg]: cryptoKey });
-  } else {
-    cached3[alg] = cryptoKey;
-  }
-  return cryptoKey;
-};
-var normalize_key_default = async (key, alg) => {
-  if (key instanceof Uint8Array) {
-    return key;
-  }
-  if (isCryptoKey(key)) {
-    return key;
-  }
-  if (isKeyObject(key)) {
-    if (key.type === "secret") {
-      return key.export();
-    }
-    if ("toCryptoKey" in key && typeof key.toCryptoKey === "function") {
-      try {
-        return handleKeyObject(key, alg);
-      } catch (err) {
-        if (err instanceof TypeError) {
-          throw err;
-        }
-      }
-    }
-    let jwk = key.export({ format: "jwk" });
-    return handleJWK(key, jwk, alg);
-  }
-  if (isJWK(key)) {
-    if (key.k) {
-      return decode3(key.k);
-    }
-    return handleJWK(key, key, alg, true);
-  }
-  throw new Error("unreachable");
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/check_key_type.js
-var tag = (key) => key?.[Symbol.toStringTag];
-var jwkMatchesOp = (alg, key, usage) => {
-  if (key.use !== void 0) {
-    let expected;
-    switch (usage) {
-      case "sign":
-      case "verify":
-        expected = "sig";
-        break;
-      case "encrypt":
-      case "decrypt":
-        expected = "enc";
-        break;
-    }
-    if (key.use !== expected) {
-      throw new TypeError(`Invalid key for this operation, its "use" must be "${expected}" when present`);
-    }
-  }
-  if (key.alg !== void 0 && key.alg !== alg) {
-    throw new TypeError(`Invalid key for this operation, its "alg" must be "${alg}" when present`);
-  }
-  if (Array.isArray(key.key_ops)) {
-    let expectedKeyOp;
-    switch (true) {
-      case (usage === "sign" || usage === "verify"):
-      case alg === "dir":
-      case alg.includes("CBC-HS"):
-        expectedKeyOp = usage;
-        break;
-      case alg.startsWith("PBES2"):
-        expectedKeyOp = "deriveBits";
-        break;
-      case /^A\d{3}(?:GCM)?(?:KW)?$/.test(alg):
-        if (!alg.includes("GCM") && alg.endsWith("KW")) {
-          expectedKeyOp = usage === "encrypt" ? "wrapKey" : "unwrapKey";
-        } else {
-          expectedKeyOp = usage;
-        }
-        break;
-      case (usage === "encrypt" && alg.startsWith("RSA")):
-        expectedKeyOp = "wrapKey";
-        break;
-      case usage === "decrypt":
-        expectedKeyOp = alg.startsWith("RSA") ? "unwrapKey" : "deriveBits";
-        break;
-    }
-    if (expectedKeyOp && key.key_ops?.includes?.(expectedKeyOp) === false) {
-      throw new TypeError(`Invalid key for this operation, its "key_ops" must include "${expectedKeyOp}" when present`);
-    }
-  }
-  return true;
-};
-var symmetricTypeCheck = (alg, key, usage) => {
-  if (key instanceof Uint8Array)
-    return;
-  if (isJWK(key)) {
-    if (isSecretJWK(key) && jwkMatchesOp(alg, key, usage))
-      return;
-    throw new TypeError(`JSON Web Key for symmetric algorithms must have JWK "kty" (Key Type) equal to "oct" and the JWK "k" (Key Value) present`);
-  }
-  if (!is_key_like_default(key)) {
-    throw new TypeError(withAlg(alg, key, "CryptoKey", "KeyObject", "JSON Web Key", "Uint8Array"));
-  }
-  if (key.type !== "secret") {
-    throw new TypeError(`${tag(key)} instances for symmetric algorithms must be of type "secret"`);
-  }
-};
-var asymmetricTypeCheck = (alg, key, usage) => {
-  if (isJWK(key)) {
-    switch (usage) {
-      case "decrypt":
-      case "sign":
-        if (isPrivateJWK(key) && jwkMatchesOp(alg, key, usage))
-          return;
-        throw new TypeError(`JSON Web Key for this operation be a private JWK`);
-      case "encrypt":
-      case "verify":
-        if (isPublicJWK(key) && jwkMatchesOp(alg, key, usage))
-          return;
-        throw new TypeError(`JSON Web Key for this operation be a public JWK`);
-    }
-  }
-  if (!is_key_like_default(key)) {
-    throw new TypeError(withAlg(alg, key, "CryptoKey", "KeyObject", "JSON Web Key"));
-  }
-  if (key.type === "secret") {
-    throw new TypeError(`${tag(key)} instances for asymmetric algorithms must not be of type "secret"`);
-  }
-  if (key.type === "public") {
-    switch (usage) {
-      case "sign":
-        throw new TypeError(`${tag(key)} instances for asymmetric algorithm signing must be of type "private"`);
-      case "decrypt":
-        throw new TypeError(`${tag(key)} instances for asymmetric algorithm decryption must be of type "private"`);
-      default:
-        break;
-    }
-  }
-  if (key.type === "private") {
-    switch (usage) {
-      case "verify":
-        throw new TypeError(`${tag(key)} instances for asymmetric algorithm verifying must be of type "public"`);
-      case "encrypt":
-        throw new TypeError(`${tag(key)} instances for asymmetric algorithm encryption must be of type "public"`);
-      default:
-        break;
-    }
-  }
-};
-var check_key_type_default = (alg, key, usage) => {
-  const symmetric = alg.startsWith("HS") || alg === "dir" || alg.startsWith("PBES2") || /^A(?:128|192|256)(?:GCM)?(?:KW)?$/.test(alg) || /^A(?:128|192|256)CBC-HS(?:256|384|512)$/.test(alg);
-  if (symmetric) {
-    symmetricTypeCheck(alg, key, usage);
-  } else {
-    asymmetricTypeCheck(alg, key, usage);
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/subtle_dsa.js
-var subtle_dsa_default = (alg, algorithm) => {
-  const hash2 = `SHA-${alg.slice(-3)}`;
-  switch (alg) {
-    case "HS256":
-    case "HS384":
-    case "HS512":
-      return { hash: hash2, name: "HMAC" };
-    case "PS256":
-    case "PS384":
-    case "PS512":
-      return { hash: hash2, name: "RSA-PSS", saltLength: parseInt(alg.slice(-3), 10) >> 3 };
-    case "RS256":
-    case "RS384":
-    case "RS512":
-      return { hash: hash2, name: "RSASSA-PKCS1-v1_5" };
-    case "ES256":
-    case "ES384":
-    case "ES512":
-      return { hash: hash2, name: "ECDSA", namedCurve: algorithm.namedCurve };
-    case "Ed25519":
-    case "EdDSA":
-      return { name: "Ed25519" };
-    case "ML-DSA-44":
-    case "ML-DSA-65":
-    case "ML-DSA-87":
-      return { name: alg };
-    default:
-      throw new JOSENotSupported(`alg ${alg} is not supported either by JOSE or your javascript runtime`);
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/get_sign_verify_key.js
-var get_sign_verify_key_default = async (alg, key, usage) => {
-  if (key instanceof Uint8Array) {
-    if (!alg.startsWith("HS")) {
-      throw new TypeError(invalid_key_input_default(key, "CryptoKey", "KeyObject", "JSON Web Key"));
-    }
-    return crypto.subtle.importKey("raw", key, { hash: `SHA-${alg.slice(-3)}`, name: "HMAC" }, false, [usage]);
-  }
-  checkSigCryptoKey(key, alg, usage);
-  return key;
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/verify.js
-var verify_default = async (alg, key, signature, data) => {
-  const cryptoKey = await get_sign_verify_key_default(alg, key, "verify");
-  check_key_length_default(alg, cryptoKey);
-  const algorithm = subtle_dsa_default(alg, cryptoKey.algorithm);
-  try {
-    return await crypto.subtle.verify(algorithm, cryptoKey, signature, data);
-  } catch {
-    return false;
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/verify.js
-async function flattenedVerify(jws, key, options) {
-  if (!is_object_default(jws)) {
-    throw new JWSInvalid("Flattened JWS must be an object");
-  }
-  if (jws.protected === void 0 && jws.header === void 0) {
-    throw new JWSInvalid('Flattened JWS must have either of the "protected" or "header" members');
-  }
-  if (jws.protected !== void 0 && typeof jws.protected !== "string") {
-    throw new JWSInvalid("JWS Protected Header incorrect type");
-  }
-  if (jws.payload === void 0) {
-    throw new JWSInvalid("JWS Payload missing");
-  }
-  if (typeof jws.signature !== "string") {
-    throw new JWSInvalid("JWS Signature missing or incorrect type");
-  }
-  if (jws.header !== void 0 && !is_object_default(jws.header)) {
-    throw new JWSInvalid("JWS Unprotected Header incorrect type");
-  }
-  let parsedProt = {};
-  if (jws.protected) {
-    try {
-      const protectedHeader = decode3(jws.protected);
-      parsedProt = JSON.parse(decoder.decode(protectedHeader));
-    } catch {
-      throw new JWSInvalid("JWS Protected Header is invalid");
-    }
-  }
-  if (!is_disjoint_default(parsedProt, jws.header)) {
-    throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-  }
-  const joseHeader = {
-    ...parsedProt,
-    ...jws.header
-  };
-  const extensions = validate_crit_default(JWSInvalid, /* @__PURE__ */ new Map([["b64", true]]), options?.crit, parsedProt, joseHeader);
-  let b64 = true;
-  if (extensions.has("b64")) {
-    b64 = parsedProt.b64;
-    if (typeof b64 !== "boolean") {
-      throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
-    }
-  }
-  const { alg } = joseHeader;
-  if (typeof alg !== "string" || !alg) {
-    throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
-  }
-  const algorithms = options && validate_algorithms_default("algorithms", options.algorithms);
-  if (algorithms && !algorithms.has(alg)) {
-    throw new JOSEAlgNotAllowed('"alg" (Algorithm) Header Parameter value not allowed');
-  }
-  if (b64) {
-    if (typeof jws.payload !== "string") {
-      throw new JWSInvalid("JWS Payload must be a string");
-    }
-  } else if (typeof jws.payload !== "string" && !(jws.payload instanceof Uint8Array)) {
-    throw new JWSInvalid("JWS Payload must be a string or an Uint8Array instance");
-  }
-  let resolvedKey = false;
-  if (typeof key === "function") {
-    key = await key(parsedProt, jws);
-    resolvedKey = true;
-  }
-  check_key_type_default(alg, key, "verify");
-  const data = concat2(encoder.encode(jws.protected ?? ""), encoder.encode("."), typeof jws.payload === "string" ? encoder.encode(jws.payload) : jws.payload);
-  let signature;
-  try {
-    signature = decode3(jws.signature);
-  } catch {
-    throw new JWSInvalid("Failed to base64url decode the signature");
-  }
-  const k = await normalize_key_default(key, alg);
-  const verified = await verify_default(alg, k, signature, data);
-  if (!verified) {
-    throw new JWSSignatureVerificationFailed();
-  }
-  let payload;
-  if (b64) {
-    try {
-      payload = decode3(jws.payload);
-    } catch {
-      throw new JWSInvalid("Failed to base64url decode the payload");
-    }
-  } else if (typeof jws.payload === "string") {
-    payload = encoder.encode(jws.payload);
-  } else {
-    payload = jws.payload;
-  }
-  const result = { payload };
-  if (jws.protected !== void 0) {
-    result.protectedHeader = parsedProt;
-  }
-  if (jws.header !== void 0) {
-    result.unprotectedHeader = jws.header;
-  }
-  if (resolvedKey) {
-    return { ...result, key: k };
-  }
-  return result;
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/verify.js
-async function compactVerify(jws, key, options) {
-  if (jws instanceof Uint8Array) {
-    jws = decoder.decode(jws);
-  }
-  if (typeof jws !== "string") {
-    throw new JWSInvalid("Compact JWS must be a string or Uint8Array");
-  }
-  const { 0: protectedHeader, 1: payload, 2: signature, length } = jws.split(".");
-  if (length !== 3) {
-    throw new JWSInvalid("Invalid Compact JWS");
-  }
-  const verified = await flattenedVerify({ payload, protected: protectedHeader, signature }, key, options);
-  const result = { payload: verified.payload, protectedHeader: verified.protectedHeader };
-  if (typeof key === "function") {
-    return { ...result, key: verified.key };
-  }
-  return result;
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/epoch.js
-var epoch_default = (date6) => Math.floor(date6.getTime() / 1e3);
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/secs.js
-var minute = 60;
-var hour = minute * 60;
-var day = hour * 24;
-var week = day * 7;
-var year = day * 365.25;
-var REGEX = /^(\+|\-)? ?(\d+|\d+\.\d+) ?(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)(?: (ago|from now))?$/i;
-var secs_default = (str3) => {
-  const matched = REGEX.exec(str3);
-  if (!matched || matched[4] && matched[1]) {
-    throw new TypeError("Invalid time period format");
-  }
-  const value = parseFloat(matched[2]);
-  const unit = matched[3].toLowerCase();
-  let numericDate;
-  switch (unit) {
-    case "sec":
-    case "secs":
-    case "second":
-    case "seconds":
-    case "s":
-      numericDate = Math.round(value);
-      break;
-    case "minute":
-    case "minutes":
-    case "min":
-    case "mins":
-    case "m":
-      numericDate = Math.round(value * minute);
-      break;
-    case "hour":
-    case "hours":
-    case "hr":
-    case "hrs":
-    case "h":
-      numericDate = Math.round(value * hour);
-      break;
-    case "day":
-    case "days":
-    case "d":
-      numericDate = Math.round(value * day);
-      break;
-    case "week":
-    case "weeks":
-    case "w":
-      numericDate = Math.round(value * week);
-      break;
-    default:
-      numericDate = Math.round(value * year);
-      break;
-  }
-  if (matched[1] === "-" || matched[4] === "ago") {
-    return -numericDate;
-  }
-  return numericDate;
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/jwt_claims_set.js
-function validateInput(label, input) {
-  if (!Number.isFinite(input)) {
-    throw new TypeError(`Invalid ${label} input`);
-  }
-  return input;
-}
-var normalizeTyp = (value) => {
-  if (value.includes("/")) {
-    return value.toLowerCase();
-  }
-  return `application/${value.toLowerCase()}`;
-};
-var checkAudiencePresence = (audPayload, audOption) => {
-  if (typeof audPayload === "string") {
-    return audOption.includes(audPayload);
-  }
-  if (Array.isArray(audPayload)) {
-    return audOption.some(Set.prototype.has.bind(new Set(audPayload)));
-  }
-  return false;
-};
-function validateClaimsSet(protectedHeader, encodedPayload, options = {}) {
-  let payload;
-  try {
-    payload = JSON.parse(decoder.decode(encodedPayload));
-  } catch {
-  }
-  if (!is_object_default(payload)) {
-    throw new JWTInvalid("JWT Claims Set must be a top-level JSON object");
-  }
-  const { typ } = options;
-  if (typ && (typeof protectedHeader.typ !== "string" || normalizeTyp(protectedHeader.typ) !== normalizeTyp(typ))) {
-    throw new JWTClaimValidationFailed('unexpected "typ" JWT header value', payload, "typ", "check_failed");
-  }
-  const { requiredClaims = [], issuer, subject, audience, maxTokenAge } = options;
-  const presenceCheck = [...requiredClaims];
-  if (maxTokenAge !== void 0)
-    presenceCheck.push("iat");
-  if (audience !== void 0)
-    presenceCheck.push("aud");
-  if (subject !== void 0)
-    presenceCheck.push("sub");
-  if (issuer !== void 0)
-    presenceCheck.push("iss");
-  for (const claim of new Set(presenceCheck.reverse())) {
-    if (!(claim in payload)) {
-      throw new JWTClaimValidationFailed(`missing required "${claim}" claim`, payload, claim, "missing");
-    }
-  }
-  if (issuer && !(Array.isArray(issuer) ? issuer : [issuer]).includes(payload.iss)) {
-    throw new JWTClaimValidationFailed('unexpected "iss" claim value', payload, "iss", "check_failed");
-  }
-  if (subject && payload.sub !== subject) {
-    throw new JWTClaimValidationFailed('unexpected "sub" claim value', payload, "sub", "check_failed");
-  }
-  if (audience && !checkAudiencePresence(payload.aud, typeof audience === "string" ? [audience] : audience)) {
-    throw new JWTClaimValidationFailed('unexpected "aud" claim value', payload, "aud", "check_failed");
-  }
-  let tolerance;
-  switch (typeof options.clockTolerance) {
-    case "string":
-      tolerance = secs_default(options.clockTolerance);
-      break;
-    case "number":
-      tolerance = options.clockTolerance;
-      break;
-    case "undefined":
-      tolerance = 0;
-      break;
-    default:
-      throw new TypeError("Invalid clockTolerance option type");
-  }
-  const { currentDate } = options;
-  const now = epoch_default(currentDate || /* @__PURE__ */ new Date());
-  if ((payload.iat !== void 0 || maxTokenAge) && typeof payload.iat !== "number") {
-    throw new JWTClaimValidationFailed('"iat" claim must be a number', payload, "iat", "invalid");
-  }
-  if (payload.nbf !== void 0) {
-    if (typeof payload.nbf !== "number") {
-      throw new JWTClaimValidationFailed('"nbf" claim must be a number', payload, "nbf", "invalid");
-    }
-    if (payload.nbf > now + tolerance) {
-      throw new JWTClaimValidationFailed('"nbf" claim timestamp check failed', payload, "nbf", "check_failed");
-    }
-  }
-  if (payload.exp !== void 0) {
-    if (typeof payload.exp !== "number") {
-      throw new JWTClaimValidationFailed('"exp" claim must be a number', payload, "exp", "invalid");
-    }
-    if (payload.exp <= now - tolerance) {
-      throw new JWTExpired('"exp" claim timestamp check failed', payload, "exp", "check_failed");
-    }
-  }
-  if (maxTokenAge) {
-    const age = now - payload.iat;
-    const max2 = typeof maxTokenAge === "number" ? maxTokenAge : secs_default(maxTokenAge);
-    if (age - tolerance > max2) {
-      throw new JWTExpired('"iat" claim timestamp check failed (too far in the past)', payload, "iat", "check_failed");
-    }
-    if (age < 0 - tolerance) {
-      throw new JWTClaimValidationFailed('"iat" claim timestamp check failed (it should be in the past)', payload, "iat", "check_failed");
-    }
-  }
-  return payload;
-}
-var JWTClaimsBuilder = class {
-  #payload;
-  constructor(payload) {
-    if (!is_object_default(payload)) {
-      throw new TypeError("JWT Claims Set MUST be an object");
-    }
-    this.#payload = structuredClone(payload);
-  }
-  data() {
-    return encoder.encode(JSON.stringify(this.#payload));
-  }
-  get iss() {
-    return this.#payload.iss;
-  }
-  set iss(value) {
-    this.#payload.iss = value;
-  }
-  get sub() {
-    return this.#payload.sub;
-  }
-  set sub(value) {
-    this.#payload.sub = value;
-  }
-  get aud() {
-    return this.#payload.aud;
-  }
-  set aud(value) {
-    this.#payload.aud = value;
-  }
-  set jti(value) {
-    this.#payload.jti = value;
-  }
-  set nbf(value) {
-    if (typeof value === "number") {
-      this.#payload.nbf = validateInput("setNotBefore", value);
-    } else if (value instanceof Date) {
-      this.#payload.nbf = validateInput("setNotBefore", epoch_default(value));
-    } else {
-      this.#payload.nbf = epoch_default(/* @__PURE__ */ new Date()) + secs_default(value);
-    }
-  }
-  set exp(value) {
-    if (typeof value === "number") {
-      this.#payload.exp = validateInput("setExpirationTime", value);
-    } else if (value instanceof Date) {
-      this.#payload.exp = validateInput("setExpirationTime", epoch_default(value));
-    } else {
-      this.#payload.exp = epoch_default(/* @__PURE__ */ new Date()) + secs_default(value);
-    }
-  }
-  set iat(value) {
-    if (typeof value === "undefined") {
-      this.#payload.iat = epoch_default(/* @__PURE__ */ new Date());
-    } else if (value instanceof Date) {
-      this.#payload.iat = validateInput("setIssuedAt", epoch_default(value));
-    } else if (typeof value === "string") {
-      this.#payload.iat = validateInput("setIssuedAt", epoch_default(/* @__PURE__ */ new Date()) + secs_default(value));
-    } else {
-      this.#payload.iat = validateInput("setIssuedAt", value);
-    }
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/verify.js
-async function jwtVerify(jwt2, key, options) {
-  const verified = await compactVerify(jwt2, key, options);
-  if (verified.protectedHeader.crit?.includes("b64") && verified.protectedHeader.b64 === false) {
-    throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
-  }
-  const payload = validateClaimsSet(verified.protectedHeader, verified.payload, options);
-  const result = { payload, protectedHeader: verified.protectedHeader };
-  if (typeof key === "function") {
-    return { ...result, key: verified.key };
-  }
-  return result;
-}
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/lib/sign.js
-var sign_default = async (alg, key, data) => {
-  const cryptoKey = await get_sign_verify_key_default(alg, key, "sign");
-  check_key_length_default(alg, cryptoKey);
-  const signature = await crypto.subtle.sign(subtle_dsa_default(alg, cryptoKey.algorithm), cryptoKey, data);
-  return new Uint8Array(signature);
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/flattened/sign.js
-var FlattenedSign = class {
-  #payload;
-  #protectedHeader;
-  #unprotectedHeader;
-  constructor(payload) {
-    if (!(payload instanceof Uint8Array)) {
-      throw new TypeError("payload must be an instance of Uint8Array");
-    }
-    this.#payload = payload;
-  }
-  setProtectedHeader(protectedHeader) {
-    if (this.#protectedHeader) {
-      throw new TypeError("setProtectedHeader can only be called once");
-    }
-    this.#protectedHeader = protectedHeader;
-    return this;
-  }
-  setUnprotectedHeader(unprotectedHeader) {
-    if (this.#unprotectedHeader) {
-      throw new TypeError("setUnprotectedHeader can only be called once");
-    }
-    this.#unprotectedHeader = unprotectedHeader;
-    return this;
-  }
-  async sign(key, options) {
-    if (!this.#protectedHeader && !this.#unprotectedHeader) {
-      throw new JWSInvalid("either setProtectedHeader or setUnprotectedHeader must be called before #sign()");
-    }
-    if (!is_disjoint_default(this.#protectedHeader, this.#unprotectedHeader)) {
-      throw new JWSInvalid("JWS Protected and JWS Unprotected Header Parameter names must be disjoint");
-    }
-    const joseHeader = {
-      ...this.#protectedHeader,
-      ...this.#unprotectedHeader
-    };
-    const extensions = validate_crit_default(JWSInvalid, /* @__PURE__ */ new Map([["b64", true]]), options?.crit, this.#protectedHeader, joseHeader);
-    let b64 = true;
-    if (extensions.has("b64")) {
-      b64 = this.#protectedHeader.b64;
-      if (typeof b64 !== "boolean") {
-        throw new JWSInvalid('The "b64" (base64url-encode payload) Header Parameter must be a boolean');
-      }
-    }
-    const { alg } = joseHeader;
-    if (typeof alg !== "string" || !alg) {
-      throw new JWSInvalid('JWS "alg" (Algorithm) Header Parameter missing or invalid');
-    }
-    check_key_type_default(alg, key, "sign");
-    let payload = this.#payload;
-    if (b64) {
-      payload = encoder.encode(encode3(payload));
-    }
-    let protectedHeader;
-    if (this.#protectedHeader) {
-      protectedHeader = encoder.encode(encode3(JSON.stringify(this.#protectedHeader)));
-    } else {
-      protectedHeader = encoder.encode("");
-    }
-    const data = concat2(protectedHeader, encoder.encode("."), payload);
-    const k = await normalize_key_default(key, alg);
-    const signature = await sign_default(alg, k, data);
-    const jws = {
-      signature: encode3(signature),
-      payload: ""
-    };
-    if (b64) {
-      jws.payload = decoder.decode(payload);
-    }
-    if (this.#unprotectedHeader) {
-      jws.header = this.#unprotectedHeader;
-    }
-    if (this.#protectedHeader) {
-      jws.protected = decoder.decode(protectedHeader);
-    }
-    return jws;
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jws/compact/sign.js
-var CompactSign = class {
-  #flattened;
-  constructor(payload) {
-    this.#flattened = new FlattenedSign(payload);
-  }
-  setProtectedHeader(protectedHeader) {
-    this.#flattened.setProtectedHeader(protectedHeader);
-    return this;
-  }
-  async sign(key, options) {
-    const jws = await this.#flattened.sign(key, options);
-    if (jws.payload === void 0) {
-      throw new TypeError("use the flattened module for creating JWS with b64: false");
-    }
-    return `${jws.protected}.${jws.payload}.${jws.signature}`;
-  }
-};
-
-// node_modules/.pnpm/jose@6.1.0/node_modules/jose/dist/webapi/jwt/sign.js
-var SignJWT = class {
-  #protectedHeader;
-  #jwt;
-  constructor(payload = {}) {
-    this.#jwt = new JWTClaimsBuilder(payload);
-  }
-  setIssuer(issuer) {
-    this.#jwt.iss = issuer;
-    return this;
-  }
-  setSubject(subject) {
-    this.#jwt.sub = subject;
-    return this;
-  }
-  setAudience(audience) {
-    this.#jwt.aud = audience;
-    return this;
-  }
-  setJti(jwtId) {
-    this.#jwt.jti = jwtId;
-    return this;
-  }
-  setNotBefore(input) {
-    this.#jwt.nbf = input;
-    return this;
-  }
-  setExpirationTime(input) {
-    this.#jwt.exp = input;
-    return this;
-  }
-  setIssuedAt(input) {
-    this.#jwt.iat = input;
-    return this;
-  }
-  setProtectedHeader(protectedHeader) {
-    this.#protectedHeader = protectedHeader;
-    return this;
-  }
-  async sign(key, options) {
-    const sig = new CompactSign(this.#jwt.data());
-    sig.setProtectedHeader(this.#protectedHeader);
-    if (Array.isArray(this.#protectedHeader?.crit) && this.#protectedHeader.crit.includes("b64") && this.#protectedHeader.b64 === false) {
-      throw new JWTInvalid("JWTs MUST NOT use unencoded payload");
-    }
-    return sig.sign(key, options);
-  }
-};
-
-// server/_core/sdk.ts
+init_webapi();
 init_db2();
 
 // server/_core/env.ts
@@ -343191,17 +344288,17 @@ function registerResponseBody(user, trial) {
 }
 
 // server/_core/oauth.ts
-var import_crypto2 = require("crypto");
+var import_crypto3 = require("crypto");
 function hashPassword(password, salt) {
-  return (0, import_crypto2.createHash)("sha256").update(salt + password + salt).digest("hex");
+  return (0, import_crypto3.createHash)("sha256").update(salt + password + salt).digest("hex");
 }
 function generateSalt() {
-  return (0, import_crypto2.randomBytes)(16).toString("hex");
+  return (0, import_crypto3.randomBytes)(16).toString("hex");
 }
 function verifyPassword(password, salt, hash2) {
   const computed = hashPassword(password, salt);
   try {
-    return (0, import_crypto2.timingSafeEqual)(Buffer.from(computed), Buffer.from(hash2));
+    return (0, import_crypto3.timingSafeEqual)(Buffer.from(computed), Buffer.from(hash2));
   } catch {
     return false;
   }
@@ -343234,7 +344331,7 @@ function registerOAuthRoutes(app2) {
       }
       const salt = generateSalt();
       const passwordHash = hashPassword(password, salt);
-      const openId = `local_${(0, import_crypto2.randomBytes)(16).toString("hex")}`;
+      const openId = `local_${(0, import_crypto3.randomBytes)(16).toString("hex")}`;
       await upsertUser({
         openId,
         name: name2 ?? email3.split("@")[0],
@@ -343306,6 +344403,87 @@ function registerOAuthRoutes(app2) {
     const cookieOptions = getSessionCookieOptions2(req);
     res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
     return res.redirect("/");
+  });
+}
+
+// server/entra/routes.ts
+init_db2();
+init_config();
+init_crypto();
+init_state();
+init_graph();
+init_store();
+init_sync();
+init_cronAuth();
+var CALLBACK_PATH = "/api/integrations/microsoft/callback";
+var SYNC_ALL_PATH = "/api/integrations/microsoft/sync-all";
+function redirectTargets(res, params) {
+  const q = new URLSearchParams(params).toString();
+  res.redirect(`/targets?${q}`);
+}
+function registerEntraRoutes(app2) {
+  app2.get(CALLBACK_PATH, async (req, res) => {
+    try {
+      const err = typeof req.query?.error === "string" ? req.query.error : null;
+      if (err) {
+        return redirectTargets(res, { entra: "error", reason: err.slice(0, 64) });
+      }
+      const code = typeof req.query?.code === "string" ? req.query.code : null;
+      const stateRaw = typeof req.query?.state === "string" ? req.query.state : null;
+      const state = await verifyState(stateRaw);
+      if (!code || !state) return redirectTargets(res, { entra: "error", reason: "bad_state" });
+      if (!entraConfigured() || !entraTokenKeyConfigured()) {
+        return redirectTargets(res, { entra: "error", reason: "not_configured" });
+      }
+      let user = null;
+      try {
+        user = await sdk.authenticateRequest(req);
+      } catch {
+        user = null;
+      }
+      if (!user) return res.redirect(`/login?next=${encodeURIComponent("/targets")}`);
+      if (user.id !== state.uid) return redirectTargets(res, { entra: "error", reason: "user_mismatch" });
+      const member = await getOrgMember(state.orgId, user.id);
+      if (!member || member.role !== "admin") return redirectTargets(res, { entra: "error", reason: "not_admin" });
+      const cfg = getEntraConfig();
+      const token = await exchangeCodeForTokens(cfg, code);
+      if (!token.refreshToken) {
+        return redirectTargets(res, { entra: "error", reason: "no_refresh_token" });
+      }
+      await upsertEntraConnection({
+        orgId: state.orgId,
+        tenantId: token.tenantId || "unknown",
+        tenantDisplayName: token.tenantDisplayName,
+        connectedByUserId: user.id,
+        refreshTokenEnc: encryptToken(token.refreshToken),
+        scopes: token.scope || cfg.scopes.join(" ")
+      });
+      const out = await syncOrgDirectory(state.orgId, "initial");
+      return redirectTargets(res, {
+        entra: out.ok ? "connected" : "error",
+        ...out.ok ? {} : { reason: "sync_failed" }
+      });
+    } catch (e) {
+      console.error("[entra] callback failed:", e?.message || e);
+      return redirectTargets(res, { entra: "error", reason: "exception" });
+    }
+  });
+  app2.get(SYNC_ALL_PATH, async (req, res) => {
+    if (!requireTrustedCron(req, res)) return;
+    if (!entraConfigured() || !entraTokenKeyConfigured()) {
+      return res.json({ ok: true, ranSync: false, reason: "not_configured", orgs: 0 });
+    }
+    const orgIds = await listConnectedOrgIds();
+    let ok = 0, failed = 0, imported = 0, removed = 0;
+    for (const orgId of orgIds) {
+      const out = await syncOrgDirectory(orgId, "scheduled").catch((e) => ({ ok: false, ranSync: true, reason: String(e?.message || e) }));
+      if (out.ok) {
+        ok += 1;
+        imported += out.imported ?? 0;
+        removed += out.removed ?? 0;
+      } else failed += 1;
+    }
+    return res.json({ ok: true, orgs: orgIds.length, synced: ok, failed, imported, removed });
   });
 }
 
@@ -343610,8 +344788,8 @@ var aiUsageDaily = pgTable("ai_usage_daily", {
 // server/ai/_core/ensure.ts
 init_drizzle_orm();
 init_db2();
-var _ensured = false;
-var STATEMENTS = [
+var _ensured2 = false;
+var STATEMENTS2 = [
   `CREATE TABLE IF NOT EXISTS user_risk_profiles (
      id serial PRIMARY KEY,
      "orgId" integer NOT NULL,
@@ -343749,14 +344927,14 @@ var STATEMENTS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS ai_usage_daily_org_day_uniq ON ai_usage_daily ("orgId", "day")`
 ];
 async function ensureAiCoreTables() {
-  if (_ensured) return true;
+  if (_ensured2) return true;
   try {
     const db = await getDb();
     if (!db) return false;
-    for (const stmt of STATEMENTS) {
+    for (const stmt of STATEMENTS2) {
       await db.execute(sql.raw(stmt));
     }
-    _ensured = true;
+    _ensured2 = true;
     return true;
   } catch (e) {
     console.warn("[ai-core] ensureAiCoreTables (will degrade gracefully):", e instanceof Error ? e.message : e);
@@ -347021,6 +348199,7 @@ console.log(`[sentry] server capture ${sentryOn ? "ENABLED" : "disabled (SENTRY_
 function mountProductApi(app2) {
   registerTrackingRoutes(app2);
   registerOAuthRoutes(app2);
+  registerEntraRoutes(app2);
   app2.post("/api/scheduled/campaign", scheduledCampaignHandler);
   app2.post("/api/mia/speak", miaSpeak);
   app2.post("/api/mia/chat", miaHttpChat);
@@ -347154,21 +348333,21 @@ function registerStripeWebhook(app2) {
 
 // server/email/resendWebhook.ts
 var import_express5 = __toESM(require_express2(), 1);
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto6 = require("node:crypto");
 init_db2();
 init_drizzle_orm();
 init_sentryServer();
 var TOLERANCE_MS = 5 * 60 * 1e3;
-function verifySvix(raw, headers, secret, nowMs) {
+function verifySvix(raw, headers, secret2, nowMs) {
   const id = headers["svix-id"];
   const ts3 = headers["svix-timestamp"];
   const sigHeader = headers["svix-signature"];
-  if (!id || !ts3 || !sigHeader || !secret) return false;
+  if (!id || !ts3 || !sigHeader || !secret2) return false;
   const tsNum = Number(ts3) * 1e3;
   if (!Number.isFinite(tsNum) || Math.abs(nowMs - tsNum) > TOLERANCE_MS) return false;
-  const secretBytes = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+  const secretBytes = Buffer.from(secret2.replace(/^whsec_/, ""), "base64");
   const signedContent = `${id}.${ts3}.${raw.toString("utf8")}`;
-  const expected = (0, import_node_crypto4.createHmac)("sha256", secretBytes).update(signedContent).digest();
+  const expected = (0, import_node_crypto6.createHmac)("sha256", secretBytes).update(signedContent).digest();
   for (const part of sigHeader.split(" ")) {
     const comma = part.indexOf(",");
     const b64 = comma >= 0 ? part.slice(comma + 1) : part;
@@ -347178,7 +348357,7 @@ function verifySvix(raw, headers, secret, nowMs) {
     } catch {
       continue;
     }
-    if (got.length === expected.length && (0, import_node_crypto4.timingSafeEqual)(got, expected)) return true;
+    if (got.length === expected.length && (0, import_node_crypto6.timingSafeEqual)(got, expected)) return true;
   }
   return false;
 }
@@ -347209,14 +348388,14 @@ async function applyResendEvent(evt, nowIso) {
 }
 function registerResendWebhook(app2) {
   app2.post("/api/webhooks/resend", import_express5.default.raw({ type: "*/*" }), async (req, res) => {
-    const secret = process.env.RESEND_WEBHOOK_SECRET ?? "";
-    if (!secret) {
+    const secret2 = process.env.RESEND_WEBHOOK_SECRET ?? "";
+    if (!secret2) {
       console.error("[resend-webhook] RESEND_WEBHOOK_SECRET unset \u2014 rejecting event (cannot verify)");
       return res.status(503).json({ error: "webhook not configured" });
     }
     const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body ?? "");
     const headers = req.headers;
-    if (!verifySvix(raw, headers, secret, Date.now())) {
+    if (!verifySvix(raw, headers, secret2, Date.now())) {
       return res.status(401).json({ error: "invalid signature" });
     }
     try {

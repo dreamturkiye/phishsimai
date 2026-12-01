@@ -270,7 +270,7 @@ export async function getTargets(orgId: number, departmentId?: number): Promise<
   return db.select().from(targets).where(and(...conditions)).orderBy(targets.lastName);
 }
 
-export async function createTarget(data: Omit<Target, "id" | "createdAt" | "updatedAt">): Promise<Target> {
+export async function createTarget(data: Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId"> & { source?: string; externalId?: string | null }): Promise<Target> {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
   const [row] = await db.insert(targets).values(data).returning({ id: targets.id });
@@ -291,7 +291,7 @@ export async function deleteTarget(id: number, orgId: number) {
   await db.delete(targets).where(and(eq(targets.id, id), eq(targets.orgId, orgId)));
 }
 
-export async function bulkCreateTargets(rows: Omit<Target, "id" | "createdAt" | "updatedAt">[]): Promise<number> {
+export async function bulkCreateTargets(rows: (Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId"> & { source?: string; externalId?: string | null })[]): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
   if (rows.length === 0) return 0;

@@ -6,6 +6,7 @@ import { createExpressMiddleware } from '@trpc/server/adapters/express'
 import { appRouter } from './routers'
 import { createContext } from './_core/context'
 import { registerOAuthRoutes } from './_core/oauth'
+import { registerEntraRoutes } from './entra/routes'
 import { registerTrackingRoutes } from './email/tracker'
 import { scheduledCampaignHandler } from './scheduledHandlers'
 import { miaSpeak, miaFeedbackDigest } from './mia/routes'
@@ -24,6 +25,8 @@ console.log(`[sentry] server capture ${sentryOn ? 'ENABLED' : 'disabled (SENTRY_
 export function mountProductApi(app: Express): void {
   registerTrackingRoutes(app)
   registerOAuthRoutes(app)
+  // PS-ENTRA-DIRSYNC-01: Microsoft 365 / Entra ID OAuth callback + scheduled directory resync.
+  registerEntraRoutes(app)
 
   app.post('/api/scheduled/campaign', scheduledCampaignHandler)
   app.post('/api/mia/speak', miaSpeak)

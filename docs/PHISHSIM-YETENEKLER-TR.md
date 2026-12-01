@@ -72,8 +72,17 @@ Panelde ilk kullanım kartı sizi karşılar: *"Yapay Zekâ Otopilot'u açın"* 
 
 - 📬 **Kampanyalar:** hedefleri seç, şablonu seç, zamanla, gönder. Açılma / tıklama / bilgi girişi / bildirim **gerçek zamanlı** izlenir.
 - 🎭 **102 Türkçe taklit-marka şablonu:** kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama… Hepsi **kurgusal, benzeşen markalar** — gerçek marka adı veya logosu kopyalanmaz. Gerçekçi ama hukuken temiz.
-- 👥 **Hedef yönetimi:** kullanıcılar, gruplar, departmanlar; CSV ile toplu içe aktarma.
+- 👥 **Hedef yönetimi:** kullanıcılar, gruplar, departmanlar; CSV ile toplu içe aktarma **veya Microsoft 365 / Entra ID dizin eşitlemesi** (aşağıya bakın).
 - 🤖 **Yapay zekâ şablon üretici:** senaryo tarif edin, Türkçe oltalama şablonu çıksın.
+
+## 🔗 Microsoft 365 / Entra ID Dizin Eşitlemesi
+
+Elle CSV yüklemeye son: kuruluşun **Microsoft 365** kiracısını bağlayın, çalışan listesi kendiliğinden gelsin ve güncel kalsın (KnowBe4/Proofpoint tarzı kurumsal dizin entegrasyonu).
+
+- 🔐 **Yönetici onamıyla bağlama (OAuth):** Hedefler → Çalışanlar ekranındaki "Microsoft 365 / Entra ID dizini" kartından yönetici, salt-okunur Microsoft Graph dizin erişimini verir; ilk içe aktarma hemen çalışır.
+- 🔄 **Güncel kalır:** ilk içe aktarma + "Şimdi eşitle" düğmesi + **günlük otomatik yeniden eşitleme**. Yeni çalışanlar eklenir; ayrılanlar (Entra'da devre dışı/silinen) **silinmez, devre dışı bırakılır**; tekrar çalıştırmak yinelenen kayıt oluşturmaz.
+- 🛡️ **Uyumluluk zemini korunur:** CSV ile **aynı kural** — yalnızca **doğrulanmış/kayıtlı alan adınızdaki** çalışanlar içe aktarılır; doğrulanmamış alan adındaki herkes *atlanmış* sayılır, asla eklenmez. Kart; kiracıyı, son eşitleme zamanını, içe aktarılan/atlanan/çıkarılan sayılarını ve kapsanan alan adlarını gösterir.
+- ℹ️ **Dürüst durum:** Azure uygulaması bu kuruluma henüz tanımlanmadıysa kart "henüz yapılandırılmadı" der ve hiçbir şey yapmaz — operatör kurana kadar bağlantı kurulmaz. MSSP iş ortakları her müşterinin kendi kiracısını ayrı ayrı bağlar; bağlantılar müşteriler arasında karışmaz.
 
 ## ✍️ Tek Cümleyle Kampanya
 
@@ -173,6 +182,7 @@ Panelde ilk kullanım kartı sizi karşılar: *"Yapay Zekâ Otopilot'u açın"* 
 
 - 🧩 **PSA:** ConnectWise Manage ve Halo PSA (MSSP iş akışı).
 - 📮 **Teslimat sihirbazı:** SPF / DKIM / DMARC ve Microsoft 365 izin listesi, adım adım.
+- 🔗 **Microsoft 365 / Entra ID dizin eşitlemesi:** kiracınızı bağlayın, hedef listesi otomatik gelsin ve güncel kalsın (üstteki bölüme bakın).
 - 📥 **CSV** ile toplu hedef içe aktarma.
 
 ## 🌍 Dil ve Yerelleştirme

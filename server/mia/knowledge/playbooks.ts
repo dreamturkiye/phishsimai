@@ -307,6 +307,30 @@ export const PLAYBOOKS: Playbook[] = [
       ],
     },
   },
+  {
+    id: 'r-connect-microsoft365',
+    track: 'retail',
+    title: { en: 'Connect Microsoft 365 / Entra ID to auto-populate employees', tr: 'Çalışanları otomatik eklemek için Microsoft 365 / Entra ID bağlama' },
+    routes: ['/targets', '/settings'],
+    keywords: {
+      en: ['microsoft 365', 'm365', 'entra', 'azure ad', 'directory sync', 'connect tenant', 'auto import employees', 'office 365', 'sync employees'],
+      tr: ['microsoft 365', 'm365', 'entra', 'azure ad', 'dizin eşitleme', 'kiracı bağla', 'çalışanları otomatik ekle', 'office 365', 'çalışan eşitle'],
+    },
+    steps: {
+      en: [
+        'Settings → Domains: add and verify the company domain your employees\' e-mail uses (publish the DNS TXT record, "Check verification"). Only verified domains are imported.',
+        'Targets → Employees: on the "Microsoft 365 / Entra ID directory" card click "Connect Microsoft 365" (admins only). If the card says "not configured yet", the integration is not set up on this deployment yet — use Import CSV meanwhile.',
+        'You are redirected to Microsoft to sign in and grant read-only directory access (admin consent). Approve, and you return to Targets; the first import runs automatically.',
+        'The roster then stays current on its own (a daily resync) and you can press "Sync now" any time. Employees on unverified domains are shown as skipped; leavers are deactivated, not deleted. "Disconnect" stops auto-updates but keeps the people already imported.',
+      ],
+      tr: [
+        'Ayarlar → Alan Adları: çalışanlarınızın e-postasının kullandığı şirket alan adını ekleyin ve doğrulayın (DNS TXT kaydını yayımlayın, "Check verification"). Yalnızca doğrulanmış alan adları içe aktarılır.',
+        'Hedefler → Çalışanlar: "Microsoft 365 / Entra ID dizini" kartında "Microsoft 365\'i bağla" düğmesine tıklayın (yalnızca yöneticiler). Kart "henüz yapılandırılmadı" diyorsa entegrasyon bu kurulumda henüz ayarlı değildir — bu arada CSV İçe Aktar\'ı kullanın.',
+        'Oturum açıp salt-okunur dizin erişimini (yönetici onamı) vermek için Microsoft\'a yönlendirilirsiniz. Onaylayın; Hedefler\'e dönersiniz ve ilk içe aktarma otomatik çalışır.',
+        'Liste bundan sonra kendiliğinden güncel kalır (günlük yeniden eşitleme) ve istediğiniz an "Şimdi eşitle" diyebilirsiniz. Doğrulanmamış alan adındaki çalışanlar atlanmış görünür; ayrılanlar silinmez, devre dışı bırakılır. "Bağlantıyı kes" otomatik güncellemeyi durdurur ama önceden içe aktarılan kişileri korur.',
+      ],
+    },
+  },
   // ─── MSP / MSSP partner track ──────────────────────────────────────────────
   {
     id: 'm-register-partner',
@@ -515,6 +539,30 @@ export const PLAYBOOKS: Playbook[] = [
       tr: [
         'MSP Portalı → Şablon Kütüphanesi → "Yeni MSP Şablonu": ad, konu, saldırı türü, sektör, etiketler, HTML gövde → "MSP Şablonunu Kaydet".',
         'Şablon kartında "Tümüne Gönder (n)" düğmesine tıklayın. Her müşteri kuruluşuna kopyalanır ve Etkinlik Günlüğü\'ne kaydedilir.',
+      ],
+    },
+  },
+  {
+    id: 'm-connect-client-microsoft365',
+    track: 'mssp',
+    title: { en: "Connect a client's Microsoft 365 / Entra ID directory", tr: 'Bir müşterinin Microsoft 365 / Entra ID dizinini bağlama' },
+    routes: ['/targets', '/settings', '/msp'],
+    keywords: {
+      en: ['client microsoft 365', 'client entra', 'client azure ad', 'onboard client directory', 'sync client employees', 'client tenant', 'mssp directory sync'],
+      tr: ['müşteri microsoft 365', 'müşteri entra', 'müşteri azure ad', 'müşteri dizinini bağla', 'müşteri çalışanlarını eşitle', 'müşteri kiracısı', 'mssp dizin eşitleme'],
+    },
+    steps: {
+      en: [
+        'MSP Portal → Customers: open (manage) the client organization so you are acting inside that org — the banner shows "Managing customer".',
+        "Settings → Domains: add and verify that client's company domain (DNS TXT → \"Check verification\"). The directory import only ever brings in that client's verified-domain employees.",
+        'Targets → Employees → "Microsoft 365 / Entra ID directory" card → "Connect Microsoft 365". You (as the client\'s admin) grant read-only directory access at Microsoft; the client\'s roster imports automatically. Each client connects its own tenant — connections never cross between clients.',
+        'It stays current with a daily resync and a "Sync now" button; leavers are deactivated, unverified-domain users are skipped. Repeat per client. "Disconnect" stops auto-updates but keeps the imported people.',
+      ],
+      tr: [
+        'MSP Portalı → Müşteriler: müşteri kuruluşunu açın (yönetin); böylece o kuruluşun içinde çalışırsınız — şeritte "Müşteriyi yönetiyorsunuz" görünür.',
+        'Ayarlar → Alan Adları: o müşterinin şirket alan adını ekleyin ve doğrulayın (DNS TXT → "Check verification"). Dizin içe aktarması yalnızca o müşterinin doğrulanmış alan adındaki çalışanlarını getirir.',
+        'Hedefler → Çalışanlar → "Microsoft 365 / Entra ID dizini" kartı → "Microsoft 365\'i bağla". Müşterinin yöneticisi olarak Microsoft\'ta salt-okunur dizin erişimi verirsiniz; müşterinin listesi otomatik içe aktarılır. Her müşteri kendi kiracısını bağlar — bağlantılar müşteriler arasında asla karışmaz.',
+        'Günlük yeniden eşitleme ve "Şimdi eşitle" düğmesiyle güncel kalır; ayrılanlar devre dışı bırakılır, doğrulanmamış alan adındaki kullanıcılar atlanır. Her müşteri için tekrarlayın. "Bağlantıyı kes" otomatik güncellemeyi durdurur ama içe aktarılan kişileri korur.',
       ],
     },
   },
