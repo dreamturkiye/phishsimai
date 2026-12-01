@@ -1,170 +1,221 @@
-# PhishSim AI — Yetenekler (Türkçe)
+# 🎣 PhishSim AI — Yetenekler
 
-> Bu belge PhishSim AI ürününün **2026-12-01 tarihindeki mevcut** yeteneklerini anlatır.
-> Depodaki gerçek koda göre yazılmıştır (sayfalar, bileşenler, şablonlar, fiyatlandırma kaynağı).
-> İleride eklenecek özellikler burada **yer almaz** — yalnızca bugün çalışan işlevler listelenir.
-
----
-
-## Genel Bakış
-
-PhishSim AI, işletmeler ve MSP/MSSP iş ortakları için **oltalama simülasyonu ve güvenlik
-farkındalığı** platformudur. Çalışanlara kontrollü, zararsız sahte oltalama e-postaları gönderir;
-kimin tıkladığını, kimin bilgi girdiğini, kimin bildirdiğini ölçer; riskli kullanıcıları otomatik
-olarak eğitime yönlendirir ve denetime hazır raporlar üretir.
-
-- **Perakende (doğrudan işletme) odaklı**, MSP/MSSP çok kiracılı kullanım ikincil kanal.
-- Türk pazarı için **uygulama tamamen Türkçe** (metin + Mia sesli asistan). İngilizce sürüm İngilizce kalır.
-- **Simülasyon-yalnızdır:** gerçek zararlı yazılım yoktur, gerçek kimlik bilgisi toplanmaz.
+> **Çalışanlarınız bir tıklama uzağında.** PhishSim AI, o tıklamayı saldırgan yapmadan önce sizin yapmanızı sağlar —
+> sonra da tıklayanı anında eğitir, riski ölçer ve denetime hazır kanıtı masaya koyar.
+>
+> 📅 Bu belge **2026-12-01** itibarıyla **canlıda çalışan** yetenekleri anlatır; depodaki gerçek koda göre yazılmıştır.
+> Vaat yok, yol haritası yok — yalnızca bugün tıklayabileceğiniz şeyler.
 
 ---
 
-## Yapay Zekâ Otopilot *(yeni — uygulama içi, menü: **Yapay Zekâ → Yapay Zekâ Otopilot**, `/ai/autopilot`)*
+## ⚡ 60 Saniyede PhishSim
 
-- **Tek anahtar, iki adımlı kurulum (~3 tıklama):** doğrulanmış/kayıtlı alan adını onayla → tempo seç
-  (yumuşak / standart / yoğun) → tamam. Başka ayar yok; her şey güvenli varsayılanlarla çalışır.
-- **Açıkken her şey kendi kendine çalışır:** Orkestratör günlük ve olaya dayalı çalışıp yüksek riskli
-  çalışanlara uyarlanabilir simülasyonları **planlar ve başlatır** (elle kampanya oluşturmadan); mikro
-  eğitim tıklama / kimlik bilgisi girişinde otomatik üretilir (çalışanın dilinde, açılış sayfasında gösterilir);
-  bildirilen e-postalar otomatik olarak etiketli taklit şablonlara dönüşür; risk puanları her olaydan sonra
-  yeniden hesaplanır; Kampanya Oluşturucu tek cümleden **tam, zamanlanmış kampanya** üretir; geçmişi olmayan
-  kurum için ilk çalışma bir **temel ölçüm** simülasyonu gönderir.
-- **Güvenlik sınırları (her zaman açık):** her gönderimde onay / alan adı kaydı zorunlu; kurum başına günlük +
-  haftalık simülasyon sınırı; çalışan başına bekleme süresi; üretilen her içerikte yalnızca-taklit-marka denetimi;
-  **anında durdurma** (Otopilot'u duraklat); tekrarsız (idempotent) planlama — asla çift gönderim yok;
-  kurum başına günlük yapay zekâ maliyet sınırı; **her otonom kararın açık dilli gerekçesiyle tam denetim günlüğü**
-  (iki dilli; ekranda "Yapay zekâ ne yaptı ve neden").
-- **Sesli oltalama insan onayı:** yapay zekâ senaryoyu ve sentetik sesi otomatik hazırlar; ancak çalışanları
-  arama **her zaman yönetici onayından geçer** (varsayılan açık, ayarlardan değiştirilebilir).
-- Uç noktalar: `GET/POST /api/ai/autopilot`, `GET /api/ai/overview`, `GET /api/ai/audit`,
-  `POST /api/ai/orchestrator/run`, `POST /api/ai/campaign/create`, `POST /api/ai/vishing/decide`.
-- Panelde ilk kullanım kartı: "Yapay Zekâ Otopilot'u açın" → iki adım → çalışan, kendini geliştiren program.
+- 🚀 **Bir anahtar, iki adım, ~3 tıklama** → kendi kendine çalışan, kendini geliştiren bir farkındalık programı (**Yapay Zekâ Otopilot**).
+- ✍️ **Tek bir cümle yazın** → tam bir kampanya: e-posta, sahte açılış sayfası, isterseniz SMS ve sesli arama senaryosu.
+- 🧠 **Her çalışan için canlı 0–100 risk puanı**; en riskli %20 kendiliğinden sıraya girer.
+- ⚡ **Tıklayan, 60–90 saniyede dersini alır** — kaçırdığı ipuçları, kendi dilinde, o anda.
+- 🇹🇷 **Türk müşteri için tamamen Türkçe** — ekranlar, akışlar ve konuşan asistan **Mia** dâhil.
+- 🛡️ **Simülasyon-yalnız:** gerçek zararlı yazılım yok, gerçek kimlik bilgisi asla saklanmaz, gerçek marka asla taklit edilmez.
 
 ---
 
-## Oltalama Simülasyonu
+## 🧭 Bir Bakışta
 
-- **Kampanyalar:** hedef listesi seç, şablon seç, zamanla, gönder; açılma/tıklama/bilgi girişi/bildirim
-  gerçek zamanlı izlenir (Kampanyalar ve Kampanya Detayı ekranları).
-- **102 Türkçe benzer-marka (lookalike) şablonu:** kargo, banka, e-devlet, kurumsal BT, İK, fatura,
-  bulut depolama gibi senaryolar. Şablonlar **gerçek marka değil, benzeşen kurgusal markalardır**
-  (marka adı/logosu kopyalanmaz) — yasal ve güvenli kullanım için.
-- **Departman/hedef yönetimi:** kullanıcılar ve gruplar, CSV içe aktarma (Hedefler ekranı).
-- **Yapay zekâ şablon üretici:** senaryo tarifinden Türkçe oltalama şablonu üretir (Şablonlar ekranı).
-- **Tek cümlelik çok kanallı kampanya oluşturucu** *(uygulama içi: **Yapay Zekâ → Kampanya Oluşturucu**, `/ai/campaign-builder`; API `POST /api/ai/campaign/build` + `POST /api/ai/campaign/create`)*:
-  Türkçe ya da İngilizce **tek bir cümleden** e-posta şablonu + sahte açılış sayfası HTML'i + isteğe bağlı
-  SMS ve isteğe bağlı sesli arama (vishing) senaryosu üretir. Çıktı ana dil gibi okunur; **yalnızca kurgusal
-  benzer-marka (lookalike)** kullanılır — gerçek marka/logo asla üretilmez. Ekranda e-posta ve açılış sayfası
-  önizlemesi (korumalı iframe), taklit marka rozeti; **tek tıkla başlat / zamanla / taslak / şablon olarak kaydet**;
-  hedefleri yapay zekâ riske göre seçer (yalnızca kayıtlı çalışanlar).
-- **Bildirimden simülasyona döngüsü** *(uygulama içi: **Yapay Zekâ → Rapordan Simülasyon**, `/ai/report-to-sim`; API `POST /api/ai/report-to-sim`)*: bir kullanıcının bildirdiği
-  şüpheli e-postadan saldırı taktiklerini (TTP) ve tehdit-istihbarat etiketlerini çıkarır ve aynı kalıbı
-  **kurgusal benzer-marka** ile taklit eden yeni bir simülasyon şablonu üretir (onay bekleyen durumda). Ekranda
-  bildirilen e-postayı yapıştırıp analiz etme, tehdit etiketleri, "Simülasyon şablonuna dönüştür" ve "Kampanya oluştur";
-  Otopilot açıkken eklentiden gelen gerçek bildirimler otomatik dönüştürülür.
-
-## Güvenlik Farkındalığı Eğitimi
-
-- **Eğitim modülleri** ve kullanıcıya atama (Eğitim ekranı).
-- **Otomatik kayıt:** simülasyonda tıklayan/bilgi giren kullanıcı ilgili eğitime otomatik yönlendirilir.
-- **Anında kişiselleştirilmiş mikro-eğitim** *(uygulama içi: **Yapay Zekâ → Mikro Eğitim**, `/ai/micro-training`;
-  API `POST /api/ai/micro-training/generate`, `GET /api/ai/micro-training/list`)*: kullanıcı bir simülasyonda
-  tıkladığı ya da bilgi girdiği anda, **kaçırdığı tam ipuçlarını** açıklayan 60–90 saniyelik bir mikro-ders
-  **kullanıcının dilinde** üretilir ve Otopilot açıkken **tıklamadan sonra ulaştığı açılış sayfasında gösterilir**.
-  Ekranda üretilen modüller (çalışan, tetikleyici, tamamlanma), önizleme ve otomatik tetikleme ayarları.
-- **Tamamlama takibi:** kim tamamladı, kim bekliyor.
-- **Oyunlaştırma:** puan/rozet ve sıralama ile katılımı artırma (Oyunlaştırma ekranı).
-
-## Otonom Uyarlanabilir Orkestratör *(uygulama içi: **Yapay Zekâ → Uyarlanabilir Orkestratör**, `/ai/orchestrator`)*
-
-- Her açılma/tıklama/bildirim/eğitim olayından sonra riski yeniden değerlendirir ve **riskli her çalışan için
-  bir sonraki simülasyonun türünü, zorluğunu ve kanalını** (e-posta/SMS/sesli) kendi başına önerir
-  (günlük cron + risk değişiminde olaya dayalı; `GET /api/ai/orchestrator/queue`).
-- Türkçe ve İngilizce kurumlar için aynı şekilde çalışır. **Otopilot açıkken planları kendisi başlatır** —
-  yöneticinin Başlat düğmesiyle aynı onay kapılı yoldan (izin listesi kapısı → alıcı başına uyum tabanı →
-  onaylanmış gönderim sayımı), sınırlar ve bekleme süresi içinde; kapalıyken yalnızca öneri. Ekranda: çalışan
-  başına karar (tür / zorluk / kanal + neden), "Şimdi çalıştır", başlatılan planlar ve onay bekleyen sesli aramalar.
-  SMS kanalı henüz tanımlı olmadığından SMS planları e-posta ile iletilir (ekranda belirtilir).
-
-## Sesli Oltalama (Vishing) — yetkili iç eğitim *(uygulama içi: **Yapay Zekâ → Sesli Oltalama**, `/ai/vishing`)*
-
-- Senaryo → **jenerik sentetik sesli** arama senaryosu → mevcut ElevenLabs entegrasyonuyla ses sentezi
-  (`POST /api/ai/vishing/script`, `POST /api/ai/vishing/synthesize`).
-- ⚠️ **Gerçek bir kişinin sesi/yüzü asla klonlanmaz** (deepfake yok). Yalnızca jenerik sentetik ses,
-  yetkili iç eğitim için. Video, genel bir sentetik video hattı bulunmadığı için bu sürümde yoktur.
-- Ekranda yalnızca **kayıtlı (doğrulanmış alan adı) çalışanlar** seçilebilir; senaryo → sentetik ses → ses
-  önizlemesi → **yönetici onayı** (onayla / reddet, kimin karar verdiği kaydedilir). Telefon çevirme altyapısı
-  henüz yoktur: "onaylandı", ses varlığının yetkili eğitim araması için kullanıma açıldığı anlamına gelir.
-
-## Analitik ve Raporlama
-
-- **İnsan Riski** *(uygulama içi: **Yapay Zekâ → İnsan Riski**, `/ai/risk`)*: çalışan başına canlı 0–100 risk
-  puanı, duyarlılık etkenleri, tahmini tıklama olasılığı, son/sonraki simülasyon, departman; en riskli %20
-  otomatik sırada; "Yeniden hesapla"; **sigortaya hazır kanıt dışa aktarımı** (iki dilli HTML → PDF'e yazdır;
-  "kanıt", asla "sertifika").
-
-- **Pano ve Analitik:** açılma, tıklama, bilgi girişi, bildirim oranları; departman kırılımı; zaman serisi.
-- **Risk puanlama:** kullanıcı ve departman bazında risk seviyesi.
-- **Gerçek zamanlı insan risk skoru** *(yeni, bu sürümde eklendi)*: her çalışan için canlı **0–100 risk skoru**
-  ve **tahmini tıklama olasılığı**; her olaydan sonra yeniden hesaplanır, açıklanabilir dağılımla gelir;
-  en riskli %20 otomatik kuyruğa alınır (`POST /api/ai/risk/recalculate`, `GET /api/ai/risk/profiles`).
-- **Sigortaya hazır kanıt raporu** *(yeni — `GET /api/ai/risk/evidence`)*: ölçülen aktivitenin ve risk
-  verisinin kaydı; yazdır-PDF olarak dışa aktarılır. ⚠️ Bu bir **kanıttır, sertifika değildir** — kurumun
-  "sertifikalı/uyumlu/sigortalı" olduğunu iddia etmez.
-- **Denetime hazır raporlar:** yönetime ve denetime sunulabilir çıktılar.
-
-## Uyumluluk (Uyum Kanıt Paketi)
-
-- **Uyumluluk Merkezi** ekranı: farkındalık eğitiminin **idari tedbir** olarak belgelenmesi.
-- Türk çerçevesi: **KVKK** (çalışan farkındalık eğitimi — meşru menfaat + aydınlatma + ölçülülük),
-  **ISO/IEC 27001:2022 Ek A 6.3** (farkındalık ve eğitim) ve kamu/kritik altyapı için **BİGR** referansları.
-- ⚠️ PhishSim **"sertifikalı" olduğunu iddia etmez.** Üretilen çıktı bir **uyum kanıtıdır**, sertifika değildir.
-
-## MSP / MSSP (Çok Kiracılı)
-
-- **MSSP portalı:** iş ortağının birden çok müşteriyi (kiracıyı) tek panelden yönetmesi.
-- Müşteri bazında kampanya, rapor ve kullanıcı yönetimi; beyaz etiket (white-label) kullanım.
-- Ortak fiyatlandırması giriş sonrası (gated) görünür.
-
-## Mia — Akıllı Asistan
-
-- Uygulama içi **sohbet asistanı**: ürün kullanımı ve güvenlik farkındalığı soruları.
-- Türkçe sürümde **%100 Türkçe**: Türkçe metin + Türkçe kadın ses (ElevenLabs).
-- **Hem yazar hem konuşur** (metne ek olarak sesli yanıt).
-
-## Güvenlik ve İzin Kontrolleri
-
-- **Domain kayıt/onay zorunluluğu:** yalnızca kuruluşun doğrulanmış alan adlarına simülasyon
-  gönderilebilir (veritabanı tetikleyicisiyle zorlanır).
-- **Alıcı doğrulama** ve simülasyon-yalnız çalışma; gerçek zararlı yük yoktur.
-- **Tüm kanallar (e-posta, SMS, vishing) aynı izin kontrollerinden geçer**; girilen gerçek kimlik
-  bilgileri **asla saklanmaz** — yalnızca "bir gönderim gerçekleşti" olayı kaydedilir.
-
-## Entegrasyonlar
-
-- **PSA:** ConnectWise Manage ve Halo PSA (MSSP iş akışı için).
-- **E-posta teslimi için allowlist sihirbazı:** SPF / DKIM / DMARC ve Microsoft 365 izin listesi adımları.
-- **CSV** ile toplu hedef içe aktarma.
-
-## Dil ve Yerelleştirme
-
-- Türk müşteriler için **tüm uygulama Türkçesi** (sayfalar, akışlar, Mia, tarih/sayı/para biçimleri).
-- Dil çözümü: kullanıcı tercihi → `/tr` → varsayılan İngilizce. İngilizce sürüm değişmeden kalır.
-
-## Fiyatlandırma
-
-- **Kademeler:** 50, 100, 250 kullanıcı + 250 üstü için **özel teklif (iletişim)**.
-- **Aylık ve yıllık** seçenek; **yıllık = 10 aylık fiyat (2 ay ücretsiz)**.
-- **30 gün ücretsiz deneme** (kredi kartı gerekmez); istediğin zaman iptal.
-- Fiyatlar USD.
-- Not (billing): Yayındaki fiyatlar şu an **yalnızca gösterim** amaçlıdır; her CTA 30 gün ücretsiz
-  denemeye veya iletişime yönlendirir — hiçbir CTA doğrudan ücret çekmez (Stripe senkronizasyonu beklemede).
-
-## Kurulum
-
-- Satış görüşmesi gerektirmeden kayıt → alan adı doğrulama → ilk kampanya **dakikalar içinde**.
+| | Yetenek | Ne yapar? | Nerede? |
+|---|---|---|---|
+| 🚀 | **Yapay Zekâ Otopilot** | Programı kendi kendine yürütür; siz izlersiniz | Yapay Zekâ → Yapay Zekâ Otopilot |
+| ✍️ | **Tek Cümleyle Kampanya** | Bir cümleden çok kanallı kampanya | Yapay Zekâ → Kampanya Oluşturucu |
+| 🧠 | **İnsan Riski** | Canlı 0–100 risk puanı + sigortaya hazır kanıt | Yapay Zekâ → İnsan Riski |
+| 🎛️ | **Uyarlanabilir Orkestratör** | Kime, ne zaman, hangi simülasyon — kendisi karar verir | Yapay Zekâ → Uyarlanabilir Orkestratör |
+| ⚡ | **Mikro-Eğitim** | Tıklama anında kişiye özel 60–90 sn ders | Yapay Zekâ → Mikro Eğitim |
+| 🔁 | **Rapordan Simülasyon** | Bildirilen gerçek e-posta → yeni eğitim şablonu | Yapay Zekâ → Rapordan Simülasyon |
+| 📞 | **Sesli Oltalama** | Sentetik sesli, onaylı iç eğitim araması | Yapay Zekâ → Sesli Oltalama |
+| 🎯 | **Kampanyalar** | 102 Türkçe şablonla klasik simülasyon | Kampanyalar *(sol menüde ilk sırada)* |
+| 💬 | **Mia** | Yazan **ve konuşan** Türkçe asistan | Her ekranda, sağ altta |
 
 ---
 
-*Kaynak: PhishSim AI deposu (sayfalar, bileşenler, `server/trLookalikeTemplates.json`,
-`client/src/content/retailPricing.ts`). Güncelleme: 2026-12-01.*
+## 🚀 Yapay Zekâ Otopilot — Programın Kahramanı
+
+> ✨ **Fikir basit:** güvenlik farkındalığı bir proje değil, bir alışkanlık olmalı. Otopilot o alışkanlığı sizin yerinize sürdürür.
+
+**Kurulum, gerçekten iki adım:**
+1. ✅ Doğrulanmış alan adınızı onaylayın.
+2. 🎚️ Temponuzu seçin: **yumuşak / standart / yoğun**. Bitti.
+
+Başka ayar yok. Her şey güvenli varsayılanlarla başlar; isterseniz özellik özellik ince ayar yaparsınız.
+
+**Anahtar açıkken kendi kendine olanlar:**
+- 🎛️ Orkestratör günlük ve olay bazlı çalışır; yüksek riskli çalışanlara uyarlanabilir simülasyonları **planlar ve başlatır** — elle kampanya kurmadan.
+- ⚡ Tıklama ya da bilgi girişinde mikro-eğitim **otomatik üretilir** ve çalışanın ulaştığı açılış sayfasında gösterilir.
+- 🔁 Çalışanların bildirdiği gerçek şüpheli e-postalar **kendiliğinden** etiketli taklit şablonlara dönüşür.
+- 🧠 Risk puanları her olaydan sonra yeniden hesaplanır.
+- ✍️ Kampanya Oluşturucu tek cümleden **tam, zamanlanmış kampanya** üretir.
+- 📏 Geçmişi olmayan bir kurumda ilk iş: bir **temel ölçüm** simülasyonu — nereden başladığınızı bilin.
+
+**Her zaman açık güvenlik sınırları:**
+- 🔐 Her gönderimde alan adı kaydı ve onay **zorunlu**.
+- 📊 Kurum başına **günlük + haftalık** simülasyon sınırı; çalışan başına **bekleme süresi** — kimse bombardımana tutulmaz.
+- 🎭 Üretilen her içerikte **yalnızca-taklit-marka** denetimi.
+- 🛑 **Anında durdurma:** tek tıkla Otopilot'u duraklatın.
+- 🔂 Tekrarsız planlama — **asla çift gönderim yok**.
+- 💸 Kurum başına günlük yapay zekâ **maliyet sınırı**.
+- 📜 **Açıklanabilir denetim günlüğü:** her otonom kararın açık dilli gerekçesi, iki dilde — ekranda *"Yapay zekâ ne yaptı ve neden"*.
+
+> 📞 **Sesli aramada insan her zaman devrede.** Yapay zekâ senaryoyu ve sentetik sesi hazırlar; çalışanları aramak **her zaman yönetici onayından geçer** (varsayılan açık, ayarlardan değiştirilebilir).
+
+Panelde ilk kullanım kartı sizi karşılar: *"Yapay Zekâ Otopilot'u açın"* → iki adım → çalışan, kendini geliştiren bir program.
+
+---
+
+## 🎯 Oltalama Simülasyonu
+
+- 📬 **Kampanyalar:** hedefleri seç, şablonu seç, zamanla, gönder. Açılma / tıklama / bilgi girişi / bildirim **gerçek zamanlı** izlenir.
+- 🎭 **102 Türkçe taklit-marka şablonu:** kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama… Hepsi **kurgusal, benzeşen markalar** — gerçek marka adı veya logosu kopyalanmaz. Gerçekçi ama hukuken temiz.
+- 👥 **Hedef yönetimi:** kullanıcılar, gruplar, departmanlar; CSV ile toplu içe aktarma.
+- 🤖 **Yapay zekâ şablon üretici:** senaryo tarif edin, Türkçe oltalama şablonu çıksın.
+
+## ✍️ Tek Cümleyle Kampanya
+
+> *"Muhasebeye, ay sonu fatura onayı bahanesiyle, acil ve resmî tonda bir simülasyon gönder."* — bu kadar.
+
+- Türkçe ya da İngilizce **tek cümle** → e-posta şablonu + sahte açılış sayfası + isteğe bağlı SMS + isteğe bağlı sesli arama senaryosu.
+- Çıktı çeviri gibi değil, **ana dil gibi** okunur.
+- Ekranda e-posta ve açılış sayfası önizlemesi (korumalı iframe) ve **taklit-marka rozeti**.
+- Tek tıkla **başlat / zamanla / taslak / şablon olarak kaydet**; hedefleri yapay zekâ **riske göre** seçer — yalnızca kayıtlı çalışanlardan.
+
+## 🔁 Bildirimden Simülasyona
+
+> Gerçek saldırganın size gönderdiği e-posta, bir sonraki eğitiminiz olur.
+
+- Bir çalışanın bildirdiği şüpheli e-postadan **saldırı taktikleri (TTP)** ve **tehdit-istihbarat etiketleri** çıkarılır.
+- Aynı kalıbı **kurgusal taklit markayla** yeniden kuran yeni bir simülasyon şablonu üretilir (onay bekler).
+- Ekranda: yapıştır → analiz et → etiketler → **"Simülasyon şablonuna dönüştür"** → **"Kampanya oluştur"**. Otopilot açıkken eklentiden gelen bildirimler otomatik dönüşür.
+
+---
+
+## 🎓 Farkındalık Eğitimi
+
+- 📚 **Eğitim modülleri** ve atama; **tamamlama takibi** — kim bitirdi, kim bekliyor.
+- 🔄 **Otomatik kayıt:** simülasyonda tıklayan ya da bilgi giren, ilgili eğitime kendiliğinden yönlenir.
+- 🏆 **Oyunlaştırma:** puan, rozet ve lider tablosu — katılım kendiliğinden artar.
+
+## ⚡ Anında Mikro-Eğitim
+
+> En iyi ders, hata yapıldığı saniyede verilir.
+
+- Tıklama ya da bilgi girişi **anında**, çalışanın **tam olarak kaçırdığı ipuçlarını** anlatan **60–90 saniyelik** mikro-ders üretilir.
+- **Çalışanın dilinde**; Otopilot açıkken tıklama sonrası ulaştığı açılış sayfasında gösterilir.
+- Ekranda üretilen modüller (çalışan, tetikleyici, tamamlanma), önizleme ve otomatik tetikleme ayarları.
+
+---
+
+## 🎛️ Uyarlanabilir Orkestratör
+
+- Her açılma / tıklama / bildirim / eğitim olayından sonra riski yeniden değerlendirir; **riskli her çalışan için bir sonraki simülasyonun türünü, zorluğunu ve kanalını** (e-posta / SMS / sesli) kendisi önerir. Günlük çalışır, risk değiştiğinde anında devreye girer.
+- Türkçe ve İngilizce kurumlar için aynı zekâ.
+- 🚀 **Otopilot açıkken planları kendisi başlatır** — yöneticinin Başlat düğmesiyle **aynı onay kapılı yoldan** (izin listesi → alıcı uyum tabanı → onaylı gönderim sayımı), sınırlar ve bekleme süreleri içinde. Kapalıyken yalnızca öneri sunar.
+- Ekranda: çalışan başına karar (**tür / zorluk / kanal + neden**), "Şimdi çalıştır", başlatılan planlar, onay bekleyen sesli aramalar.
+- ℹ️ SMS kanalı henüz tanımlı olmadığı için SMS planları **e-posta ile** iletilir (ekranda açıkça belirtilir).
+
+## 📞 Sesli Oltalama (Vishing)
+
+- Senaryo → **jenerik sentetik ses** → mevcut ElevenLabs entegrasyonuyla sentez → ses önizlemesi → **yönetici onayı** (onayla / reddet; kimin karar verdiği kaydedilir).
+- Yalnızca **kayıtlı (doğrulanmış alan adı) çalışanlar** seçilebilir.
+- ⚠️ **Gerçek bir kişinin sesi ya da yüzü asla klonlanmaz** — deepfake yok. Yalnızca jenerik sentetik ses, yalnızca yetkili iç eğitim.
+- ℹ️ Telefon çevirme altyapısı henüz yok: "onaylandı", ses varlığının yetkili eğitim araması için **kullanıma açıldığı** anlamına gelir. Video bu sürümde yoktur.
+
+---
+
+## 📊 İnsan Riski, Analitik ve Raporlama
+
+- 🧠 **İnsan Riski ekranı:** çalışan başına **canlı 0–100 risk puanı**, duyarlılık etkenleri, **tahmini tıklama olasılığı**, son / sonraki simülasyon, departman. Sırala, filtrele; en riskli **%20 otomatik sırada**; "Yeniden hesapla" tek tık.
+- 📈 **Pano ve Analitik:** açılma, tıklama, bilgi girişi, bildirim oranları; departman kırılımı; zaman serisi.
+- 🧾 **Sigortaya hazır kanıt dışa aktarımı:** ölçülen aktivitenin ve risk verisinin kaydı; iki dilli, **yazdır → PDF**.
+- 📑 **Denetime hazır raporlar:** yönetime ve denetime doğrudan sunulabilir.
+
+> ⚠️ Bu çıktı bir **kanıttır, sertifika değildir.** Kurumun "sertifikalı / uyumlu / sigortalı" olduğunu iddia etmez — ve etmemelidir.
+
+## 🛡️ Uyumluluk — KVKK · ISO 27001 · BİGR
+
+- 🏛️ **Uyumluluk Merkezi:** farkındalık eğitiminin **idari tedbir** olarak belgelenmesi.
+- 📌 Türk çerçevesi: **KVKK** (çalışan farkındalık eğitimi — meşru menfaat + aydınlatma + ölçülülük), **ISO/IEC 27001:2022 Ek A 6.3** (farkındalık ve eğitim), kamu ve kritik altyapı için **BİGR**.
+- ⚠️ PhishSim **"sertifikalı" olduğunu iddia etmez.** Ürettiği şey bir **uyum kanıt paketidir**.
+
+---
+
+## 🏢 MSP / MSSP — Çok Kiracılı
+
+- 🗂️ **MSSP portalı:** birden çok müşteriyi tek panelden yönetin.
+- 🏷️ Müşteri bazında kampanya, rapor ve kullanıcı yönetimi; **beyaz etiket** (white-label).
+- 🔒 İş ortağı fiyatlandırması giriş sonrası görünür.
+
+## 💬 Mia — Konuşan Asistan
+
+- Uygulama içi rehber: ürün kullanımı ve farkındalık soruları için her ekranda yanınızda.
+- 🇹🇷 Türkçe sürümde **%100 Türkçe** — metin **ve** Türkçe kadın ses (ElevenLabs). Resmî, sıcak, **"siz"** diliyle konuşur; menüleri Türkçe adlarıyla gösterir.
+- 🔊 **Hem yazar hem konuşur:** yanıtlar otomatik seslendirilir, isterseniz sessize alırsınız; bas-konuş ile sesli sorabilirsiniz.
+
+---
+
+## 🔐 Güvenlik Sınırları — Her Zaman Açık
+
+- 🏷️ **Alan adı kaydı ve onayı zorunlu:** simülasyon yalnızca kuruluşun **doğrulanmış** alan adlarına gider — veritabanı tetikleyicisiyle zorlanır, atlanamaz.
+- 👤 **Alıcı doğrulama**; **simülasyon-yalnız** çalışma — gerçek zararlı yük yoktur.
+- 🚦 **Tüm kanallar** (e-posta, SMS, sesli) aynı izin kapılarından geçer.
+- 🙈 Girilen gerçek kimlik bilgileri **asla saklanmaz** — yalnızca "bir gönderim gerçekleşti" olayı kaydedilir.
+
+## 🔌 Entegrasyonlar
+
+- 🧩 **PSA:** ConnectWise Manage ve Halo PSA (MSSP iş akışı).
+- 📮 **Teslimat sihirbazı:** SPF / DKIM / DMARC ve Microsoft 365 izin listesi, adım adım.
+- 📥 **CSV** ile toplu hedef içe aktarma.
+
+## 🌍 Dil ve Yerelleştirme
+
+- Türk müşteri için **uygulamanın tamamı Türkçe:** sayfalar, akışlar, Mia, tarih / sayı / para biçimleri.
+- Dil seçimi **hesaba kaydedilir** ve cihazlar arasında sizi takip eder; `/tr` ile gelen Türkçe, `/` ile gelen İngilizce başlar. İngilizce sürüm olduğu gibi kalır.
+
+## 💳 Fiyatlandırma
+
+- 📦 **Kademeler:** 50 · 100 · 250 kullanıcı; 250 üstü için **özel teklif**.
+- 🗓️ **Aylık veya yıllık** — **yıllık = 10 aylık fiyat, 2 ay hediye**.
+- 🎁 **30 gün ücretsiz deneme**, kredi kartı yok, istediğiniz an iptal. Fiyatlar USD.
+- ℹ️ Yayındaki fiyatlar şu an **yalnızca gösterim** amaçlıdır; her düğme sizi ücretsiz denemeye ya da iletişime götürür — hiçbir düğme doğrudan ücret çekmez (Stripe senkronizasyonu beklemede).
+
+## 🏁 Kurulum: 10 Dakika
+
+Satış görüşmesi yok. Kayıt → alan adı doğrulama → ilk kampanya. Ya da Otopilot'u açın ve ilk kampanyayı **onun** başlatmasına izin verin.
+
+---
+
+## 🔧 Geliştirici Köşesi
+
+| Yetenek | Uç noktalar |
+|---|---|
+| Otopilot | `GET/POST /api/ai/autopilot` · `GET /api/ai/overview` · `GET /api/ai/audit` |
+| Orkestratör | `GET /api/ai/orchestrator/queue` · `POST /api/ai/orchestrator/run` |
+| Kampanya Oluşturucu | `POST /api/ai/campaign/build` · `POST /api/ai/campaign/create` |
+| İnsan Riski | `GET /api/ai/risk/profiles` · `POST /api/ai/risk/recalculate` · `GET /api/ai/risk/evidence` |
+| Mikro-Eğitim | `POST /api/ai/micro-training/generate` · `GET /api/ai/micro-training/list` |
+| Rapordan Simülasyon | `POST /api/ai/report-to-sim` |
+| Sesli Oltalama | `POST /api/ai/vishing/script` · `POST /api/ai/vishing/synthesize` · `POST /api/ai/vishing/decide` |
+
+Uygulama içi yollar: `/ai/autopilot` · `/ai/campaign-builder` · `/ai/risk` · `/ai/orchestrator` · `/ai/micro-training` · `/ai/report-to-sim` · `/ai/vishing`
+
+---
+
+## ✅ Dürüstlük Notları
+
+Harika olduğunu söylediğimiz kadar, **ne olmadığını** da söyleriz:
+
+- 🚫 Sertifika vermez — **kanıt** üretir.
+- 🚫 Gerçek marka taklit etmez — **kurgusal benzer markalar** kullanır.
+- 🚫 Kimseyi deepfake'lemez — sesli oltalama **jenerik sentetik sesle**, **insan onayıyla**.
+- 🚫 Henüz telefon çevirmez; SMS henüz **e-posta ile** iletilir.
+- 🚫 Gerçek kimlik bilgisi toplamaz, saklamaz.
+
+---
+
+*📂 Kaynak: PhishSim AI deposu — sayfalar, bileşenler, `server/trLookalikeTemplates.json`, `client/src/content/retailPricing.ts`, `server/ai/*`.
+🗓️ Güncelleme: 2026-12-01.*
