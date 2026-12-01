@@ -4,6 +4,7 @@ import {
   RETAIL_TIERS,
   RETAIL_DISPLAY_ONLY,
   RETAIL_STRIPE_SYNC_PENDING,
+  RETAIL_ANNUAL_MONTHS,
 } from '../../../client/src/content/retailPricing'
 import { PRICE_CLAIM_SURFACES } from './finn'
 
@@ -24,6 +25,38 @@ describe('PS-PRICE-RETAIL — retail display pricing is a guarded, display-only 
     expect(RETAIL_TIERS.map((t) => t.priceLabel)).toEqual(['$99', '$179', '$399', ''])
     // priced tiers are trial-only; the 250+ tier is contact-only. NONE is a paid checkout.
     expect(RETAIL_TIERS.map((t) => t.cta)).toEqual(['trial', 'trial', 'trial', 'contact'])
+  })
+
+  it('annual pricing is DERIVED as monthly × 10 (2 months free) — never a hardcoded second number', () => {
+    expect(RETAIL_ANNUAL_MONTHS).toBe(10)
+    // each tier's annual == monthly × 10, or null for the contact tier
+    for (const t of RETAIL_TIERS) {
+      expect(t.annualUsd).toBe(t.priceUsd === null ? null : t.priceUsd * RETAIL_ANNUAL_MONTHS)
+    }
+    expect(RETAIL_TIERS.map((t) => t.annualUsd)).toEqual([990, 1790, 3990, null])
+    expect(RETAIL_TIERS.map((t) => t.annualLabel)).toEqual(['$990', '$1,790', '$3,990', ''])
+    // annual is display-only, same as monthly: still trial/contact CTAs, still sync-pending.
+    expect(RETAIL_DISPLAY_ONLY).toBe(true)
+    expect(RETAIL_STRIPE_SYNC_PENDING).toBe(true)
+  })
+
+  it('the Monthly/Annual toggle renders both and annual is display-only (no charge either way)', () => {
+    const home = readFileSync('client/src/pages/Home.tsx', 'utf8')
+    // toggle exists, defaults to Monthly (annual=false), switches with setAnnual
+    expect(home).toContain('const [annual, setAnnual] = useState(false)')
+    expect(home).toContain('t.pricing.billingMonthly')
+    expect(home).toContain('t.pricing.billingAnnual')
+    expect(home).toContain('aria-checked={annual}')
+    // the card shows the annual price when toggled — built from the plan object, no literal
+    expect(home).toContain('{annual ? plan.annualPrice : plan.price}')
+    expect(home).toContain('{annual ? plan.annualPeriod : plan.period}')
+    // the annual savings note is shown; CTA is unchanged (still trial/contact, asserted below)
+    expect(home).toContain('t.pricing.annualNote')
+    // homeCopy builds the annual number straight from the SOT, never as a literal
+    expect(HOME_COPY).toContain('annualPrice: contact ? customWord : t.annualLabel')
+    for (const n of ['$990', '$1,790', '$3,990']) {
+      expect(HOME_COPY, `annual price ${n} must come from the SOT, not a literal in homeCopy`).not.toContain(n)
+    }
   })
 
   it('on-page prices are BUILT from the SOT and never hardcoded — they cannot drift', () => {
