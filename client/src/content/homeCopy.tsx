@@ -24,6 +24,7 @@ export type HomeLang = "en" | "tr";
 export interface HomeLink { label: string; href: string }
 export interface HomePlan {
   name: string; price: string; period: string; perUser: string; description: string;
+  annualPrice: string; annualPeriod: string;
   features: string[]; cta: string; contactSales: boolean; highlight: boolean; badge?: string;
 }
 export type MatrixCell = string | boolean;
@@ -38,7 +39,7 @@ export interface HomeCopy {
   hero: { badge: string; title: ReactNode; sub: string; badges: string[] | null; cta: string; checks: string[]; note?: string };
   stats: { value: string; label: string }[];
   pricingBand: { kicker: string; body: ReactNode };
-  pricing: { title: ReactNode; sub: ReactNode; compareTitle: string; featureCol: string; moreOrgs: string; contactSales: string };
+  pricing: { title: ReactNode; sub: ReactNode; compareTitle: string; featureCol: string; moreOrgs: string; contactSales: string; billingMonthly: string; billingAnnual: string; annualNote: string };
   plans: HomePlan[];
   matrix: HomeMatrixRow[];
   /** Retail tier labels shown as the pricing table column headers (Home.tsx). */
@@ -96,6 +97,7 @@ const TR_FEATURES = ["Sınırsız phishing simülasyonu", "100+ Türkçe ve İng
 
 function buildRetailPlans(labels: string[], descs: string[], features: string[], lang: HomeLang): HomePlan[] {
   const period = lang === "tr" ? "/ay" : "/mo";
+  const annualPeriod = lang === "tr" ? "/yıl" : "/yr";
   const trialCta = lang === "tr" ? "Ücretsiz Deneyin" : "Start Free Trial";
   const contactCta = lang === "tr" ? "İletişime Geçin" : "Contact Us";
   const customWord = lang === "tr" ? "Özel" : "Custom";
@@ -107,6 +109,9 @@ function buildRetailPlans(labels: string[], descs: string[], features: string[],
       // price string comes straight from the SOT (retailPricing.ts) — never a literal here.
       price: contact ? customWord : t.priceLabel,
       period: contact ? "" : period,
+      // annual = priceUsd × 10 (2 months free), derived in retailPricing.ts — display-only, same CTA.
+      annualPrice: contact ? customWord : t.annualLabel,
+      annualPeriod: contact ? "" : annualPeriod,
       perUser: descs[i],
       description: contact ? contactDesc : descs[i],
       features,
@@ -183,6 +188,9 @@ export const HOME_EN: HomeCopy = {
     featureCol: "Feature",
     moreOrgs: "Managing security for several companies, or reselling to clients?",
     contactSales: "See the partner program",
+    billingMonthly: "Monthly",
+    billingAnnual: "Annual",
+    annualNote: "2 months free (~17% off)",
   },
   plans: RETAIL_PLANS_EN,
   matrix: RETAIL_MATRIX_EN,
@@ -383,6 +391,9 @@ export const HOME_TR: HomeCopy = {
     featureCol: "Özellik",
     moreOrgs: "Birden çok şirketin güvenliğini mi yönetiyorsunuz ya da müşterilerinize mi sunuyorsunuz?",
     contactSales: "İş ortağı programına bakın",
+    billingMonthly: "Aylık",
+    billingAnnual: "Yıllık",
+    annualNote: "2 ay ücretsiz (yıllık ödemede ~%17 indirim)",
   },
   plans: RETAIL_PLANS_TR,
   matrix: RETAIL_MATRIX_TR,

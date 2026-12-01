@@ -19,6 +19,12 @@
 export const RETAIL_DISPLAY_ONLY = true as const;
 export const RETAIL_STRIPE_SYNC_PENDING = true as const;
 
+// PS-PRICE-RETAIL-ANNUAL (2026-12-01): annual billing = 10 months' price (2 months free). The
+// annual number is DERIVED here from the monthly SOT (priceUsd × RETAIL_ANNUAL_MONTHS) — there is
+// no hardcoded second number anywhere. Annual is display-only too: the toggle only changes the
+// number shown; every CTA still routes to the 30-day free trial or contact, never a paid checkout.
+export const RETAIL_ANNUAL_MONTHS = 10 as const;
+
 export type RetailCta = "trial" | "contact";
 export interface RetailTier {
   /** Seat cap; null = the 250+ custom tier. */
@@ -27,14 +33,24 @@ export interface RetailTier {
   priceUsd: number | null;
   /** The exact string shown on the page for this tier's price, e.g. "$99". "" for the contact tier. */
   priceLabel: string;
+  /** Annual list price in USD = priceUsd × RETAIL_ANNUAL_MONTHS (2 months free). null = contact. Derived. */
+  annualUsd: number | null;
+  /** The exact annual string shown, e.g. "$990". "" for the contact tier. Derived from annualUsd — never hardcoded. */
+  annualLabel: string;
   /** trial = 30-day free trial (no card); contact = sales email. NEVER a paid Stripe checkout. */
   cta: RetailCta;
   highlight: boolean;
 }
 
-export const RETAIL_TIERS: RetailTier[] = [
+// Monthly is the single source of truth; annual is computed, so the two can never drift.
+const RETAIL_BASE: Omit<RetailTier, "annualUsd" | "annualLabel">[] = [
   { users: 50,   priceUsd: 99,   priceLabel: "$99",  cta: "trial",   highlight: false },
   { users: 100,  priceUsd: 179,  priceLabel: "$179", cta: "trial",   highlight: true  },
   { users: 250,  priceUsd: 399,  priceLabel: "$399", cta: "trial",   highlight: false },
   { users: null, priceUsd: null, priceLabel: "",     cta: "contact", highlight: false },
 ];
+
+export const RETAIL_TIERS: RetailTier[] = RETAIL_BASE.map((t) => {
+  const annualUsd = t.priceUsd === null ? null : t.priceUsd * RETAIL_ANNUAL_MONTHS;
+  return { ...t, annualUsd, annualLabel: annualUsd === null ? "" : `$${annualUsd.toLocaleString("en-US")}` };
+});
