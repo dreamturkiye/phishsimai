@@ -8,6 +8,7 @@ import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
 import { OrgProvider } from "./contexts/OrgContext";
+import { LocaleProvider } from "./i18n";
 import { initOsAnalytics } from "./lib/osAnalytics";
 import { initClientSentry } from "./lib/sentry";
 import "./index.css";
@@ -66,9 +67,11 @@ createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
-        <OrgProvider>
-          <App />
-        </OrgProvider>
+        <LocaleProvider>
+          <OrgProvider>
+            <App />
+          </OrgProvider>
+        </LocaleProvider>
       </QueryClientProvider>
     </trpc.Provider>
   </HelmetProvider>

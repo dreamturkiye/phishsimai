@@ -2,9 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
+import { useT } from "@/i18n";
 
 export default function NotFound() {
   const [, setLocation] = useLocation();
+  const t = useT();
 
   const handleGoHome = () => {
     setLocation("/");
@@ -24,13 +26,13 @@ export default function NotFound() {
           <h1 className="text-4xl font-bold text-trench mb-2">404</h1>
 
           <h2 className="text-xl font-semibold text-reef mb-4">
-            Page Not Found
+            {t("notFound.title")}
           </h2>
 
           <p className="text-kelp mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
+            {t("notFound.body")}
             <br />
-            It may have been moved or deleted.
+            {t("notFound.body2")}
           </p>
 
           <div
@@ -42,7 +44,7 @@ export default function NotFound() {
               className="bg-sky-glow hover:bg-sky-glow text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Home className="w-4 h-4 mr-2" />
-              Go Home
+              {t("notFound.goHome")}
             </Button>
           </div>
         </CardContent>

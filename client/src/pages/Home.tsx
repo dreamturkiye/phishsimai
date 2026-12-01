@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Seo } from "@/components/Seo";
 import { seoForPath } from "@/lib/seoMeta";
@@ -92,6 +92,12 @@ export default function Home() {
   const [location] = useLocation();
   const seo = seoForPath(location); // PS-SEO-02: shared with the prerender so raw HTML == hydrated
   const t = homeCopyFor(location); // PS-TR-01: "/" -> EN, "/tr" -> TR. Same layout, injected words.
+  // PS-I18N-01: a visitor who arrives in Turkish (/tr) defaults the authed app to Turkish — but
+  // only if they have not already made an explicit language choice. EN visitors never set it.
+  useEffect(() => {
+    if (t.lang !== "tr" || typeof window === "undefined") return;
+    try { if (!window.localStorage.getItem("ps_locale")) window.localStorage.setItem("ps_locale", "tr"); } catch { /* ignore */ }
+  }, [t.lang]);
 
   return (
     <div className="min-h-screen ca-surface bg-abyss text-foam">

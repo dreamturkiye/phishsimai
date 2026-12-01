@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useT } from "@/i18n";
 
 export default function Login() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,12 +46,12 @@ export default function Login() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Something went wrong");
+        setError(data.error ?? t("login.errGeneric"));
       } else {
         redirectAfterLogin();
       }
     } catch {
-      setError("Network error — please try again");
+      setError(t("login.errNetwork"));
     } finally {
       setLoading(false);
     }
@@ -60,20 +62,20 @@ export default function Login() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">
-            Sign in to PhishSim AI
+            {t("login.title")}
           </CardTitle>
           <CardDescription>
-            Enter your email and password to continue
+            {t("login.desc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("login.email")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@company.com"
+                placeholder={t("login.emailPh")}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
@@ -81,11 +83,11 @@ export default function Login() {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("login.password")}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Your password"
+                placeholder={t("login.passwordPh")}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -96,17 +98,17 @@ export default function Login() {
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             )}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Please wait…" : "Sign In"}
+              {loading ? t("login.pleaseWait") : t("login.signIn")}
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
+            {t("login.noAccount")}{" "}
             <button
               type="button"
               className="text-glow hover:underline font-medium"
               onClick={() => { window.location.href = "/trial"; }}
             >
-              Start free trial
+              {t("login.startTrial")}
             </button>
           </p>
         </CardContent>

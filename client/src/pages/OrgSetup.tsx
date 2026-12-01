@@ -8,8 +8,10 @@ import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Shield, Building2, ArrowRight } from "lucide-react";
+import { useT } from "@/i18n";
 
 export default function OrgSetup() {
+  const t = useT();
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const [orgName, setOrgName] = useState("");
@@ -47,14 +49,14 @@ export default function OrgSetup() {
       if (idx < 0) {
         // The org exists, but the app cannot see it yet — navigating now would bounce
         // straight back here. Say so instead of reporting a success we can't stand behind.
-        toast.error("Organization created, but we couldn't load it yet. Please refresh the page.");
+        toast.error(t("orgSetup.errLoad"));
         return;
       }
 
       // Point the switcher at the org just created, not a stale saved index.
       try { localStorage.setItem("active_org_idx", String(idx)); } catch { /* ignore */ }
 
-      toast.success("Organization created! Welcome to PhishSim AI.");
+      toast.success(t("orgSetup.successToast"));
       navigate("/dashboard");
     },
     onError: (e) => toast.error(e.message),
@@ -67,27 +69,27 @@ export default function OrgSetup() {
           <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
             <Shield className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">Welcome to PhishSim AI</h1>
+          <h1 className="text-2xl font-bold mb-2">{t("orgSetup.welcome")}</h1>
           <p className="text-muted-foreground text-sm">
-            Hi {user?.name?.split(" ")[0] ?? "there"}! Let's set up your organization to get started.
+            {user?.name?.split(" ")[0] ? t("orgSetup.greeting", { name: user.name.split(" ")[0] }) : t("orgSetup.greetingNoName")}
           </p>
         </div>
 
         <Card className="border-border/60">
           <CardContent className="p-6 space-y-6">
             <div className="space-y-1.5">
-              <Label className="text-xs">Organization Name</Label>
+              <Label className="text-xs">{t("orgSetup.orgName")}</Label>
               <div className="relative">
                 <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Acme Corporation"
+                  placeholder={t("orgSetup.orgNamePh")}
                   value={orgName}
                   onChange={e => setOrgName(e.target.value)}
                   className="pl-9 bg-background border-border/60"
                   onKeyDown={e => e.key === "Enter" && orgName.trim() && createOrgMutation.mutate({ name: orgName })}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">This is the name of your company or team.</p>
+              <p className="text-xs text-muted-foreground">{t("orgSetup.orgNameHelp")}</p>
             </div>
 
             <Button
@@ -96,9 +98,9 @@ export default function OrgSetup() {
               onClick={() => createOrgMutation.mutate({ name: orgName })}
             >
               {createOrgMutation.isPending ? (
-                <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />Creating...</>
+                <><span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />{t("orgSetup.creating")}</>
               ) : (
-                <>Create Organization <ArrowRight className="w-4 h-4 ml-2" /></>
+                <>{t("orgSetup.create")} <ArrowRight className="w-4 h-4 ml-2" /></>
               )}
             </Button>
           </CardContent>
