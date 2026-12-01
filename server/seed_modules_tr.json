@@ -1,0 +1,222 @@
+[
+  {
+    "title": "Oltalama Farkındalığı 101",
+    "description": "Oltalama e-postalarını kuruluşunuzu tehlikeye atmadan önce tanımayı öğrenin.",
+    "category": "Güvenlik Temelleri",
+    "content": "# Oltalama Farkındalığı 101\n\nOltalama, siber güvenlikte 1 numaralı saldırı vektörüdür.\n\n## Temel Uyarı İşaretleri\n- Aciliyet veya tehditler\n- Uyuşmayan gönderen alan adları\n- Genel geçer hitaplar\n- Şüpheli bağlantılar\n- Beklenmeyen ekler\n\n## Üzerine Gelme Testi\nTıklamadan önce gerçek URL'yi görmek için bağlantıların üzerine her zaman gelin.\n\n## Ne Yapmalı\n1. Hiçbir bağlantıya tıklamayın\n2. BT Güvenliği'ne bildirin\n3. E-postayı silin",
+    "durationMinutes": 4,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 0
+  },
+  {
+    "title": "Parola Hijyeni ve Yönetimi",
+    "description": "Güçlü ve benzersiz parolalar oluşturma ve yönetme için en iyi uygulamalar.",
+    "category": "Güvenlik Temelleri",
+    "content": "# Parola Hijyeni ve Yönetimi\n\nZayıf parolalar, veri ihlallerinin en yaygın ikinci nedenidir.\n\n## Güçlü Parola Kuralları\n- En az 12 karakter\n- Büyük harf, küçük harf, rakam ve sembol karışımı\n- Parolaları asla yeniden kullanmayın\n- Bir parola cümlesi kullanın\n\n## Parola Yöneticileri\nBenzersiz parolalar oluşturmak ve saklamak için bir parola yöneticisi kullanın.\n\n## Çok Faktörlü Kimlik Doğrulama\nE-posta, bankacılık ve iş hesaplarında her zaman MFA'yı etkinleştirin.",
+    "durationMinutes": 5,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 1
+  },
+  {
+    "title": "Sosyal Mühendisliğe Karşı Savunma",
+    "description": "Saldırganların kullandığı psikolojik manipülasyon taktiklerini tanıyın ve bunlara direnin.",
+    "category": "Sosyal Mühendislik",
+    "content": "# Sosyal Mühendisliğe Karşı Savunma\n\nSosyal mühendislik, teknolojiyi değil insan psikolojisini istismar eder.\n\n## Yaygın Taktikler\n- Otorite: Yöneticileri veya BT'yi taklit etme\n- Aciliyet: Hemen harekete geç yoksa erişimini kaybet\n- Kıtlık: Yalnızca 1 saat kaldı\n\n## Savunma Stratejileri\n1. Kimliği ayrı bir kanaldan doğrulayın\n2. Kimlik bilgilerini asla telefonla veya e-postayla vermeyin\n3. Önce bunu doğrulamam gerekiyor demek sorun değildir\n4. Şüpheli talepleri yöneticinize bildirin",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 2
+  },
+  {
+    "title": "HIPAA Güvenlik Farkındalığı",
+    "description": "Hasta sağlık bilgilerini korumak için HIPAA kapsamındaki yükümlülüklerinizi anlayın.",
+    "category": "Uyumluluk",
+    "content": "# HIPAA Güvenlik Farkındalığı\n\nHIPAA, kapsam dahilindeki kuruluşların Korunan Sağlık Bilgilerini (PHI) korumasını gerektirir.\n\n## PHI Nedir?\nBir hastayı tanımlayabilen her türlü bilgi: ad, doğum tarihi, SSN, tıbbi kayıt numaraları, tanı, tedavi.\n\n## Yükümlülükleriniz\n- Yalnızca işiniz için gereken PHI'ye erişin\n- PHI'yi asla şifrelenmemiş e-postayla paylaşmayın\n- Masanızdan ayrılırken ekranınızı kilitleyin\n- Şüphelenilen her ihlali derhal bildirin\n\n## Oltalama ve HIPAA\nOltalama, sağlık sektöründeki veri ihlallerinin 1 numaralı nedenidir. Tek bir tıklama binlerce hasta kaydını açığa çıkarabilir.",
+    "durationMinutes": 5,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 3
+  },
+  {
+    "title": "PCI DSS Kart Sahibi Verisi Koruması",
+    "description": "Ödeme kartı verilerini koruyun ve PCI DSS v4.0 gereksinimlerini karşılayın.",
+    "category": "Uyumluluk",
+    "content": "# PCI DSS Kart Sahibi Verisi Koruması\n\nPCI DSS v4.0 Gereksinim 12.6.3, oltalama simülasyonu eğitimini zorunlu kılar.\n\n## Kart Sahibi Verisi Nedir?\n- Birincil Hesap Numarası (PAN)\n- Kart sahibinin adı, son kullanma tarihi\n- CVV/CVC kodları (bunları asla saklamayın)\n\n## Sorumluluklarınız\n- Kart numaralarını asla yazmayın veya fotoğraflamayın\n- Kart verilerini asla e-postayla veya sohbetle göndermeyin\n- Yalnızca onaylı ödeme sistemlerini kullanın\n- Şüphelenilen her kart verisi ifşasını derhal bildirin",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 4
+  },
+  {
+    "title": "GDPR Veri Gizliliği Temelleri",
+    "description": "AB vatandaşlarının kişisel verilerinin işlenmesine ilişkin GDPR gereksinimlerini anlayın.",
+    "category": "Uyumluluk",
+    "content": "# GDPR Veri Gizliliği Temelleri\n\nGDPR, AB vatandaşlarının verilerini işleyen her kuruluş için geçerlidir.\n\n## Temel İlkeler\n- Hukuki dayanak: Veriyi işlemek için yasal bir nedeniniz olsun\n- Veri minimizasyonu: Yalnızca ihtiyacınız olanı toplayın\n- Amaç sınırlaması: Veriyi yalnızca belirtilen amaçlarla kullanın\n\n## Bireysel Haklar\nAB vatandaşlarının verilerine erişme, düzeltme ve silme hakkı vardır.\n\n## İhlal Bildirimi\nGDPR, ihlalin 72 saat içinde bildirilmesini gerektirir.",
+    "durationMinutes": 4,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 5
+  },
+  {
+    "title": "Fidye Yazılımı Önleme ve Müdahale",
+    "description": "Fidye yazılımının nasıl çalıştığını ve saldırıların nasıl önleneceğini ve bunlara nasıl müdahale edileceğini öğrenin.",
+    "category": "Tehdit Farkındalığı",
+    "content": "# Fidye Yazılımı Önleme ve Müdahale\n\nFidye yazılımı, 2023'te küresel olarak kuruluşlara 20 milyar dolara mal oldu.\n\n## Fidye Yazılımı Nasıl Yayılır\n1. Kötü amaçlı ekli oltalama e-postası\n2. Ele geçirilmiş kimlik bilgileri\n3. Yama yapılmamış yazılım\n4. Kötü amaçlı USB sürücüler\n\n## Önleme\n- Beklenmeyen ekleri asla açmayın\n- Yazılımı güncel tutun\n- Tüm uzaktan erişimde MFA kullanın\n- Verileri düzenli olarak yedekleyin\n\n## Bir Bulaşmadan Şüphelenirseniz\n1. Ağ bağlantısını derhal kesin\n2. Fidyeyi ödemeyin\n3. BT Güvenliği'ni derhal arayın",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 6
+  },
+  {
+    "title": "Güvenli Web'de Gezinme",
+    "description": "Kötü amaçlı web sitelerini tanıyın ve güvenli gezinme alışkanlıkları edinin.",
+    "category": "Güvenlik Temelleri",
+    "content": "# Güvenli Web'de Gezinme\n\nKötü amaçlı web siteleri kötü amaçlı yazılım yükleyebilir veya kimlik bilgilerini çalabilir.\n\n## URL Tehlike İşaretleri\n- Yazım hataları: paypa1.com, arnazon.com\n- Fazladan alt alan adları: login.microsoft.com.evil.com\n- Giriş sayfaları için HTTP (HTTPS değil)\n\n## Güvenli Gezinme Alışkanlıkları\n- Bağlantılara tıklamak yerine URL'leri doğrudan yazın\n- Asma kilit simgesini (HTTPS) kontrol edin\n- Resmi olmayan sitelerden yazılım indirmeyin\n- Tarayıcınızı güncel tutun",
+    "durationMinutes": 3,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 7
+  },
+  {
+    "title": "Mobil Cihaz Güvenliği",
+    "description": "Akıllı telefonunuzu ve tabletinizi yaygın tehditlere karşı koruyun.",
+    "category": "Güvenlik Temelleri",
+    "content": "# Mobil Cihaz Güvenliği\n\nMobil cihazlar, hassas veriler taşıdıkları için giderek daha fazla hedef alınmaktadır.\n\n## Temel Güvenlik Adımları\n- Güçlü bir PIN veya biyometrik kilit kullanın\n- Tam disk şifrelemeyi etkinleştirin\n- İşletim sistemini ve uygulamaları güncel tutun\n- Yalnızca resmi mağazalardan uygulama yükleyin\n- Uzaktan silme özelliğini etkinleştirin\n\n## Mobil Oltalama\nSMS oltalaması (smishing) hızla artmaktadır. Küçük ekran, sahte URL'leri fark etmeyi zorlaştırır.",
+    "durationMinutes": 4,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 8
+  },
+  {
+    "title": "İş E-postası Dolandırıcılığı (BEC)",
+    "description": "CEO dolandırıcılığı ve havale dolandırıcılıkları dahil maliyetli BEC saldırılarını tanıyın ve önleyin.",
+    "category": "Sosyal Mühendislik",
+    "content": "# İş E-postası Dolandırıcılığı (BEC)\n\nBEC, 2023'te 2,9 milyar dolar kayba neden oldu.\n\n## Yaygın BEC Senaryoları\n- CEO Dolandırıcılığı: Saldırgan, acil havale talep eden CEO'yu taklit eder\n- Tedarikçi Taklidi: Banka bilgileri değiştirilmiş sahte fatura\n- Maaş Yönlendirme: Doğrudan maaş ödemesini değiştirme talebi\n\n## Tehlike İşaretleri\n- Aciliyet ve gizlilik\n- Normal onay süreçlerini atlama talebi\n- Yeni banka hesabı veya havale talimatları\n\n## Savunma\nHavaleleri her zaman bilinen bir numaraya telefon ederek doğrulayın.",
+    "durationMinutes": 5,
+    "difficulty": "advanced",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 9
+  },
+  {
+    "title": "İç Tehdit Farkındalığı",
+    "description": "İç tehditlerin nasıl ortaya çıktığını ve endişelerin nasıl güvenli bir şekilde bildirileceğini anlayın.",
+    "category": "Tehdit Farkındalığı",
+    "content": "# İç Tehdit Farkındalığı\n\nİç tehditler, tüm veri ihlallerinin %34'ünü oluşturur.\n\n## İç Tehdit Türleri\n- Kötü niyetli: Çalışanın bilerek veri çalması\n- İhmalkâr: Çalışanın yanlışlıkla veri ifşa etmesi\n- Ele geçirilmiş: Çalışanın kimlik bilgilerinin bir saldırgan tarafından çalınması\n\n## Uyarı İşaretleri\n- Normal iş kapsamı dışındaki verilere erişme\n- İstifadan önce büyük miktarda veri indirme\n- Güvenlik kontrollerini atlama\n\n## Nasıl Bildirilir\nEndişeleri yöneticinize, İK'ya veya etik ihbar hattı aracılığıyla anonim olarak bildirin.",
+    "durationMinutes": 4,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 10
+  },
+  {
+    "title": "Fiziksel Güvenlik ve Takip (Tailgating)",
+    "description": "İş yerinize fiziksel erişimi koruyun ve takip (tailgating) saldırılarını önleyin.",
+    "category": "Fiziksel Güvenlik",
+    "content": "# Fiziksel Güvenlik ve Takip (Tailgating)\n\nFiziksel güvenlik ihlalleri, siber saldırılar kadar zarar verici olabilir.\n\n## Takip (Tailgating)\nTanımadığınız kişiler için kapıları asla açık tutmayın. Onları resepsiyona yönlendirin.\n\n## Temiz Masa Politikası\n- Masanızdan ayrılırken bilgisayarınızı kilitleyin\n- Hassas belgeleri görünür bırakmayın\n- Belgeleri atmadan önce kağıt öğütücüden geçirin\n- Parolaları yapışkan notlara yazmayın\n\n## Ziyaretçi Yönetimi\n- Tüm ziyaretçiler giriş yapmalı ve yaka kartı takmalıdır\n- Ziyaretçilere her zaman eşlik edin",
+    "durationMinutes": 3,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 11
+  },
+  {
+    "title": "Güvenli Uzaktan Çalışma Uygulamaları",
+    "description": "Evden veya kamuya açık yerlerden çalışırken güvende kalın.",
+    "category": "Güvenlik Temelleri",
+    "content": "# Güvenli Uzaktan Çalışma Uygulamaları\n\nUzaktan çalışma, saldırı yüzeyini önemli ölçüde genişletti.\n\n## Ev Ağı Güvenliği\n- Her zaman şirket VPN'inizi kullanın\n- Yönlendiricinizin varsayılan parolasını değiştirin\n- Yönlendirici donanım yazılımını güncel tutun\n- WPA3 veya WPA2 şifrelemesi kullanın\n\n## Evde Fiziksel Güvenlik\n- Ekranınızı pencerelerden uzağa konumlandırın\n- Bir gizlilik ekranı filtresi kullanın\n- Ayrılırken bilgisayarınızı kilitleyin\n\n## Görüntülü Görüşmeler\n- Arka planınızda nelerin göründüğüne dikkat edin\n- Katılmadan önce toplantı bağlantılarını doğrulayın",
+    "durationMinutes": 5,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 12
+  },
+  {
+    "title": "Bulut Güvenliği Temelleri",
+    "description": "Bulut güvenliği risklerini ve SaaS ile bulut hizmetlerini kullanmak için en iyi uygulamaları anlayın.",
+    "category": "Bulut Güvenliği",
+    "content": "# Bulut Güvenliği Temelleri\n\nBulut hizmetleri kullanışlıdır ancak yanlış yapılandırılırsa yeni güvenlik riskleri getirir.\n\n## Paylaşılan Sorumluluk Modeli\n- Bulut sağlayıcısı: Altyapıyı güvence altına alır\n- Siz: Verilerinizi, erişim kontrollerinizi ve yapılandırmalarınızı güvence altına alırsınız\n\n## Yaygın Bulut Riskleri\n- Yanlış yapılandırılmış herkese açık depolama alanları\n- Zayıf veya paylaşılan kimlik bilgileri\n- Aşırı izinler\n- Gölge BT (yetkisiz bulut hizmetleri)\n\n## En İyi Uygulamalar\n- Tüm bulut hizmetleri için SSO ve MFA kullanın\n- Paylaşılan dosyalara kimlerin eriştiğini düzenli olarak gözden geçirin\n- Hassas verileri asla kişisel bulut hesaplarında saklamayın",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 13
+  },
+  {
+    "title": "Olay Bildirimi ve Müdahale",
+    "description": "Bir güvenlik olayını ne zaman ve nasıl bildireceğinizi öğrenin.",
+    "category": "Olay Müdahalesi",
+    "content": "# Olay Bildirimi ve Müdahale\n\nHızlı bildirim kritiktir. Bir ihlalin ortalama maliyeti, bildirilmediği her hafta için %30 artar.\n\n## Neler Bildirilmeli\n- Bir oltalama bağlantısına tıkladınız\n- Şüpheli bir ek açtınız\n- Kayıp veya çalınmış cihaz\n- Olağandışı hesap etkinliği fark ettiniz\n\n## Nasıl Bildirilir\n1. Panik yapmayın\n2. BT Güvenliği ile derhal iletişime geçin\n3. Kanıtları koruyun\n4. Ne olduğunu ve ne zaman olduğunu belgeleyin\n\n## Sonra Ne Olur\nBT Güvenliği inceleme yapacak, tehdidi kontrol altına alacak ve etkilenen tarafları bilgilendirecektir.",
+    "durationMinutes": 4,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 14
+  },
+  {
+    "title": "Vishing ve Telefon Dolandırıcılığına Karşı Savunma",
+    "description": "Sesli oltalama ve telefon tabanlı sosyal mühendislik saldırılarını tanıyın.",
+    "category": "Sosyal Mühendislik",
+    "content": "# Vishing ve Telefon Dolandırıcılığına Karşı Savunma\n\nVishing, kimlik bilgilerini veya finansal bilgileri çalmak için telefon görüşmelerini kullanır.\n\n## Yaygın Vishing Senaryoları\n- BT Destek Dolandırıcılığı: Ben Microsoft desteğiyim, bir virüs tespit ettik\n- Vergi Dolandırıcılığı: Geçmiş vergi borcunuz var ve tutuklanacaksınız\n- Banka Dolandırıcılığı: Dolandırıcılık tespit ettik, lütfen kart numaranızı doğrulayın\n- Kurum İçi BT: Ben yardım masasıyım, parolanıza ihtiyacımız var\n\n## Savunma Kuralları\n- BT, parolanızı ASLA telefonla istemez\n- Kapatın ve doğrulanmış bir numaradan geri arayın\n- Şüpheli aramaları BT Güvenliği'ne bildirin",
+    "durationMinutes": 4,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 15
+  },
+  {
+    "title": "USB ve Çıkarılabilir Medya Güvenliği",
+    "description": "Bilinmeyen USB cihazlarının ve çıkarılabilir medyanın tehlikelerini anlayın.",
+    "category": "Fiziksel Güvenlik",
+    "content": "# USB ve Çıkarılabilir Medya Güvenliği\n\nOtoparkta bulunan bir USB sürücü, en eski saldırı vektörlerinden biridir.\n\n## Tehlike\nKötü amaçlı USB sürücüler otomatik olarak kötü amaçlı yazılım yükleyebilir, klavyeyi taklit edebilir veya verileri sessizce sızdırabilir.\n\n## Kural\nGüvenilir bir perakendeciden kendiniz satın almadığınız bir USB sürücüyü asla takmayın. Buna otoparklarda bulunan veya konferanslarda hediye olarak alınan sürücüler dahildir.\n\n## Yalnızca Yetkili Medya\nYalnızca şirket onaylı depolama cihazlarını kullanın. Dosya aktarımları için onaylı bulut depolamayı kullanın.",
+    "durationMinutes": 3,
+    "difficulty": "beginner",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 16
+  },
+  {
+    "title": "CMMC ve DFARS Uyumluluğuna Genel Bakış",
+    "description": "CMMC Seviye 2 ve NIST 800-171 kapsamında savunma yüklenicileri için güvenlik gereksinimleri.",
+    "category": "Uyumluluk",
+    "content": "# CMMC ve DFARS Uyumluluğuna Genel Bakış\n\nKontrollü Sınıflandırılmamış Bilgi (CUI) işleyen savunma yüklenicileri, CMMC Seviye 2 gereksinimlerini karşılamalıdır.\n\n## CMMC Nedir?\nYüklenicilerin NIST SP 800-171'den 110 güvenlik uygulamasını hayata geçirmesini gerektiren Siber Güvenlik Olgunluk Modeli Sertifikasyonu.\n\n## Güvenlik Farkındalığı Gereksinimleri\nNIST 800-171 Kontrol 3.2.1, kurum personelinin güvenlik risklerinin farkında olmasını gerektirir.\n\n## Oltalama Simülasyonu Gereksinimi\nKontrol 3.2.2, personelin olası iç tehdit göstergelerini tanıması ve bildirmesi için eğitilmesini gerektirir.\n\n## Uyumsuzluğun Sonuçları\nSavunma Bakanlığı (DoD) sözleşmelerinin kaybı ve Sahte Talepler Yasası kapsamında olası cezai suçlamalar.",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 17
+  },
+  {
+    "title": "NY DFS Part 500 Siber Güvenlik",
+    "description": "Finansal hizmet şirketleri için New York siber güvenlik düzenlemesi gereksinimleri.",
+    "category": "Uyumluluk",
+    "content": "# NY DFS Part 500 Siber Güvenlik Düzenlemesi\n\nNY DFS Part 500, New York'ta lisanslı tüm finansal hizmet şirketleri için geçerlidir.\n\n## Eğitim Gereksinimleri\n23 NYCRR 500.14(a), tüm personel için düzenli siber güvenlik farkındalığı eğitimini gerektirir.\n\n## Eğitimin Kapsaması Gerekenler\n- Sosyal mühendislik ve oltalama\n- Şirket sistemlerinin güvenli kullanımı\n- Parola yönetimi\n- Olay bildirim prosedürleri\n\n## Yıllık Sertifikasyon\nCISO, kuruluşun uyumlu olduğunu her yıl NY DFS Müdürlüğü'ne belgelemek zorundadır.\n\n## Cezalar\nNY DFS, ihlal başına günde 1.000 dolara varan para cezaları uygulayabilir.",
+    "durationMinutes": 5,
+    "difficulty": "intermediate",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 18
+  },
+  {
+    "title": "Sıfır Güven (Zero Trust) Güvenlik İlkeleri",
+    "description": "Sıfır güven modelini ve çevre tabanlı güvenliğin neden geçerliliğini yitirdiğini anlayın.",
+    "category": "İleri Düzey Güvenlik",
+    "content": "# Sıfır Güven (Zero Trust) Güvenlik İlkeleri\n\nAsla güvenme, her zaman doğrula, sıfır güvenin temel ilkesidir.\n\n## Neden Sıfır Güven?\nGeleneksel çevre güvenliği, ağ içindeki her şeyin güvenli olduğunu varsayıyordu. Uzaktan çalışma ve bulut, bu varsayımı tehlikeli hâle getirdi.\n\n## Sıfır Güven Sütunları\n- Kimlik: Her kullanıcıyı her seferinde MFA ile doğrulayın\n- Cihaz: Yalnızca yönetilen, uyumlu cihazlara izin verin\n- Ağ: Ağları mikro-segmentlere ayırın, ihlal olduğunu varsayın\n- Uygulama: Her uygulamaya en az ayrıcalıklı erişim\n\n## Bu Sizin İçin Ne Anlama Geliyor\n- Daha sık kimlik doğrulamanız istenecek\n- Erişim, konuma göre değil ihtiyaca göre verilir",
+    "durationMinutes": 5,
+    "difficulty": "advanced",
+    "language": "tr",
+    "isBuiltIn": true,
+    "sortOrder": 19
+  }
+]

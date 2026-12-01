@@ -20,6 +20,7 @@ import {
   Zap, Shield, Mail, Phone, MessageSquare, AlertTriangle, Globe,
   CheckCircle2, Clock
 } from "lucide-react";
+import { useT } from "@/i18n";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -190,6 +191,7 @@ function TemplateCard({
   showDelete?: boolean;
   showFork?: boolean;
 }) {
+  const t = useT();
   const brand = getBrandMeta(template.name);
   const attackMeta = ATTACK_TYPE_META[template.attackType];
   const diffMeta = DIFFICULTY_META[template.difficulty];
@@ -221,13 +223,13 @@ function TemplateCard({
             {attackMeta && (
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${attackMeta.bg} ${attackMeta.color}`}>
                 {attackMeta.icon}
-                {attackMeta.label}
+                {t("tpl.attack." + template.attackType)}
               </span>
             )}
             {diffMeta && (
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium">
                 <span className={`w-1.5 h-1.5 rounded-full ${diffMeta.dot}`} />
-                <span className={diffMeta.color}>{diffMeta.label}</span>
+                <span className={diffMeta.color}>{t("tpl.diff." + template.difficulty)}</span>
               </span>
             )}
             {template.language !== "en" && (
@@ -243,7 +245,7 @@ function TemplateCard({
             {template.industry && template.industry !== "All Industries" && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-muted/50 text-muted-foreground border border-border/40">
                 <Building2 className="w-2.5 h-2.5" />
-                {template.industry}
+                {t("tpl.ind." + template.industry)}
               </span>
             )}
             {tags.slice(0, 3).map((tag) => (
@@ -259,22 +261,22 @@ function TemplateCard({
               {template.isBuiltIn && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-sky-glow/80">
                   <CheckCircle2 className="w-2.5 h-2.5" />
-                  Built-in
+                  {t("tpl.builtInBadge")}
                 </span>
               )}
               {template.usageCount > 0 && (
                 <span className="text-[10px] text-muted-foreground/60">
-                  · {template.usageCount.toLocaleString()} uses
+                  {t("tpl.uses", { n: template.usageCount.toLocaleString() })}
                 </span>
               )}
             </div>
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
               <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px] hover:bg-primary/10 hover:text-primary" onClick={onPreview}>
-                <Eye className="w-3 h-3 mr-1" />Preview
+                <Eye className="w-3 h-3 mr-1" />{t("tpl.preview")}
               </Button>
               {showFork && (
                 <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px] hover:bg-emerald-500/10 hover:text-emerald-400" onClick={onFork}>
-                  <Copy className="w-3 h-3 mr-1" />Use
+                  <Copy className="w-3 h-3 mr-1" />{t("tpl.use")}
                 </Button>
               )}
               {showDelete && (
@@ -339,6 +341,7 @@ function PreviewModal({
   showFork?: boolean;
   showDelete?: boolean;
 }) {
+  const t = useT();
   if (!template) return null;
   const brand = getBrandMeta(template.name);
   const attackMeta = ATTACK_TYPE_META[template.attackType];
@@ -355,18 +358,18 @@ function PreviewModal({
           </div>
           <div className="min-w-0">
             <h2 className="font-semibold text-sm leading-tight truncate">{template.name}</h2>
-            <p className="text-xs text-muted-foreground truncate mt-0.5">Subject: {template.subject}</p>
+            <p className="text-xs text-muted-foreground truncate mt-0.5">{t("tpl.subjectPrefix", { subject: template.subject })}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {showFork && (
             <Button size="sm" onClick={() => { onFork?.(); onClose(); }}>
-              <Copy className="w-3.5 h-3.5 mr-1.5" />Use This Template
+              <Copy className="w-3.5 h-3.5 mr-1.5" />{t("tpl.useThis")}
             </Button>
           )}
           {showDelete && (
             <Button variant="outline" size="sm" className="text-destructive border-destructive/30 hover:bg-destructive/10" onClick={() => { onDelete?.(); onClose(); }}>
-              <Trash2 className="w-3.5 h-3.5 mr-1.5" />Delete
+              <Trash2 className="w-3.5 h-3.5 mr-1.5" />{t("tpl.delete")}
             </Button>
           )}
           <button onClick={onClose} className="p-1.5 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors ml-2">
@@ -390,61 +393,61 @@ function PreviewModal({
         {/* Metadata sidebar */}
         <div className="w-72 flex-shrink-0 border-l border-border/50 bg-card flex flex-col overflow-hidden">
           <div className="px-5 py-3 border-b border-border/40">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Template Details</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t("tpl.details")}</p>
           </div>
           <ScrollArea className="flex-1 px-5 py-4">
             <div className="space-y-5">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Attack Type</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.attackType")}</p>
                 {attackMeta && (
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${attackMeta.bg} ${attackMeta.color}`}>
                     {attackMeta.icon}
-                    {attackMeta.label}
+                    {t("tpl.attack." + template.attackType)}
                   </span>
                 )}
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Difficulty</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.difficulty")}</p>
                 {diffMeta && (
                   <span className="inline-flex items-center gap-2 text-sm font-medium">
                     <span className={`w-2 h-2 rounded-full ${diffMeta.dot}`} />
-                    <span className={diffMeta.color}>{diffMeta.label}</span>
+                    <span className={diffMeta.color}>{t("tpl.diff." + template.difficulty)}</span>
                   </span>
                 )}
               </div>
 
               {template.industry && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Industry</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.industry")}</p>
                   <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
                     <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
-                    {template.industry}
+                    {t("tpl.ind." + template.industry)}
                   </span>
                 </div>
               )}
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Language</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.language")}</p>
                 <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
                   <Globe className="w-3.5 h-3.5 text-muted-foreground" />
-                  {template.language === "en" ? "English" : template.language === "es" ? "Spanish" : "Turkish"}
+                  {t("lang." + template.language)}
                 </span>
               </div>
 
               {template.isBuiltIn && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Source</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.source")}</p>
                   <span className="inline-flex items-center gap-1.5 text-xs text-sky-glow">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    PhishGuard Built-in
+                    {t("tpl.builtInSource")}
                   </span>
                 </div>
               )}
 
               {tags.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Tags</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.tags")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {tags.map(tag => (
                       <span key={tag} className="px-2 py-0.5 rounded-md text-[11px] bg-muted/50 text-muted-foreground border border-border/40">
@@ -457,16 +460,16 @@ function PreviewModal({
 
               {template.usageCount > 0 && (
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Usage</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">{t("tpl.usage")}</p>
                   <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
                     <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-                    {template.usageCount.toLocaleString()} campaigns
+                    {t("tpl.usageCampaigns", { n: template.usageCount.toLocaleString() })}
                   </span>
                 </div>
               )}
 
               <div className="pt-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Email Subject Line</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">{t("tpl.subjectLine")}</p>
                 <div className="p-3 rounded-lg bg-muted/30 border border-border/40">
                   <p className="text-xs text-foreground font-medium">{template.subject}</p>
                 </div>
@@ -482,6 +485,7 @@ function PreviewModal({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function Templates() {
+  const t = useT();
   const { isAuthenticated } = useAuth();
 
   // Filter state
@@ -520,23 +524,23 @@ export default function Templates() {
       setCreateForm(f => ({ ...f, name: data.name, subject: data.subject, htmlBody: data.htmlBody, tags: data.tags.join(", ") }));
       setShowAI(false);
       setShowCreate(true);
-      toast.success("AI template generated! Review and save it.");
+      toast.success(t("tpl.generated"));
     },
     onError: (e) => toast.error(e.message),
   });
 
   const createMutation = trpc.templates.create.useMutation({
-    onSuccess: () => { toast.success("Template saved!"); setShowCreate(false); refetch(); },
+    onSuccess: () => { toast.success(t("tpl.saved")); setShowCreate(false); refetch(); },
     onError: (e) => toast.error(e.message),
   });
 
   const forkMutation = trpc.templates.forkToOrg.useMutation({
-    onSuccess: () => { toast.success("Template copied to your library!"); refetch(); },
+    onSuccess: () => { toast.success(t("tpl.copied")); refetch(); },
     onError: (e) => toast.error(e.message),
   });
 
   const deleteMutation = trpc.templates.delete.useMutation({
-    onSuccess: () => { toast.success("Template deleted"); refetch(); },
+    onSuccess: () => { toast.success(t("tpl.deleted")); refetch(); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -616,18 +620,20 @@ export default function Templates() {
     };
   }, [allTemplates]);
 
+  const tr_confirmDelete = t("tpl.confirmDelete");
+
   return (
     <AppLayout
-      title="Template Library"
+      title={t("tpl.title")}
       actions={
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setShowAI(true)}>
             <Sparkles className="w-3.5 h-3.5 mr-1.5 text-glow" />
-            AI Generate
+            {t("tpl.aiGenerate")}
           </Button>
           <Button size="sm" onClick={() => setShowCreate(true)}>
             <Plus className="w-3.5 h-3.5 mr-1.5" />
-            New Template
+            {t("tpl.newTemplate")}
           </Button>
         </div>
       }
@@ -637,11 +643,11 @@ export default function Templates() {
         <aside className="w-52 flex-shrink-0 space-y-1">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-              <Filter className="w-3 h-3" /> Filters
+              <Filter className="w-3 h-3" /> {t("tpl.filters")}
             </span>
             {hasFilters && (
               <button onClick={clearFilters} className="text-[10px] text-primary hover:underline">
-                Clear all
+                {t("tpl.clearAll")}
               </button>
             )}
           </div>
@@ -649,12 +655,12 @@ export default function Templates() {
           <Separator className="mb-3" />
 
           {/* Source tabs */}
-          <FilterSection title="Source">
+          <FilterSection title={t("tpl.src")}>
             <div className="space-y-0.5">
               {(["all", "built-in", "mine", "community"] as const).map(tab => (
                 <FilterChip
                   key={tab}
-                  label={tab === "all" ? "All Templates" : tab === "built-in" ? "Built-in" : tab === "mine" ? "My Templates" : "Community"}
+                  label={tab === "all" ? t("tpl.srcAll") : tab === "built-in" ? t("tpl.srcBuiltin") : tab === "mine" ? t("tpl.srcMine") : t("tpl.srcCommunity")}
                   active={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
                   count={tabCounts[tab]}
@@ -666,12 +672,12 @@ export default function Templates() {
           <Separator />
 
           {/* Attack Type */}
-          <FilterSection title="Attack Type">
+          <FilterSection title={t("tpl.attackType")}>
             <div className="space-y-0.5">
               {Object.entries(ATTACK_TYPE_META).map(([key, meta]) => (
                 <FilterChip
                   key={key}
-                  label={meta.label}
+                  label={t("tpl.attack." + key)}
                   active={filterAttackType === key}
                   onClick={() => setFilterAttackType(filterAttackType === key ? null : key)}
                   count={countByAttackType[key] || 0}
@@ -683,12 +689,12 @@ export default function Templates() {
           <Separator />
 
           {/* Difficulty */}
-          <FilterSection title="Difficulty">
+          <FilterSection title={t("tpl.difficulty")}>
             <div className="space-y-0.5">
               {Object.entries(DIFFICULTY_META).map(([key, meta]) => (
                 <FilterChip
                   key={key}
-                  label={meta.label}
+                  label={t("tpl.diff." + key)}
                   active={filterDifficulty === key}
                   onClick={() => setFilterDifficulty(filterDifficulty === key ? null : key)}
                   count={countByDifficulty[key] || 0}
@@ -700,12 +706,12 @@ export default function Templates() {
           <Separator />
 
           {/* Industry */}
-          <FilterSection title="Industry" defaultOpen={false}>
+          <FilterSection title={t("tpl.industry")} defaultOpen={false}>
             <div className="space-y-0.5">
               {INDUSTRIES.filter(i => countByIndustry[i] > 0).map(ind => (
                 <FilterChip
                   key={ind}
-                  label={ind}
+                  label={t("tpl.ind." + ind)}
                   active={filterIndustry === ind}
                   onClick={() => setFilterIndustry(filterIndustry === ind ? null : ind)}
                   count={countByIndustry[ind] || 0}
@@ -717,16 +723,16 @@ export default function Templates() {
           <Separator />
 
           {/* Language */}
-          <FilterSection title="Language" defaultOpen={false}>
+          <FilterSection title={t("tpl.language")} defaultOpen={false}>
             <div className="space-y-0.5">
               {[
-                { key: "en", label: "English" },
-                { key: "es", label: "Spanish" },
-                { key: "tr", label: "Turkish" },
-              ].map(({ key, label }) => (
+                { key: "en" },
+                { key: "es" },
+                { key: "tr" },
+              ].map(({ key }) => (
                 <FilterChip
                   key={key}
-                  label={label}
+                  label={t("lang." + key)}
                   active={filterLanguage === key}
                   onClick={() => setFilterLanguage(filterLanguage === key ? null : key)}
                 />
@@ -742,7 +748,7 @@ export default function Templates() {
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
-                placeholder="Search by name, subject, or tag..."
+                placeholder={t("tpl.searchPh")}
                 className="pl-9 h-9 bg-card border-border/60 text-sm"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -755,7 +761,7 @@ export default function Templates() {
             </div>
             <div className="flex items-center gap-1 ml-auto">
               <span className="text-xs text-muted-foreground mr-2">
-                {filtered.length} template{filtered.length !== 1 ? "s" : ""}
+                {t("tpl.count", { n: filtered.length, s: filtered.length !== 1 ? "s" : "" })}
               </span>
               <Button
                 variant="ghost" size="sm"
@@ -777,13 +783,13 @@ export default function Templates() {
           {/* Active filter chips */}
           {hasFilters && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-muted-foreground">Active:</span>
+              <span className="text-xs text-muted-foreground">{t("tpl.active")}</span>
               {filterAttackType && (
                 <button
                   onClick={() => setFilterAttackType(null)}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                 >
-                  {ATTACK_TYPE_META[filterAttackType]?.label}
+                  {t("tpl.attack." + filterAttackType)}
                   <X className="w-2.5 h-2.5" />
                 </button>
               )}
@@ -792,7 +798,7 @@ export default function Templates() {
                   onClick={() => setFilterDifficulty(null)}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                 >
-                  {DIFFICULTY_META[filterDifficulty]?.label}
+                  {t("tpl.diff." + filterDifficulty)}
                   <X className="w-2.5 h-2.5" />
                 </button>
               )}
@@ -801,7 +807,7 @@ export default function Templates() {
                   onClick={() => setFilterIndustry(null)}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                 >
-                  {filterIndustry}
+                  {t("tpl.ind." + filterIndustry)}
                   <X className="w-2.5 h-2.5" />
                 </button>
               )}
@@ -836,21 +842,21 @@ export default function Templates() {
               <div className="w-16 h-16 rounded-2xl bg-muted/30 flex items-center justify-center mb-4">
                 <Tag className="w-7 h-7 text-muted-foreground/40" />
               </div>
-              <h3 className="font-semibold text-lg mb-2">No templates found</h3>
+              <h3 className="font-semibold text-lg mb-2">{t("tpl.noneTitle")}</h3>
               <p className="text-sm text-muted-foreground mb-5 max-w-xs">
-                {hasFilters ? "Try adjusting your filters or search query." : "Create your first template or use AI to generate one."}
+                {hasFilters ? t("tpl.noneFiltered") : t("tpl.noneEmpty")}
               </p>
               <div className="flex items-center gap-2">
                 {hasFilters && (
                   <Button variant="outline" size="sm" onClick={clearFilters}>
-                    <X className="w-3.5 h-3.5 mr-1.5" />Clear Filters
+                    <X className="w-3.5 h-3.5 mr-1.5" />{t("tpl.clearFilters")}
                   </Button>
                 )}
                 <Button variant="outline" size="sm" onClick={() => setShowAI(true)}>
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />AI Generate
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />{t("tpl.aiGenerate")}
                 </Button>
                 <Button size="sm" onClick={() => setShowCreate(true)}>
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />Create Manually
+                  <Plus className="w-3.5 h-3.5 mr-1.5" />{t("tpl.createManually")}
                 </Button>
               </div>
             </div>
@@ -861,7 +867,7 @@ export default function Templates() {
                   key={t.id}
                   template={t as TemplateItem}
                   onPreview={() => setPreviewTemplate(t as TemplateItem)}
-                  onDelete={() => { if (confirm("Delete this template?")) deleteMutation.mutate({ orgId: orgId!, templateId: t.id }); }}
+                  onDelete={() => { if (confirm(tr_confirmDelete)) deleteMutation.mutate({ orgId: orgId!, templateId: t.id }); }}
                   onFork={() => forkMutation.mutate({ orgId: orgId!, templateId: t.id })}
                   showDelete={!t.isBuiltIn && t.source === "org"}
                   showFork={t.isBuiltIn || t.source !== "org"}
@@ -877,7 +883,7 @@ export default function Templates() {
         template={previewTemplate}
         onClose={() => setPreviewTemplate(null)}
         onFork={() => { if (previewTemplate) forkMutation.mutate({ orgId: orgId!, templateId: previewTemplate.id }); }}
-        onDelete={() => { if (previewTemplate && confirm("Delete this template?")) deleteMutation.mutate({ orgId: orgId!, templateId: previewTemplate.id }); }}
+        onDelete={() => { if (previewTemplate && confirm(tr_confirmDelete)) deleteMutation.mutate({ orgId: orgId!, templateId: previewTemplate.id }); }}
         showFork={!!(previewTemplate && (previewTemplate.isBuiltIn || previewTemplate.source !== "org"))}
         showDelete={!!(previewTemplate && !previewTemplate.isBuiltIn && previewTemplate.source === "org")}
       />
@@ -888,60 +894,60 @@ export default function Templates() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-glow" />
-              AI Template Generator
+              {t("tpl.aiTitle")}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">Industry</Label>
+                <Label className="text-xs">{t("tpl.industry")}</Label>
                 <Select value={aiForm.industry} onValueChange={v => setAiForm(f => ({ ...f, industry: v }))}>
                   <SelectTrigger className="bg-background border-border/60 h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {["technology", "finance", "healthcare", "retail", "manufacturing", "government", "education", "legal"].map(i => (
-                      <SelectItem key={i} value={i} className="capitalize">{i}</SelectItem>
+                      <SelectItem key={i} value={i} className="capitalize">{t("tpl.aiind." + i)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Attack Type</Label>
+                <Label className="text-xs">{t("tpl.attackType")}</Label>
                 <Select value={aiForm.attackType} onValueChange={v => setAiForm(f => ({ ...f, attackType: v }))}>
                   <SelectTrigger className="bg-background border-border/60 h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {Object.entries(ATTACK_TYPE_META).map(([v, m]) => (
-                      <SelectItem key={v} value={v}>{m.label}</SelectItem>
+                    {Object.entries(ATTACK_TYPE_META).map(([v]) => (
+                      <SelectItem key={v} value={v}>{t("tpl.attack." + v)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Language</Label>
+                <Label className="text-xs">{t("tpl.language")}</Label>
                 <Select value={aiForm.language} onValueChange={v => setAiForm(f => ({ ...f, language: v }))}>
                   <SelectTrigger className="bg-background border-border/60 h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="es">Spanish</SelectItem>
-                    <SelectItem value="tr">Turkish</SelectItem>
+                    <SelectItem value="en">{t("lang.en")}</SelectItem>
+                    <SelectItem value="es">{t("lang.es")}</SelectItem>
+                    <SelectItem value="tr">{t("lang.tr")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Difficulty</Label>
+                <Label className="text-xs">{t("tpl.difficulty")}</Label>
                 <Select value={aiForm.difficulty} onValueChange={v => setAiForm(f => ({ ...f, difficulty: v }))}>
                   <SelectTrigger className="bg-background border-border/60 h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="easy">Easy</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="hard">Hard</SelectItem>
+                    <SelectItem value="easy">{t("tpl.diff.easy")}</SelectItem>
+                    <SelectItem value="medium">{t("tpl.diff.medium")}</SelectItem>
+                    <SelectItem value="hard">{t("tpl.diff.hard")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Additional Context (optional)</Label>
+              <Label className="text-xs">{t("tpl.ctxLabel")}</Label>
               <Textarea
-                placeholder="e.g. Pretend to be the IT department asking for password reset..."
+                placeholder={t("tpl.ctxPh")}
                 className="bg-background border-border/60 text-xs resize-none h-20"
                 value={aiForm.context}
                 onChange={e => setAiForm(f => ({ ...f, context: e.target.value }))}
@@ -949,7 +955,7 @@ export default function Templates() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAI(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAI(false)}>{t("common.cancel")}</Button>
             <Button
               disabled={generateMutation.isPending}
               onClick={() => generateMutation.mutate({
@@ -959,9 +965,9 @@ export default function Templates() {
               })}
             >
               {generateMutation.isPending ? (
-                <><span className="w-3.5 h-3.5 border border-white border-t-transparent rounded-full animate-spin mr-2" />Generating...</>
+                <><span className="w-3.5 h-3.5 border border-white border-t-transparent rounded-full animate-spin mr-2" />{t("tpl.generating")}</>
               ) : (
-                <><Sparkles className="w-3.5 h-3.5 mr-1.5" />Generate Template</>
+                <><Sparkles className="w-3.5 h-3.5 mr-1.5" />{t("tpl.generateBtn")}</>
               )}
             </Button>
           </DialogFooter>
@@ -972,59 +978,59 @@ export default function Templates() {
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="sm:max-w-5xl bg-card border-border/60 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Save Template</DialogTitle>
+            <DialogTitle>{t("tpl.saveTitle")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 space-y-1.5">
-                <Label className="text-xs">Template Name</Label>
+                <Label className="text-xs">{t("tpl.name")}</Label>
                 <Input value={createForm.name} onChange={e => setCreateForm(f => ({ ...f, name: e.target.value }))} className="bg-background border-border/60" />
               </div>
               <div className="col-span-2 space-y-1.5">
-                <Label className="text-xs">Email Subject</Label>
+                <Label className="text-xs">{t("tpl.emailSubject")}</Label>
                 <Input value={createForm.subject} onChange={e => setCreateForm(f => ({ ...f, subject: e.target.value }))} className="bg-background border-border/60" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Language</Label>
+                <Label className="text-xs">{t("tpl.language")}</Label>
                 <Select value={createForm.language} onValueChange={v => setCreateForm(f => ({ ...f, language: v }))}>
                   <SelectTrigger className="bg-background border-border/60"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="es">Spanish</SelectItem>
-                    <SelectItem value="tr">Turkish</SelectItem>
+                    <SelectItem value="en">{t("lang.en")}</SelectItem>
+                    <SelectItem value="es">{t("lang.es")}</SelectItem>
+                    <SelectItem value="tr">{t("lang.tr")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Difficulty</Label>
+                <Label className="text-xs">{t("tpl.difficulty")}</Label>
                 <Select value={createForm.difficulty} onValueChange={v => setCreateForm(f => ({ ...f, difficulty: v }))}>
                   <SelectTrigger className="bg-background border-border/60"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="easy">Easy</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="hard">Hard</SelectItem>
+                    <SelectItem value="easy">{t("tpl.diff.easy")}</SelectItem>
+                    <SelectItem value="medium">{t("tpl.diff.medium")}</SelectItem>
+                    <SelectItem value="hard">{t("tpl.diff.hard")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="col-span-2 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs">Email Body (HTML)</Label>
-                  <span className="text-xs text-muted-foreground">Live preview updates as you type</span>
+                  <Label className="text-xs">{t("tpl.bodyLabel")}</Label>
+                  <span className="text-xs text-muted-foreground">{t("tpl.livePreviewNote")}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 h-64">
                   <Textarea
                     value={createForm.htmlBody}
                     onChange={e => setCreateForm(f => ({ ...f, htmlBody: e.target.value }))}
                     className="bg-background border-border/60 font-mono text-xs resize-none h-full"
-                    placeholder="Paste HTML from a real email or write your own..."
+                    placeholder={t("tpl.bodyPh")}
                   />
                   <div className="border border-border/60 rounded-lg overflow-hidden bg-foam h-full">
                     <div className="bg-secondary/50 px-3 py-1.5 border-b border-border/60 flex items-center gap-1.5">
                       <Eye className="w-3 h-3 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">Live Preview</span>
+                      <span className="text-xs text-muted-foreground">{t("tpl.livePreview")}</span>
                     </div>
                     <iframe
-                      srcDoc={createForm.htmlBody || "<p style='font-family:sans-serif;color:#999;padding:16px;font-size:13px'>Start typing HTML to see a live preview...</p>"}
+                      srcDoc={createForm.htmlBody || t("tpl.previewPlaceholder")}
                       className="w-full border-0"
                       style={{ height: "calc(100% - 32px)" }}
                       sandbox="allow-same-origin"
@@ -1034,13 +1040,13 @@ export default function Templates() {
                 </div>
               </div>
               <div className="col-span-2 space-y-1.5">
-                <Label className="text-xs">Tags (comma separated)</Label>
-                <Input value={createForm.tags} onChange={e => setCreateForm(f => ({ ...f, tags: e.target.value }))} placeholder="e.g. finance, urgent, password" className="bg-background border-border/60" />
+                <Label className="text-xs">{t("tpl.tagsLabel")}</Label>
+                <Input value={createForm.tags} onChange={e => setCreateForm(f => ({ ...f, tags: e.target.value }))} placeholder={t("tpl.tagsPh")} className="bg-background border-border/60" />
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>{t("common.cancel")}</Button>
             <Button
               disabled={!createForm.name || !createForm.subject || createMutation.isPending}
               onClick={() => createMutation.mutate({
@@ -1050,7 +1056,7 @@ export default function Templates() {
                 isShared: createForm.isShared, tags: createForm.tags.split(",").map(t => t.trim()).filter(Boolean),
               })}
             >
-              {createMutation.isPending ? "Saving..." : "Save Template"}
+              {createMutation.isPending ? t("tpl.saving") : t("tpl.saveBtn")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -18,6 +18,7 @@ import {
   Plus, Mail, Search, Calendar, ChevronRight, Trash2,
   FileText, Users, CheckCircle2, Circle, ArrowLeft, ArrowRight
 } from "lucide-react";
+import { useT, useLocale } from "@/i18n";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
@@ -80,6 +81,10 @@ const DEFAULT_FORM: WizardForm = {
 };
 
 export default function Campaigns() {
+  const t = useT();
+  const { locale } = useLocale();
+  const attackLabel = (a: string) => t("cp.attack." + a);
+  const diffLabel = (d: string) => t("cp.diff." + d);
   const { isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
   const [search, setSearch] = useState("");
@@ -96,7 +101,7 @@ export default function Campaigns() {
 
   const createMutation = trpc.campaigns.create.useMutation({
     onSuccess: (data) => {
-      toast.success("Campaign created!");
+      toast.success(t("cp.created"));
       setShowCreate(false);
       setForm(DEFAULT_FORM);
       setStep(0);
@@ -107,9 +112,9 @@ export default function Campaigns() {
     // cap we don't dead-end with an error, we route the built-up intent straight to upgrade.
     onError: (e) => {
       if (e.message.startsWith("upgrade_required")) {
-        toast.error("Upgrade to launch this campaign", {
-          description: e.message.split("—")[1]?.trim() ?? "You've reached your free-plan limit.",
-          action: { label: "Upgrade", onClick: () => navigate("/settings?tab=billing") },
+        toast.error(t("cp.upgradeTitle"), {
+          description: e.message.split("—")[1]?.trim() ?? t("cp.upgradeFallback"),
+          action: { label: t("cp.upgrade"), onClick: () => navigate("/settings?tab=billing") },
           duration: 9000,
         });
       } else {
@@ -119,7 +124,7 @@ export default function Campaigns() {
   });
 
   const deleteMutation = trpc.campaigns.delete.useMutation({
-    onSuccess: () => { toast.success("Campaign deleted"); refetch(); },
+    onSuccess: () => { toast.success(t("cp.deleted")); refetch(); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -171,18 +176,18 @@ export default function Campaigns() {
   // before submit, not a rejection after. The "No template (custom)" wizard option resolves to
   // templateId null, which is exactly what this blocks.
   const missingToCreate = [
-    !form.templateId ? "a template" : null,
-    form.selectedTargetIds.length === 0 ? "at least one target employee" : null,
-  ].filter(Boolean);
+    !form.templateId ? t("cp.needTemplate") : null,
+    form.selectedTargetIds.length === 0 ? t("cp.needTarget") : null,
+  ].filter(Boolean) as string[];
   const canCreate = missingToCreate.length === 0;
 
   return (
     <AppLayout
-      title="Campaigns"
+      title={t("cp.title")}
       actions={
         <Button size="sm" onClick={openWizard}>
           <Plus className="w-3.5 h-3.5 mr-1.5" />
-          New Campaign
+          {t("cp.newCampaign")}
         </Button>
       }
     >
@@ -191,7 +196,7 @@ export default function Campaigns() {
         <div className="relative max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search campaigns..."
+            placeholder={t("cp.searchCampaigns")}
             className="pl-9 h-9 bg-card border-border/60"
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -203,12 +208,12 @@ export default function Campaigns() {
           <Card className="border-border/60">
             <CardContent className="py-16 text-center">
               <Mail className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <h3 className="font-semibold mb-2">No campaigns yet</h3>
-              <p className="text-sm text-muted-foreground mb-1">First value is three clicks:</p>
-              <p className="text-sm text-muted-foreground mb-4">Add employees → pick a template → Launch. About 10 minutes.</p>
+              <h3 className="font-semibold mb-2">{t("cp.noCampaignsTitle")}</h3>
+              <p className="text-sm text-muted-foreground mb-1">{t("cp.firstValue")}</p>
+              <p className="text-sm text-muted-foreground mb-4">{t("cp.firstValueSteps")}</p>
               <Button onClick={openWizard}>
                 <Plus className="w-4 h-4 mr-2" />
-                Create Campaign
+                {t("cp.createCampaign")}
               </Button>
             </CardContent>
           </Card>
@@ -236,7 +241,7 @@ export default function Campaigns() {
                     </div>
                   </div>
                   <Badge variant="outline" className={`text-xs border ${sc.className}`}>
-                    {sc.label}
+                    {t("status." + c.status)}
                   </Badge>
                   <Button
                     variant="ghost"
@@ -244,7 +249,7 @@ export default function Campaigns() {
                     className="w-7 h-7 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (confirm("Delete this campaign?")) deleteMutation.mutate({ orgId: orgId!, campaignId: c.id });
+                      if (confirm(t("cp.confirmDelete"))) deleteMutation.mutate({ orgId: orgId!, campaignId: c.id });
                     }}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -261,10 +266,10 @@ export default function Campaigns() {
       <Dialog open={showCreate} onOpenChange={(open) => { if (!open) { setShowCreate(false); setStep(0); setForm(DEFAULT_FORM); } }}>
         <DialogContent className="sm:max-w-2xl bg-card border-border/60 max-h-[90vh] flex flex-col">
           <DialogHeader className="flex-shrink-0">
-            <DialogTitle>New Phishing Campaign</DialogTitle>
+            <DialogTitle>{t("cp.wizardTitle")}</DialogTitle>
             {/* Step indicators */}
             <div className="flex items-center gap-2 pt-3">
-              {STEPS.map((label, i) => (
+              {[t("cp.stepBasics"), t("cp.stepTemplate"), t("cp.stepTargets")].map((label, i) => (
                 <div key={label} className="flex items-center gap-2">
                   <div className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${i === step ? "text-primary" : i < step ? "text-emerald-400" : "text-muted-foreground"}`}>
                     {i < step
@@ -286,9 +291,9 @@ export default function Campaigns() {
             {step === 0 && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Campaign Name *</Label>
+                  <Label className="text-xs">{t("cp.name")}</Label>
                   <Input
-                    placeholder="e.g. Q2 Finance Department Test"
+                    placeholder={t("cp.namePh")}
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     className="bg-background border-border/60"
@@ -296,32 +301,32 @@ export default function Campaigns() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Language</Label>
+                  <Label className="text-xs">{t("cp.language")}</Label>
                   <Select value={form.language} onValueChange={v => setForm(f => ({ ...f, language: v }))}>
                     <SelectTrigger className="bg-background border-border/60">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="es">Spanish (Español)</SelectItem>
-                      <SelectItem value="tr">Turkish (Türkçe)</SelectItem>
+                      <SelectItem value="en">{t("cp.langEn")}</SelectItem>
+                      <SelectItem value="es">{t("cp.langEs")}</SelectItem>
+                      <SelectItem value="tr">{t("cp.langTr")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Sender Name</Label>
+                    <Label className="text-xs">{t("cp.senderName")}</Label>
                     <Input
-                      placeholder="IT Security Team"
+                      placeholder={t("cp.senderNamePh")}
                       value={form.senderName}
                       onChange={e => setForm(f => ({ ...f, senderName: e.target.value }))}
                       className="bg-background border-border/60"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Sender Email</Label>
+                    <Label className="text-xs">{t("cp.senderEmail")}</Label>
                     <Input
-                      placeholder="security@company.com"
+                      placeholder={t("cp.senderEmailPh")}
                       value={form.senderEmail}
                       onChange={e => setForm(f => ({ ...f, senderEmail: e.target.value }))}
                       className="bg-background border-border/60"
@@ -330,11 +335,8 @@ export default function Campaigns() {
                 </div>
                 <div className="flex items-start justify-between gap-4 rounded-md border border-border/60 p-3">
                   <div className="flex-1">
-                    <div className="font-medium text-sm">Simulate Credential Capture</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      Show a fake login page for credential-harvest templates and record whether a
-                      target submits it. Actual entered passwords are never read or stored.
-                    </div>
+                    <div className="font-medium text-sm">{t("cp.credCapture")}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{t("cp.credCaptureDesc")}</div>
                   </div>
                   <Switch
                     checked={form.captureCredentials}
@@ -343,19 +345,19 @@ export default function Campaigns() {
                 </div>
                 {form.captureCredentials && (
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Login Page Template</Label>
+                    <Label className="text-xs">{t("cp.loginPageTemplate")}</Label>
                     <Select value={form.loginPageBrand} onValueChange={v => setForm(f => ({ ...f, loginPageBrand: v }))}>
                       <SelectTrigger className="bg-background border-border/60">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {LOGIN_PAGE_TEMPLATES.map(t => (
-                          <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                        {LOGIN_PAGE_TEMPLATES.map(lt => (
+                          <SelectItem key={lt.value} value={lt.value}>{lt.value === "generic_it" ? t("cp.genericIt") : lt.label}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
-                      {LOGIN_PAGE_TEMPLATES.find(t => t.value === form.loginPageBrand)?.description}
+                      {t("cp.loginDesc." + form.loginPageBrand)}
                     </p>
                   </div>
                 )}
@@ -368,7 +370,7 @@ export default function Campaigns() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <Input
-                    placeholder="Search templates..."
+                    placeholder={t("cp.searchTemplates")}
                     value={form.templateSearch}
                     onChange={e => setForm(f => ({ ...f, templateSearch: e.target.value }))}
                     className="pl-9 h-8 text-sm bg-background border-border/60"
@@ -383,12 +385,12 @@ export default function Campaigns() {
                     {form.templateId === null && <div className="w-2 h-2 rounded-full bg-primary" />}
                   </div>
                   <div>
-                    <div className="text-sm font-medium">No template (custom)</div>
-                    <div className="text-xs text-muted-foreground">Configure email content manually after creation</div>
+                    <div className="text-sm font-medium">{t("cp.noTemplate")}</div>
+                    <div className="text-xs text-muted-foreground">{t("cp.noTemplateDesc")}</div>
                   </div>
                 </div>
                 {filteredTemplates.length === 0 && form.templateSearch ? (
-                  <p className="text-sm text-muted-foreground text-center py-6">No templates match your search.</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">{t("cp.noTemplatesMatch")}</p>
                 ) : (
                   <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {filteredTemplates.map(t => (
@@ -403,8 +405,8 @@ export default function Campaigns() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-medium truncate">{t.name}</span>
-                            <Badge variant="outline" className={`text-xs border capitalize ${DIFFICULTY_COLORS[t.difficulty] ?? ""}`}>{t.difficulty}</Badge>
-                            <Badge variant="outline" className="text-xs border border-border/60 text-muted-foreground">{ATTACK_LABELS[t.attackType] ?? t.attackType}</Badge>
+                            <Badge variant="outline" className={`text-xs border capitalize ${DIFFICULTY_COLORS[t.difficulty] ?? ""}`}>{diffLabel(t.difficulty)}</Badge>
+                            <Badge variant="outline" className="text-xs border border-border/60 text-muted-foreground">{attackLabel(t.attackType)}</Badge>
                           </div>
                           <div className="text-xs text-muted-foreground truncate mt-0.5">{t.subject}</div>
                           {t.brandName && <div className="text-xs text-muted-foreground/60 mt-0.5">{t.brandName}</div>}
@@ -422,18 +424,18 @@ export default function Campaigns() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted-foreground">
-                    Select targets for this campaign. You can also add targets later.
+                    {t("cp.selectTargets")}
                   </p>
                   {form.selectedTargetIds.length > 0 && (
                     <Badge variant="outline" className="text-xs border border-primary/40 text-primary bg-primary/5">
-                      {form.selectedTargetIds.length} selected
+                      {t("cp.selectedN", { n: form.selectedTargetIds.length })}
                     </Badge>
                   )}
                 </div>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <Input
-                    placeholder="Search targets..."
+                    placeholder={t("cp.searchTargets")}
                     value={form.targetSearch}
                     onChange={e => setForm(f => ({ ...f, targetSearch: e.target.value }))}
                     className="pl-9 h-8 text-sm bg-background border-border/60"
@@ -442,10 +444,10 @@ export default function Campaigns() {
                 {targets.length === 0 ? (
                   <div className="text-center py-8 text-sm text-muted-foreground">
                     <Users className="w-8 h-8 mx-auto mb-2 text-muted-foreground/30" />
-                    No targets yet. You can add targets in the Targets section and assign them later.
+                    {t("cp.noTargetsYet")}
                   </div>
                 ) : filteredTargets.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-6">No targets match your search.</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">{t("cp.noTargetsMatch")}</p>
                 ) : (
                   <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                     {/* Select all */}
@@ -466,7 +468,7 @@ export default function Campaigns() {
                         checked={filteredTargets.length > 0 && filteredTargets.every(t => form.selectedTargetIds.includes(t.id))}
                         className="pointer-events-none"
                       />
-                      <span className="text-xs font-medium text-muted-foreground">Select all ({filteredTargets.length})</span>
+                      <span className="text-xs font-medium text-muted-foreground">{t("cp.selectAll", { n: filteredTargets.length })}</span>
                     </div>
                     {filteredTargets.map(t => (
                       <div
@@ -498,7 +500,7 @@ export default function Campaigns() {
               size="sm"
               onClick={() => step === 0 ? (setShowCreate(false), setForm(DEFAULT_FORM)) : setStep(s => s - 1)}
             >
-              {step === 0 ? "Cancel" : <><ArrowLeft className="w-3.5 h-3.5 mr-1.5" />Back</>}
+              {step === 0 ? t("common.cancel") : <><ArrowLeft className="w-3.5 h-3.5 mr-1.5" />{t("cp.back")}</>}
             </Button>
             <div className="flex items-center gap-1">
               {STEPS.map((_, i) => (
@@ -511,20 +513,20 @@ export default function Campaigns() {
                 disabled={step === 0 && !canProceedStep0}
                 onClick={() => setStep(s => s + 1)}
               >
-                Next
+                {t("cp.next")}
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             ) : (
               <div className="flex items-center gap-3">
                 {!canCreate && (
-                  <span className="text-xs text-amber-400/90">Add {missingToCreate.join(" and ")} to launch</span>
+                  <span className="text-xs text-amber-400/90">{t("cp.addToLaunch", { list: missingToCreate.join(locale === "tr" ? " ve " : " and ") })}</span>
                 )}
                 <Button
                   size="sm"
                   disabled={createMutation.isPending || !canCreate}
                   onClick={handleCreate}
                 >
-                  {createMutation.isPending ? "Creating..." : "Create Campaign"}
+                  {createMutation.isPending ? t("cp.creating") : t("cp.createCampaign")}
                 </Button>
               </div>
             )}
