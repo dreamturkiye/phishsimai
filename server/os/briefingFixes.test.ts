@@ -47,7 +47,8 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
     // PS-I18N-01 (2026-11-30): +1 operator item (PS-I18N-APP — remaining authed-page translation). Was 2.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(3)
+    // PS-MIA-TR (2026-12-01): +1 operator item (optional Turkish-native voice id for Mia). Was 3.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(4)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

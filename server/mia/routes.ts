@@ -2,6 +2,11 @@ import type { Request, Response } from 'express'
 import { sdk } from '../_core/sdk'
 
 const DEFAULT_VOICE = 'cgSgspJ2msm6clMCkdW9'
+// PS-MIA-TR-VOICE: for Turkish, use a multilingual model so Turkish text is pronounced correctly.
+// A Turkish-native voice id (if provisioned in the ElevenLabs account) is read from env and used
+// only for tr; without it we fall back to the default voice spoken via the multilingual model
+// (correct Turkish, non-native accent). Never hardcode a guessed voice id. See OPEN-COMMITMENTS.
+const TR_VOICE = process.env.ELEVENLABS_VOICE_ID_TR || DEFAULT_VOICE
 
 export async function miaSpeak(req: Request, res: Response) {
   try {
@@ -11,7 +16,8 @@ export async function miaSpeak(req: Request, res: Response) {
     return
   }
 
-  const { text, voiceId } = req.body ?? {}
+  const { text, voiceId, locale } = req.body ?? {}
+  const isTr = locale === 'tr'
   if (!text?.trim()) {
     res.status(400).json({ error: 'No text' })
     return
@@ -24,7 +30,7 @@ export async function miaSpeak(req: Request, res: Response) {
   }
 
   try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId || DEFAULT_VOICE}/stream`, {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId || (isTr ? TR_VOICE : DEFAULT_VOICE)}/stream`, {
       method: 'POST',
       headers: {
         'xi-api-key': apiKey,
@@ -33,7 +39,7 @@ export async function miaSpeak(req: Request, res: Response) {
       },
       body: JSON.stringify({
         text: String(text).slice(0, 500),
-        model_id: 'eleven_turbo_v2_5',
+        model_id: isTr ? 'eleven_multilingual_v2' : 'eleven_turbo_v2_5',
         voice_settings: { stability: 0.5, similarity_boost: 0.78 },
       }),
     })

@@ -48,6 +48,8 @@ export interface MiaChatInput {
   /** IANA zone from the browser. The contact FORM is a later build; this one field ships now
    *  because without it a stated call time cannot be resolved at all. */
   timezone?: string
+  /** UI locale from the client. tr → Mia replies in Turkish and the activation copy is Turkish. */
+  locale?: 'en' | 'tr'
 }
 
 export interface MiaChatResult {
@@ -109,12 +111,13 @@ export async function ensureMiaTables(): Promise<void> {
   }
 }
 
-export async function getActivationState(orgId: number): Promise<ActivationState> {
+export async function getActivationState(orgId: number, locale: 'en' | 'tr' = 'en'): Promise<ActivationState> {
+  const tr = locale === 'tr'
   const db = await getDb()
   if (!db) {
     return {
-      step: 0, totalSteps: 3, label: 'Setup', targetCount: 0, campaignCount: 0,
-      launchedCount: 0, activated: false, nextAction: 'Add employees under Targets',
+      step: 0, totalSteps: 3, label: tr ? 'Kurulum' : 'Setup', targetCount: 0, campaignCount: 0,
+      launchedCount: 0, activated: false, nextAction: tr ? 'Hedefler altında çalışan ekleyin' : 'Add employees under Targets',
       nextLink: '/targets',
     }
   }
@@ -133,26 +136,26 @@ export async function getActivationState(orgId: number): Promise<ActivationState
   const activated = launchedCount > 0
 
   let step = 1
-  let label = 'Add employees'
-  let nextAction = 'Import or add at least one employee under Targets — takes 2 minutes.'
+  let label = tr ? 'Çalışan ekleyin' : 'Add employees'
+  let nextAction = tr ? 'Hedefler (Targets) altında en az bir çalışan ekleyin veya içe aktarın — 2 dakika sürer.' : 'Import or add at least one employee under Targets — takes 2 minutes.'
   let nextLink = '/targets'
 
   if (targetCount > 0) {
     step = 2
-    label = 'Create a campaign'
-    nextAction = 'Go to Campaigns, pick a template, select your targets, and launch.'
+    label = tr ? 'Kampanya oluşturun' : 'Create a campaign'
+    nextAction = tr ? 'Kampanyalar\'a gidin, bir şablon seçin, hedeflerinizi seçin ve başlatın.' : 'Go to Campaigns, pick a template, select your targets, and launch.'
     nextLink = '/campaigns'
   }
   if (campaignCount > 0 && launchedCount === 0) {
     step = 2
-    label = 'Launch your campaign'
-    nextAction = 'Your campaign is drafted — open it and click Launch to send your first simulation.'
+    label = tr ? 'Kampanyanızı başlatın' : 'Launch your campaign'
+    nextAction = tr ? 'Kampanyanız taslak hâlinde — açın ve ilk simülasyonunuzu göndermek için Başlat\'a tıklayın.' : 'Your campaign is drafted — open it and click Launch to send your first simulation.'
     nextLink = '/campaigns'
   }
   if (activated) {
     step = 3
-    label = 'Activated'
-    nextAction = 'Review results in Analytics or generate a Compliance report.'
+    label = tr ? 'Etkinleştirildi' : 'Activated'
+    nextAction = tr ? 'Sonuçları Analitik (/analytics) bölümünde inceleyin veya bir Uyumluluk raporu oluşturun.' : 'Review results in Analytics or generate a Compliance report.'
     nextLink = '/analytics'
   }
 
@@ -283,7 +286,7 @@ export async function miaChat(input: MiaChatInput): Promise<MiaChatResult> {
   const db = await getDb()
   if (!db) throw new Error('Database unavailable')
 
-  const activation = await getActivationState(input.orgId)
+  const activation = await getActivationState(input.orgId, input.locale)
   const pathname = input.pathname ?? '/dashboard'
   const pageGuide = PAGE_GUIDES[pathname] ?? PAGE_GUIDES['/dashboard']
 
@@ -404,7 +407,10 @@ export async function miaChat(input: MiaChatInput): Promise<MiaChatResult> {
   if (!actionLines.length) actionLines.push('No action was taken this message. Do not claim any.')
   const actionBlock = actionLines.map((l) => `- ${l}`).join('\n')
 
-  const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.
+  const langDirective = input.locale === 'tr'
+    ? '\n\nLANGUAGE: Respond ONLY in natural, professional Turkish (akıcı ve profesyonel Türkçe). Keep exactly the same warm, concise persona and all rules below — only the language of your reply changes. Product page paths like /targets stay in English.'
+    : ''
+  const system = `You are Mia, customer success specialist at PhishSim AI. Warm, practical, concise — never say you are an AI.${langDirective}
 
 Help trial users launch their first phishing simulation in under 10 minutes.
 
@@ -455,7 +461,9 @@ Rules:
 ACTION RESULTS FOR THIS MESSAGE — these are the ONLY action claims you may make:
 ${actionBlock}`
 
-  const fallback = "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch."
+  const fallback = input.locale === 'tr'
+    ? 'İlk kampanyanızı başlatmanıza yardımcı olmak için buradayım. Çalışan eklemek için /targets, ardından başlatmak için /campaigns sayfasına gidin.'
+    : "I'm here to help you launch your first campaign. Go to /targets to add employees, then /campaigns to launch."
   let reply = fallback
   try {
     const chat = await llmComplete({
