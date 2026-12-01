@@ -127,11 +127,18 @@ export const targets = pgTable("targets", {
   email: varchar("email", { length: 320 }).notNull(),
   title: varchar("title", { length: 150 }),
   isActive: boolean("isActive").default(true).notNull(),
+  // PS-ENTRA-DIRSYNC-01: provenance. 'manual' = added by hand / CSV; 'entra' = pulled from a
+  // Microsoft 365 / Entra ID directory sync. externalId is the Entra user object id, so a resync
+  // can match, reactivate and (for leavers) deactivate exactly the rows it owns — never the
+  // manually-added ones. Both nullable/defaulted so existing rows and the CSV path are untouched.
+  source: varchar("source", { length: 16 }).default("manual").notNull(),
+  externalId: varchar("externalId", { length: 128 }),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [
   index("targets_orgId_idx").on(t.orgId),
   index("targets_departmentId_idx").on(t.departmentId),
+  index("targets_externalId_idx").on(t.orgId, t.externalId),
 ]);
 
 export type Target = typeof targets.$inferSelect;
@@ -547,3 +554,61 @@ export const phishReports = pgTable("phish_reports", {
   uniqueIndex("phish_reports_idempotency_uniq").on(t.idempotencyKey),
 ]);
 export type PhishReport = typeof phishReports.$inferSelect;
+
+// ─── Microsoft Entra ID / Microsoft 365 directory integration (PS-ENTRA-DIRSYNC-01) ──
+//
+//  One multi-tenant Microsoft identity-platform app (credentials from env only) connects an org's
+//  own Microsoft 365 tenant and keeps its employee roster (`targets`) current from Microsoft Graph.
+//  Standard enterprise directory sync (KnowBe4/Proofpoint-class), and it respects the SAME product
+//  authorization controls as every other import: ONLY users on an org's verified/enrolled domain are
+//  imported; anyone else is reported as skipped, never a target. The simulation-authorization model
+//  is unchanged — this only populates `targets`, it grants no new send authority.
+//
+//  One connection per org. The Graph refresh token is a secret: it is stored AES-256-GCM encrypted
+//  (server/entra/crypto.ts) in refreshTokenEnc and NEVER returned to the client or logged. tenantId
+//  and non-secret sync state are plain. lastError keeps the honesty state visible to the admin.
+export const entraConnections = pgTable("entra_connections", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  tenantId: varchar("tenantId", { length: 64 }).notNull(),      // Entra directory (tenant) id
+  tenantDisplayName: varchar("tenantDisplayName", { length: 255 }),
+  connectedByUserId: integer("connectedByUserId"),
+  // AES-256-GCM ciphertext of the Graph refresh token. Never selected into any client response.
+  refreshTokenEnc: text("refreshTokenEnc"),
+  scopes: text("scopes"),                                       // space-joined granted scopes
+  status: varchar("status", { length: 16 }).default("connected").notNull(), // connected | error | disconnected
+  // Last-sync summary (also the per-run detail lives in entra_sync_runs). importedCount is the
+  // running roster size attributable to this directory; the others are the last run's deltas.
+  lastSyncAt: timestamp("lastSyncAt", { withTimezone: true }),
+  lastSyncTrigger: varchar("lastSyncTrigger", { length: 16 }),  // initial | manual | scheduled
+  lastImported: integer("lastImported").default(0).notNull(),
+  lastSkipped: integer("lastSkipped").default(0).notNull(),
+  lastRemoved: integer("lastRemoved").default(0).notNull(),
+  lastError: text("lastError"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("entra_connections_orgId_uniq").on(t.orgId),
+]);
+export type EntraConnection = typeof entraConnections.$inferSelect;
+
+// Per-sync audit so "last sync" counts are real, not inferred. One row per sync attempt.
+export const entraSyncRuns = pgTable("entra_sync_runs", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  trigger: varchar("trigger", { length: 16 }).notNull(),        // initial | manual | scheduled
+  status: varchar("status", { length: 16 }).notNull(),          // ok | error
+  imported: integer("imported").default(0).notNull(),           // new targets created
+  reactivated: integer("reactivated").default(0).notNull(),     // previously-deactivated, now re-enabled
+  skipped: integer("skipped").default(0).notNull(),             // unverified domain / over cap
+  removed: integer("removed").default(0).notNull(),             // leavers deactivated
+  scanned: integer("scanned").default(0).notNull(),             // directory users read
+  skippedDomains: jsonb("skippedDomains").$type<string[]>().default([]),
+  error: text("error"),
+  startedAt: timestamp("startedAt", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finishedAt", { withTimezone: true }),
+}, (t) => [
+  index("entra_sync_runs_orgId_idx").on(t.orgId),
+  index("entra_sync_runs_startedAt_idx").on(t.startedAt),
+]);
+export type EntraSyncRun = typeof entraSyncRuns.$inferSelect;

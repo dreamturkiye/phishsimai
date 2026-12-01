@@ -484,6 +484,81 @@ export const appRouter = router({
       }),
   }),
 
+  // ─── Microsoft Entra ID / Microsoft 365 directory integration (PS-ENTRA-DIRSYNC-01) ──
+  // Connect an org's M365 tenant and auto-populate/keep current the `targets` roster from Graph.
+  // Same authorization controls as every other import: only users on a VERIFIED enrolled domain are
+  // imported. App credentials come ONLY from env — when absent, `configured:false` and nothing runs.
+  entra: router({
+    // Honest connection + config state for the UI. Never returns the stored refresh token.
+    status: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { entraConfigured } = await import("./entra/config");
+        const { entraTokenKeyConfigured } = await import("./entra/crypto");
+        const { getEntraConnection } = await import("./entra/store");
+        const configured = entraConfigured() && entraTokenKeyConfigured();
+        const conn = await getEntraConnection(input.orgId);
+        const coveredDomains = await getVerifiedDomains(input.orgId);
+        return {
+          configured,
+          connected: !!conn && conn.status !== "disconnected" && !!conn.refreshTokenEnc,
+          tenantId: conn?.tenantId ?? null,
+          tenantDisplayName: conn?.tenantDisplayName ?? null,
+          status: conn?.status ?? null,
+          lastSyncAt: conn?.lastSyncAt ?? null,
+          lastSyncTrigger: conn?.lastSyncTrigger ?? null,
+          lastImported: conn?.lastImported ?? 0,
+          lastSkipped: conn?.lastSkipped ?? 0,
+          lastRemoved: conn?.lastRemoved ?? 0,
+          lastError: conn?.lastError ?? null,
+          coveredDomains,
+        };
+      }),
+
+    // Build the Microsoft admin-consent authorize URL (admin only). The client redirects to it.
+    connectUrl: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { entraConfigured, getEntraConfig, buildAuthorizeUrl } = await import("./entra/config");
+        const { entraTokenKeyConfigured } = await import("./entra/crypto");
+        if (!entraConfigured() || !entraTokenKeyConfigured()) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Microsoft 365 / Entra ID integration is not configured on this deployment yet." });
+        }
+        const { signState } = await import("./entra/state");
+        const state = await signState(input.orgId, ctx.user.id);
+        return { url: buildAuthorizeUrl(getEntraConfig()!, state) };
+      }),
+
+    // Run a sync immediately (admin only). Returns the real counts.
+    syncNow: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { entraConfigured } = await import("./entra/config");
+        const { entraTokenKeyConfigured } = await import("./entra/crypto");
+        if (!entraConfigured() || !entraTokenKeyConfigured()) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Microsoft 365 / Entra ID integration is not configured on this deployment yet." });
+        }
+        const { syncOrgDirectory } = await import("./entra/sync");
+        const out = await syncOrgDirectory(input.orgId, "manual");
+        if (!out.ranSync) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "No Microsoft 365 directory is connected for this organization yet." });
+        if (!out.ok) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: out.reason || "Directory sync failed." });
+        return { imported: out.imported ?? 0, reactivated: out.reactivated ?? 0, skipped: out.skipped ?? 0, removed: out.removed ?? 0, scanned: out.scanned ?? 0 };
+      }),
+
+    // Disconnect: removes the connection and the stored token. Imported employees stay.
+    disconnect: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { disconnectEntra } = await import("./entra/store");
+        await disconnectEntra(input.orgId);
+        return { success: true };
+      }),
+  }),
+
   // ─── Templates ──────────────────────────────────────────────────────────────
   templates: router({
     list: protectedProcedure

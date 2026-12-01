@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Plus, Search, Users, Building2, Trash2, UserCheck, UserX, Upload, Download, AlertTriangle, FileText } from "lucide-react";
 import { useLocale, useT } from "@/i18n";
 import { parseTargetsCsv } from "@shared/csvImport";
+import DirectoryIntegration from "@/components/DirectoryIntegration";
 
 export default function Targets() {
   const t = useT();
@@ -28,6 +29,8 @@ export default function Targets() {
 
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
   const { orgId } = useActiveOrg();
+  const myRole = (orgsData ?? []).find((o) => o.org?.id === orgId)?.role ?? orgsData?.[0]?.role;
+  const isAdmin = myRole === "admin";
 
   const { data: targets, refetch: refetchTargets } = trpc.targets.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
   const { data: departments, refetch: refetchDepts } = trpc.departments.list.useQuery({ orgId: orgId! }, { enabled: !!orgId });
@@ -174,7 +177,8 @@ export default function Targets() {
             )}
           </div>
 
-          <TabsContent value="employees" className="mt-4">
+          <TabsContent value="employees" className="mt-4 space-y-4">
+            {orgId && <DirectoryIntegration orgId={orgId} isAdmin={isAdmin} />}
             {filteredTargets.length === 0 ? (
               <Card className="border-border/60">
                 <CardContent className="py-16 text-center">

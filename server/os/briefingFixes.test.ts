@@ -42,7 +42,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     expect(items.some((c) => /mobileOptimizedTemplates/i.test(c.item))).toBe(false)
     // PS-PRICE-RETAIL (2026-11-30): +1 founder item (PS-PRICE-RETAIL-SYNC — sync Stripe to the new
     // retail prices + wire live checkout). Was 4.
-    expect(items.filter((c) => c.owner === 'founder').length).toBe(5)
+    // PS-ENTRA-DIRSYNC-01 (2026-12-01): +1 founder item (register the Microsoft 365 / Entra ID app
+    // + set env — only Kaan can do the Azure registration/consent). Was 5.
+    expect(items.filter((c) => c.owner === 'founder').length).toBe(6)
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
@@ -56,7 +58,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-MIA-KB (2026-12-01): +1 operator item (product gaps Mia now states honestly: CSV import UI,
     // MSP provision access path, consolidated MSP report, Google Workspace allowlist, tenant staff
     // audience). Was 11.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(12)
+    // PS-ENTRA-DIRSYNC-01 (2026-12-01): +1 operator item (apply migration 0042 to prod — entra
+    // connection/sync tables + targets.source/externalId). Was 12.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(13)
   })
 
   it('signup canary pings the live register route without creating an account', () => {
