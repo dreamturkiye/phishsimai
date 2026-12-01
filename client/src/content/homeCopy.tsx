@@ -59,6 +59,8 @@ export interface HomeCopy {
   faq: { title: string; items: { q: string; a: string }[] };
   finalCta: { title: ReactNode; body: string; cta: string; foot: string };
   footer: {
+    /** PS-SEO-TR-01: optional link column (TR SEO cluster); EN leaves it undefined so its footer is unchanged. */
+    solutions?: HomeLink[];
     tagline: string; address: string; phones: HomePhone[];
     productTitle: string; product: HomeLink[]; complianceTitle: string; compliance: string[];
     companyTitle: string; company: HomeLink[]; rights: string; privacy: string; terms: string; support: string;
@@ -357,7 +359,7 @@ export const HOME_EN: HomeCopy = {
 // Written for the Turkish market, not translated line by line. The TR site is a US product with a
 // Turkish interface: USD prices, no Turkey entity, no US/UK regulatory section (meaningless here and
 // not replaced by any proven Turkish claim), Turkish-language support phone added in the footer.
-// Simulation e-postaları Türkçe üretilebilir; kayıt ekranı ve yönetim paneli şu an İngilizcedir.
+// Simulation e-postaları Türkçe üretilebilir; kayıt ekranı ve yönetim paneli de Türkçedir (PS-I18N-APP, 2026-12-01).
 export const HOME_TR: HomeCopy = {
   lang: "tr",
   nav: [
@@ -365,6 +367,7 @@ export const HOME_TR: HomeCopy = {
     { label: "Fiyatlandırma", href: "#pricing" },
     { label: "İş Ortakları", href: "#msp" },
     { label: "SSS", href: "#faq" },
+    { label: "Rehberler", href: "/tr/blog" },
     { label: "Ücretsiz Deneme", href: "/trial" },
   ],
   signIn: "Giriş Yap",
@@ -376,7 +379,7 @@ export const HOME_TR: HomeCopy = {
     badges: null,
     cta: "30 Günlük Ücretsiz Denemeyi Başlatın",
     checks: ["Kredi kartı gerekmez", "10 dakikadan kısa kurulum", "30 gün ücretsiz deneme", "Basit USD fiyatlandırma"],
-    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz. Kayıt ekranı ve yönetim paneli şu an İngilizcedir. PhishSim AI bir ABD şirketidir; fiyatlar ABD doları (USD) cinsindendir.",
+    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz; kayıt ekranı, yönetim paneli ve raporlar da Türkçedir. PhishSim AI bir ABD şirketidir; fiyatlar ABD doları (USD) cinsindendir.",
   },
   stats: [
     { value: "10 dk", label: "kayıttan ilk kampanyaya" },
@@ -515,8 +518,19 @@ export const HOME_TR: HomeCopy = {
       { label: "Ücretsiz Deneme", href: "/trial" },
       { label: "English", href: "/" },
     ],
-    complianceTitle: "",
+    // PS-SEO-TR-01: the Turkish SEO cluster, linked from every /tr footer (internal link equity).
+    complianceTitle: "Çözümler ve Rehberler",
     compliance: [],
+    solutions: [
+      { label: "Oltalama simülasyonu", href: "/tr/oltalama-simulasyonu" },
+      { label: "Phishing testi", href: "/tr/phishing-testi" },
+      { label: "Siber güvenlik farkındalık eğitimi", href: "/tr/siber-guvenlik-farkindalik-egitimi" },
+      { label: "KVKK farkındalık eğitimi", href: "/tr/kvkk-farkindalik-egitimi" },
+      { label: "Sosyal mühendislik testi", href: "/tr/sosyal-muhendislik-testi" },
+      { label: "MSSP ve MSP için", href: "/tr/mssp-icin-oltalama-egitimi" },
+      { label: "KnowBe4 alternatifi", href: "/tr/knowbe4-alternatifi" },
+      { label: "Türkçe rehberler", href: "/tr/blog" },
+    ],
     companyTitle: "Şirket",
     company: [
       { label: "İş Ortağı Portalı", href: "/msp" },

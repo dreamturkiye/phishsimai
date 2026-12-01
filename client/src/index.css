@@ -1,6 +1,8 @@
 /* Concept A type system: Big Shoulders (display) + Geist (text). Loaded here so the landing
    and any page that opts into the `.ca-*` classes / Concept A color utilities render correctly. */
-@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,400..900&family=Geist:wght@300..700&display=swap");
+/* PS-SEO-TR-01 (CWV): the Google Fonts stylesheet is linked from client/index.html with preconnect
+   hints instead of a CSS @import, so the font CSS request starts with the HTML rather than after the
+   CSS bundle has downloaded and parsed (shorter LCP chain for the display-font hero). */
 @import "tailwindcss";
 @import "tw-animate-css";
 

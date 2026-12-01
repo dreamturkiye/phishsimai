@@ -10,6 +10,8 @@ export interface BlogPost {
   datePublished: string;
   bodyHtml: string;
   faq?: { q: string; a: string }[];
+  /** PS-SEO-TR-01: "tr" for posts under ./tr/ (served at /tr/blog/<slug>); default "en". */
+  lang: "en" | "tr";
 }
 
 // FAQPage Q&As, drawn faithfully from the post's "What carriers expect" / "What to do" sections.
@@ -50,22 +52,35 @@ function parseFrontmatter(md: string): { fm: Record<string, string>; body: strin
 }
 
 const raw = import.meta.glob("./*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+// PS-SEO-TR-01: Turkish posts live in ./tr/ and are served at /tr/blog/<slug>. Separate glob so the
+// English index/sitemap never lists them and vice versa.
+const rawTr = import.meta.glob("./tr/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
-export const BLOG_POSTS: BlogPost[] = Object.values(raw)
-  .map((md) => {
-    const { fm, body } = parseFrontmatter(md);
-    return {
-      slug: fm.slug,
-      title: fm.title,
-      description: fm.description,
-      datePublished: fm.datePublished,
-      bodyHtml: marked.parse(body, { async: false }) as string,
-      faq: FAQ[fm.slug],
-    };
-  })
-  .filter((p) => p.slug)
-  .sort((a, b) => (a.datePublished < b.datePublished ? 1 : -1));
+function toPosts(files: Record<string, string>, lang: "en" | "tr"): BlogPost[] {
+  return Object.values(files)
+    .map((md) => {
+      const { fm, body } = parseFrontmatter(md);
+      return {
+        slug: fm.slug,
+        title: fm.title,
+        description: fm.description,
+        datePublished: fm.datePublished,
+        bodyHtml: marked.parse(body, { async: false }) as string,
+        faq: FAQ[fm.slug],
+        lang,
+      };
+    })
+    .filter((p) => p.slug)
+    .sort((a, b) => (a.datePublished < b.datePublished ? 1 : -1));
+}
+
+export const BLOG_POSTS: BlogPost[] = toPosts(raw, "en");
+export const BLOG_POSTS_TR: BlogPost[] = toPosts(rawTr, "tr");
 
 export function getPost(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((p) => p.slug === slug);
+}
+
+export function getPostTr(slug: string): BlogPost | undefined {
+  return BLOG_POSTS_TR.find((p) => p.slug === slug);
 }

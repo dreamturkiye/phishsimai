@@ -88,6 +88,42 @@
       "destination": "/tr/index.html"
     },
     {
+      "source": "/tr/oltalama-simulasyonu",
+      "destination": "/tr/oltalama-simulasyonu/index.html"
+    },
+    {
+      "source": "/tr/phishing-testi",
+      "destination": "/tr/phishing-testi/index.html"
+    },
+    {
+      "source": "/tr/siber-guvenlik-farkindalik-egitimi",
+      "destination": "/tr/siber-guvenlik-farkindalik-egitimi/index.html"
+    },
+    {
+      "source": "/tr/kvkk-farkindalik-egitimi",
+      "destination": "/tr/kvkk-farkindalik-egitimi/index.html"
+    },
+    {
+      "source": "/tr/sosyal-muhendislik-testi",
+      "destination": "/tr/sosyal-muhendislik-testi/index.html"
+    },
+    {
+      "source": "/tr/mssp-icin-oltalama-egitimi",
+      "destination": "/tr/mssp-icin-oltalama-egitimi/index.html"
+    },
+    {
+      "source": "/tr/knowbe4-alternatifi",
+      "destination": "/tr/knowbe4-alternatifi/index.html"
+    },
+    {
+      "source": "/tr/blog/:slug",
+      "destination": "/tr/blog/:slug/index.html"
+    },
+    {
+      "source": "/tr/blog",
+      "destination": "/tr/blog/index.html"
+    },
+    {
       "source": "/pricing",
       "destination": "/pricing/index.html"
     },

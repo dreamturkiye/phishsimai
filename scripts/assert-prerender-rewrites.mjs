@@ -24,6 +24,8 @@ export function assertPrerenderRewrites(vercel, routes) {
       if (i >= catchAllIdx) return false;
       if (r.source === route) return true;
       if (route.startsWith("/blog/") && route !== "/blog" && r.source === "/blog/:slug") return true;
+      // PS-SEO-TR-01: Turkish posts share one param rewrite, like the English ones.
+      if (route.startsWith("/tr/blog/") && route !== "/tr/blog" && r.source === "/tr/blog/:slug") return true;
       return false;
     });
     if (!covered) missing.push(route);

@@ -5,8 +5,10 @@ import { Helmet } from "react-helmet-async";
 // first pass) will NOT see them until the marketing routes are PRERENDERED (P2). This component is
 // the source of the tags; P2 is what puts them in the served HTML. Proven by curling the deployed
 // routes — see the P1 report.
-const SITE = "https://phishsimai.com";
-const DEFAULT_OG = `${SITE}/brand/phishsim-og-1200x630.png`;
+import { OG_IMAGE, urlFor } from "@/lib/siteConfig";
+
+// PS-SEO-TR-01: absolute URLs come from siteConfig (domain-agnostic; TR may move to its own domain).
+const DEFAULT_OG = OG_IMAGE;
 
 export function Seo({
   title,
@@ -23,7 +25,7 @@ export function Seo({
   lang?: "en" | "tr"; // PS-TR-01: sets <html lang> client-side (prerender sets it in the raw HTML)
   alternates?: { hreflang: string; path: string }[];
 }) {
-  const url = `${SITE}${path === "/" ? "" : path}`;
+  const url = urlFor(path);
   return (
     <Helmet prioritizeSeoTags htmlAttributes={lang ? { lang } : undefined}>
       <title>{title}</title>
@@ -40,7 +42,7 @@ export function Seo({
       <meta name="twitter:image" content={ogImage} />
       {lang === "tr" && <meta property="og:locale" content="tr_TR" />}
       {(alternates ?? []).map((a) => (
-        <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={`${SITE}${a.path === "/" ? "" : a.path}`} />
+        <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={urlFor(a.path)} />
       ))}
     </Helmet>
   );

@@ -57,3 +57,25 @@ export function initOsAnalytics() {
   window.addEventListener('popstate', onNav)
   return () => window.removeEventListener('popstate', onNav)
 }
+
+// PS-SEO-TR-01: named conversion events (same first-party endpoint, no new vendor). Used for the
+// Turkish surface's key CTAs so GSC impressions can be read against real trial-click counts.
+export function trackEvent(name: string, campaign?: string) {
+  if (typeof window === 'undefined') return
+  const body = JSON.stringify({
+    company_id: COMPANY,
+    path: window.location.pathname,
+    referrer: document.referrer || undefined,
+    session_id: sessionId(),
+    event_type: 'event',
+    event_name: campaign ? `${name}:${campaign}` : name,
+    ...utmParams(),
+  })
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }))
+    } else {
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true })
+    }
+  } catch { /* ignore */ }
+}

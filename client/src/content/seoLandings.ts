@@ -18,6 +18,10 @@ export interface SeoLanding {
   aliases?: string[];
   /** Rendered by KnowBe4Alternative.tsx, not SeoLanding. */
   hub?: boolean;
+  /** PS-SEO-TR-01: page language (default "en"). Turkish landings live in seoLandingsTr.ts. */
+  lang?: "en" | "tr";
+  /** PS-SEO-TR-01: the other-language counterpart path (hreflang pair), if a real one exists. */
+  pair?: string;
   title: string;
   description: string;
   eyebrow: string;

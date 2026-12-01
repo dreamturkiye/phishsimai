@@ -670,6 +670,17 @@ export default function Home() {
               </ul>
             </div>
             )}
+            {/* PS-SEO-TR-01: TR-only "Çözümler ve Rehberler" column in the same slot (EN keeps its compliance column). */}
+            {t.footer.solutions && (
+            <div>
+              <div className="font-semibold text-sm mb-3 text-foam">{t.footer.complianceTitle}</div>
+              <ul className="space-y-2 text-sm text-kelp">
+                {t.footer.solutions.map(({ label, href }) => (
+                  <li key={href}><a href={href} className="hover:text-foam transition-colors">{label}</a></li>
+                ))}
+              </ul>
+            </div>
+            )}
             <div>
               <div className="font-semibold text-sm mb-3 text-foam">{t.footer.companyTitle}</div>
               <ul className="space-y-2 text-sm text-kelp">

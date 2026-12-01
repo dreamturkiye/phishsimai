@@ -61,7 +61,7 @@ describe('PS-SEO-05 KnowBe4 / MSP / seat-tax cluster', () => {
     }
     assertPrerenderRewrites(vercel, CLUSTER)
     expect(readFileSync('scripts/prerender.mjs', 'utf8')).toContain('assertPrerenderRewrites')
-    expect(readFileSync('scripts/gen-sitemap.mjs', 'utf8')).toContain('cluster(r)')
+    expect(readFileSync('scripts/sitemap-xml.mjs', 'utf8')).toContain('cluster(r)') // PS-SEO-TR-01: builder moved to a pure module
   })
 
   it('each cluster URL gets a unique title/H1/canonical — not the SPA homepage shell', () => {
