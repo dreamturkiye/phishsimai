@@ -2226,6 +2226,149 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         return { url: portal.url };
       }),
   }),
+
+  // ─── Account security: 2FA + password policy (PS-TIER3 PR-A) ──────────────────
+  security: router({
+    // Resolved org security (2FA mode + password policy) + whether a 2FA encryption key is set.
+    getSettings: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getOrgSecurity } = await import("./auth/securityDb");
+        const { twoFactorKeyConfigured } = await import("./auth/secretBox");
+        const sec = await getOrgSecurity(input.orgId);
+        return { ...sec, keyConfigured: twoFactorKeyConfigured() };
+      }),
+    // Admin: set the org 2FA mode and password policy.
+    updateSettings: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        twoFactorMode: z.enum(["disabled", "optional", "required"]).optional(),
+        pwMinLength: z.number().int().min(6).max(128).optional(),
+        pwRequireUppercase: z.boolean().optional(),
+        pwRequireLowercase: z.boolean().optional(),
+        pwRequireNumber: z.boolean().optional(),
+        pwRequireSymbol: z.boolean().optional(),
+        pwExpiryDays: z.number().int().min(0).max(3650).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { upsertOrgSecurity } = await import("./auth/securityDb");
+        const { orgId, ...patch } = input;
+        await upsertOrgSecurity(orgId, patch, ctx.user.id);
+        return { success: true };
+      }),
+    // Current user's 2FA status.
+    twofaStatus: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserTwofa } = await import("./auth/securityDb");
+      const { twoFactorKeyConfigured } = await import("./auth/secretBox");
+      const row = await getUserTwofa(ctx.user.id);
+      return {
+        enabled: !!row?.enabled,
+        pending: !!row && !row.enabled,
+        recoveryRemaining: row ? row.recoveryCodesHashed.filter((h) => !row.usedRecoveryCodes.includes(h)).length : 0,
+        keyConfigured: twoFactorKeyConfigured(),
+      };
+    }),
+    // Begin enrollment: mint a secret + recovery codes. Returns the plaintext secret, otpauth URI and
+    // recovery codes ONCE — the client shows them and the user confirms with a code before enabling.
+    twofaEnrollStart: protectedProcedure.mutation(async ({ ctx }) => {
+      const { twoFactorKeyConfigured, encryptSecret, hashOpaqueToken } = await import("./auth/secretBox");
+      if (!twoFactorKeyConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Two-factor is not available: no encryption key configured on the server." });
+      const { generateTotpSecret, otpauthUri, generateRecoveryCodes, normalizeRecoveryCode } = await import("./auth/totp");
+      const { putTwofaEnrollment } = await import("./auth/securityDb");
+      const secret = generateTotpSecret();
+      const recoveryCodes = generateRecoveryCodes(10);
+      const hashed = recoveryCodes.map((c) => hashOpaqueToken(normalizeRecoveryCode(c)));
+      await putTwofaEnrollment(ctx.user.id, encryptSecret(secret), hashed);
+      return {
+        secret,
+        otpauthUri: otpauthUri({ secret, account: ctx.user.email ?? ctx.user.openId, issuer: "PhishSim AI" }),
+        recoveryCodes,
+      };
+    }),
+    // Prove possession and enable 2FA.
+    twofaEnrollVerify: protectedProcedure
+      .input(z.object({ code: z.string().min(6).max(8) }))
+      .mutation(async ({ ctx, input }) => {
+        const { getUserTwofa, enableTwofa } = await import("./auth/securityDb");
+        const { decryptSecret } = await import("./auth/secretBox");
+        const { verifyTotp } = await import("./auth/totp");
+        const row = await getUserTwofa(ctx.user.id);
+        if (!row) throw new TRPCError({ code: "BAD_REQUEST", message: "Start enrollment first." });
+        let secret = "";
+        try { secret = decryptSecret(row.secretEnc); } catch { throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not read the 2FA secret." }); }
+        if (!verifyTotp(secret, input.code)) throw new TRPCError({ code: "BAD_REQUEST", message: "That code did not match. Check your authenticator app and try again." });
+        await enableTwofa(ctx.user.id);
+        return { success: true };
+      }),
+    // Disable 2FA — requires a current valid code or recovery code so a hijacked session cannot strip it.
+    twofaDisable: protectedProcedure
+      .input(z.object({ code: z.string().optional(), recoveryCode: z.string().optional() }))
+      .mutation(async ({ ctx, input }) => {
+        const { getUserTwofa, disableTwofa, spendRecoveryCode } = await import("./auth/securityDb");
+        const { decryptSecret, hashOpaqueToken } = await import("./auth/secretBox");
+        const { verifyTotp, normalizeRecoveryCode } = await import("./auth/totp");
+        const row = await getUserTwofa(ctx.user.id);
+        if (!row || !row.enabled) return { success: true };
+        let ok = false;
+        if (input.recoveryCode?.trim()) ok = await spendRecoveryCode(ctx.user.id, hashOpaqueToken(normalizeRecoveryCode(input.recoveryCode)));
+        else if (input.code?.trim()) { try { ok = verifyTotp(decryptSecret(row.secretEnc), input.code); } catch { ok = false; } }
+        if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "Enter a current code or a recovery code to turn off two-factor." });
+        await disableTwofa(ctx.user.id);
+        return { success: true };
+      }),
+    // Regenerate recovery codes (invalidates the old set). Requires a current valid code.
+    twofaRegenerateRecovery: protectedProcedure
+      .input(z.object({ code: z.string().min(6).max(8) }))
+      .mutation(async ({ ctx, input }) => {
+        const { getUserTwofa, setRecoveryCodes } = await import("./auth/securityDb");
+        const { decryptSecret, hashOpaqueToken } = await import("./auth/secretBox");
+        const { verifyTotp, generateRecoveryCodes, normalizeRecoveryCode } = await import("./auth/totp");
+        const row = await getUserTwofa(ctx.user.id);
+        if (!row || !row.enabled) throw new TRPCError({ code: "BAD_REQUEST", message: "Two-factor is not active." });
+        let ok = false;
+        try { ok = verifyTotp(decryptSecret(row.secretEnc), input.code); } catch { ok = false; }
+        if (!ok) throw new TRPCError({ code: "BAD_REQUEST", message: "That code did not match." });
+        const recoveryCodes = generateRecoveryCodes(10);
+        await setRecoveryCodes(ctx.user.id, recoveryCodes.map((c) => hashOpaqueToken(normalizeRecoveryCode(c))));
+        return { recoveryCodes };
+      }),
+  }),
+
+  // ─── Customer API tokens for the READ API (PS-TIER3 PR-A) ─────────────────────
+  apiTokens: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { listApiTokens } = await import("./auth/securityDb");
+        return listApiTokens(input.orgId);
+      }),
+    create: protectedProcedure
+      .input(z.object({ orgId: z.number(), name: z.string().min(1).max(120) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { createApiTokenRow } = await import("./auth/securityDb");
+        const { hashOpaqueToken } = await import("./auth/secretBox");
+        const { randomBytes } = await import("node:crypto");
+        const plaintext = `psk_${randomBytes(24).toString("base64url")}`;
+        const row = await createApiTokenRow({
+          orgId: input.orgId, name: input.name, tokenHash: hashOpaqueToken(plaintext),
+          prefix: plaintext.slice(0, 12), scopes: ["read"], createdByUserId: ctx.user.id,
+        });
+        // The plaintext is returned ONCE and never stored. The client must copy it now.
+        return { token: plaintext, record: row };
+      }),
+    revoke: protectedProcedure
+      .input(z.object({ orgId: z.number(), id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { revokeApiTokenRow } = await import("./auth/securityDb");
+        await revokeApiTokenRow(input.orgId, input.id);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

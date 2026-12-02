@@ -123,6 +123,7 @@ describe('PS-MIA-KB coverage — every capability section of docs/PHISHSIM-YETEN
     'msp / mssp': ['msp-portal', 'msp-whitelabel', 'msp-pricing'],
     'mia': ['mia'],
     'guvenlik sinirlari': ['security-consent'],
+    'hesap guvenligi': ['security-2fa', 'api-tokens'],
     'entegrasyonlar': ['msp-psa', 'setup-allowlist', 'targets', 'directory-sync', 'google-directory-sync'],
     'dil ve yerellestirme': ['language'],
     'fiyatlandirma': ['trial-billing'],

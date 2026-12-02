@@ -875,6 +875,61 @@ export const SECTIONS: KbSection[] = [
       ],
     },
   },
+  // ─── PS-TIER3 PR-A: account security + API tokens ───────────────────────────
+  {
+    id: 'security-2fa',
+    area: 'security',
+    title: { en: 'Two-factor authentication & password policy', tr: 'İki adımlı doğrulama ve parola politikası' },
+    routes: ['/settings', '/login'],
+    navKeys: [],
+    keywords: {
+      en: ['2fa', 'two-factor', 'totp', 'authenticator', 'otp', 'recovery codes', 'password policy', 'password complexity', 'password expiry', 'security tab', 'mfa'],
+      tr: ['2fa', 'iki adımlı', 'iki faktörlü', 'totp', 'authenticator', 'doğrulama uygulaması', 'kurtarma kodu', 'parola politikası', 'parola karmaşıklığı', 'parola süresi', 'güvenlik sekmesi', 'mfa'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Settings → Security lets an admin set 2FA mode for the organization: Disabled, Optional, or Required (the İdare\'s discretion).',
+        'A user enrols from Settings → Security: add the setup key (or open the otpauth link) in an authenticator app, then confirm with the 6-digit code. 2FA turns on only after a code is confirmed.',
+        'Enrolment also issues one-time recovery codes, shown once; a recovery code signs you in if you lose your authenticator and can be regenerated with a current code.',
+        'At sign-in, a 2FA-enabled account enters its password, then a 6-digit code (or a recovery code) before the session is created.',
+        'Settings → Security also holds the password policy (minimum length, require uppercase/lowercase/number/symbol, optional expiry in days) enforced when any member of the org sets or changes a password, plus a "Change your password" form.',
+        'TOTP secrets are encrypted at rest and recovery codes are hashed — neither is ever stored or logged in plaintext.',
+      ],
+      tr: [
+        'Ayarlar → Güvenlik, bir yöneticinin kuruluş için 2FA modunu ayarlamasına olanak tanır: Kapalı, İsteğe bağlı veya Zorunlu (İdare\'nin takdiri).',
+        'Kullanıcı Ayarlar → Güvenlik\'ten kaydolur: kurulum anahtarını (veya otpauth bağlantısını) bir kimlik doğrulama uygulamasına ekler, ardından 6 haneli kodla onaylar. 2FA ancak bir kod onaylandıktan sonra açılır.',
+        'Kayıt sırasında yalnızca bir kez gösterilen tek kullanımlık kurtarma kodları da verilir; kimlik doğrulayıcınızı kaybederseniz bir kurtarma kodu giriş yapmanızı sağlar ve geçerli bir kodla yenilenebilir.',
+        'Girişte, 2FA etkin bir hesap önce parolasını, ardından oturum oluşturulmadan önce 6 haneli bir kodu (veya bir kurtarma kodunu) girer.',
+        'Ayarlar → Güvenlik ayrıca parola politikasını (en az uzunluk; büyük/küçük harf, rakam, simge zorunluluğu; isteğe bağlı gün cinsinden süre) barındırır; bu, kuruluşun herhangi bir üyesi parola belirlerken veya değiştirirken uygulanır, ayrıca bir "Parolanızı değiştirin" formu vardır.',
+        'TOTP sırları şifrelenerek, kurtarma kodları ise özetlenerek (hash) saklanır — hiçbiri düz metin olarak saklanmaz veya kayda geçmez.',
+      ],
+    },
+  },
+  {
+    id: 'api-tokens',
+    area: 'settings',
+    title: { en: 'API tokens & the read API', tr: 'API jetonları ve okuma API\'si' },
+    routes: ['/settings'],
+    navKeys: [],
+    keywords: {
+      en: ['api', 'api token', 'bearer token', 'read api', 'api jetonu', 'rate limit', 'revoke token'],
+      tr: ['api', 'api jetonu', 'bearer jeton', 'okuma apisi', 'api anahtarı', 'oran sınırı', 'jeton iptal'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Settings → API lets an admin create per-organization API tokens. A token is shown ONCE at creation (hashed at rest) and can be revoked at any time.',
+        'A token authorizes the read-only v1 API: GET /api/v1/campaigns, GET /api/v1/campaigns/:id/results, GET /api/v1/risk-scores (with A–F grade), and GET /api/v1/ping. Send it as "Authorization: Bearer psk_...".',
+        'The API is read-only and scoped to the token\'s organization — it has no write endpoints and cannot reach another organization\'s data. Requests are rate-limited per token.',
+      ],
+      tr: [
+        'Ayarlar → API, bir yöneticinin kuruluşa özel API jetonları oluşturmasına olanak tanır. Jeton, oluşturulurken YALNIZCA bir kez gösterilir (özetlenerek saklanır) ve istendiği zaman iptal edilebilir.',
+        'Jeton, salt-okunur v1 API\'sini yetkilendirir: "GET /api/v1/campaigns", "GET /api/v1/campaigns/:id/results", "GET /api/v1/risk-scores" (A–F notu ile) ve "GET /api/v1/ping". "Authorization: Bearer psk_..." başlığıyla gönderin.',
+        'API salt-okunurdur ve jetonun kuruluşuna özeldir — yazma uç noktası yoktur ve başka bir kuruluşun verisine erişemez. İstekler jeton başına oran sınırlıdır.',
+      ],
+    },
+  },
 ]
 
 export const SECTION_BY_ID: Record<string, KbSection> = Object.fromEntries(SECTIONS.map((s) => [s.id, s]))

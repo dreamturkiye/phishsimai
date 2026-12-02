@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import VerifiedDomainsSection from "@/components/VerifiedDomainsSection";
 import AllowlistWizard from "@/components/AllowlistWizard";
+import { SecurityTabContent, ApiTokensTabContent } from "@/components/SecurityTab";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -180,6 +181,12 @@ export default function OrgSettings() {
             </TabsTrigger>
             <TabsTrigger value="billing" className="text-xs h-6 px-3">
               <CreditCard className="w-3 h-3 mr-1.5" />{t("oset.tab.billing")}
+            </TabsTrigger>
+            <TabsTrigger value="security" className="text-xs h-6 px-3">
+              <Shield className="w-3 h-3 mr-1.5" />{t("sec.tab.security")}
+            </TabsTrigger>
+            <TabsTrigger value="api" className="text-xs h-6 px-3">
+              <Shield className="w-3 h-3 mr-1.5" />{t("sec.tab.api")}
             </TabsTrigger>
           </TabsList>
 
@@ -360,6 +367,8 @@ export default function OrgSettings() {
             )}
           </TabsContent>
           <TabsContent value="billing" className="mt-4"><BillingTabContent orgId={org?.id} /></TabsContent>
+          <TabsContent value="security" className="mt-4"><SecurityTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="api" className="mt-4"><ApiTokensTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
         </Tabs>
       </div>
 

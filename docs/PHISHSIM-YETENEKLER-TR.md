@@ -187,6 +187,12 @@ Microsoft 365 tarafının Google karşılığı: kuruluşun **Google Workspace**
 - 🚦 **Tüm kanallar** (e-posta, SMS, sesli) aynı izin kapılarından geçer.
 - 🙈 Girilen gerçek kimlik bilgileri **asla saklanmaz** — yalnızca "bir gönderim gerçekleşti" olayı kaydedilir.
 
+## 🔐 Hesap Güvenliği — 2FA, Parola Politikası ve API
+
+- 🔑 **İki adımlı doğrulama (2FA):** kuruluş bazında **İdare'nin takdirinde** (Kapalı / İsteğe bağlı / Zorunlu). Yönetici bir kimlik doğrulama uygulamasıyla (TOTP) kaydolur, 6 haneli kodla onaylar; girişte parola + kod istenir. Tek kullanımlık **kurtarma kodları** verilir (yalnızca bir kez gösterilir). TOTP sırları şifreli saklanır, kurtarma kodları özetlenir — düz metin yoktur.
+- 🧷 **Parola politikası (kuruluş bazında):** en az uzunluk, büyük/küçük harf, rakam ve simge zorunluluğu, isteğe bağlı **süre dolumu (gün)**; parola belirleme/değiştirmede zorlanır.
+- 🔌 **Müşteri API jetonu + Okuma API'si:** kuruluşa özel, salt-okunur bearer jetonu (oluşturulurken bir kez gösterilir, özetlenerek saklanır, iptal edilebilir, oran sınırlı). Uç noktalar: `/api/v1/campaigns`, `/api/v1/campaigns/:id/results`, `/api/v1/risk-scores` (A–F notu), `/api/v1/ping`.
+
 ## 🔌 Entegrasyonlar
 
 - 🧩 **PSA:** ConnectWise Manage ve Halo PSA (MSSP iş akışı).

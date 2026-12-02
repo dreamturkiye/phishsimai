@@ -48,6 +48,9 @@ export const users = pgTable("users", {
   // No new drizzle migration was generated for this column — it was applied by hand through
   // Vercel Storage → phishsim-prod → Query (see CLAUDE.md "Production database").
   locale: language("locale").default("en").notNull(),
+  // PS-TIER3-PWPOLICY-01: when the password was last set/changed, for per-org expiry policy. Nullable
+  // so pre-existing rows (unknown change time) are never force-expired; set on register and change.
+  passwordChangedAt: timestamp("passwordChangedAt", { withTimezone: true }),
 });
 
 export type User = typeof users.$inferSelect;
@@ -834,3 +837,76 @@ export const policyAckRecords = pgTable("policy_ack_records", {
   uniqueIndex("policy_ack_records_token_uniq").on(t.token),
 ]);
 export type PolicyAckRecord = typeof policyAckRecords.$inferSelect;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PS-TIER3 — Turkish-government tender Tier-3 gaps (2026-12-02), PR-A: account security.
+//  All additive, self-healed at runtime (server/auth/ensureSecurity.ts). No secret is ever stored
+//  in plaintext: TOTP secrets + recovery codes are AES-256-GCM encrypted / SHA-256 hashed; API
+//  tokens are SHA-256 hashed (shown once at creation).
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Per-org security settings: 2FA mode + password policy (PS-TIER3-2FA / PWPOLICY) ─────────────
+// One row per org. twoFactorMode: 'disabled' = 2FA not offered; 'optional' = admins MAY enroll;
+// 'required' = an admin with 2FA unconfigured is prompted to set it up (İdare's discretion). The
+// pw* columns are the configurable password policy enforced on password set/change for members of
+// this org. Absent row = product defaults (2FA optional-off, 8-char minimum, no expiry).
+export const orgSecuritySettings = pgTable("org_security_settings", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  twoFactorMode: varchar("twoFactorMode", { length: 16 }).default("optional").notNull(), // disabled|optional|required
+  pwMinLength: integer("pwMinLength").default(8).notNull(),
+  pwRequireUppercase: boolean("pwRequireUppercase").default(false).notNull(),
+  pwRequireLowercase: boolean("pwRequireLowercase").default(false).notNull(),
+  pwRequireNumber: boolean("pwRequireNumber").default(false).notNull(),
+  pwRequireSymbol: boolean("pwRequireSymbol").default(false).notNull(),
+  pwExpiryDays: integer("pwExpiryDays").default(0).notNull(),                              // 0 = never
+  updatedByUserId: integer("updatedByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("org_security_settings_orgId_uniq").on(t.orgId),
+]);
+export type OrgSecuritySettings = typeof orgSecuritySettings.$inferSelect;
+
+// ─── Per-user TOTP 2FA enrollment (PS-TIER3-2FA-01) ──────────────────────────────────────────────
+// One row per user. secretEnc is the AES-256-GCM-encrypted base32 TOTP secret (NEVER plaintext,
+// NEVER logged). enabled flips true only AFTER the user proves possession with a first valid code.
+// recoveryCodesHashed holds SHA-256 hashes of single-use recovery codes (the plaintext is shown
+// once at generation and never stored). usedRecoveryCodes records which hashes have been spent.
+export const userTwofa = pgTable("user_twofa", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull(),
+  secretEnc: text("secretEnc").notNull(),
+  enabled: boolean("enabled").default(false).notNull(),
+  recoveryCodesHashed: jsonb("recoveryCodesHashed").$type<string[]>().default([]).notNull(),
+  usedRecoveryCodes: jsonb("usedRecoveryCodes").$type<string[]>().default([]).notNull(),
+  enrolledAt: timestamp("enrolledAt", { withTimezone: true }),
+  lastUsedAt: timestamp("lastUsedAt", { withTimezone: true }),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("user_twofa_userId_uniq").on(t.userId),
+]);
+export type UserTwofa = typeof userTwofa.$inferSelect;
+
+// ─── Per-org API tokens for the customer READ API (PS-TIER3-APITOKEN-01) ─────────────────────────
+// A customer-created bearer token scoped to ONE org. tokenHash is a SHA-256 hash (with app pepper)
+// — the plaintext is shown ONCE at creation and never stored, so a leaked DB row yields no usable
+// token. prefix is the first few chars of the plaintext, kept to identify a token in the list UI.
+// scopes is a string list (currently only 'read'); revokedAt set = token no longer accepted.
+export const apiTokens = pgTable("api_tokens", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  tokenHash: varchar("tokenHash", { length: 128 }).notNull(),
+  prefix: varchar("prefix", { length: 16 }).notNull(),
+  scopes: jsonb("scopes").$type<string[]>().default(["read"]).notNull(),
+  createdByUserId: integer("createdByUserId").notNull(),
+  lastUsedAt: timestamp("lastUsedAt", { withTimezone: true }),
+  revokedAt: timestamp("revokedAt", { withTimezone: true }),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("api_tokens_orgId_idx").on(t.orgId),
+  uniqueIndex("api_tokens_tokenHash_uniq").on(t.tokenHash),
+]);
+export type ApiToken = typeof apiTokens.$inferSelect;
