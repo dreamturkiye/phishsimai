@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PhishSim AI — "Report Phishing" / "Oltalama Bildir" classic Zimlet.
+
+  This is the Zimbra counterpart of the Outlook report add-in
+  (client/public/outlook-addin/). It adds a button to the message-reading
+  toolbar in the Zimbra web client. On click it collects the selected
+  message (subject, sender, reporter, received time, a body excerpt, and —
+  where the mailbox REST API allows — key internet headers and a PhishSim
+  tracking token) and POSTs the SAME structured payload the Outlook add-in
+  sends to PhishSim's existing report endpoint (/api/phish-report), with
+  source="zimbra-zimlet". No new backend: the server classifies sim vs
+  non-sim and opens a PSA ticket for a real phish exactly as it already does
+  for the Outlook add-in.
+
+  Classic Zimlet package (zimlet definition XML + JS + CSS + config +
+  .properties), deployed with `zmzimletctl deploy com_phishsimai_report.zip`.
+  Broadest compatibility across Zimbra Collaboration releases that still run
+  the legacy web client.
+-->
+<zimlet name="com_phishsimai_report"
+        version="1.0.0"
+        description="Report suspicious emails to your security team via PhishSim AI security-awareness training."
+        label="PhishSim AI">
+
+  <include>com_phishsimai_report.js</include>
+  <includeCSS>com_phishsimai_report.css</includeCSS>
+
+  <handlerObject>com_phishsimai_report</handlerObject>
+
+</zimlet>

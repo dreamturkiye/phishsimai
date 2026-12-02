@@ -1,0 +1,47 @@
+---
+description: Standing rule — every new core or Turkish-site capability must update Mia's knowledge base (EN + TR) in the SAME change set, so Mia is always current. Keep the coverage + golden tests green.
+alwaysApply: true
+---
+
+# Mia's knowledge base is always current (PS-MIA-KB-CURRENT)
+
+**Effective:** 2026-12-02 (Kaan).
+
+Mia (`server/mia/`) is the in-product assistant. Her entire product knowledge lives in
+`server/mia/knowledge/*` and is enforced by two tests:
+
+- `server/mia/knowledge/coverage.test.ts` — every App.tsx route, every sidebar `nav.*`
+  label, every `/ai/*` screen, and every `## ` heading of `docs/PHISHSIM-YETENEKLER-TR.md`
+  must map to a KB section with EN **and** TR facts.
+- `server/mia/knowledge/golden.test.ts` + `goldenSet.ts` — realistic admin questions the
+  retriever must answer, with the facts each answer needs and nothing forbidden.
+
+## The rule
+
+**Whenever you ship a new capability — core (English) or Turkish-site — or change how an
+existing one works, you update Mia's knowledge base in the SAME change set.** No capability
+ships with a stale or missing Mia answer. Specifically, in the same PR:
+
+1. Add or update the KB section in `server/mia/knowledge/sections.ts` with **EN + TR** facts
+   (equal fact counts; correct Turkish characters — ç ğ ı İ ö ş ü; no English leakage in TR).
+2. If the capability has its own `## ` heading in `docs/PHISHSIM-YETENEKLER-TR.md`, add the
+   heading **and** its mapping in `coverage.test.ts`'s `MAP`.
+3. Extend `goldenSet.ts` with at least one representative question **in EN and in TR** that
+   retrieves the new section and asserts its key facts.
+4. Fix any now-stale fact (counts, "not available yet", channel claims) everywhere it
+   appears: `sections.ts`, `playbooks.ts`, `retrieve.ts` (the honesty coreBlock) and
+   `miaChat.ts` page guides.
+
+## Hard constraints (enforced by tests — do not fight them)
+
+- **Only claim what is built in-repo** (once-doğrula / no-fake). Verify the route/component/
+  server path before writing the fact; describe honest limits (e.g. autonomous SMS still
+  downgrades to e-mail) rather than promising a screen that does not exist.
+- **Lookalike / invented brands only** — never say a template imitates a real brand.
+- **No price numbers anywhere in Mia** — state the policy and point to the pricing page /
+  Billing tab.
+- Keep `pnpm tsc`, `ci:detectors`, `claims:check`, build, and the Mia coverage + golden
+  tests green before merge.
+
+Future agents: this is permanent. Treat "did I update Mia's KB (EN + TR)?" as part of the
+definition of done for any capability change.

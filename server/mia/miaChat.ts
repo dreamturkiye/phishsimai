@@ -30,7 +30,7 @@ const FEEDBACK_PATTERNS =
 const PAGE_GUIDES: Record<string, string> = {
   '/dashboard': 'Overview — check activation checklist and recent campaign stats. Deep link: /campaigns to launch.',
   '/targets': 'Add employees here — one by one with Add Employee (CSV import is not available yet; the button says coming soon). E-mails must be on a verified domain. Deep link: /targets',
-  '/templates': 'Pick or customize phishing e-mail templates: built-in library (102 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates',
+  '/templates': 'Pick or customize phishing e-mail templates: built-in library (500 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates',
   '/campaigns': 'Create and launch simulations. Flow: name → template → targets → launch. Deep link: /campaigns',
   '/training': 'Auto-assigned training for employees who click phishing links. Deep link: /training',
   '/analytics': 'Click rates, trends, department breakdowns after campaigns run. Deep link: /analytics',

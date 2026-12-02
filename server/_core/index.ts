@@ -89,13 +89,26 @@ async function startServer() {
     ...(process.env.ALLOWED_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean) ?? []),
     ...(process.env.NODE_ENV === "development" ? ["http://localhost:3000", "http://localhost:5173"] : []),
   ];
-  app.use(cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) callback(null, true);
-      else callback(new Error("CORS policy: origin not allowed"));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  // The public phishing-report endpoint is reached by off-origin mail-client add-ins: the Zimbra
+  // Zimlet (client/public/zimbra-zimlet/) runs on the customer's own Zimbra origin, and any similar
+  // off-origin reporter is the same. It takes NO cookie/credential, so for that one path we allow
+  // any origin with credentials disabled — this never widens the authenticated API surface. The
+  // Outlook add-in is unaffected (its report.html is served same-origin on phishsimai.com). Every
+  // other route keeps the strict allowlist above.
+  const PUBLIC_REPORT_PATHS = new Set(["/api/phish-report"]);
+  app.use(cors((req, callback) => {
+    const r = req as express.Request;
+    if (PUBLIC_REPORT_PATHS.has(r.path)) {
+      callback(null, { origin: true, credentials: false, methods: ["GET", "POST", "OPTIONS"] });
+      return;
+    }
+    const origin = r.header("Origin");
+    const allowed = !origin || allowedOrigins.includes(origin);
+    callback(allowed ? null : new Error("CORS policy: origin not allowed"), {
+      origin: allowed,
+      credentials: true,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    });
   }));
 
   // SECURITY: Rate limiting
