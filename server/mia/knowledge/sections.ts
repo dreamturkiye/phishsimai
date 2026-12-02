@@ -191,6 +191,7 @@ export const SECTIONS: KbSection[] = [
         'Attack types: Link Click, Attachment, Vishing (voice), Smishing (SMS), Pretexting; difficulty Easy / Medium / Hard. Campaign status: Draft → Scheduled / Active → Completed ("Mark Complete").',
         'Scheduling a campaign for a later time is done from AI → Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. SMS plans are currently delivered by e-mail (no SMS channel yet).',
         'After the trial, a free-expired organization is limited to 1 campaign and 10 targets, no scheduling and no exports; launching more shows an "Upgrade" dialog.',
+        'Campaign type (Basics step) can be "Email phishing" or "USB drop". A USB-drop campaign needs no template: on launch it generates one bait HTML file per enrolled target (same verified-domain compliance gate, same tracking token). Download each file from the campaign page and copy it onto a USB stick; when a user opens it the open is logged and the person sees the training page. The bait file is a tracking document only — no macro, no payload, no credential capture.',
       ],
       tr: [
         'Kampanyalar (sol menüde ilk sırada) → "Yeni Kampanya" üç adımlı sihirbazı açar: Temel (Kampanya Adı, Dil İngilizce/İspanyolca/Türkçe, Gönderen Adı, Gönderen E-posta, isteğe bağlı "Kimlik Bilgisi Yakalamayı Simüle Et" ve Giriş Sayfası Şablonu: Microsoft tarzı, Google tarzı, Okta tarzı ya da markasız Genel BT Portalı) → Şablon (kütüphanede arayın ya da "Şablon yok (özel)") → Hedefler (çalışanları işaretleyin, "Tümünü seç") → "Kampanya Oluştur".',
@@ -198,6 +199,7 @@ export const SECTIONS: KbSection[] = [
         'Saldırı türleri: Bağlantı Tıklama, Ek Dosya, Vishing (Sesli), Smishing (SMS), Bahane (Pretexting); zorluk Kolay / Orta / Zor. Kampanya durumu: Taslak → Planlandı / Aktif → Tamamlandı ("Tamamlandı İşaretle").',
         'Kampanyayı ileri bir tarihe zamanlamak Yapay Zekâ → Kampanya Oluşturucu ekranındaki "Kampanyayı zamanla" ile yapılır; klasik sihirbaz hemen başlatır. SMS planları şu an e-posta ile iletilir (SMS kanalı henüz yok).',
         'Deneme bittikten sonra ücretsiz durumdaki kuruluş 1 kampanya ve 10 hedef ile sınırlıdır; zamanlama ve dışa aktarma kapalıdır; daha fazlası için "Yükselt" penceresi açılır.',
+        'Kampanya türü (Temel adımı) "E-posta oltalama" ya da "USB bırakma" olabilir. USB bırakma kampanyası şablon gerektirmez: başlatmada kayıtlı her hedef için bir yem HTML dosyası oluşturur (aynı doğrulanmış alan adı onay kapısı, aynı izleme belirteci). Her dosyayı kampanya sayfasından indirip bir USB belleğe kopyalayın; kullanıcı dosyayı açtığında açılma kaydedilir ve kişiye eğitim sayfası gösterilir. Yem dosyası yalnızca bir izleme belgesidir — makro yok, yük yok, kimlik bilgisi yakalama yok.',
       ],
     },
   },
@@ -812,6 +814,64 @@ export const SECTIONS: KbSection[] = [
       ],
       tr: [
         'Herkese açık site: ana sayfa (/ İngilizce, /tr Türkçe) ve fiyatlandırma bölümü, blog, Gizlilik Politikası, Kullanım Şartları ve İngilizce karşılaştırma / SEO sayfaları (KnowBe4 alternatifi, oltalama simülasyonu yazılımı, güvenlik farkındalığı eğitimi, MSP\'ler için oltalama eğitimi). Ana sayfadaki iş ortağı bölümü girişe yönlendirir, rakam göstermez.',
+      ],
+    },
+  },
+  // ─── Surveys / Anket (PS-SURVEY-01) ──────────────────────────────────────────
+  {
+    id: 'surveys',
+    area: 'training',
+    title: { en: 'Surveys (Anket): measure awareness by questionnaire', tr: 'Anketler: anketle farkındalık ölçümü' },
+    routes: ['/surveys'],
+    navKeys: ['nav.surveys'],
+    keywords: {
+      en: ['survey', 'anket', 'questionnaire', 'poll', 'questions', 'anonymous', 'percentage', 'distribution', 'responses', 'awareness survey'],
+      tr: ['anket', 'soru', 'anketler', 'anonim', 'yüzde', 'dağılım', 'yanıt', 'farkındalık anketi', 'anket gönder', 'anket raporu'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Surveys (under the Phishing group → "Surveys") lets you create a security-awareness questionnaire from your own questions or a ready Turkish template (e.g. Güvenlik Farkındalığı, Parola Hijyeni, Uzaktan Çalışma), send it to employees by e-mail, and read a percentage distribution per question.',
+        'Question types: single choice, multiple choice, 1–5 scale, and free text. Build questions in the "New survey" dialog (type + comma-separated options), or pick a template to prefill them.',
+        'An optional "Anonymous" switch severs the person↔answer link: when on, responses are never tied to an individual (you still see totals and per-question percentages). When off, you also see who responded and who has not.',
+        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to. Delivery is by e-mail; SMS delivery is not available yet.',
+        'Open the "Report" to see, for each question, the percentage and count per option (bars), free-text answers, and (non-anonymous only) the responded/not-yet list.',
+      ],
+      tr: [
+        'Anketler (Oltalama grubu → "Anketler"), kendi sorularınızdan ya da hazır bir Türkçe şablondan (ör. Güvenlik Farkındalığı, Parola Hijyeni, Uzaktan Çalışma) bir güvenlik farkındalığı anketi oluşturmanızı, e-postayla çalışanlara göndermenizi ve her soru için yüzde dağılımını okumanızı sağlar.',
+        'Soru türleri: tek seçim, çok seçim, 1–5 ölçek ve serbest metin. Soruları "Yeni anket" penceresinde oluşturun (tür + virgülle ayrılmış seçenekler) ya da bir şablon seçerek otomatik doldurun.',
+        'İsteğe bağlı "Anonim" anahtarı kişi↔yanıt bağını keser: açıkken yanıtlar hiçbir bireye bağlanmaz (yine de toplamları ve soru başına yüzdeleri görürsünüz). Kapalıyken kimin yanıtladığını ve kimin yanıtlamadığını da görürsünüz.',
+        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir. İletim e-posta iledir; SMS iletimi henüz yoktur.',
+        '"Rapor" bölümünde her soru için seçenek başına yüzde ve sayı (çubuklar), serbest metin yanıtları ve (yalnızca anonim olmayan ankette) yanıtlayan/yanıtlamayan listesi görünür.',
+      ],
+    },
+  },
+  // ─── Policy sign-off (PS-POLICY-ACK-01) ──────────────────────────────────────
+  {
+    id: 'policy-ack',
+    area: 'compliance',
+    title: { en: 'Policy Sign-off: notice + "read & understood" record', tr: 'Politika Onayı: bildirim + "okudum, anladım" kaydı' },
+    routes: ['/policy'],
+    navKeys: ['nav.policy'],
+    keywords: {
+      en: ['policy', 'acknowledgment', 'acknowledgement', 'sign-off', 'read and understood', 'okudum anladım', 'attestation', 'repeat', 'quarterly', 'annual', 'who acknowledged'],
+      tr: ['politika', 'onay', 'okudum anladım', 'imza', 'taahhüt', 'tekrar', 'üç ayda bir', 'yıllık', 'kim onayladı', 'politika onayı'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Policy Sign-off (under the Phishing group → "Policy Sign-off") sends an HTML policy notice to employees; the employee clicks "I have read and understood" (Okudum, anladım) and the acknowledgment is recorded with a timestamp.',
+        'A policy can repeat automatically: one-off, or every 3, 6 or 12 months. Each repeat cycle creates a fresh acknowledgment round so you can see compliance per cycle.',
+        'You can attach a document (URL) shown in the notice, and attach a training module to run before or after the acknowledgment.',
+        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to; delivery is by e-mail.',
+        'Open the "Report" to see, for the latest cycle, who acknowledged and who has not.',
+      ],
+      tr: [
+        'Politika Onayı (Oltalama grubu → "Politika Onayı"), çalışanlara bir HTML politika bildirimi gönderir; çalışan "Okudum, anladım" düğmesine tıklar ve onay zaman damgasıyla kaydedilir.',
+        'Bir politika otomatik tekrarlanabilir: tek seferlik ya da 3, 6 veya 12 ayda bir. Her tekrar turu yeni bir onay turu oluşturur; böylece tur başına uyumu görebilirsiniz.',
+        'Bildirimde gösterilen bir belge (bağlantı) ekleyebilir ve onaydan önce ya da sonra çalıştırılacak bir eğitim modülü iliştirebilirsiniz.',
+        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir; iletim e-posta iledir.',
+        '"Rapor" bölümünde en son tur için kimin onayladığını ve kimin onaylamadığını görürsünüz.',
       ],
     },
   },

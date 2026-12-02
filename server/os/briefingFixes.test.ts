@@ -64,7 +64,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // connection/sync tables + targets.source/externalId). Was 12.
     // PS-GOOGLE-DIRSYNC-01 (2026-12-01): +1 operator item (apply migration 0043 to prod — google
     // connection/sync tables). Was 13.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(14)
+    // PS-TIER2 (2026-12-02): +3 operator items (apply migrations 0044–0046 to prod — USB-drop /
+    // surveys / policy-ack tables; SMS delivery for surveys; Zimbra report zimlet). Was 14.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(17)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

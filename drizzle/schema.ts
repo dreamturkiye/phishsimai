@@ -202,6 +202,12 @@ export const campaigns = pgTable("campaigns", {
   // on for a credential_harvest template. Defaults to microsoft365 — the pre-existing hardcoded
   // page — so campaigns created before this feature render exactly as before.
   loginPageBrand: loginPageBrand("loginPageBrand").default("microsoft365").notNull(),
+  // PS-USB-DROP-01: campaign delivery channel. 'email' = the classic phishing email (unchanged
+  // default, so every existing campaign keeps its exact behaviour); 'usb_drop' = a USB-drop
+  // simulation that generates downloadable per-target bait documents instead of sending email. A
+  // usb_drop campaign reuses the SAME compliance floor and the SAME tracking token mechanism — the
+  // only difference is the artifact is a file the İdare copies onto USB sticks, not an email.
+  campaignType: varchar("campaignType", { length: 16 }).default("email").notNull(),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [
@@ -669,3 +675,162 @@ export const googleSyncRuns = pgTable("google_sync_runs", {
   index("google_sync_runs_startedAt_idx").on(t.startedAt),
 ]);
 export type GoogleSyncRun = typeof googleSyncRuns.$inferSelect;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PS-TIER2 — Turkish-government tender Tier-2 gaps (2026-12-02)
+//  Three new simulation/training surfaces, all additive and self-healed at runtime:
+//    • USB-drop bait artifacts (PS-USB-DROP-01)
+//    • Surveys / Anket (PS-SURVEY-01)
+//    • Policy-acknowledgment flow (PS-POLICY-ACK-01)
+//  Every send/enrol path reuses the SAME compliance floor (checkSendAllowed) and
+//  verified-domain gate as campaigns. No credential or free-text PII beyond what the
+//  feature needs; survey anonymization is a first-class data-model choice (see below).
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── USB-drop bait artifacts (PS-USB-DROP-01) ───────────────────────────────────
+// One row per (usb_drop campaign, target). It carries the per-target tracking token (the SAME
+// token minted on the campaign_results enqueue row, so the open callback reuses the normal
+// tracking/landing machinery) and the enticing file name the İdare copies onto a USB stick. The
+// bait file itself is a tracking DOCUMENT only — NO real payload, NO macro, NO credential capture.
+// openedAt is stamped by the /u/:token callback when a user opens the file.
+export const usbCampaignArtifacts = pgTable("usb_campaign_artifacts", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  campaignId: integer("campaignId").notNull(),
+  targetId: integer("targetId").notNull(),
+  campaignResultId: integer("campaignResultId"),               // FK → campaign_results.id (token owner)
+  trackingToken: varchar("trackingToken", { length: 128 }).notNull(),
+  fileName: varchar("fileName", { length: 255 }).notNull(),    // e.g. "Maas_Bordrosu_Aralik.html"
+  openedAt: timestamp("openedAt", { withTimezone: true }),     // stamped on first file-open callback
+  openIp: varchar("openIp", { length: 45 }),
+  openUa: text("openUa"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("usb_campaign_artifacts_orgId_idx").on(t.orgId),
+  index("usb_campaign_artifacts_campaignId_idx").on(t.campaignId),
+  uniqueIndex("usb_campaign_artifacts_token_uniq").on(t.trackingToken),
+]);
+export type UsbCampaignArtifact = typeof usbCampaignArtifacts.$inferSelect;
+
+// ─── Surveys / Anket (PS-SURVEY-01) ─────────────────────────────────────────────
+// A security-awareness survey: own questions + ready Turkish templates. Delivered by EMAIL to
+// enrolled targets (SMS is out of scope — no SMS gateway; tracked as a deferral). Reporting is a
+// percentage distribution per question. `anonymous` is the privacy switch: when true, a response
+// is NEVER linked to the recipient (survey_responses.recipientId stays null and recipient.respondedAt
+// is NOT stamped), so answers cannot be traced to an individual.
+export const surveys = pgTable("surveys", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  createdByUserId: integer("createdByUserId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  // questions: [{ id, text, type: 'single'|'multi'|'scale'|'text', options?: string[] }]
+  questions: jsonb("questions").$type<SurveyQuestion[]>().default([]).notNull(),
+  anonymous: boolean("anonymous").default(false).notNull(),
+  status: varchar("status", { length: 16 }).default("draft").notNull(), // draft|active|closed
+  language: language("language").default("tr").notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+  closedAt: timestamp("closedAt", { withTimezone: true }),
+}, (t) => [
+  index("surveys_orgId_idx").on(t.orgId),
+  index("surveys_status_idx").on(t.orgId, t.status),
+]);
+export type Survey = typeof surveys.$inferSelect;
+
+export type SurveyQuestionType = "single" | "multi" | "scale" | "text";
+export type SurveyQuestion = {
+  id: string;
+  text: string;
+  type: SurveyQuestionType;
+  options?: string[];   // for single/multi; scale uses 1..5; text has none
+};
+
+// One per (survey, invited target). Holds the per-recipient token for the email link. respondedAt
+// is stamped ONLY for a non-anonymous survey — for an anonymous survey we keep no per-person
+// response trace at all (only an aggregate count via survey_responses).
+export const surveyRecipients = pgTable("survey_recipients", {
+  id: serial("id").primaryKey(),
+  surveyId: integer("surveyId").notNull(),
+  orgId: integer("orgId").notNull(),
+  targetId: integer("targetId").notNull(),
+  token: varchar("token", { length: 128 }).notNull(),
+  sentAt: timestamp("sentAt", { withTimezone: true }),
+  respondedAt: timestamp("respondedAt", { withTimezone: true }),  // non-anonymous only
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("survey_recipients_surveyId_idx").on(t.surveyId),
+  index("survey_recipients_orgId_idx").on(t.orgId),
+  uniqueIndex("survey_recipients_token_uniq").on(t.token),
+]);
+export type SurveyRecipient = typeof surveyRecipients.$inferSelect;
+
+// One per submitted response. `answers` maps questionId → value (string | string[] | number).
+// recipientId is null when the survey is anonymous — the deliberate severing of the person↔answer
+// link. Never stores name/email; only answer values the respondent chose.
+export const surveyResponses = pgTable("survey_responses", {
+  id: serial("id").primaryKey(),
+  surveyId: integer("surveyId").notNull(),
+  orgId: integer("orgId").notNull(),
+  recipientId: integer("recipientId"),                            // null = anonymous
+  answers: jsonb("answers").$type<Record<string, string | string[] | number>>().default({}).notNull(),
+  submittedAt: timestamp("submittedAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("survey_responses_surveyId_idx").on(t.surveyId),
+  index("survey_responses_orgId_idx").on(t.orgId),
+]);
+export type SurveyResponse = typeof surveyResponses.$inferSelect;
+
+// ─── Policy-acknowledgment flow (PS-POLICY-ACK-01) ──────────────────────────────
+// Send an HTML notice to targets; the user clicks "Okudum, anladım"; the acknowledgment is recorded
+// with a timestamp. Supports repeat scheduling (once / every 3 / 6 / 12 months) via the same
+// heartbeat cron mechanism campaigns use, an optional attached training module (before/after), and
+// an optional attached document URL. Reporting: who acknowledged / who has not.
+export const policyAcknowledgments = pgTable("policy_acknowledgments", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  createdByUserId: integer("createdByUserId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  bodyHtml: text("bodyHtml").notNull(),                           // the notice shown to the user
+  documentUrl: text("documentUrl"),                              // optional attached document
+  trainingModuleId: integer("trainingModuleId"),                 // optional attached training/test
+  trainingWhen: varchar("trainingWhen", { length: 8 }),          // 'before' | 'after' | null
+  repeatInterval: varchar("repeatInterval", { length: 8 }).default("once").notNull(), // once|3m|6m|12m
+  scheduleCronTaskUid: varchar("scheduleCronTaskUid", { length: 65 }),
+  // Repeat-cycle bookkeeping (DB-driven cron, like scheduled campaigns). currentCycle is the
+  // cycle number of the LATEST send; nextRunAt is when the next repeat is due (null = no repeat
+  // pending); lastSentAt stamps the most recent send.
+  currentCycle: integer("currentCycle").default(0).notNull(),
+  lastSentAt: timestamp("lastSentAt", { withTimezone: true }),
+  nextRunAt: timestamp("nextRunAt", { withTimezone: true }),
+  status: varchar("status", { length: 16 }).default("draft").notNull(),  // draft|active|closed
+  language: language("language").default("tr").notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  index("policy_acknowledgments_orgId_idx").on(t.orgId),
+  index("policy_acknowledgments_status_idx").on(t.orgId, t.status),
+]);
+export type PolicyAcknowledgment = typeof policyAcknowledgments.$inferSelect;
+
+// One per (policy, target). token drives the /ack/:token page. acknowledgedAt is stamped when the
+// user clicks "Okudum, anladım". On a repeat run a fresh set of records is created (acknowledgedAt
+// null) so each cycle's acknowledgment is tracked independently.
+export const policyAckRecords = pgTable("policy_ack_records", {
+  id: serial("id").primaryKey(),
+  policyId: integer("policyId").notNull(),
+  orgId: integer("orgId").notNull(),
+  targetId: integer("targetId").notNull(),
+  token: varchar("token", { length: 128 }).notNull(),
+  cycle: integer("cycle").default(1).notNull(),                  // which repeat cycle this record belongs to
+  sentAt: timestamp("sentAt", { withTimezone: true }),
+  acknowledgedAt: timestamp("acknowledgedAt", { withTimezone: true }),
+  ip: varchar("ip", { length: 45 }),
+  ua: text("ua"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("policy_ack_records_policyId_idx").on(t.policyId),
+  index("policy_ack_records_orgId_idx").on(t.orgId),
+  uniqueIndex("policy_ack_records_token_uniq").on(t.token),
+]);
+export type PolicyAckRecord = typeof policyAckRecords.$inferSelect;

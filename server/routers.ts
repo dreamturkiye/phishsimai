@@ -894,6 +894,9 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         notes: z.string().optional(),
         captureCredentials: z.boolean().default(false),
         loginPageBrand: z.enum(["microsoft365", "google_workspace", "okta", "generic_it"]).default("microsoft365"),
+        // PS-USB-DROP-01: delivery channel. 'usb_drop' generates downloadable bait files instead of
+        // sending email, so it needs no template.
+        campaignType: z.enum(["email", "usb_drop"]).default("email"),
       }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
@@ -901,7 +904,9 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         // template can never send; one with no targets has no one to send to. Both used to be
         // creatable and then silently "completed" via the fake Launch flip. Refuse at creation
         // with a reason the founder can act on, instead of minting an unlaunchable row.
-        if (!input.templateId) {
+        // PS-USB-DROP-01: a usb_drop campaign has no email template, so the template gate applies
+        // only to email campaigns.
+        if (input.campaignType !== "usb_drop" && !input.templateId) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Pick a template — a campaign can't send without one." });
         }
         if (input.targetIds.length === 0) {
@@ -923,7 +928,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         // PS-TEMPLATE-SENDER-01: inherit the template's default From display name unless the
         // campaign overrides it. Makes display-name spoofing the default realism lever rather than
         // a per-campaign manual step. Display name only — the sending address is unchanged.
-        const seedTemplate = await getTemplateById(input.templateId, input.orgId);
+        const seedTemplate = input.templateId ? await getTemplateById(input.templateId, input.orgId) : null;
         const inheritedSenderName = input.senderName ?? seedTemplate?.senderName ?? null;
         return createCampaign({
           orgId: input.orgId,
@@ -945,6 +950,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
           notes: input.notes ?? null,
           captureCredentials: input.captureCredentials,
           loginPageBrand: input.loginPageBrand,
+          campaignType: input.campaignType,
         });
       }),
 
@@ -1070,6 +1076,166 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       .mutation(async ({ input }) => {
         if (input.token) await trackEvent(input.token, "report");
         return { success: true, message: "Report submitted. Thank you for helping protect your organization!" };
+      }),
+
+    // PS-USB-DROP-01: generate the per-target bait files for a usb_drop campaign (compliance floor
+    // per target, exactly like an email launch — no email is sent).
+    launchUsb: protectedProcedure
+      .input(z.object({ orgId: z.number(), campaignId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { launchUsbCampaign, UsbLaunchError } = await import("./tier2/usbDrop");
+        try {
+          return await launchUsbCampaign({ orgId: input.orgId, campaignId: input.campaignId });
+        } catch (e) {
+          if (e instanceof UsbLaunchError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message });
+          throw e;
+        }
+      }),
+
+    // The generated bait documents for download. Returns the HTML content per target so the client
+    // can offer a "Download" (and "Download all") without a new authenticated file-serving route.
+    usbArtifacts: protectedProcedure
+      .input(z.object({ orgId: z.number(), campaignId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getUsbArtifacts, renderBaitHtml } = await import("./tier2/usbDrop");
+        const campaign = await getCampaignById(input.campaignId, input.orgId);
+        const artifacts = await getUsbArtifacts(input.campaignId, input.orgId);
+        const allTargets = await getTargets(input.orgId);
+        const nameById = new Map(allTargets.map((t) => [t.id, `${t.firstName} ${t.lastName}`.trim()]));
+        const base = process.env.VITE_APP_URL ?? "https://phishsimai.com";
+        const lang = (campaign?.language === "tr" ? "tr" : "en") as "en" | "tr";
+        return artifacts.map((a) => ({
+          id: a.id,
+          targetId: a.targetId,
+          targetName: nameById.get(a.targetId) ?? `#${a.targetId}`,
+          fileName: a.fileName,
+          openedAt: a.openedAt,
+          html: renderBaitHtml({ token: a.trackingToken, appBaseUrl: base, title: a.fileName.replace(/\.html$/i, ""), language: lang }),
+        }));
+      }),
+  }),
+
+  // ─── Surveys / Anket (PS-SURVEY-01) ──────────────────────────────────────────
+  surveys: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getSurveys } = await import("./tier2/surveys");
+        return getSurveys(input.orgId);
+      }),
+    templates: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { TR_SURVEY_TEMPLATES } = await import("./tier2/surveys");
+        return TR_SURVEY_TEMPLATES;
+      }),
+    get: protectedProcedure
+      .input(z.object({ orgId: z.number(), surveyId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getSurveyReport } = await import("./tier2/surveys");
+        const report = await getSurveyReport(input.surveyId, input.orgId);
+        if (!report) throw new TRPCError({ code: "NOT_FOUND" });
+        const allTargets = await getTargets(input.orgId);
+        const nameById = Object.fromEntries(allTargets.map((t) => [t.id, `${t.firstName} ${t.lastName}`.trim()]));
+        return { ...report, targetNames: nameById };
+      }),
+    create: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        title: z.string().min(1),
+        description: z.string().optional(),
+        anonymous: z.boolean().default(false),
+        language: z.enum(["en", "tr"]).default("tr"),
+        questions: z.array(z.object({
+          id: z.string(),
+          text: z.string().min(1),
+          type: z.enum(["single", "multi", "scale", "text"]),
+          options: z.array(z.string()).optional(),
+        })).min(1),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { createSurvey } = await import("./tier2/surveys");
+        return createSurvey({ orgId: input.orgId, createdByUserId: ctx.user.id, title: input.title, description: input.description ?? null, questions: input.questions, anonymous: input.anonymous, language: input.language });
+      }),
+    send: protectedProcedure
+      .input(z.object({ orgId: z.number(), surveyId: z.number(), targetIds: z.array(z.number()).min(1) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendSurvey, SurveyError } = await import("./tier2/surveys");
+        try { return await sendSurvey({ orgId: input.orgId, surveyId: input.surveyId, targetIds: input.targetIds }); }
+        catch (e) { if (e instanceof SurveyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
+      }),
+    close: protectedProcedure
+      .input(z.object({ orgId: z.number(), surveyId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { updateSurvey } = await import("./tier2/surveys");
+        await updateSurvey(input.surveyId, input.orgId, { status: "closed" });
+        return { success: true };
+      }),
+  }),
+
+  // ─── Policy acknowledgments (PS-POLICY-ACK-01) ───────────────────────────────
+  policy: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getPolicies } = await import("./tier2/policyAck");
+        return getPolicies(input.orgId);
+      }),
+    get: protectedProcedure
+      .input(z.object({ orgId: z.number(), policyId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { getPolicyReport } = await import("./tier2/policyAck");
+        const report = await getPolicyReport(input.policyId, input.orgId);
+        if (!report) throw new TRPCError({ code: "NOT_FOUND" });
+        const allTargets = await getTargets(input.orgId);
+        const nameById = Object.fromEntries(allTargets.map((t) => [t.id, `${t.firstName} ${t.lastName}`.trim()]));
+        return { ...report, targetNames: nameById };
+      }),
+    create: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        title: z.string().min(1),
+        bodyHtml: z.string().min(1),
+        documentUrl: z.string().url().optional(),
+        trainingModuleId: z.number().optional(),
+        trainingWhen: z.enum(["before", "after"]).optional(),
+        repeatInterval: z.enum(["once", "3m", "6m", "12m"]).default("once"),
+        language: z.enum(["en", "tr"]).default("tr"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { createPolicy } = await import("./tier2/policyAck");
+        return createPolicy({
+          orgId: input.orgId, createdByUserId: ctx.user.id, title: input.title, bodyHtml: input.bodyHtml,
+          documentUrl: input.documentUrl ?? null, trainingModuleId: input.trainingModuleId ?? null,
+          trainingWhen: input.trainingWhen ?? null, repeatInterval: input.repeatInterval, language: input.language,
+        });
+      }),
+    send: protectedProcedure
+      .input(z.object({ orgId: z.number(), policyId: z.number(), targetIds: z.array(z.number()).min(1) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendPolicy, PolicyError } = await import("./tier2/policyAck");
+        try { return await sendPolicy({ orgId: input.orgId, policyId: input.policyId, targetIds: input.targetIds }); }
+        catch (e) { if (e instanceof PolicyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
+      }),
+    close: protectedProcedure
+      .input(z.object({ orgId: z.number(), policyId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { updatePolicy } = await import("./tier2/policyAck");
+        await updatePolicy(input.policyId, input.orgId, { status: "closed" });
+        return { success: true };
       }),
   }),
 

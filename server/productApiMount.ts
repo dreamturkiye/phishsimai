@@ -9,6 +9,7 @@ import { registerOAuthRoutes } from './_core/oauth'
 import { registerEntraRoutes } from './entra/routes'
 import { registerGoogleRoutes } from './google/routes'
 import { registerTrackingRoutes } from './email/tracker'
+import { registerTier2Routes, policyAckRepeatHandler } from './tier2/routes'
 import { scheduledCampaignHandler } from './scheduledHandlers'
 import { miaSpeak, miaFeedbackDigest } from './mia/routes'
 import { miaHttpChat, miaHttpActivation, miaHttpFeedback } from './mia/http'
@@ -25,6 +26,8 @@ console.log(`[sentry] server capture ${sentryOn ? 'ENABLED' : 'disabled (SENTRY_
 
 export function mountProductApi(app: Express): void {
   registerTrackingRoutes(app)
+  // PS-TIER2: USB-drop open beacon, survey page+submit, policy notice+acknowledge.
+  registerTier2Routes(app)
   registerOAuthRoutes(app)
   // PS-ENTRA-DIRSYNC-01: Microsoft 365 / Entra ID OAuth callback + scheduled directory resync.
   registerEntraRoutes(app)
@@ -32,6 +35,10 @@ export function mountProductApi(app: Express): void {
   registerGoogleRoutes(app)
 
   app.post('/api/scheduled/campaign', scheduledCampaignHandler)
+  // PS-POLICY-ACK-01: DB-driven repeat cron for policy acknowledgments (3/6/12-month cycles).
+  // GET + POST so a Vercel cron GET and a manual Bearer POST both reach it (both still secret-gated).
+  app.get('/api/scheduled/policy-ack', policyAckRepeatHandler)
+  app.post('/api/scheduled/policy-ack', policyAckRepeatHandler)
   app.post('/api/mia/speak', miaSpeak)
   app.post('/api/mia/chat', miaHttpChat)
   app.get('/api/mia/activation', miaHttpActivation)

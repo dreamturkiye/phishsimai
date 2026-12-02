@@ -33,6 +33,8 @@ export const NAV: NavEntry[] = [
   { key: 'nav.templates', route: '/templates', en: 'Templates', tr: 'Şablonlar', group: 'nav.phishing' },
   { key: 'nav.targets', route: '/targets', en: 'Targets', tr: 'Hedefler', group: 'nav.phishing' },
   { key: 'nav.training', route: '/training', en: 'Training', tr: 'Eğitim', group: 'nav.phishing' },
+  { key: 'nav.surveys', route: '/surveys', en: 'Surveys', tr: 'Anketler', group: 'nav.phishing' },
+  { key: 'nav.policy', route: '/policy', en: 'Policy Sign-off', tr: 'Politika Onayı', group: 'nav.phishing' },
   { key: 'nav.leaderboard', route: '/gamification', en: 'Leaderboard', tr: 'Lider Tablosu', group: 'nav.phishing' },
   { key: 'nav.analytics', route: '/analytics', en: 'Analytics', tr: 'Analitik' },
   { key: 'nav.compliance', route: '/compliance', en: 'Compliance', tr: 'Uyumluluk' },

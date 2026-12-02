@@ -229,6 +229,30 @@ Uygulama içi yollar: `/ai/autopilot` · `/ai/campaign-builder` · `/ai/risk` ·
 
 ---
 
+## 🔌 USB Bırakma Simülasyonu
+
+Klasik e-posta oltalamasının yanında **USB bırakma** kampanyası da oluşturabilirsiniz. Kampanya oluştururken türü **USB bırakma** seçin; başlatmada kayıtlı her hedef için ilgi çekici adlı bir **yem HTML dosyası** üretilir (ör. `Maas_Bordrosu_Aralik.html`). Dosyaları kampanya sayfasından indirip USB belleklere kopyalarsınız. Bir kullanıcı dosyayı açtığında **kim açtı ve ne zaman** kaydedilir ve kişiye eğitim sayfası gösterilir.
+
+- 🔒 Yem dosyası **yalnızca bir izleme belgesidir** — makro yok, gerçek yük yok, kimlik bilgisi toplama yok.
+- 🔒 Aynı **doğrulanmış alan adı** onay kapısından geçer — doğrulanmamış alan adındaki hedef için dosya üretilmez.
+- 📊 Açılmalar kampanya sonuçlarında ve analitikte, bağlantı tıklaması gibi sayılır.
+
+## 📋 Anketler
+
+Çalışanların güvenlik farkındalığını **anketle** ölçün. Kendi sorularınızı yazın ya da hazır **Türkçe şablonlardan** (Güvenlik Farkındalığı, Parola Hijyeni, Uzaktan Çalışma) başlayın; e-postayla gönderin; her soru için **yüzde dağılımını** okuyun.
+
+- Soru türleri: tek seçim, çok seçim, 1–5 ölçek, serbest metin.
+- İsteğe bağlı **anonim** anahtarı kişi↔yanıt bağını keser (anonimdeyken yanıtlar bireye bağlanmaz).
+- Gönderim kampanyalarla aynı onay kapısına uyar; iletim e-posta iledir (SMS henüz yok).
+
+## 📝 Politika Onayı
+
+Çalışanlara bir **politika bildirimi** gönderin; çalışan **"Okudum, anladım"** düğmesine tıklasın; onay zaman damgasıyla kaydedilsin. Kimin onayladığını / onaylamadığını raporda görürsünüz.
+
+- Tekrar planı: tek seferlik veya **3 / 6 / 12 ayda bir** (her tur kendi onay turunu oluşturur).
+- İsteğe bağlı **belge bağlantısı** ve onaydan **önce/sonra eğitim** iliştirilebilir.
+- Gönderim kampanyalarla aynı onay kapısına uyar; iletim e-posta iledir.
+
 ## ✅ Dürüstlük Notları
 
 Harika olduğunu söylediğimiz kadar, **ne olmadığını** da söyleriz:
