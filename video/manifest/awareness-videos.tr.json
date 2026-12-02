@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-02",
+  "language": "tr",
+  "note": "PhishSim AI Türkçe güvenlik farkındalığı videoları. MP4'ler operatör tarafından `file` yoluna / CDN'e yüklenir.",
+  "count": 10,
+  "videos": [
+    {
+      "id": "01-oltalama-tanima",
+      "title": "Oltalama E-postasını Tanıma",
+      "topic": "oltalama",
+      "category": "awareness",
+      "summary": "Bir oltalama (phishing) e-postasını ele veren temel sinyalleri tanıyın.",
+      "scenes": 8,
+      "durationSec": 77,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/01-oltalama-tanima.mp4",
+      "transcript": [
+        "Oltalama saldırıları, kurumların karşılaştığı en yaygın siber tehdittir. Bu kısa videoda bir oltalama e-postasını nasıl tanıyacağınızı öğreneceğiz.",
+        "Oltalama e-postalarının ortak bir amacı vardır: sizi düşünmeden, acele biçimde harekete geçirmek. Panik, en büyük zafiyetinizdir.",
+        "Çoğu oltalama e-postası benzer ipuçları taşır: yapay bir aciliyet, genel bir hitap, bozuk bir dil, tıklanmasını isteyen bağlantılar ve gerçeğe benzeyen ama farklı bir gönderen adresi.",
+        "Bu örneğe bakalım. Gönderen adı tanıdık görünüyor; ama alan adı bulutposta-destek-nokta-co, gerçek kurumsal adres değil. Hitap geneldir ve mesaj sizi yapay bir aciliyetle bir bağlantıya tıklamaya zorlar.",
+        "Tıklamadan önce kendinize üç soru sorun: Gönderenin tam adresi doğru mu? Bu mesajı bekliyor muydum? Ve bağlantının gerçek hedefi neresi? Bağlantının üzerine gelerek hedef adresi her zaman kontrol edin.",
+        "Sahte e-postalar aciliyet, sahte adres ve bilgi talebiyle gelir. Güvenli alışkanlık ise basittir: durun, adresi harf harf kontrol edin, resmî kanaldan doğrulayın ve şüphede bildirin.",
+        "Şüphelendiğinizde üç adım izleyin: bağlantıya tıklamayın ve eki açmayın; göndereni bildiğiniz resmî bir kanaldan doğrulayın; ve e-postayı bilişim güvenlik ekibine bildirin.",
+        "Unutmayın: tek bir tıklama tüm kurumu riske atabilir. Durun, kontrol edin ve şüpheniz varsa bildirin."
+      ]
+    },
+    {
+      "id": "02-supheli-baglanti",
+      "title": "Şüpheli Bağlantı ve Sahte Alan Adı",
+      "topic": "baglanti",
+      "category": "awareness",
+      "summary": "Bir bağlantının gerçek hedefini ve sahte alan adlarını okumayı öğrenin.",
+      "scenes": 7,
+      "durationSec": 72,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/02-supheli-baglanti.mp4",
+      "transcript": [
+        "Oltalamanın kalbinde bir bağlantı yatar. Bu videoda bir bağlantının gerçek hedefini nasıl okuyacağınızı ve sahte alan adlarını nasıl ayırt edeceğinizi göreceğiz.",
+        "Unutmayın: bir bağlantıda görünen metin bir şey, bağlantının gerçekte gittiği adres bambaşka bir şey olabilir. Önemli olan görünen değil, gidilen adrestir.",
+        "Bir alan adını güvenle okumak için sağdan sola bakın. Asıl alan adı, nokta com’dan hemen önceki bölümdür. Araya eklenen kelimeler ve harf oyunları sizi yanıltmak içindir.",
+        "Bu örnekte bağlantının görünen metni resmî adrese benziyor; ama gerçek hedef giriş-doğrula-nokta-co. Marka adı yalnızca aldatmak için başa eklenmiş. Ayrıca kilit simgesi, yani HTTPS, tek başına güvenlik garantisi değildir.",
+        "Her bağlantıyı tıklamadan önce üç adım izleyin: fareyle üzerine gelin, alt köşede beliren gerçek adresi okuyun ve o adresi asıl alan adından geriye doğru çözümleyin. Mobilde bağlantıyı basılı tutarak önizleyebilirsiniz.",
+        "Sahte bağlantılar araya eklenmiş marka adı, gizlenmiş kısa bağlantılar ve değiştirilmiş harflerle gelir. En güvenli yol, adresi kendiniz yazmak, yer imlerinizi ya da resmî uygulamayı kullanmaktır.",
+        "Özetle: önce okuyun, sonra tıklayın. Bir bağlantının gerçekte nereye gittiğini görmeden tıklamayın."
+      ]
+    },
+    {
+      "id": "03-sahte-gonderen",
+      "title": "Sahte Gönderen ve Adres Taklidi",
+      "topic": "gonderen",
+      "category": "awareness",
+      "summary": "Görünen gönderen adı ile gerçek e-posta adresi arasındaki farkı fark edin.",
+      "scenes": 7,
+      "durationSec": 74,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/03-sahte-gonderen.mp4",
+      "transcript": [
+        "Bir e-postada en çok güvendiğimiz şey gönderenin adıdır. Oysa saldırganların en kolay taklit ettiği şey de budur. Bu videoda gönderen taklidini nasıl fark edeceğimizi göreceğiz.",
+        "Görünen ad, bir saldırganın istediği gibi yazabileceği serbest bir metindir. Asıl kimlik, et işaretinden sonraki alan adında saklıdır. Her zaman tam adresi açıp okuyun.",
+        "Saldırganlar dört yolla taklit yapar: tanıdık bir görünen ad kullanır, benzer bir alan adı kaydeder, harfleri değiştirir ya da yanıt adresini gizlice başka bir yere yönlendirir.",
+        "Bu, yönetici taklidi dolandırıcılığının klasik örneğidir. Görünen ad genel müdür; ama adres kurumun gerçek alan adı değil. Aciliyet, gizlilik ve telefonla doğrulamayı engelleyen bahaneler bir arada görünüyorsa, bu güçlü bir uyarı işaretidir.",
+        "Bir talebe göre harekete geçmeden önce üç adım izleyin: tam adresi açıp alan adını okuyun; para ya da bilgi talebini bildiğiniz bir numaradan arayarak doğrulayın; ve yanıtlamak yerine rehberinizdeki doğru adrese yeni bir e-posta yazın.",
+        "Taklit; tanıdık bir ad ama yabancı bir adres, olağan dışı aciliyet ve para talebiyle belli olur. Doğru refleks ise basittir: tam adresi açın, ikinci bir kanaldan doğrulayın ve baskı altında karar vermeyin.",
+        "Özetle: isme değil, adrese bakın. Tanıdık bir görünen ad tek başına güven sebebi değildir."
+      ]
+    },
+    {
+      "id": "04-tehlikeli-ek-makro",
+      "title": "Tehlikeli Ek Dosya ve Makrolar",
+      "topic": "ek-dosya",
+      "category": "security",
+      "summary": "Zararlı ekleri ve “içeriği etkinleştir” makro tuzağını tanıyın.",
+      "scenes": 7,
+      "durationSec": 76,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/04-tehlikeli-ek-makro.mp4",
+      "transcript": [
+        "E-posta ekleri işimizin bir parçası; ama aynı zamanda zararlı yazılımın en sık giriş yoludur. Bu videoda tehlikeli ekleri ve makro tuzağını tanıyacağız.",
+        "Beklemediğiniz bir ek, açtığınız anda arka planda zararlı kod çalıştırabilir. En büyük soru şudur: Bu dosyayı gerçekten bekliyor muydum?",
+        "Bazı dosya türleri özellikle risklidir: çalıştırılabilir dosyalar, makro içerebilen ofis belgeleri, taramayı atlatmak için parola konmuş arşivler ve çift uzantılı dosyalar. Fatura-nokta-pdf-nokta-exe gördüğünüzde durun.",
+        "Bu örnek klasik makro tuzağıdır. Dosya bir xlsm, yani makro içerebilen bir tablodur. Açıldığında sizden içeriği etkinleştirmenizi ister. O butona basmak, belgedeki gizli makronun çalışmasına izin vermek demektir. Meşru belgeler sizden makro açmanızı istemez.",
+        "Bir ek geldiğinde üç kural: beklemiyorsanız açmayın ve göndereni ayrı bir kanaldan doğrulayın; makro uyarısı çıkarsa etkinleştir butonuna asla basmayın; ve şüpheliyse dosyayı açmadan güvenlik ekibine iletin.",
+        "Riskli ek; beklenmedik bir dosya, makro isteği ya da parolalı bir arşivle gelir. Güvenli davranış ise göndereni doğrulamak, makroları kapalı tutmak ve korumalı görünümden çıkmamaktır.",
+        "Özetle: beklemediğiniz bir eki açmayın. Ve hiçbir gerçek belge sizden içeriği etkinleştir demenizi istemez."
+      ]
+    },
+    {
+      "id": "05-parola-mfa",
+      "title": "Güçlü Parola ve Çok Adımlı Doğrulama",
+      "topic": "parola-mfa",
+      "category": "security",
+      "summary": "Güçlü parola alışkanlıkları ve MFA ile hesaplarınızı katmanlı koruyun.",
+      "scenes": 7,
+      "durationSec": 76,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/05-parola-mfa.mp4",
+      "transcript": [
+        "Hesaplarımızı koruyan ilk savunma hattı paroladır. Ama tek başına parola artık yeterli değildir. Bu videoda güçlü parola alışkanlıklarını ve çok adımlı doğrulamayı ele alacağız.",
+        "Güçlü bir parolanın sırrı karmaşık işaretler değil, uzunluktur. Hatırlayabileceğiniz dört rastgele kelimeyi birleştirmek, kısa ve karışık bir paroladan çok daha güvenlidir.",
+        "Güçlü parolanın kuralları nettir: en az on dört karakter, her hesap için farklı bir parola ve bir parola yöneticisi. Adınız, doğum tarihiniz ya da yüz yirmi üç dört beş altı gibi tahmin edilebilir parolalardan kaçının.",
+        "Çok adımlı doğrulama, parolaya ikinci bir kanıt ekler: bildiğiniz bir şey, sahip olduğunuz bir şey ve olduğunuz bir şey. En güçlü seçenek, SMS yerine bir kimlik doğrulayıcı uygulama ya da donanım anahtarıdır.",
+        "Buna MFA yorgunluğu denir. Siz giriş yapmadığınız hâlde telefonunuza arka arkaya onay bildirimleri geliyorsa, saldırgan parolanızı biliyor ve sizi yorup onaylatmaya çalışıyordur. Asla onaylamayın; reddedin ve parolanızı hemen değiştirin.",
+        "Zayıf alışkanlık; tekrar eden kısa parolalar ve kapalı MFA’dır. Güçlü alışkanlık ise her hesapta benzersiz bir parola cümlesi, her yerde açık MFA ve beklenmeyen onayları reddetmektir.",
+        "Özetle: uzun ve benzersiz bir parolayı MFA ile birleştirin. Ve onaylamadığınız hiçbir bildirimi onaylamayın."
+      ]
+    },
+    {
+      "id": "06-sosyal-muhendislik",
+      "title": "Sosyal Mühendislik",
+      "topic": "sosyal-muhendislik",
+      "category": "awareness",
+      "summary": "Teknolojiyi değil insanı hedef alan manipülasyon tekniklerini tanıyın.",
+      "scenes": 7,
+      "durationSec": 76,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/06-sosyal-muhendislik.mp4",
+      "transcript": [
+        "Sosyal mühendislik, teknolojiyi değil insanı hedef alır. Saldırgan güveninizi, aceleniziyi ve yardım etme isteğinizi kullanır. Bu videoda bu oyunu nasıl tanıyacağımızı göreceğiz.",
+        "Her sosyal mühendislik saldırısının ortak noktası bir duyguyu tetiklemesidir: korku, aciliyet, merak ya da otoriteye duyulan güven. Duygu devreye girdiğinde mantık geri çekilir.",
+        "Saldırganlar otorite, aciliyet, yardımseverlik, merak ve karşılıklılık gibi psikolojik kaldıraçları kullanır. Birisi aynı anda hem otorite hem aciliyet kuruyorsa, dikkatli olun.",
+        "Bu, sahte BT destek aramasıdır. Arayan kendini yetkili gösterir, acil bir sorundan bahseder ve sizden uzak erişim uygulaması kurmanızı ya da doğrulama kodunu okumanızı ister. Gerçek BT ekibi sizden asla şifrenizi veya tek kullanımlık kodunuzu istemez.",
+        "Baskı hissettiğinizde üç adım izleyin: durun, çünkü aciliyet hissi aslında yavaşlama işaretidir; kimliği siz geri arayarak bağımsız biçimde doğrulayın; ve şifre, kod veya erişim talebini reddedip durumu bildirin.",
+        "Manipülasyon; yapay aciliyet, olağan dışı gizlilik ve kod talebiyle belli olur. Güvenli tepki ise yavaşlamak, kimliği kendiniz geri arayarak doğrulamak ve hiçbir kodu paylaşmamaktır.",
+        "Özetle: sizi acele ettiren her talebe şüpheyle yaklaşın. Sosyal mühendisliğin panzehiri, bir an durup düşünmektir."
+      ]
+    },
+    {
+      "id": "07-kvkk-veri-koruma",
+      "title": "KVKK ve Veri Koruma",
+      "topic": "kvkk",
+      "category": "compliance",
+      "summary": "Günlük işinizde kişisel verileri KVKK ilkelerine uygun koruyun.",
+      "scenes": 7,
+      "durationSec": 79,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/07-kvkk-veri-koruma.mp4",
+      "transcript": [
+        "Kişisel Verilerin Korunması Kanunu, yani KVKK, kişisel verilerin nasıl işleneceğini düzenler. Ama uyum yalnızca hukuk ekibinin değil, hepimizin günlük işidir. Bu videoda temel alışkanlıkları ele alacağız.",
+        "Kişisel veri; bir kişiyi doğrudan ya da dolaylı olarak tanımlayabilen her bilgidir. Ad, telefon, e-posta, kimlik numarası, hatta bir fotoğraf. Sağlık ve benzeri özel nitelikli veriler ise daha yüksek koruma gerektirir.",
+        "KVKK’nın temel ilkeleri gündelik işe çevrilebilir: veriyi amaçla sınırlı toplayın, yalnızca işi olanın erişmesine izin verin, şifreli saklayın, süresi dolunca güvenle silin ve onay olmadan paylaşmayın.",
+        "Veri sızıntısı çoğu zaman kötü niyetten değil, dikkatsizlikten doğar. Toplu e-postada Bcc yerine Cc kullanmak, hassas belgeyi kişisel buluta yüklemek ya da veriyi işi olmayan biriyle paylaşmak, en sık yapılan hatalardır.",
+        "Bir veri ihlali ya da sızıntısı fark ederseniz hızlı davranın: veriyi daha fazla yaymayın; durumu amirinize ve veri koruma ekibine hemen bildirin; ve hangi verinin etkilendiğini not edin. Erken bildirim, yasal yükümlülükler açısından kritiktir.",
+        "Riskli davranış; fazla veri toplamak, herkese açık paylaşmak ve kişisel cihaz kullanmaktır. Uyumlu alışkanlık ise amaçla sınırlı toplamak, yetkiye göre erişim vermek ve temiz masa ile ekran kilidini kural haline getirmektir.",
+        "Özetle: veri bir emanettir. Her kişisel kayıt gerçek bir kişiye aittir ve onu korumak hepimizin günlük sorumluluğudur."
+      ]
+    },
+    {
+      "id": "08-usb-cikarilabilir-medya",
+      "title": "USB ve Çıkarılabilir Medya Riski",
+      "topic": "usb",
+      "category": "security",
+      "summary": "Bulunan USB ve çıkarılabilir medyanın taşıdığı fiziksel saldırı riskini tanıyın.",
+      "scenes": 7,
+      "durationSec": 74,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/08-usb-cikarilabilir-medya.mp4",
+      "transcript": [
+        "Her saldırı internetten gelmez. Bazen tehdit, yerde bulduğunuz masum görünen bir USB belleğin içinde gelir. Bu videoda çıkarılabilir medyanın risklerini ele alacağız.",
+        "Buna USB düşürme saldırısı denir. Saldırgan, üzerinde merak uyandıran bir etiket bulunan belleği otoparka ya da lobiye bırakır. Birinin onu bulup bilgisayarına takmasını bekler. Gerisini merak halleder.",
+        "Bilinmeyen bir USB’yi takmak birden fazla risk taşır: otomatik çalışan zararlı yazılım, klavye taklidi yaparak komut çalıştıran cihazlar, hatta donanıma zarar veren tuzaklar. Tek bir takma, tüm ağa arka kapı açabilir.",
+        "Diyelim ki lobide üzerinde maaş bordroları yazan bir USB buldunuz. Etiket tam da merakınızı kışkırtmak için seçilmiştir. Sahibini bulmak iyi niyetli bir dürtü olsa da, onu bir cihaza takmak tam istenen şeydir.",
+        "Sahipsiz bir medya bulduğunuzda üç kural: onu hiçbir cihaza takmayın; bulduğunuz yeri belirterek güvenlik ekibine teslim edin; ve yalnızca kurumun onayladığı, şifreli medyayı kullanın.",
+        "Riskli davranış; bulunan ya da kişisel bir belleği kurumsal cihaza takmaktır. Güvenli davranış ise bilinmeyen medyayı hiç takmamak ve yalnızca onaylı, şifreli kurumsal cihazları kullanmaktır.",
+        "Özetle: bulduğunuz bir belleği takmayın. Sahipsiz bir USB bir hediye değil, çoğu zaman bir tuzaktır."
+      ]
+    },
+    {
+      "id": "09-smishing-mobil-oltalama",
+      "title": "SMS ve Mobil Oltalama (Smishing)",
+      "topic": "smishing",
+      "category": "awareness",
+      "summary": "Kısa mesaj ve mobil kanallardan gelen oltalama saldırılarını tanıyın.",
+      "scenes": 7,
+      "durationSec": 77,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/09-smishing-mobil-oltalama.mp4",
+      "transcript": [
+        "Oltalama yalnızca e-postada kalmaz. SMS, mesajlaşma uygulamaları ve QR kodları üzerinden gelen saldırılara smishing denir. Telefonda her şey daha küçük ve daha acele olduğu için bu saldırılar daha etkilidir.",
+        "Mobil cihazlarda bağlantının gerçek adresini görmek zordur, bildirimler bizi acele ettirir ve yürürken dikkatimiz dağınıktır. İşte bu yüzden smishing, e-postadan bile daha kolay sonuç alır.",
+        "En sık senaryolar bellidir: teslim edilemeyen kargo, kilitlenen hesap, kazanılan ödül, sahte QR kodları ve tanımadığınız numaralardan gelen samimi sohbetler. Hepsinin ortak amacı sizi bir bağlantıya ya da ödemeye yönlendirmektir.",
+        "Bu klasik bir sahte kargo mesajıdır. Çok küçük bir ücret istenir; çünkü küçük tutar, kart bilgilerinizi girmenizi mantıklı gösterir. Oysa amaç o yedi lira değil, kart bilgilerinizdir. Alan adı da gerçek kargo firmasının adresi değildir.",
+        "Böyle bir mesaj aldığınızda üç kural: mesajdaki bağlantıya tıklamayın ve bilinmeyen QR kodlarını okutmayın; durumu firmanın resmî uygulamasından kendiniz kontrol edin; ve mesajı silip, iş hesabınızı ilgilendiriyorsa güvenlik ekibine bildirin.",
+        "Smishing; beklenmeyen bir bağlantı, tuhaf bir alan adı ve küçük bir ücretle gelir. Güvenli tepki ise bağlantıya dokunmadan resmî uygulamadan kontrol etmek ve hiçbir kodu paylaşmamaktır.",
+        "Özetle: cebinize gelen bağlantıya da güvenmeyin. SMS, mesajlaşma uygulamaları ve QR kodları da oltalama taşır."
+      ]
+    },
+    {
+      "id": "10-supheli-eposta-bildirme",
+      "title": "Şüpheli E-postayı Bildirme",
+      "topic": "bildirme",
+      "category": "awareness",
+      "summary": "Şüpheli bir mesajı doğru şekilde ve hızlıca bildirmeyi öğrenin.",
+      "scenes": 7,
+      "durationSec": 76,
+      "voiced": false,
+      "status": "rendered-silent",
+      "file": "/training/videos/tr/10-supheli-eposta-bildirme.mp4",
+      "transcript": [
+        "Bir oltalama e-postasını tanımak önemlidir; ama bildirmek bir adım daha ileri gider. Siz bildirdiğinizde güvenlik ekibi aynı saldırıyı herkesten engelleyebilir. Bu videoda doğru bildirmeyi ele alacağız.",
+        "Oltalama kampanyaları genellikle aynı anda birçok çalışana gönderilir. Sizin tek bir bildiriminiz, güvenlik ekibinin mesajı herkesin gelen kutusundan kaldırmasını ve yüzlerce kişinin tıklamasını önlemesini sağlayabilir.",
+        "Emin olmanıza gerek yok; şüphelenmeniz yeterlidir. Beklenmedik ek, aciliyet, olağan dışı talep ya da tuhaf bir gönderen gördüğünüzde bildirin. Ve eğer yanlışlıkla tıkladıysanız, bildirmek daha da önemlidir.",
+        "Bildirmenin en kolay yolu, e-posta araç çubuğundaki oltalamayı bildir düğmesidir. Buton yoksa, mesajı ek olarak kurumsal güvenlik adresine iletin. İletmeden önce bağlantılara tıklamayın ve mesajı hemen silmeyin; inceleme için gerekebilir.",
+        "Yanlışlıkla tıkladıysanız panik yapmayın ama hızlı olun: cihazı ağdan ayırın; eğer bilgi girdiyseniz parolanızı güvenli başka bir cihazdan değiştirin; ve durumu hemen güvenlik ekibine bildirin. Hatayı gizlemek, en büyük risktir.",
+        "En güvenli kurumlar, çalışanların şüphede hemen bildirdiği ve hata yapınca bile açıkça söyleyebildiği kurumlardır. Bildirim bir suçlama değil, ekip savunmasının parçasıdır.",
+        "Özetle: bir şey gördüyseniz, bildirin. Tek bir bildirim, tüm kurumu koruyan en güçlü savunmadır."
+      ]
+    }
+  ]
+}

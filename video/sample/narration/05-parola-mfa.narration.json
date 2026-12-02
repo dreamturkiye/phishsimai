@@ -1,0 +1,50 @@
+{
+  "id": "05-parola-mfa",
+  "title": "Güçlü Parola ve Çok Adımlı Doğrulama",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Hesaplarımızı koruyan ilk savunma hattı paroladır. Ama tek başına parola artık yeterli değildir. Bu videoda güçlü parola alışkanlıklarını ve çok adımlı doğrulamayı ele alacağız.",
+      "ssml": "<speak><prosody rate=\"96%\">Hesaplarımızı koruyan ilk savunma hattı paroladır.<break time=\"320ms\"/> Ama tek başına parola artık yeterli değildir.<break time=\"320ms\"/> Bu videoda güçlü parola alışkanlıklarını ve çok adımlı doğrulamayı ele alacağız.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "uzunluk",
+      "narration": "Güçlü bir parolanın sırrı karmaşık işaretler değil, uzunluktur. Hatırlayabileceğiniz dört rastgele kelimeyi birleştirmek, kısa ve karışık bir paroladan çok daha güvenlidir.",
+      "ssml": "<speak><prosody rate=\"96%\">Güçlü bir parolanın sırrı karmaşık işaretler değil, uzunluktur.<break time=\"320ms\"/> Hatırlayabileceğiniz dört rastgele kelimeyi birleştirmek, kısa ve karışık bir paroladan çok daha güvenlidir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "parola-kurallari",
+      "narration": "Güçlü parolanın kuralları nettir: en az on dört karakter, her hesap için farklı bir parola ve bir parola yöneticisi. Adınız, doğum tarihiniz ya da yüz yirmi üç dört beş altı gibi tahmin edilebilir parolalardan kaçının.",
+      "ssml": "<speak><prosody rate=\"96%\">Güçlü parolanın kuralları nettir: en az on dört karakter, her hesap için farklı bir parola ve bir parola yöneticisi.<break time=\"320ms\"/> Adınız, doğum tarihiniz ya da yüz yirmi üç dört beş altı gibi tahmin edilebilir parolalardan kaçının.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "mfa-nedir",
+      "narration": "Çok adımlı doğrulama, parolaya ikinci bir kanıt ekler: bildiğiniz bir şey, sahip olduğunuz bir şey ve olduğunuz bir şey. En güçlü seçenek, SMS yerine bir kimlik doğrulayıcı uygulama ya da donanım anahtarıdır.",
+      "ssml": "<speak><prosody rate=\"96%\">Çok adımlı doğrulama, parolaya ikinci bir kanıt ekler: bildiğiniz bir şey, sahip olduğunuz bir şey ve olduğunuz bir şey.<break time=\"320ms\"/> En güçlü seçenek, SMS yerine bir kimlik doğrulayıcı uygulama ya da donanım anahtarıdır.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "mfa-yorgunlugu",
+      "narration": "Buna MFA yorgunluğu denir. Siz giriş yapmadığınız hâlde telefonunuza arka arkaya onay bildirimleri geliyorsa, saldırgan parolanızı biliyor ve sizi yorup onaylatmaya çalışıyordur. Asla onaylamayın; reddedin ve parolanızı hemen değiştirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Buna MFA yorgunluğu denir.<break time=\"320ms\"/> Siz giriş yapmadığınız hâlde telefonunuza arka arkaya onay bildirimleri geliyorsa, saldırgan parolanızı biliyor ve sizi yorup onaylatmaya çalışıyordur.<break time=\"320ms\"/> Asla onaylamayın; reddedin ve parolanızı hemen değiştirin.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Zayıf alışkanlık; tekrar eden kısa parolalar ve kapalı MFA’dır. Güçlü alışkanlık ise her hesapta benzersiz bir parola cümlesi, her yerde açık MFA ve beklenmeyen onayları reddetmektir.",
+      "ssml": "<speak><prosody rate=\"96%\">Zayıf alışkanlık; tekrar eden kısa parolalar ve kapalı MFA’dır.<break time=\"320ms\"/> Güçlü alışkanlık ise her hesapta benzersiz bir parola cümlesi, her yerde açık MFA ve beklenmeyen onayları reddetmektir.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: uzun ve benzersiz bir parolayı MFA ile birleştirin. Ve onaylamadığınız hiçbir bildirimi onaylamayın.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: uzun ve benzersiz bir parolayı MFA ile birleştirin.<break time=\"320ms\"/> Ve onaylamadığınız hiçbir bildirimi onaylamayın.</prosody></speak>"
+    }
+  ]
+}

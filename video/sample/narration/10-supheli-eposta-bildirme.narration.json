@@ -1,0 +1,50 @@
+{
+  "id": "10-supheli-eposta-bildirme",
+  "title": "Şüpheli E-postayı Bildirme",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Bir oltalama e-postasını tanımak önemlidir; ama bildirmek bir adım daha ileri gider. Siz bildirdiğinizde güvenlik ekibi aynı saldırıyı herkesten engelleyebilir. Bu videoda doğru bildirmeyi ele alacağız.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir oltalama e-postasını tanımak önemlidir; ama bildirmek bir adım daha ileri gider.<break time=\"320ms\"/> Siz bildirdiğinizde güvenlik ekibi aynı saldırıyı herkesten engelleyebilir.<break time=\"320ms\"/> Bu videoda doğru bildirmeyi ele alacağız.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "neden",
+      "narration": "Oltalama kampanyaları genellikle aynı anda birçok çalışana gönderilir. Sizin tek bir bildiriminiz, güvenlik ekibinin mesajı herkesin gelen kutusundan kaldırmasını ve yüzlerce kişinin tıklamasını önlemesini sağlayabilir.",
+      "ssml": "<speak><prosody rate=\"96%\">Oltalama kampanyaları genellikle aynı anda birçok çalışana gönderilir.<break time=\"320ms\"/> Sizin tek bir bildiriminiz, güvenlik ekibinin mesajı herkesin gelen kutusundan kaldırmasını ve yüzlerce kişinin tıklamasını önlemesini sağlayabilir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "ne-zaman",
+      "narration": "Emin olmanıza gerek yok; şüphelenmeniz yeterlidir. Beklenmedik ek, aciliyet, olağan dışı talep ya da tuhaf bir gönderen gördüğünüzde bildirin. Ve eğer yanlışlıkla tıkladıysanız, bildirmek daha da önemlidir.",
+      "ssml": "<speak><prosody rate=\"96%\">Emin olmanıza gerek yok; şüphelenmeniz yeterlidir.<break time=\"320ms\"/> Beklenmedik ek, aciliyet, olağan dışı talep ya da tuhaf bir gönderen gördüğünüzde bildirin.<break time=\"320ms\"/> Ve eğer yanlışlıkla tıkladıysanız, bildirmek daha da önemlidir.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "nasil",
+      "narration": "Bildirmenin en kolay yolu, e-posta araç çubuğundaki oltalamayı bildir düğmesidir. Buton yoksa, mesajı ek olarak kurumsal güvenlik adresine iletin. İletmeden önce bağlantılara tıklamayın ve mesajı hemen silmeyin; inceleme için gerekebilir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bildirmenin en kolay yolu, e-posta araç çubuğundaki oltalamayı bildir düğmesidir.<break time=\"320ms\"/> Buton yoksa, mesajı ek olarak kurumsal güvenlik adresine iletin.<break time=\"320ms\"/> İletmeden önce bağlantılara tıklamayın ve mesajı hemen silmeyin; inceleme için gerekebilir.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "tikladiysaniz",
+      "narration": "Yanlışlıkla tıkladıysanız panik yapmayın ama hızlı olun: cihazı ağdan ayırın; eğer bilgi girdiyseniz parolanızı güvenli başka bir cihazdan değiştirin; ve durumu hemen güvenlik ekibine bildirin. Hatayı gizlemek, en büyük risktir.",
+      "ssml": "<speak><prosody rate=\"96%\">Yanlışlıkla tıkladıysanız panik yapmayın ama hızlı olun: cihazı ağdan ayırın; eğer bilgi girdiyseniz parolanızı güvenli başka bir cihazdan değiştirin; ve durumu hemen güvenlik ekibine bildirin.<break time=\"320ms\"/> Hatayı gizlemek, en büyük risktir.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "kultur",
+      "narration": "En güvenli kurumlar, çalışanların şüphede hemen bildirdiği ve hata yapınca bile açıkça söyleyebildiği kurumlardır. Bildirim bir suçlama değil, ekip savunmasının parçasıdır.",
+      "ssml": "<speak><prosody rate=\"96%\">En güvenli kurumlar, çalışanların şüphede hemen bildirdiği ve hata yapınca bile açıkça söyleyebildiği kurumlardır.<break time=\"320ms\"/> Bildirim bir suçlama değil, ekip savunmasının parçasıdır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: bir şey gördüyseniz, bildirin. Tek bir bildirim, tüm kurumu koruyan en güçlü savunmadır.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: bir şey gördüyseniz, bildirin.<break time=\"320ms\"/> Tek bir bildirim, tüm kurumu koruyan en güçlü savunmadır.</prosody></speak>"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "07-kvkk-veri-koruma",
+  "title": "KVKK ve Veri Koruma",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Kişisel Verilerin Korunması Kanunu, yani KVKK, kişisel verilerin nasıl işleneceğini düzenler. Ama uyum yalnızca hukuk ekibinin değil, hepimizin günlük işidir. Bu videoda temel alışkanlıkları ele alacağız.",
+      "ssml": "<speak><prosody rate=\"96%\">Kişisel Verilerin Korunması Kanunu, yani KVKK, kişisel verilerin nasıl işleneceğini düzenler.<break time=\"320ms\"/> Ama uyum yalnızca hukuk ekibinin değil, hepimizin günlük işidir.<break time=\"320ms\"/> Bu videoda temel alışkanlıkları ele alacağız.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "kisisel-veri",
+      "narration": "Kişisel veri; bir kişiyi doğrudan ya da dolaylı olarak tanımlayabilen her bilgidir. Ad, telefon, e-posta, kimlik numarası, hatta bir fotoğraf. Sağlık ve benzeri özel nitelikli veriler ise daha yüksek koruma gerektirir.",
+      "ssml": "<speak><prosody rate=\"96%\">Kişisel veri; bir kişiyi doğrudan ya da dolaylı olarak tanımlayabilen her bilgidir.<break time=\"320ms\"/> Ad, telefon, e-posta, kimlik numarası, hatta bir fotoğraf.<break time=\"320ms\"/> Sağlık ve benzeri özel nitelikli veriler ise daha yüksek koruma gerektirir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "ilkeler",
+      "narration": "KVKK’nın temel ilkeleri gündelik işe çevrilebilir: veriyi amaçla sınırlı toplayın, yalnızca işi olanın erişmesine izin verin, şifreli saklayın, süresi dolunca güvenle silin ve onay olmadan paylaşmayın.",
+      "ssml": "<speak><prosody rate=\"96%\">KVKK’nın temel ilkeleri gündelik işe çevrilebilir: veriyi amaçla sınırlı toplayın, yalnızca işi olanın erişmesine izin verin, şifreli saklayın, süresi dolunca güvenle silin ve onay olmadan paylaşmayın.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "gunluk-hatalar",
+      "narration": "Veri sızıntısı çoğu zaman kötü niyetten değil, dikkatsizlikten doğar. Toplu e-postada Bcc yerine Cc kullanmak, hassas belgeyi kişisel buluta yüklemek ya da veriyi işi olmayan biriyle paylaşmak, en sık yapılan hatalardır.",
+      "ssml": "<speak><prosody rate=\"96%\">Veri sızıntısı çoğu zaman kötü niyetten değil, dikkatsizlikten doğar.<break time=\"320ms\"/> Toplu e-postada Bcc yerine Cc kullanmak, hassas belgeyi kişisel buluta yüklemek ya da veriyi işi olmayan biriyle paylaşmak, en sık yapılan hatalardır.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "ihlal-aninda",
+      "narration": "Bir veri ihlali ya da sızıntısı fark ederseniz hızlı davranın: veriyi daha fazla yaymayın; durumu amirinize ve veri koruma ekibine hemen bildirin; ve hangi verinin etkilendiğini not edin. Erken bildirim, yasal yükümlülükler açısından kritiktir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir veri ihlali ya da sızıntısı fark ederseniz hızlı davranın: veriyi daha fazla yaymayın; durumu amirinize ve veri koruma ekibine hemen bildirin; ve hangi verinin etkilendiğini not edin.<break time=\"320ms\"/> Erken bildirim, yasal yükümlülükler açısından kritiktir.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Riskli davranış; fazla veri toplamak, herkese açık paylaşmak ve kişisel cihaz kullanmaktır. Uyumlu alışkanlık ise amaçla sınırlı toplamak, yetkiye göre erişim vermek ve temiz masa ile ekran kilidini kural haline getirmektir.",
+      "ssml": "<speak><prosody rate=\"96%\">Riskli davranış; fazla veri toplamak, herkese açık paylaşmak ve kişisel cihaz kullanmaktır.<break time=\"320ms\"/> Uyumlu alışkanlık ise amaçla sınırlı toplamak, yetkiye göre erişim vermek ve temiz masa ile ekran kilidini kural haline getirmektir.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: veri bir emanettir. Her kişisel kayıt gerçek bir kişiye aittir ve onu korumak hepimizin günlük sorumluluğudur.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: veri bir emanettir.<break time=\"320ms\"/> Her kişisel kayıt gerçek bir kişiye aittir ve onu korumak hepimizin günlük sorumluluğudur.</prosody></speak>"
+    }
+  ]
+}

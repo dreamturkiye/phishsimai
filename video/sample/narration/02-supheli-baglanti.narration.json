@@ -1,0 +1,50 @@
+{
+  "id": "02-supheli-baglanti",
+  "title": "Şüpheli Bağlantı ve Sahte Alan Adı",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Oltalamanın kalbinde bir bağlantı yatar. Bu videoda bir bağlantının gerçek hedefini nasıl okuyacağınızı ve sahte alan adlarını nasıl ayırt edeceğinizi göreceğiz.",
+      "ssml": "<speak><prosody rate=\"96%\">Oltalamanın kalbinde bir bağlantı yatar.<break time=\"320ms\"/> Bu videoda bir bağlantının gerçek hedefini nasıl okuyacağınızı ve sahte alan adlarını nasıl ayırt edeceğinizi göreceğiz.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "gorunen-gercek",
+      "narration": "Unutmayın: bir bağlantıda görünen metin bir şey, bağlantının gerçekte gittiği adres bambaşka bir şey olabilir. Önemli olan görünen değil, gidilen adrestir.",
+      "ssml": "<speak><prosody rate=\"96%\">Unutmayın: bir bağlantıda görünen metin bir şey, bağlantının gerçekte gittiği adres bambaşka bir şey olabilir.<break time=\"320ms\"/> Önemli olan görünen değil, gidilen adrestir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "alan-adi-anatomi",
+      "narration": "Bir alan adını güvenle okumak için sağdan sola bakın. Asıl alan adı, nokta com’dan hemen önceki bölümdür. Araya eklenen kelimeler ve harf oyunları sizi yanıltmak içindir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir alan adını güvenle okumak için sağdan sola bakın.<break time=\"320ms\"/> Asıl alan adı, nokta com’dan hemen önceki bölümdür.<break time=\"320ms\"/> Araya eklenen kelimeler ve harf oyunları sizi yanıltmak içindir.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "ornek",
+      "narration": "Bu örnekte bağlantının görünen metni resmî adrese benziyor; ama gerçek hedef giriş-doğrula-nokta-co. Marka adı yalnızca aldatmak için başa eklenmiş. Ayrıca kilit simgesi, yani HTTPS, tek başına güvenlik garantisi değildir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu örnekte bağlantının görünen metni resmî adrese benziyor; ama gerçek hedef giriş-doğrula-nokta-co.<break time=\"320ms\"/> Marka adı yalnızca aldatmak için başa eklenmiş.<break time=\"320ms\"/> Ayrıca kilit simgesi, yani HTTPS, tek başına güvenlik garantisi değildir.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "nasil-kontrol",
+      "narration": "Her bağlantıyı tıklamadan önce üç adım izleyin: fareyle üzerine gelin, alt köşede beliren gerçek adresi okuyun ve o adresi asıl alan adından geriye doğru çözümleyin. Mobilde bağlantıyı basılı tutarak önizleyebilirsiniz.",
+      "ssml": "<speak><prosody rate=\"96%\">Her bağlantıyı tıklamadan önce üç adım izleyin: fareyle üzerine gelin, alt köşede beliren gerçek adresi okuyun ve o adresi asıl alan adından geriye doğru çözümleyin.<break time=\"320ms\"/> Mobilde bağlantıyı basılı tutarak önizleyebilirsiniz.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Sahte bağlantılar araya eklenmiş marka adı, gizlenmiş kısa bağlantılar ve değiştirilmiş harflerle gelir. En güvenli yol, adresi kendiniz yazmak, yer imlerinizi ya da resmî uygulamayı kullanmaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Sahte bağlantılar araya eklenmiş marka adı, gizlenmiş kısa bağlantılar ve değiştirilmiş harflerle gelir.<break time=\"320ms\"/> En güvenli yol, adresi kendiniz yazmak, yer imlerinizi ya da resmî uygulamayı kullanmaktır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: önce okuyun, sonra tıklayın. Bir bağlantının gerçekte nereye gittiğini görmeden tıklamayın.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: önce okuyun, sonra tıklayın.<break time=\"320ms\"/> Bir bağlantının gerçekte nereye gittiğini görmeden tıklamayın.</prosody></speak>"
+    }
+  ]
+}

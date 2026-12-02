@@ -48,7 +48,10 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // — only Kaan can do the Google Cloud project/consent-screen setup). Was 6.
     // PS-TIER2 PR-2 (2026-12-02): +2 founder items (awareness video production; remaining posters
     // need design). Was 7.
-    expect(items.filter((c) => c.owner === 'founder').length).toBe(9)
+    // PS-VIDEO-01 (2026-12-02): −1 founder item (awareness video production "commission vs tool"
+    // decision is DONE → Closed: an in-house pipeline + 10 TR scripts now exist; the remaining
+    // voiced-render + scale-to-100 work moved to an operator item). Was 9.
+    expect(items.filter((c) => c.owner === 'founder').length).toBe(8)
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
@@ -73,7 +76,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // security tables + users.passwordChangedAt). Was 18.
     // PS-TIER3 PR-B (2026-12-02): +1 operator item (apply migrations 0050–0053 to prod — recycle-bin
     // soft-delete columns + do-not-email / SIEM / certificate tables). Was 19.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(20)
+    // PS-VIDEO-01 (2026-12-02): +1 operator item (run the voiced awareness-video render with the
+    // ElevenLabs key — the host is blocked in the sandbox — then scale toward ~100). Was 20.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(21)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

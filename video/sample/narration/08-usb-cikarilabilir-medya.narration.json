@@ -1,0 +1,50 @@
+{
+  "id": "08-usb-cikarilabilir-medya",
+  "title": "USB ve Çıkarılabilir Medya Riski",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Her saldırı internetten gelmez. Bazen tehdit, yerde bulduğunuz masum görünen bir USB belleğin içinde gelir. Bu videoda çıkarılabilir medyanın risklerini ele alacağız.",
+      "ssml": "<speak><prosody rate=\"96%\">Her saldırı internetten gelmez.<break time=\"320ms\"/> Bazen tehdit, yerde bulduğunuz masum görünen bir USB belleğin içinde gelir.<break time=\"320ms\"/> Bu videoda çıkarılabilir medyanın risklerini ele alacağız.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "merak",
+      "narration": "Buna USB düşürme saldırısı denir. Saldırgan, üzerinde merak uyandıran bir etiket bulunan belleği otoparka ya da lobiye bırakır. Birinin onu bulup bilgisayarına takmasını bekler. Gerisini merak halleder.",
+      "ssml": "<speak><prosody rate=\"96%\">Buna USB düşürme saldırısı denir.<break time=\"320ms\"/> Saldırgan, üzerinde merak uyandıran bir etiket bulunan belleği otoparka ya da lobiye bırakır.<break time=\"320ms\"/> Birinin onu bulup bilgisayarına takmasını bekler.<break time=\"320ms\"/> Gerisini merak halleder.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "riskler",
+      "narration": "Bilinmeyen bir USB’yi takmak birden fazla risk taşır: otomatik çalışan zararlı yazılım, klavye taklidi yaparak komut çalıştıran cihazlar, hatta donanıma zarar veren tuzaklar. Tek bir takma, tüm ağa arka kapı açabilir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bilinmeyen bir USB’yi takmak birden fazla risk taşır: otomatik çalışan zararlı yazılım, klavye taklidi yaparak komut çalıştıran cihazlar, hatta donanıma zarar veren tuzaklar.<break time=\"320ms\"/> Tek bir takma, tüm ağa arka kapı açabilir.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "senaryo",
+      "narration": "Diyelim ki lobide üzerinde maaş bordroları yazan bir USB buldunuz. Etiket tam da merakınızı kışkırtmak için seçilmiştir. Sahibini bulmak iyi niyetli bir dürtü olsa da, onu bir cihaza takmak tam istenen şeydir.",
+      "ssml": "<speak><prosody rate=\"96%\">Diyelim ki lobide üzerinde maaş bordroları yazan bir USB buldunuz.<break time=\"320ms\"/> Etiket tam da merakınızı kışkırtmak için seçilmiştir.<break time=\"320ms\"/> Sahibini bulmak iyi niyetli bir dürtü olsa da, onu bir cihaza takmak tam istenen şeydir.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "ne-yap",
+      "narration": "Sahipsiz bir medya bulduğunuzda üç kural: onu hiçbir cihaza takmayın; bulduğunuz yeri belirterek güvenlik ekibine teslim edin; ve yalnızca kurumun onayladığı, şifreli medyayı kullanın.",
+      "ssml": "<speak><prosody rate=\"96%\">Sahipsiz bir medya bulduğunuzda üç kural: onu hiçbir cihaza takmayın; bulduğunuz yeri belirterek güvenlik ekibine teslim edin; ve yalnızca kurumun onayladığı, şifreli medyayı kullanın.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Riskli davranış; bulunan ya da kişisel bir belleği kurumsal cihaza takmaktır. Güvenli davranış ise bilinmeyen medyayı hiç takmamak ve yalnızca onaylı, şifreli kurumsal cihazları kullanmaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Riskli davranış; bulunan ya da kişisel bir belleği kurumsal cihaza takmaktır.<break time=\"320ms\"/> Güvenli davranış ise bilinmeyen medyayı hiç takmamak ve yalnızca onaylı, şifreli kurumsal cihazları kullanmaktır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: bulduğunuz bir belleği takmayın. Sahipsiz bir USB bir hediye değil, çoğu zaman bir tuzaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: bulduğunuz bir belleği takmayın.<break time=\"320ms\"/> Sahipsiz bir USB bir hediye değil, çoğu zaman bir tuzaktır.</prosody></speak>"
+    }
+  ]
+}
