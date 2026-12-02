@@ -41,7 +41,14 @@ registerStripeWebhook(app);
 // is the production (Vercel) entry point; server/_core/index.ts registers it for local/dev.
 registerResendWebhook(app);
 
-app.use(express.json({ limit: "50mb" }));
+// PS-SEC-HARDEN-02 (2026-12-02): prod JSON body limit tightened 50mb → 10mb (dev is 1mb).
+// The largest LEGITIMATE JSON body is the CSV target import (`orgs.bulkImportCSV` /
+// `targets.bulkImport` carry the whole CSV as a `csvContent` string). At ~60 bytes/row a
+// 10mb cap covers ~160k target rows — far above any single org — and no endpoint accepts a
+// base64 file/image in a JSON REQUEST body (the only base64 in routers.ts is a PDF in a
+// RESPONSE). 50mb was an unjustified DoS surface. Stays BELOW the raw Stripe/Resend webhook
+// routes mounted above, whose signature verification needs the untouched raw stream.
+app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Product API: tRPC (/api/trpc), auth/OAuth, email open/click tracking, the
