@@ -57,6 +57,12 @@
   --color-kelp: var(--ca-kelp);
   --color-amber-glow: var(--ca-amber);
   --color-sky-glow: var(--ca-sky);
+  /* PS-LANDING-COLOR-01: expanded accent set so the landing reads multi-hue, not single-teal.
+     Cohesive with the Concept A base — used to differentiate sections and cards (violet/indigo,
+     coral, cyan) alongside mint/lure/sky/amber. */
+  --color-violet: var(--ca-violet);
+  --color-coral: var(--ca-coral);
+  --color-cyan-glow: var(--ca-cyan);
   /* Hairline borders (CONCEPT-A-SYSTEM.md §1): `border-line` / `border-line2` / `bg-line`.
      Registered so Tailwind v4 generates these utilities the landing already references. */
   --color-line: var(--ca-line);
@@ -77,6 +83,10 @@
   --ca-kelp: #93B5AF;
   --ca-amber: #FFB547;
   --ca-sky: #8FB8FF;
+  /* PS-LANDING-COLOR-01: expanded accents (see @theme mapping above). */
+  --ca-violet: #A78BFA;
+  --ca-coral: #FF7A59;
+  --ca-cyan: #4FD6E8;
   --ca-line: rgba(230, 244, 241, 0.13);
   --ca-line2: rgba(230, 244, 241, 0.22);
   /* PhishSim AI Dark Theme (always dark) */
@@ -275,6 +285,10 @@
   .ps-bar { animation: psBar 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .ps-float { animation: psFloat 8s ease-in-out infinite; }
   .ps-tilt:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -30px rgba(124, 242, 216, 0.25); }
+  /* PS-LANDING-COLOR-01 decorative motion (all degrade to a composed still state). */
+  .ps-spin-slow { animation: psSpinSlow 64s linear infinite; }
+  .ps-spin-rev { animation: psSpinSlow 52s linear infinite reverse; }
+  .ps-drift { animation: psDrift 14s ease-in-out infinite; }
 }
 
 @keyframes psAuroraA { 0%,100% { transform: translate(-50%, 0) scale(1); opacity: 0.9; } 50% { transform: translate(-46%, 18px) scale(1.08); opacity: 1; } }
@@ -291,3 +305,5 @@
 @keyframes psBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes psBar { from { width: 0 !important; } }
 @keyframes psFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes psSpinSlow { to { transform: rotate(360deg); } }
+@keyframes psDrift { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(10px, -12px); } }

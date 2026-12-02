@@ -13,10 +13,12 @@ import {
   Lock, AlertTriangle, FileText,
   ArrowRight, X, Check, Palette, Menu
 } from "lucide-react";
-import { BrandIcon } from "@/components/landing/BrandIcon";
+import type { LucideIcon } from "lucide-react";
+import { BrandIcon, type BrandIconName } from "@/components/landing/BrandIcon";
 import { HeroArt } from "@/components/landing/HeroArt";
 import { ProductMockup } from "@/components/landing/ProductMockup";
-import { AuroraBackdrop, GlowOrb, GridTexture, SectionDivider, FishMesh } from "@/components/landing/brandArt";
+import { AuroraBackdrop, GlowOrb, GridTexture, SectionDivider, FishMesh, ColorMesh, RadiantRings, RainbowRule } from "@/components/landing/brandArt";
+import type { OrbColor } from "@/components/landing/brandArt";
 
 // PS-RETAIL-01 / Concept A (2026-11-30): the public landing's design is Concept A — dark abyss-teal
 // surface, mint-green (glow) accents, lure-pink primary CTA, Big Shoulders display + Geist text.
@@ -44,44 +46,66 @@ const RECOMMENDED_FRAMEWORKS = [
   { name: "SEC Cybersecurity Rules (2023)", note: "Requires disclosure of risk management programs; phishing training is a common cited control" },
 ];
 
-// Icons/colours per slot; the words come from HOME_EN / HOME_TR (content/homeCopy.tsx). Concept A
-// accent rotation: glow (mint), sky, lure (pink), amber.
-// Aligned to the order of features.items in homeCopy.tsx. Indexed modulo its length at the call
-// site, so adding a feature never crashes the (pre)render even if a style is not added here.
-// PS-LANDING-GFX-01: custom BrandIcon keys per feature slot (same cohesive icon system as the
-// capability grids). Aligned to the order of features.items in homeCopy.tsx; indexed modulo at the
-// call site so adding a feature never crashes the (pre)render.
-const FEATURE_STYLE = [
-  { key: "ai", color: "text-glow", bg: "bg-glow/10" },              // AI template engine
-  { key: "builder", color: "text-amber-glow", bg: "bg-amber-glow/10" }, // one-sentence campaign builder
-  { key: "orchestrator", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // adaptive orchestrator
-  { key: "risk", color: "text-lure", bg: "bg-lure/10" },           // real-time human risk score
-  { key: "training", color: "text-glow", bg: "bg-glow/10" },       // instant micro-training
-  { key: "consent", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // consent-first
-  { key: "target", color: "text-lure", bg: "bg-lure/10" },         // department targeting
-  { key: "analytics", color: "text-glow", bg: "bg-glow/10" },      // real-time analytics
-  { key: "scenarios", color: "text-amber-glow", bg: "bg-amber-glow/10" }, // training modules
-  { key: "certificates", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // compliance certificates
+// PS-LANDING-COLOR-01 — cohesive multi-accent system. Kaan's note: the page was "almost all
+// green/dark" and the cards needed to be "daha güzel ve renkli". Each accent carries a bright
+// gradient icon TILE (dark glyph so it pops), a GlowOrb hue, a faint card TINT so no card is a flat
+// teal void, a hover border RING, and a coloured tile SHADOW. Varied across every grid → vibrant +
+// premium, never neon-soup. Still code-only; EN + TR share it (same component).
+type Accent = {
+  text: string;      // heading / detail accent text
+  tile: string;      // bright gradient icon-tile background
+  glyph: string;     // icon colour on the tile (dark for contrast)
+  orb: OrbColor;     // GlowOrb hue for hover + section ambiance
+  tint: string;      // faint top tint behind the card
+  ring: string;      // hover border colour
+  shadow: string;    // coloured drop-shadow under the tile
+  panel: string;     // richer full-card gradient (platform "everything included" boxes)
+  edge: string;      // resting + hover border for the panel boxes
+};
+const ACCENTS: Record<string, Accent> = {
+  mint:   { text: "text-glow",       tile: "bg-gradient-to-br from-[#7CF2D8] to-[#2BB89B]", glyph: "text-[#04222A]", orb: "glow",   tint: "from-glow/[0.10]",       ring: "group-hover:border-glow/50",       shadow: "shadow-[0_10px_26px_-10px_rgba(124,242,216,0.7)]",  panel: "from-glow/[0.16] via-reef/50 to-abyss",      edge: "border-glow/25 hover:border-glow/60" },
+  sky:    { text: "text-sky-glow",   tile: "bg-gradient-to-br from-[#8FB8FF] to-[#4F7DF0]", glyph: "text-[#06142E]", orb: "sky",    tint: "from-sky-glow/[0.10]",   ring: "group-hover:border-sky-glow/50",   shadow: "shadow-[0_10px_26px_-10px_rgba(143,184,255,0.7)]",  panel: "from-sky-glow/[0.16] via-reef/50 to-abyss",  edge: "border-sky-glow/25 hover:border-sky-glow/60" },
+  lure:   { text: "text-lure",       tile: "bg-gradient-to-br from-[#FF6AA0] to-[#D81E5B]", glyph: "text-[#2A0613]", orb: "lure",   tint: "from-lure/[0.10]",       ring: "group-hover:border-lure/50",       shadow: "shadow-[0_10px_26px_-10px_rgba(255,61,127,0.7)]",   panel: "from-lure/[0.16] via-reef/50 to-abyss",      edge: "border-lure/25 hover:border-lure/60" },
+  amber:  { text: "text-amber-glow", tile: "bg-gradient-to-br from-[#FFCF6B] to-[#FF8A3D]", glyph: "text-[#2A1703]", orb: "amber",  tint: "from-amber-glow/[0.10]", ring: "group-hover:border-amber-glow/50", shadow: "shadow-[0_10px_26px_-10px_rgba(255,181,71,0.7)]",   panel: "from-amber-glow/[0.16] via-reef/50 to-abyss",edge: "border-amber-glow/25 hover:border-amber-glow/60" },
+  violet: { text: "text-violet",     tile: "bg-gradient-to-br from-[#B9A3FF] to-[#6D4BF0]", glyph: "text-[#120634]", orb: "violet", tint: "from-violet/[0.10]",     ring: "group-hover:border-violet/50",     shadow: "shadow-[0_10px_26px_-10px_rgba(167,139,250,0.7)]",  panel: "from-violet/[0.16] via-reef/50 to-abyss",    edge: "border-violet/25 hover:border-violet/60" },
+  coral:  { text: "text-coral",      tile: "bg-gradient-to-br from-[#FF9E7A] to-[#FF4D6D]", glyph: "text-[#2A0A05]", orb: "coral",  tint: "from-coral/[0.10]",      ring: "group-hover:border-coral/50",      shadow: "shadow-[0_10px_26px_-10px_rgba(255,122,89,0.7)]",   panel: "from-coral/[0.16] via-reef/50 to-abyss",     edge: "border-coral/25 hover:border-coral/60" },
+  cyan:   { text: "text-cyan-glow",  tile: "bg-gradient-to-br from-[#7DE4F2] to-[#2E9FE0]", glyph: "text-[#042030]", orb: "cyan",   tint: "from-cyan-glow/[0.10]",  ring: "group-hover:border-cyan-glow/50",  shadow: "shadow-[0_10px_26px_-10px_rgba(79,214,232,0.7)]",   panel: "from-cyan-glow/[0.16] via-reef/50 to-abyss", edge: "border-cyan-glow/25 hover:border-cyan-glow/60" },
+};
+const ACCENT_ORDER = ["mint", "sky", "lure", "amber", "violet", "coral", "cyan"] as const;
+const accentAt = (i: number): Accent => ACCENTS[ACCENT_ORDER[i % ACCENT_ORDER.length]];
+
+// A bright gradient icon tile. Accepts a BrandIcon key (iconName) or a lucide icon component (Icon).
+function IconTile({
+  accent, iconName, Icon, size = "md", className = "",
+}: {
+  accent: Accent;
+  iconName?: BrandIconName;
+  Icon?: LucideIcon;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const box = size === "lg" ? "w-14 h-14 rounded-2xl" : size === "sm" ? "w-9 h-9 rounded-lg" : "w-11 h-11 rounded-xl";
+  const glyph = size === "lg" ? "w-6 h-6" : size === "sm" ? "w-4 h-4" : "w-5 h-5";
+  return (
+    <div className={box + " flex items-center justify-center shrink-0 " + accent.tile + " " + accent.shadow + " " + className} aria-hidden="true">
+      {iconName ? (
+        <BrandIcon name={iconName} className={glyph + " " + accent.glyph} />
+      ) : Icon ? (
+        <Icon className={glyph + " " + accent.glyph} strokeWidth={2} />
+      ) : null}
+    </div>
+  );
+}
+
+// Icon keys per feature slot (words come from homeCopy.tsx). Colour now rotates via accentAt(i).
+const FEATURE_KEYS = ["ai", "builder", "orchestrator", "risk", "training", "consent", "target", "analytics", "scenarios", "certificates"];
+const STEP_DEFS = [
+  { step: "01", key: "connect" },
+  { step: "02", key: "ai" },
+  { step: "03", key: "launch" },
+  { step: "04", key: "certificates" },
 ];
-const STEP_STYLE = [
-  { step: "01", key: "connect", color: "text-glow", bg: "bg-glow/10 border-glow/20" },
-  { step: "02", key: "ai", color: "text-sky-glow", bg: "bg-sky-glow/10 border-sky-glow/20" },
-  { step: "03", key: "launch", color: "text-lure", bg: "bg-lure/10 border-lure/20" },
-  { step: "04", key: "certificates", color: "text-amber-glow", bg: "bg-amber-glow/10 border-amber-glow/20" },
-];
-// Concept A accent rotation (mint glow → sky → pink lure → amber), indexed modulo at the call site.
-const CAP_ACCENT = [
-  { color: "text-glow", bg: "bg-glow/10" },
-  { color: "text-sky-glow", bg: "bg-sky-glow/10" },
-  { color: "text-lure", bg: "bg-lure/10" },
-  { color: "text-amber-glow", bg: "bg-amber-glow/10" },
-];
-const MSP_CARD_STYLE = [
-  { icon: Users, color: "text-sky-glow", bg: "bg-sky-glow/10" },
-  { icon: Palette, color: "text-lure", bg: "bg-lure/10" },
-  { icon: BarChart3, color: "text-glow", bg: "bg-glow/10" },
-  { icon: Zap, color: "text-amber-glow", bg: "bg-amber-glow/10" },
-];
+const MSP_ICONS: LucideIcon[] = [Users, Palette, BarChart3, Zap];
 
 // PS-TR-01: EN / TR switch. Plain <a> links (full page loads) so each language is its own
 // prerendered, crawlable URL with its own <html lang> and hreflang pair.
@@ -228,6 +252,7 @@ export default function Home() {
       <section className="relative overflow-hidden border-y border-line bg-trench/30">
         <GridTexture />
         <GlowOrb color="glow" className="-top-24 left-1/4 h-72 w-72" />
+        <GlowOrb color="sky" className="top-1/3 left-1/2 h-64 w-64" />
         <GlowOrb color="lure" className="-bottom-24 right-24 h-72 w-72" />
         <div className="container relative py-16">
           <div className="mx-auto max-w-5xl">
@@ -237,12 +262,15 @@ export default function Home() {
       </section>
 
       {/* Stats bar */}
-      <section className="border-y border-line bg-reef/30">
-        <div className="container py-8">
+      <section className="relative overflow-hidden border-y border-line bg-gradient-to-r from-sky-glow/[0.06] via-reef/40 to-violet/[0.06]">
+        <RainbowRule className="absolute inset-x-0 top-0" />
+        <GlowOrb color="sky" className="-top-16 left-10 h-40 w-40" />
+        <GlowOrb color="violet" className="-bottom-16 right-10 h-40 w-40" />
+        <div className="container relative py-9">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {t.stats.map(({ value, label }) => (
-              <div key={label}>
-                <div className="ca-display text-3xl text-foam mb-1">{value}</div>
+            {t.stats.map(({ value, label }, i) => (
+              <div key={label} className="group">
+                <div className={"ca-display text-3xl mb-1 transition-colors " + accentAt(i).text}>{value}</div>
                 <div className="text-xs text-kelp">{label}</div>
               </div>
             ))}
@@ -250,9 +278,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pricing band — how pricing works (retail, USD). */}
-      <section className="bg-reef/40 border-y border-glow/20 py-10">
-        <div className="container max-w-4xl mx-auto text-center">
+      {/* Pricing band — how pricing works (retail, USD). Graphics only; numbers untouched. */}
+      <section className="relative overflow-hidden border-y border-glow/20 py-11 bg-gradient-to-br from-glow/[0.07] via-reef/40 to-cyan-glow/[0.07]">
+        <GlowOrb color="glow" className="-top-20 left-1/4 h-52 w-52" />
+        <GlowOrb color="cyan" className="-bottom-20 right-1/4 h-52 w-52" />
+        <RadiantRings className="pointer-events-none absolute -right-10 top-1/2 hidden h-40 w-40 -translate-y-1/2 opacity-30 md:block" />
+        <div className="container relative max-w-4xl mx-auto text-center">
           <p className="text-sm text-glow font-semibold uppercase tracking-widest mb-4">{t.pricingBand.kicker}</p>
           <p className="text-xl md:text-2xl font-medium text-foam leading-relaxed">
             {t.pricingBand.body}
@@ -261,8 +292,11 @@ export default function Home() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-20 border-t border-line bg-trench/40">
-        <div className="container">
+      <section id="pricing" className="relative overflow-hidden py-20 border-t border-line bg-trench/40">
+        <GlowOrb color="glow" className="-top-24 right-[-4rem] h-72 w-72" />
+        <GlowOrb color="violet" className="bottom-10 left-[-5rem] h-72 w-72" />
+        <GridTexture />
+        <div className="container relative">
           <div className="text-center mb-12">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.pricing.title}</h2>
             <p className="text-kelp text-lg max-w-2xl mx-auto">{t.pricing.sub}</p>
@@ -367,8 +401,10 @@ export default function Home() {
       {/* Mandatory Compliance — US federal/state frameworks. EN only (PS-TR-01: meaningless for
           the Turkish market, and no Turkish regulatory claim is proven to replace it). */}
       {t.compliance && (
-      <section id="compliance" className="py-20 bg-lure/5 border-t border-line">
-        <div className="container">
+      <section id="compliance" className="relative overflow-hidden py-20 bg-gradient-to-b from-lure/[0.07] via-abyss to-abyss border-t border-line">
+        <GlowOrb color="lure" className="-top-20 left-1/3 h-72 w-72" />
+        <GlowOrb color="amber" className="bottom-0 right-1/4 h-64 w-64" />
+        <div className="container relative">
           <div className="max-w-3xl mx-auto text-center mb-12">
             <Badge variant="outline" className="mb-4 border-lure/40 bg-lure/10 text-lure text-xs px-3 py-1">
               <AlertTriangle className="w-3 h-3 mr-1.5" /> Federal and State Legal Requirements
@@ -431,21 +467,27 @@ export default function Home() {
       )}
 
       {/* How It Works */}
-      <section className="py-20 border-t border-line">
-        <div className="container">
+      <section className="relative overflow-hidden py-20 border-t border-line">
+        <GlowOrb color="cyan" className="-top-16 left-0 h-64 w-64" />
+        <GlowOrb color="amber" className="-bottom-16 right-0 h-64 w-64" />
+        <ColorMesh className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22]" />
+        <div className="container relative">
           <div className="text-center mb-14">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.how.title}</h2>
             <p className="text-kelp text-lg max-w-2xl mx-auto">{t.how.sub}</p>
           </div>
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="relative grid md:grid-cols-4 gap-8">
+            {/* colourful connector line behind the steps (desktop) */}
+            <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-7 hidden h-px md:block bg-gradient-to-r from-glow via-sky-glow via-violet to-lure opacity-40" aria-hidden="true" />
             {t.how.steps.map(({ title, desc }, i) => {
-              const { step, key, color, bg } = STEP_STYLE[i];
+              const { step, key } = STEP_DEFS[i];
+              const a = accentAt(i);
               return (
-                <div key={step} className="group text-center">
-                  <div className={"w-16 h-16 rounded-2xl border " + bg + " flex items-center justify-center mx-auto mb-4 transition-transform duration-300 group-hover:-translate-y-1"}>
-                    <BrandIcon name={key} className={"w-7 h-7 " + color} />
+                <div key={step} className="group relative text-center">
+                  <div className="relative mx-auto mb-4 w-14 transition-transform duration-300 group-hover:-translate-y-1">
+                    <IconTile accent={a} iconName={key} size="lg" className="mx-auto" />
+                    <span className={"absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-abyss text-[10px] font-mono font-bold " + a.text}>{step}</span>
                   </div>
-                  <div className="text-xs font-mono text-kelp mb-2">{step}</div>
                   <h3 className="font-bold mb-2 text-foam">{title}</h3>
                   <p className="text-sm text-kelp leading-relaxed">{desc}</p>
                 </div>
@@ -456,21 +498,25 @@ export default function Home() {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20 border-t border-line bg-trench/40">
-        <div className="container">
+      <section id="features" className="relative overflow-hidden py-20 border-t border-line bg-trench/40">
+        <GlowOrb color="glow" className="-top-20 left-[-4rem] h-72 w-72" />
+        <GlowOrb color="lure" className="top-1/3 right-[-5rem] h-72 w-72" />
+        <GlowOrb color="violet" className="-bottom-16 left-1/3 h-64 w-64" />
+        <div className="container relative">
           <div className="text-center mb-14">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.features.title}</h2>
             <p className="text-kelp text-lg max-w-2xl mx-auto">{t.features.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.features.items.map((f, i) => {
-              const { key, color, bg } = FEATURE_STYLE[i % FEATURE_STYLE.length];
+              const key = FEATURE_KEYS[i % FEATURE_KEYS.length];
+              const a = accentAt(i);
               return (
-                <Card key={f.title} className="group border-line bg-reef/40 hover:border-glow/40 transition-colors">
-                  <CardContent className="p-6">
-                    <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"}>
-                      <BrandIcon name={key} className={"w-5 h-5 " + color} />
-                    </div>
+                <Card key={f.title} className={"group relative overflow-hidden border-line bg-reef/40 transition-colors " + a.ring}>
+                  <div className={"pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b to-transparent " + a.tint} aria-hidden="true" />
+                  <GlowOrb color={a.orb} className="-right-8 -top-8 h-24 w-24 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  <CardContent className="relative p-6">
+                    <IconTile accent={a} iconName={key} className="mb-4 transition-transform duration-300 group-hover:scale-110" />
                     <h3 className="font-bold mb-2 text-foam">{f.title}</h3>
                     <p className="text-sm text-kelp leading-relaxed">{f.description}</p>
                   </CardContent>
@@ -483,8 +529,11 @@ export default function Home() {
 
       {/* AI Autopilot — the six AI capabilities, framed as one autonomous program (PS-AI-LANDING). */}
       {t.autopilot && (
-      <section id="autopilot" className="relative overflow-hidden py-20 border-t border-glow/20 bg-gradient-to-br from-reef/50 via-abyss to-abyss">
+      <section id="autopilot" className="relative overflow-hidden py-20 border-t border-glow/20 bg-gradient-to-br from-violet/[0.08] via-abyss to-reef/40">
         <GlowOrb color="glow" className="-top-28 right-1/3 h-80 w-80" />
+        <GlowOrb color="violet" className="top-1/4 left-[-5rem] h-72 w-72" />
+        <GlowOrb color="lure" className="-bottom-24 right-10 h-72 w-72" />
+        <RadiantRings className="pointer-events-none absolute -left-12 bottom-10 hidden h-48 w-48 opacity-25 lg:block" />
         <FishMesh className="pointer-events-none absolute -right-10 top-16 w-64 opacity-[0.07] rotate-6" />
         <div className="container relative">
           <div className="text-center mb-14 max-w-3xl mx-auto">
@@ -497,17 +546,16 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.autopilot.items.map((f, i) => {
-              const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
+              const a = accentAt(i);
               return (
-                <Card key={f.title} className="group relative overflow-hidden border-line bg-reef/40 hover:border-glow/40 transition-colors">
-                  <GlowOrb color="glow" className="-right-10 -top-10 h-24 w-24 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <Card key={f.title} className={"group relative overflow-hidden border-line bg-reef/40 transition-colors " + a.ring}>
+                  <div className={"pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b to-transparent " + a.tint} aria-hidden="true" />
+                  <GlowOrb color={a.orb} className="-right-10 -top-10 h-24 w-24 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <CardContent className="relative p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center"}>
-                        <BrandIcon name={f.icon} className={"w-5 h-5 " + color} />
-                      </div>
+                      <IconTile accent={a} iconName={f.icon} />
                       {f.tag && (
-                        <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-xs">{f.tag}</Badge>
+                        <Badge variant="outline" className={"border-current/40 bg-current/10 text-xs " + a.text}>{f.tag}</Badge>
                       )}
                     </div>
                     <h3 className="font-bold mb-2 text-foam">{f.title}</h3>
@@ -524,28 +572,37 @@ export default function Home() {
 
       {/* Platform capabilities — shipped operational features beyond the AI core (PS-AI-LANDING). */}
       {t.platform && (
-      <section className="py-20 border-t border-line bg-trench/40">
-        <div className="container">
+      <section className="relative overflow-hidden py-20 border-t border-line bg-gradient-to-b from-abyss via-reef/25 to-abyss">
+        <GlowOrb color="cyan" className="-top-24 left-1/4 h-80 w-80" />
+        <GlowOrb color="amber" className="top-1/3 right-[-4rem] h-72 w-72" />
+        <GlowOrb color="lure" className="-bottom-24 left-[-4rem] h-72 w-72" />
+        <ColorMesh className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]" />
+        <div className="container relative">
           <div className="text-center mb-14 max-w-3xl mx-auto">
-            <p className="text-sm text-glow font-semibold uppercase tracking-widest mb-4">{t.platform.kicker}</p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-glow/30 bg-glow/10 px-4 py-1.5 mb-5">
+              <span className="h-2 w-2 rounded-full bg-gradient-to-br from-glow to-sky-glow" aria-hidden="true" />
+              <span className="text-sm text-glow font-semibold uppercase tracking-widest">{t.platform.kicker}</span>
+            </div>
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.platform.title}</h2>
             <p className="text-kelp text-lg">{t.platform.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {t.platform.items.map((f, i) => {
-              const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
+              const a = accentAt(i);
               return (
-                <div key={f.title} className="group rounded-2xl border border-line bg-reef/40 p-5 hover:border-glow/40 transition-colors flex flex-col">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center transition-transform duration-300 group-hover:scale-110"}>
-                      <BrandIcon name={f.icon} className={"w-4 h-4 " + color} />
-                    </div>
+                <div
+                  key={f.title}
+                  className={"group relative overflow-hidden rounded-2xl border p-5 flex flex-col bg-gradient-to-br transition-all duration-300 hover:-translate-y-1 " + a.panel + " " + a.edge}
+                >
+                  <GlowOrb color={a.orb} className="-right-10 -top-10 h-28 w-28 opacity-40 transition-opacity duration-500 group-hover:opacity-100" />
+                  <div className="relative flex items-center justify-between mb-3">
+                    <IconTile accent={a} iconName={f.icon} className="transition-transform duration-300 group-hover:scale-110" />
                     {f.tag && (
-                      <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-[10px] px-2 whitespace-normal text-right leading-tight">{f.tag}</Badge>
+                      <Badge variant="outline" className={"border-current/40 bg-current/10 text-[10px] px-2 whitespace-normal text-right leading-tight " + a.text}>{f.tag}</Badge>
                     )}
                   </div>
-                  <h3 className="font-bold text-sm mb-1.5 text-foam">{f.title}</h3>
-                  <p className="text-xs text-kelp leading-relaxed">{f.description}</p>
+                  <h3 className="relative font-bold text-sm mb-1.5 text-foam">{f.title}</h3>
+                  <p className="relative text-xs text-kelp leading-relaxed">{f.description}</p>
                 </div>
               );
             })}
@@ -555,8 +612,10 @@ export default function Home() {
       )}
 
       {/* Speed — replaces the competitor comparison (PS-PRICE-05). */}
-      <section className="py-20 border-t border-line">
-        <div className="container">
+      <section className="relative overflow-hidden py-20 border-t border-line">
+        <GlowOrb color="amber" className="-top-16 right-1/4 h-64 w-64" />
+        <GlowOrb color="glow" className="-bottom-16 left-1/4 h-64 w-64" />
+        <div className="container relative">
           <div className="text-center mb-12">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.speed.title}</h2>
             <p className="text-kelp text-lg max-w-2xl mx-auto">
@@ -564,12 +623,19 @@ export default function Home() {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {t.speed.proof.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-line bg-reef/40 p-8 text-center">
-                <div className="ca-display text-4xl text-glow mb-2">{s.stat}</div>
-                <div className="text-sm text-kelp leading-relaxed">{s.label}</div>
-              </div>
-            ))}
+            {t.speed.proof.map((s, i) => {
+              const a = accentAt(i + 3);
+              return (
+                <div
+                  key={s.label}
+                  className={"group relative overflow-hidden rounded-2xl border p-8 text-center bg-gradient-to-br transition-all duration-300 hover:-translate-y-1 " + a.panel + " " + a.edge}
+                >
+                  <GlowOrb color={a.orb} className="-right-8 -top-8 h-24 w-24 opacity-40 transition-opacity duration-500 group-hover:opacity-100" />
+                  <div className={"relative ca-display text-4xl mb-2 " + a.text}>{s.stat}</div>
+                  <div className="relative text-sm text-kelp leading-relaxed">{s.label}</div>
+                </div>
+              );
+            })}
           </div>
           <p className="text-center text-sm text-kelp mt-8 max-w-2xl mx-auto">
             {t.speed.foot}
@@ -578,12 +644,16 @@ export default function Home() {
       </section>
 
       {/* Cyber Insurance Readiness Pack — Game Changer Feature */}
-      <section className="bg-gradient-to-br from-reef/60 via-abyss to-abyss py-20 border-y border-glow/20">
-        <div className="container max-w-5xl mx-auto">
+      <section className="relative overflow-hidden bg-gradient-to-br from-amber-glow/[0.08] via-abyss to-reef/40 py-20 border-y border-glow/20">
+        <GlowOrb color="amber" className="-top-24 left-1/4 h-80 w-80" />
+        <GlowOrb color="glow" className="-bottom-24 right-1/4 h-72 w-72" />
+        <RadiantRings className="pointer-events-none absolute right-6 top-8 hidden h-40 w-40 opacity-25 lg:block" />
+        <div className="container relative max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row gap-12 items-center">
             <div className="flex-1">
-              <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-6">
-                <span className="text-glow font-bold text-xs uppercase tracking-widest">{t.insurance.kicker}</span>
+              <div className="inline-flex items-center gap-2 bg-amber-glow/10 border border-amber-glow/30 rounded-full px-4 py-1.5 mb-6">
+                <span className="h-2 w-2 rounded-full bg-gradient-to-br from-amber-glow to-coral" aria-hidden="true" />
+                <span className="text-amber-glow font-bold text-xs uppercase tracking-widest">{t.insurance.kicker}</span>
               </div>
               <h2 className="ca-display text-4xl mb-4 text-foam">
                 {t.insurance.title}
@@ -638,8 +708,11 @@ export default function Home() {
       </section>
 
       {/* Partner / MSSP Section — SECONDARY. Links to sign-in; no public MSSP pricing. */}
-      <section id="msp" className="py-20 border-t border-line bg-trench/40">
-        <div className="container">
+      <section id="msp" className="relative overflow-hidden py-20 border-t border-line bg-gradient-to-br from-sky-glow/[0.07] via-trench/50 to-abyss">
+        <GlowOrb color="sky" className="-top-20 right-1/4 h-72 w-72" />
+        <GlowOrb color="violet" className="-bottom-20 left-1/4 h-72 w-72" />
+        <FishMesh className="pointer-events-none absolute -right-10 bottom-10 w-56 opacity-[0.07] -rotate-6" />
+        <div className="container relative">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <Badge variant="outline" className="mb-4 border-sky-glow/30 bg-sky-glow/10 text-sky-glow text-xs">
@@ -668,13 +741,12 @@ export default function Home() {
             </div>
             <div className="space-y-4">
               {t.msp.cards.map(({ title, desc }, i) => {
-                const { icon: Icon, color, bg } = MSP_CARD_STYLE[i];
+                const Icon = MSP_ICONS[i % MSP_ICONS.length];
+                const a = accentAt(i + 1);
                 return (
-                  <div key={title} className="flex items-start gap-4 p-4 rounded-xl border border-line bg-reef/40">
-                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center flex-shrink-0"}>
-                      <Icon className={"w-4 h-4 " + color} />
-                    </div>
-                    <div>
+                  <div key={title} className={"group relative overflow-hidden flex items-start gap-4 p-4 rounded-xl border bg-gradient-to-br transition-all duration-300 hover:-translate-y-0.5 " + a.panel + " " + a.edge}>
+                    <IconTile accent={a} Icon={Icon} className="transition-transform duration-300 group-hover:scale-110" />
+                    <div className="relative">
                       <div className="font-semibold text-sm mb-1 text-foam">{title}</div>
                       <div className="text-xs text-kelp leading-relaxed">{desc}</div>
                     </div>
@@ -687,49 +759,65 @@ export default function Home() {
       </section>
 
       {/* PS-NOFAKE-01: product reasons, no invented testimonials or star ratings. */}
-      <section className="py-20 border-t border-line">
-        <div className="container">
+      <section className="relative overflow-hidden py-20 border-t border-line bg-trench/30">
+        <GlowOrb color="violet" className="-top-16 left-1/4 h-64 w-64" />
+        <GlowOrb color="coral" className="-bottom-16 right-1/4 h-64 w-64" />
+        <div className="container relative">
           <div className="text-center mb-12">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.why.title}</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {t.why.items.map((v) => (
-              <Card key={v.title} className="border-line bg-reef/40">
-                <CardContent className="p-6">
-                  <div className="font-semibold text-base mb-3 text-foam">{v.title}</div>
-                  <p className="text-sm text-kelp leading-relaxed">{v.body}</p>
-                </CardContent>
-              </Card>
-            ))}
+            {t.why.items.map((v, i) => {
+              const a = accentAt(i + 4);
+              return (
+                <Card key={v.title} className={"group relative overflow-hidden border-line bg-reef/40 transition-colors " + a.ring}>
+                  <div className={"absolute inset-y-0 left-0 w-1 " + a.tile} aria-hidden="true" />
+                  <div className={"pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b to-transparent " + a.tint} aria-hidden="true" />
+                  <CardContent className="relative p-6 pl-7">
+                    <div className={"font-semibold text-base mb-3 " + a.text}>{v.title}</div>
+                    <p className="text-sm text-kelp leading-relaxed">{v.body}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="py-20 border-t border-line">
-        <div className="container max-w-3xl">
+      <section id="faq" className="relative overflow-hidden py-20 border-t border-line">
+        <GlowOrb color="sky" className="-top-16 right-1/3 h-64 w-64" />
+        <GlowOrb color="glow" className="-bottom-16 left-1/3 h-64 w-64" />
+        <div className="container relative max-w-3xl">
           <div className="text-center mb-12">
             <h2 className="ca-display text-4xl mb-4 text-foam">{t.faq.title}</h2>
           </div>
           <div className="space-y-3">
-            {t.faq.items.map((faq, i) => (
-              <div key={i} className="rounded-xl border border-line bg-reef/40 overflow-hidden">
-                <button className="w-full flex items-center justify-between p-5 text-left hover:bg-reef/60 transition-colors" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
-                  <span className="font-semibold text-sm pr-4 text-foam">{faq.q}</span>
-                  <ChevronRight className={"w-4 h-4 text-kelp flex-shrink-0 transition-transform " + (openFaq === i ? "rotate-90" : "")} />
-                </button>
-                {openFaq === i && (
-                  <div className="px-5 pb-5 text-sm text-kelp leading-relaxed border-t border-line pt-4">{faq.a}</div>
-                )}
-              </div>
-            ))}
+            {t.faq.items.map((faq, i) => {
+              const a = accentAt(i);
+              const open = openFaq === i;
+              return (
+                <div key={i} className={"rounded-xl border bg-reef/40 overflow-hidden transition-colors " + (open ? "border-line2" : "border-line")}>
+                  <button className="w-full flex items-center gap-3 p-5 text-left hover:bg-reef/60 transition-colors" onClick={() => setOpenFaq(open ? null : i)}>
+                    <span className={"h-2 w-2 rounded-full flex-shrink-0 " + a.tile} aria-hidden="true" />
+                    <span className="font-semibold text-sm pr-4 text-foam flex-1">{faq.q}</span>
+                    <ChevronRight className={"w-4 h-4 flex-shrink-0 transition-transform " + (open ? "rotate-90 " + a.text : "text-kelp")} />
+                  </button>
+                  {open && (
+                    <div className="px-5 pb-5 pl-10 text-sm text-kelp leading-relaxed border-t border-line pt-4">{faq.a}</div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="relative overflow-hidden py-24 border-t border-line bg-gradient-to-br from-reef/50 via-abyss to-abyss">
+      <section className="relative overflow-hidden py-24 border-t border-line bg-gradient-to-br from-violet/[0.08] via-abyss to-lure/[0.06]">
         <AuroraBackdrop withConstellation={false} />
+        <GlowOrb color="violet" className="-top-10 left-10 h-72 w-72" />
+        <GlowOrb color="amber" className="-bottom-10 right-10 h-72 w-72" />
         <FishMesh className="pointer-events-none absolute -left-12 bottom-4 w-72 opacity-[0.06] -rotate-6" />
         <div className="container relative text-center max-w-3xl">
           <SectionDivider className="mb-12" />
@@ -747,8 +835,11 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-line bg-trench/40">
-        <div className="container py-12">
+      <footer className="relative overflow-hidden border-t border-line bg-trench/40">
+        <RainbowRule className="absolute inset-x-0 top-0" />
+        <GlowOrb color="glow" className="-top-24 right-10 h-56 w-56" />
+        <GlowOrb color="violet" className="-bottom-24 left-10 h-56 w-56" />
+        <div className="container relative py-12">
           <div className={"grid grid-cols-2 gap-8 mb-10 " + (t.compliance ? "md:grid-cols-5" : "md:grid-cols-4")}>
             <div className="col-span-2">
               <div className="flex items-center gap-2.5 mb-4">
