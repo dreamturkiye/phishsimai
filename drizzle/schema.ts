@@ -612,3 +612,60 @@ export const entraSyncRuns = pgTable("entra_sync_runs", {
   index("entra_sync_runs_startedAt_idx").on(t.startedAt),
 ]);
 export type EntraSyncRun = typeof entraSyncRuns.$inferSelect;
+
+// ─── Google Workspace directory sync (PS-GOOGLE-DIRSYNC-01) ───────────────────
+//  The Google counterpart to the Entra tables above. ONE Google Cloud OAuth client (credentials from
+//  env only) connects an org's own Google Workspace and keeps its employee roster (`targets`) current
+//  from the Admin SDK Directory API. Standard enterprise directory sync; it respects the SAME product
+//  authorization controls as every other import: ONLY users on an org's verified/enrolled domain are
+//  imported; anyone else is reported as skipped, never a target. This only populates `targets`; it
+//  grants no new send authority. Provenance columns (targets.source='google', externalId = the Google
+//  user object id) are shared with Entra and come from migration 0042.
+//
+//  One connection per org. The OAuth refresh token is a secret: stored AES-256-GCM encrypted
+//  (server/google/crypto.ts) in refreshTokenEnc and NEVER returned to the client or logged. The
+//  hostedDomain (hd claim) and adminEmail are plain labels; customerId defaults to 'my_customer'.
+export const googleConnections = pgTable("google_connections", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  customerId: varchar("customerId", { length: 64 }).default("my_customer").notNull(), // Directory API customer
+  hostedDomain: varchar("hostedDomain", { length: 255 }),       // Workspace primary domain (hd claim)
+  adminEmail: varchar("adminEmail", { length: 255 }),           // connecting admin, for display
+  connectedByUserId: integer("connectedByUserId"),
+  // AES-256-GCM ciphertext of the Google refresh token. Never selected into any client response.
+  refreshTokenEnc: text("refreshTokenEnc"),
+  scopes: text("scopes"),                                       // space-joined granted scopes
+  status: varchar("status", { length: 16 }).default("connected").notNull(), // connected | error | disconnected
+  lastSyncAt: timestamp("lastSyncAt", { withTimezone: true }),
+  lastSyncTrigger: varchar("lastSyncTrigger", { length: 16 }),  // initial | manual | scheduled
+  lastImported: integer("lastImported").default(0).notNull(),
+  lastSkipped: integer("lastSkipped").default(0).notNull(),
+  lastRemoved: integer("lastRemoved").default(0).notNull(),
+  lastError: text("lastError"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("google_connections_orgId_uniq").on(t.orgId),
+]);
+export type GoogleConnection = typeof googleConnections.$inferSelect;
+
+// Per-sync audit so "last sync" counts are real, not inferred. One row per sync attempt.
+export const googleSyncRuns = pgTable("google_sync_runs", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  trigger: varchar("trigger", { length: 16 }).notNull(),        // initial | manual | scheduled
+  status: varchar("status", { length: 16 }).notNull(),          // ok | error
+  imported: integer("imported").default(0).notNull(),           // new targets created
+  reactivated: integer("reactivated").default(0).notNull(),     // previously-deactivated, now re-enabled
+  skipped: integer("skipped").default(0).notNull(),             // unverified domain / over cap
+  removed: integer("removed").default(0).notNull(),             // leavers deactivated
+  scanned: integer("scanned").default(0).notNull(),             // directory users read
+  skippedDomains: jsonb("skippedDomains").$type<string[]>().default([]),
+  error: text("error"),
+  startedAt: timestamp("startedAt", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finishedAt", { withTimezone: true }),
+}, (t) => [
+  index("google_sync_runs_orgId_idx").on(t.orgId),
+  index("google_sync_runs_startedAt_idx").on(t.startedAt),
+]);
+export type GoogleSyncRun = typeof googleSyncRuns.$inferSelect;

@@ -324,6 +324,10 @@
     {
       "path": "/api/integrations/microsoft/sync-all",
       "schedule": "17 4 * * *"
+    },
+    {
+      "path": "/api/integrations/google/sync-all",
+      "schedule": "37 4 * * *"
     }
   ]
 }

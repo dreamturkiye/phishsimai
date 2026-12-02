@@ -559,6 +559,82 @@ export const appRouter = router({
       }),
   }),
 
+  // ─── Google Workspace directory integration (PS-GOOGLE-DIRSYNC-01) ────────────
+  // Connect an org's Google Workspace and auto-populate/keep current the `targets` roster from the
+  // Admin SDK Directory API. Same authorization controls as every other import: only users on a
+  // VERIFIED enrolled domain are imported. App credentials come ONLY from env — when absent,
+  // `configured:false` and nothing runs. Reading the directory needs a Workspace admin account.
+  google: router({
+    // Honest connection + config state for the UI. Never returns the stored refresh token.
+    status: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { googleConfigured } = await import("./google/config");
+        const { googleTokenKeyConfigured } = await import("./google/crypto");
+        const { getGoogleConnection } = await import("./google/store");
+        const configured = googleConfigured() && googleTokenKeyConfigured();
+        const conn = await getGoogleConnection(input.orgId);
+        const coveredDomains = await getVerifiedDomains(input.orgId);
+        return {
+          configured,
+          connected: !!conn && conn.status !== "disconnected" && !!conn.refreshTokenEnc,
+          hostedDomain: conn?.hostedDomain ?? null,
+          adminEmail: conn?.adminEmail ?? null,
+          status: conn?.status ?? null,
+          lastSyncAt: conn?.lastSyncAt ?? null,
+          lastSyncTrigger: conn?.lastSyncTrigger ?? null,
+          lastImported: conn?.lastImported ?? 0,
+          lastSkipped: conn?.lastSkipped ?? 0,
+          lastRemoved: conn?.lastRemoved ?? 0,
+          lastError: conn?.lastError ?? null,
+          coveredDomains,
+        };
+      }),
+
+    // Build the Google admin-consent authorize URL (admin only). The client redirects to it.
+    connectUrl: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { googleConfigured, getGoogleConfig, buildAuthorizeUrl } = await import("./google/config");
+        const { googleTokenKeyConfigured } = await import("./google/crypto");
+        if (!googleConfigured() || !googleTokenKeyConfigured()) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Google Workspace integration is not configured on this deployment yet." });
+        }
+        const { signState } = await import("./google/state");
+        const state = await signState(input.orgId, ctx.user.id);
+        return { url: buildAuthorizeUrl(getGoogleConfig()!, state) };
+      }),
+
+    // Run a sync immediately (admin only). Returns the real counts.
+    syncNow: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { googleConfigured } = await import("./google/config");
+        const { googleTokenKeyConfigured } = await import("./google/crypto");
+        if (!googleConfigured() || !googleTokenKeyConfigured()) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Google Workspace integration is not configured on this deployment yet." });
+        }
+        const { syncOrgDirectory } = await import("./google/sync");
+        const out = await syncOrgDirectory(input.orgId, "manual");
+        if (!out.ranSync) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "No Google Workspace directory is connected for this organization yet." });
+        if (!out.ok) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: out.reason || "Directory sync failed." });
+        return { imported: out.imported ?? 0, reactivated: out.reactivated ?? 0, skipped: out.skipped ?? 0, removed: out.removed ?? 0, scanned: out.scanned ?? 0 };
+      }),
+
+    // Disconnect: removes the connection and the stored token. Imported employees stay.
+    disconnect: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { disconnectGoogle } = await import("./google/store");
+        await disconnectGoogle(input.orgId);
+        return { success: true };
+      }),
+  }),
+
   // ─── Templates ──────────────────────────────────────────────────────────────
   templates: router({
     list: protectedProcedure
