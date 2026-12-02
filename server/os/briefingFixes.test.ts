@@ -46,7 +46,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // + set env — only Kaan can do the Azure registration/consent). Was 5.
     // PS-GOOGLE-DIRSYNC-01 (2026-12-01): +1 founder item (create the Google Cloud OAuth app + set env
     // — only Kaan can do the Google Cloud project/consent-screen setup). Was 6.
-    expect(items.filter((c) => c.owner === 'founder').length).toBe(7)
+    // PS-TIER2 PR-2 (2026-12-02): +2 founder items (awareness video production; remaining posters
+    // need design). Was 7.
+    expect(items.filter((c) => c.owner === 'founder').length).toBe(9)
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
@@ -66,7 +68,8 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // connection/sync tables). Was 13.
     // PS-TIER2 (2026-12-02): +3 operator items (apply migrations 0044–0046 to prod — USB-drop /
     // surveys / policy-ack tables; SMS delivery for surveys; Zimbra report zimlet). Was 14.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(17)
+    // PS-TIER2 PR-2 (2026-12-02): +1 operator item (seed the expanded Turkish content into prod). Was 17.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(18)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

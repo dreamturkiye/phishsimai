@@ -1,0 +1,3452 @@
+[
+ {
+  "title": "Güvenlik Sınavı 1: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s1q1",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s1q2",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s1q3",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s1q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s1q5",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 2: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s2q1",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s2q2",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s2q3",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   },
+   {
+    "id": "s2q4",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s2q5",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 3: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s3q1",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s3q2",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s3q3",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   },
+   {
+    "id": "s3q4",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s3q5",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 4: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s4q1",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s4q2",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s4q3",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s4q4",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s4q5",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 5: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s5q1",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s5q2",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s5q3",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s5q4",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s5q5",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 6: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s6q1",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   },
+   {
+    "id": "s6q2",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s6q3",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s6q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s6q5",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 7: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s7q1",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s7q2",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s7q3",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s7q4",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s7q5",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 8: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s8q1",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s8q2",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s8q3",
+    "question": "Halka açık Wi-Fi'de kurumsal hesaba bağlanırken en doğru davranış?",
+    "options": [
+     "Doğrudan bağlanırım",
+     "VPN kullanırım",
+     "Parolamı herkese açık paylaşırım",
+     "Güvenlik önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halka açık ağlarda trafiğinizi korumak için VPN kullanın."
+   },
+   {
+    "id": "s8q4",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s8q5",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 9: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s9q1",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s9q2",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s9q3",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s9q4",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s9q5",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 10: Güvenli İnternet Kullanımı",
+  "description": "Güvenli İnternet Kullanımı ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Güvenli İnternet Kullanımı",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s10q1",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s10q2",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s10q3",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s10q4",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s10q5",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 11: Veri Taşıma ve Saklama",
+  "description": "Veri Taşıma ve Saklama ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Veri Taşıma ve Saklama",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s11q1",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s11q2",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s11q3",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s11q4",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s11q5",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 12: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s12q1",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s12q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s12q3",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s12q4",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s12q5",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 13: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s13q1",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   },
+   {
+    "id": "s13q2",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s13q3",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s13q4",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s13q5",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 14: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s14q1",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s14q2",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s14q3",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s14q4",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s14q5",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 15: Veri Taşıma ve Saklama",
+  "description": "Veri Taşıma ve Saklama ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Veri Taşıma ve Saklama",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s15q1",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s15q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s15q3",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s15q4",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s15q5",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 16: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s16q1",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   },
+   {
+    "id": "s16q2",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s16q3",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s16q4",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s16q5",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 17: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s17q1",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s17q2",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s17q3",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   },
+   {
+    "id": "s17q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s17q5",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 18: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s18q1",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s18q2",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s18q3",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s18q4",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s18q5",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 19: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s19q1",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s19q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s19q3",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s19q4",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s19q5",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 20: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s20q1",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s20q2",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s20q3",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s20q4",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   },
+   {
+    "id": "s20q5",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 21: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s21q1",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s21q2",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s21q3",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s21q4",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s21q5",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 22: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s22q1",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s22q2",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s22q3",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s22q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s22q5",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 23: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s23q1",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s23q2",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s23q3",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   },
+   {
+    "id": "s23q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s23q5",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 24: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s24q1",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s24q2",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s24q3",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   },
+   {
+    "id": "s24q4",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s24q5",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 25: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s25q1",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s25q2",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s25q3",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s25q4",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   },
+   {
+    "id": "s25q5",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 26: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s26q1",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s26q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s26q3",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s26q4",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s26q5",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 27: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s27q1",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   },
+   {
+    "id": "s27q2",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   },
+   {
+    "id": "s27q3",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s27q4",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s27q5",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 28: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s28q1",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s28q2",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s28q3",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s28q4",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s28q5",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 29: Zararlı Yazılım",
+  "description": "Zararlı Yazılım ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Zararlı Yazılım",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s29q1",
+    "question": "Beklemediğiniz bir ekte '.exe' veya makro içeren belge gelirse?",
+    "options": [
+     "Açarım",
+     "Açmam; göndereni doğrular, şüpheliyse BT'ye bildiririm",
+     "Makroları etkinleştiririm",
+     "Masaüstüne kaydedip çalıştırırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Beklenmeyen yürütülebilir dosyalar ve makrolar zararlı yazılımın en yaygın bulaşma yoludur."
+   },
+   {
+    "id": "s29q2",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   },
+   {
+    "id": "s29q3",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s29q4",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s29q5",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 30: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s30q1",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s30q2",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   },
+   {
+    "id": "s30q3",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s30q4",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s30q5",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 31: Güvenli İnternet Kullanımı",
+  "description": "Güvenli İnternet Kullanımı ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Güvenli İnternet Kullanımı",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s31q1",
+    "question": "Halka açık Wi-Fi'de kurumsal hesaba bağlanırken en doğru davranış?",
+    "options": [
+     "Doğrudan bağlanırım",
+     "VPN kullanırım",
+     "Parolamı herkese açık paylaşırım",
+     "Güvenlik önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halka açık ağlarda trafiğinizi korumak için VPN kullanın."
+   },
+   {
+    "id": "s31q2",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   },
+   {
+    "id": "s31q3",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s31q4",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s31q5",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 32: Güvenli İnternet Kullanımı",
+  "description": "Güvenli İnternet Kullanımı ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Güvenli İnternet Kullanımı",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s32q1",
+    "question": "Halka açık Wi-Fi'de kurumsal hesaba bağlanırken en doğru davranış?",
+    "options": [
+     "Doğrudan bağlanırım",
+     "VPN kullanırım",
+     "Parolamı herkese açık paylaşırım",
+     "Güvenlik önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halka açık ağlarda trafiğinizi korumak için VPN kullanın."
+   },
+   {
+    "id": "s32q2",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s32q3",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s32q4",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s32q5",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 33: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s33q1",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s33q2",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s33q3",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s33q4",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s33q5",
+    "question": "Telefonunuza uygulama yüklerken en güvenli kaynak?",
+    "options": [
+     "Rastgele bağlantılar",
+     "Resmî uygulama mağazası",
+     "E-postadaki APK",
+     "Bilinmeyen siteler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uygulamaları yalnızca resmî mağazalardan yükleyin; yan yükleme riski artırır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 34: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s34q1",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s34q2",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   },
+   {
+    "id": "s34q3",
+    "question": "Halka açık Wi-Fi'de kurumsal hesaba bağlanırken en doğru davranış?",
+    "options": [
+     "Doğrudan bağlanırım",
+     "VPN kullanırım",
+     "Parolamı herkese açık paylaşırım",
+     "Güvenlik önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halka açık ağlarda trafiğinizi korumak için VPN kullanın."
+   },
+   {
+    "id": "s34q4",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s34q5",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 35: Veri Taşıma ve Saklama",
+  "description": "Veri Taşıma ve Saklama ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Veri Taşıma ve Saklama",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s35q1",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s35q2",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s35q3",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   },
+   {
+    "id": "s35q4",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s35q5",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 36: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s36q1",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s36q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s36q3",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s36q4",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   },
+   {
+    "id": "s36q5",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 37: Oltalama (Phishing) İşaretleri",
+  "description": "Oltalama (Phishing) İşaretleri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Oltalama (Phishing) İşaretleri",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s37q1",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s37q2",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s37q3",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s37q4",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s37q5",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 38: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s38q1",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s38q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s38q3",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s38q4",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s38q5",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 39: Güvenli İnternet Kullanımı",
+  "description": "Güvenli İnternet Kullanımı ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Güvenli İnternet Kullanımı",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s39q1",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   },
+   {
+    "id": "s39q2",
+    "question": "Veri ihlali fark ettiğinizde ilk yapmanız gereken nedir?",
+    "options": [
+     "Kimseye söylemem, kendim çözerim",
+     "Durumu gizlerim",
+     "Gecikmeden yetkili birime/veri sorumlusuna bildiririm",
+     "E-postayı silerim"
+    ],
+    "correctIndex": 2,
+    "explanation": "İhlaller gecikmeden ilgili birime bildirilmelidir; gizlemek yükümlülük ihlalidir."
+   },
+   {
+    "id": "s39q3",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s39q4",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s39q5",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 40: Veri Taşıma ve Saklama",
+  "description": "Veri Taşıma ve Saklama ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Veri Taşıma ve Saklama",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s40q1",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   },
+   {
+    "id": "s40q2",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s40q3",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s40q4",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s40q5",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 41: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s41q1",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s41q2",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s41q3",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s41q4",
+    "question": "KVKK kapsamında kişisel veri nedir?",
+    "options": [
+     "Yalnızca TC kimlik numarası",
+     "Kimliği belirli veya belirlenebilir kişiye ilişkin her türlü bilgi",
+     "Sadece sağlık verileri",
+     "Yalnızca finansal veriler"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veri, kimliği belirli ya da belirlenebilir gerçek kişiye ilişkin her türlü bilgidir."
+   },
+   {
+    "id": "s41q5",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 42: KVKK ve Kişisel Veri",
+  "description": "KVKK ve Kişisel Veri ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "KVKK ve Kişisel Veri",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s42q1",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s42q2",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s42q3",
+    "question": "Aşağıdakilerden hangisi oltalama e-postasının tipik işaretidir?",
+    "options": [
+     "Beklenen, tanıdık bir gönderen",
+     "Aciliyet baskısı ve tehdit dili",
+     "Doğru imla ve kurumsal üslup",
+     "Hiçbir bağlantı içermemesi"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aciliyet ve tehdit dili, acele ettirip düşünmeden tıklatmak için kullanılır."
+   },
+   {
+    "id": "s42q4",
+    "question": "Halka açık Wi-Fi'de kurumsal hesaba bağlanırken en doğru davranış?",
+    "options": [
+     "Doğrudan bağlanırım",
+     "VPN kullanırım",
+     "Parolamı herkese açık paylaşırım",
+     "Güvenlik önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Halka açık ağlarda trafiğinizi korumak için VPN kullanın."
+   },
+   {
+    "id": "s42q5",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 43: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s43q1",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s43q2",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s43q3",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   },
+   {
+    "id": "s43q4",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s43q5",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 44: Veri Taşıma ve Saklama",
+  "description": "Veri Taşıma ve Saklama ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Veri Taşıma ve Saklama",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s44q1",
+    "question": "Artık gerekmeyen hassas kağıt belgeler nasıl imha edilmelidir?",
+    "options": [
+     "Çöpe atılır",
+     "Kağıt öğütücüyle imha edilir",
+     "Masada bırakılır",
+     "Geri dönüşüme olduğu gibi atılır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hassas belgeler okunamaz hale getirilerek (öğütme) imha edilmelidir."
+   },
+   {
+    "id": "s44q2",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   },
+   {
+    "id": "s44q3",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s44q4",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s44q5",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 45: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s45q1",
+    "question": "Çok adımlı doğrulama (MFA) neden önemlidir?",
+    "options": [
+     "Gereksizdir",
+     "Parola çalınsa bile ikinci bir doğrulama katmanı sağlar",
+     "Girişi yavaşlatır sadece",
+     "Parolayı gereksiz kılar"
+    ],
+    "correctIndex": 1,
+    "explanation": "MFA, parola ele geçse bile hesabı koruyan ek bir güvenlik katmanıdır."
+   },
+   {
+    "id": "s45q2",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s45q3",
+    "question": "Bir bağlantının gerçek adresini tıklamadan nasıl kontrol edersiniz?",
+    "options": [
+     "Hemen tıklarım",
+     "Fareyi bağlantının üzerine getirip hedef adrese bakarım",
+     "Bağlantıyı kopyalayıp tarayıcıya güvenerek yapıştırırım",
+     "Kontrol etmeye gerek yoktur"
+    ],
+    "correctIndex": 1,
+    "explanation": "İmleci bağlantı üzerine getirmek, tıklamadan gerçek hedef adresi gösterir."
+   },
+   {
+    "id": "s45q4",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s45q5",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 46: Güvenli İnternet Kullanımı",
+  "description": "Güvenli İnternet Kullanımı ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Güvenli İnternet Kullanımı",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s46q1",
+    "question": "Tarayıcınız bir sertifika uyarısı verdiğinde?",
+    "options": [
+     "Görmezden gelip devam ederim",
+     "Durup nedenini anlar, şüpheliyse devam etmem",
+     "Parolamı girerim",
+     "Uyarıyı kapatırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sertifika uyarıları araya girme/sahtecilik işareti olabilir; dikkate alın."
+   },
+   {
+    "id": "s46q2",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s46q3",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   },
+   {
+    "id": "s46q4",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s46q5",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 47: Mobil ve Cihaz Güvenliği",
+  "description": "Mobil ve Cihaz Güvenliği ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Mobil ve Cihaz Güvenliği",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s47q1",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s47q2",
+    "question": "Zararlı yazılıma karşı en etkili önlemlerden biri nedir?",
+    "options": [
+     "Güncellemeleri ertelemek",
+     "Güncel yazılım, antivirüs ve düzenli yedekleme",
+     "Her eki açmak",
+     "Antivirüsü kapatmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Güncel sistem, güvenlik yazılımı ve yedekleme zararlı yazılım riskini büyük ölçüde azaltır."
+   },
+   {
+    "id": "s47q3",
+    "question": "Açık rıza KVKK'da ne anlama gelir?",
+    "options": [
+     "Varsayılan olarak verilmiş sayılır",
+     "Belirli bir konuya ilişkin, bilgilendirmeye dayanan ve özgür iradeyle açıklanan onaydır",
+     "Sadece sözlü olur",
+     "Geri alınamaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Açık rıza; belirli konuya ilişkin, bilgilendirilmiş ve özgür iradeyle verilen, geri alınabilen onaydır."
+   },
+   {
+    "id": "s47q4",
+    "question": "Telefonla arayıp 'BT'denim, parolanı söyle' diyen kişiye ne yaparsınız?",
+    "options": [
+     "Parolamı söylerim",
+     "Parolamı asla söylemem; kimliği bağımsız kanaldan doğrularım",
+     "SMS'le gönderirim",
+     "E-postayla iletirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hiçbir meşru BT ekibi parolanızı istemez; kimliği bağımsız kanaldan doğrulayın."
+   },
+   {
+    "id": "s47q5",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 48: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "advanced",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s48q1",
+    "question": "Acil ödeme talep eden, üst yönetici gibi görünen beklenmedik e-postaya (CEO dolandırıcılığı) ne yaparsınız?",
+    "options": [
+     "Hemen öderim",
+     "İşlemi bilinen bir kanaldan doğrularım",
+     "Yanıtlayıp onay isterim",
+     "Görmezden gelip silerim ve kimseye demem"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yönetici kimliğine bürünen aciliyet talepleri bağımsız kanaldan doğrulanmalıdır."
+   },
+   {
+    "id": "s48q2",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s48q3",
+    "question": "Bir sitenin adresinde 'https' ve kilit simgesi ne anlama gelir?",
+    "options": [
+     "Sitenin kesinlikle güvenilir olduğunu",
+     "Yalnızca bağlantının şifreli olduğunu; site yine sahte olabilir",
+     "Hiçbir şeyi",
+     "Virüs olmadığını"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTPS yalnızca şifreli iletişimi gösterir; sahte siteler de HTTPS kullanabilir, adrese dikkat edin."
+   },
+   {
+    "id": "s48q4",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s48q5",
+    "question": "Ekranınızdan ayrılırken en doğru davranış?",
+    "options": [
+     "Açık bırakırım",
+     "Ekranı kilitlerim",
+     "Parolamı yapıştırırım",
+     "Önemli değil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kısa süreli bile olsa ekranı kilitlemek yetkisiz erişimi önler (clean desk/clear screen)."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 49: Parola Hijyeni",
+  "description": "Parola Hijyeni ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Parola Hijyeni",
+  "difficulty": "beginner",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s49q1",
+    "question": "Parolanızı başka bir hesapta tekrar kullanmanın riski nedir?",
+    "options": [
+     "Risk yoktur",
+     "Bir sızıntı diğer tüm hesapları da açık hale getirir",
+     "Girişi hızlandırır",
+     "Sadece estetik"
+    ],
+    "correctIndex": 1,
+    "explanation": "Parola tekrarı, bir sızıntıda tüm hesapların ele geçmesine yol açar (credential stuffing)."
+   },
+   {
+    "id": "s49q2",
+    "question": "Fidye yazılımı (ransomware) ne yapar?",
+    "options": [
+     "Hızı artırır",
+     "Dosyaları şifreleyip erişimi engeller ve fidye ister",
+     "Yazıcıyı onarır",
+     "Yedek alır"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fidye yazılımı dosyaları şifreler ve çözmek için ödeme talep eder; düzenli yedek kritiktir."
+   },
+   {
+    "id": "s49q3",
+    "question": "Tanımadığınız bir gönderenden gelen 'hesabınızı doğrulayın' e-postasına ne yaparsınız?",
+    "options": [
+     "Bağlantıya tıklayıp bilgilerimi girerim",
+     "Eki açarım",
+     "Tıklamam; resmî uygulama/siteden kendim giriş yaparım veya bildiririm",
+     "Yanıtlayıp bilgilerimi sorarım"
+    ],
+    "correctIndex": 2,
+    "explanation": "Giriş doğrulaması asla e-postadaki bağlantıdan yapılmaz; resmî kanaldan kontrol edin."
+   },
+   {
+    "id": "s49q4",
+    "question": "Bir müşterinin kimlik fotokopisini e-postayla paylaşmanız gerekiyorsa en doğru davranış hangisidir?",
+    "options": [
+     "Düz e-postayla hemen gönderirim",
+     "Gerekliyse şifreli/korumalı biçimde ve yalnızca yetkili kişiye gönderirim",
+     "Herkese kapalı grup e-postasına eklerim",
+     "Anlık mesajlaşma uygulamasından gönderirim"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel veriler yalnızca gerekli olduğunda, yetkiliyle ve uygun güvenlik önlemiyle paylaşılmalıdır."
+   },
+   {
+    "id": "s49q5",
+    "question": "Hassas belgeleri kişisel USB belleğe kopyalamak neden risklidir?",
+    "options": [
+     "Risk yoktur",
+     "Kayıp/çalınma ve kontrolsüz veri sızıntısına yol açabilir",
+     "Daha hızlıdır",
+     "Zorunludur"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kişisel taşınabilir ortamlar veri sızıntısı ve kayıp riskini artırır; kurum politikasına uyun."
+   }
+  ]
+ },
+ {
+  "title": "Güvenlik Sınavı 50: Sosyal Mühendislik",
+  "description": "Sosyal Mühendislik ağırlıklı kısa güvenlik farkındalığı sınavı.",
+  "category": "Sosyal Mühendislik",
+  "difficulty": "intermediate",
+  "language": "tr",
+  "questions": [
+   {
+    "id": "s50q1",
+    "question": "Sosyal mühendisliğin temel hedefi nedir?",
+    "options": [
+     "Donanımı bozmak",
+     "İnsanı manipüle ederek bilgi veya erişim elde etmek",
+     "Ağ hızını düşürmek",
+     "Yazıcıyı kullanmak"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sosyal mühendislik teknik açıktan çok insan davranışını hedefler."
+   },
+   {
+    "id": "s50q2",
+    "question": "İş telefonunuz kaybolursa ilk adım?",
+    "options": [
+     "Beklerim",
+     "Durumu derhal BT'ye bildiririm (uzaktan kilit/silme için)",
+     "Kimseye söylemem",
+     "Yeni telefon alırım"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kayıp cihaz derhal bildirilmeli ki uzaktan kilitleme/silme yapılabilsin."
+   },
+   {
+    "id": "s50q3",
+    "question": "Bir yabancı 'kapıda ellerim dolu' diyerek güvenli kapıdan birlikte girmek isterse?",
+    "options": [
+     "Kapıyı tutar, içeri alırım",
+     "Kibarca kendi kartıyla girmesini isterim (tailgating riski)",
+     "Hiç umursamam",
+     "Kartımı ödünç veririm"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tailgating (peşine takılma) yaygın bir fiziksel sosyal mühendislik tekniğidir."
+   },
+   {
+    "id": "s50q4",
+    "question": "En güvenli parola yaklaşımı hangisidir?",
+    "options": [
+     "Her yerde aynı basit parola",
+     "Uzun, benzersiz parolalar ve bir parola yöneticisi",
+     "Doğum tarihi",
+     "123456"
+    ],
+    "correctIndex": 1,
+    "explanation": "Her hesaba uzun ve benzersiz parola; bunları bir parola yöneticisiyle saklamak en sağlıklısıdır."
+   },
+   {
+    "id": "s50q5",
+    "question": "Gönderen adı tanıdık ama e-posta adresi farklı görünüyorsa bu nedir?",
+    "options": [
+     "Normaldir",
+     "Olası bir sahtecilik/oltalama işareti",
+     "Teknik bir hata",
+     "Önemsizdir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Görünen ad taklit edilebilir; gerçek gönderen adresinin uyuşmaması güçlü bir uyarıdır."
+   }
+  ]
+ }
+]
