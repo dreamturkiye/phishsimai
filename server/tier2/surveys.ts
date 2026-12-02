@@ -1,7 +1,8 @@
 // PS-SURVEY-01 — security-awareness surveys (Anket). Create with your own questions or a ready
 // Turkish template, send by email to enrolled targets, collect responses, report a PERCENTAGE
 // distribution per question. Optional anonymization severs the person↔answer link in the data model
-// itself (see schema). SMS delivery is OUT OF SCOPE (no SMS gateway) — deferral in OPEN-COMMITMENTS.
+// itself (see schema). SMS delivery is supported via the per-org SMS gateway (PS-SMS-01): see
+// sendSurveyBySms below — the tender's "anket + SMS".
 import { sql } from "drizzle-orm";
 import { getDb, getTargets, getVerifiedDomains, getOrgById } from "../db";
 import { ensureTier2Tables } from "./ensure";
@@ -183,6 +184,45 @@ export async function sendSurvey(opts: { orgId: number; surveyId: number; target
   }
   if (sent > 0) await updateSurvey(opts.surveyId, opts.orgId, { status: "active" });
   return { sent, rejected: rejected.length, rejectedDetail: rejected.slice(0, 10), message: `${sent} sent${rejected.length ? `, ${rejected.length} blocked/failed` : ""}.` };
+}
+
+/**
+ * PS-SMS-01 — send the survey invitation by SMS (the tender's "anket + SMS"). Reuses the same
+ * survey_recipients row/token/link as sendSurvey; the SMS goes through the gated dispatcher
+ * (sendOrgSms), which enforces enrolment + do-not-sms + İYS and routes to the org's chosen provider.
+ */
+export async function sendSurveyBySms(opts: { orgId: number; surveyId: number; targetIds: number[] }): Promise<SurveySendResult> {
+  const survey = await getSurveyById(opts.surveyId, opts.orgId);
+  if (!survey) throw new SurveyError("NOT_FOUND", "Survey not found");
+  const allTargets = await getTargets(opts.orgId);
+  const targets = allTargets.filter((t) => opts.targetIds.includes(t.id));
+  if (targets.length === 0) throw new SurveyError("BAD_REQUEST", "No recipients selected.");
+  const org = await getOrgById(opts.orgId);
+  const base = (process.env.VITE_APP_URL ?? "https://phishsimai.com").replace(/\/+$/, "");
+  const { nanoid } = await import("nanoid");
+  const { sendOrgSms } = await import("../sms/dispatch");
+  const db = await getDb();
+  if (db) await ensureTier2Tables();
+  const tr = survey.language === "tr";
+  let sent = 0; const rejected: string[] = [];
+  for (const target of targets) {
+    if (!target.phone) { rejected.push(`${target.email} (no_phone)`); continue; }
+    const token = nanoid(32);
+    const link = `${base}/survey/${token}`;
+    const message = tr
+      ? `${org?.name ?? ""} güvenlik farkındalığı anketi: ${survey.title}. Katılmak için: ${link}`
+      : `${org?.name ?? ""} security-awareness survey: ${survey.title}. Take part: ${link}`;
+    const res = await sendOrgSms({
+      orgId: opts.orgId, recipientEmail: target.email, phone: target.phone, message,
+      targetActive: target.isActive, context: `survey_sms:survey:${opts.surveyId} target:${target.id}`,
+      opts: { messageType: "bilgilendirme" },
+    });
+    if (!res.ok) { rejected.push(`${target.email} (${res.errorKind ?? "send_failed"})`); continue; }
+    if (db) await db.execute(sql`INSERT INTO survey_recipients ("surveyId","orgId","targetId","token","sentAt") VALUES (${opts.surveyId}, ${opts.orgId}, ${target.id}, ${token}, now())`);
+    sent++;
+  }
+  if (sent > 0) await updateSurvey(opts.surveyId, opts.orgId, { status: "active" });
+  return { sent, rejected: rejected.length, rejectedDetail: rejected.slice(0, 10), message: `${sent} SMS sent${rejected.length ? `, ${rejected.length} blocked/failed` : ""}.` };
 }
 
 export function surveyInviteHtml(opts: { orgName: string; title: string; link: string; language: "en" | "tr"; anonymous: boolean }): string {

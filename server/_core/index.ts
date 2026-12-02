@@ -198,6 +198,23 @@ async function startServer() {
     }
     return webhookResend(req, res);
   });
+  // PS-SMS-01: inbound SMS opt-out (ret) webhook. Netgsm / İleti Merkezi POST inbound replies here
+  // (configure the URL in the vendor panel with ?org=<orgId>). An opt-out keyword (RET/İPTAL/DUR/
+  // STOP) suppresses the sender for that org. Tolerant field parsing (vendors differ); best-effort.
+  app.post("/api/sms/inbound", async (req: any, res: any) => {
+    try {
+      const b = req.body ?? {};
+      const orgId = Number(req.query?.org ?? b.org ?? b.orgId);
+      const from = String(b.from ?? b.gsmno ?? b.number ?? b.sender ?? b.msisdn ?? "");
+      const body = String(b.message ?? b.content ?? b.text ?? b.msg ?? "");
+      if (!orgId || !from) return res.status(400).json({ error: "org and from required" });
+      const { handleInboundSms } = await import("../sms/doNotSmsDb");
+      const out = await handleInboundSms({ orgId, from, body });
+      return res.status(200).json({ ok: true, optedOut: out.optedOut });
+    } catch {
+      return res.status(200).json({ ok: true }); // never make the vendor retry on our error
+    }
+  });
   app.get("/api/os/hq", hqData);
   app.post("/api/os/hq/chat", hqChat);
   app.post("/api/os/hq/tts", hqTTS);
