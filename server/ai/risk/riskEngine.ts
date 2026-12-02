@@ -11,6 +11,7 @@ import { getDb } from "../../db";
 import { campaignResults, trainingCompletions } from "../../../drizzle/schema";
 import { userRiskProfiles, type UserRiskProfile } from "../../../drizzle/aiSchema";
 import { ensureAiCoreTables } from "../_core/ensure";
+import { targetBreachCount } from "../../darkweb/db";
 import type { AiLanguage } from "../_core/context";
 
 export type RiskEventType = "open" | "click" | "submit" | "report" | "training";
@@ -24,6 +25,12 @@ export interface RiskSignals {
   trainingCompleted: number;
   /** Days since the most recent click; null = never clicked. */
   daysSinceLastClick: number | null;
+  /**
+   * PS-DARKWEB-01: how many known breaches this employee's credential appears in, from the
+   * Dark Web Exposure check. Optional and defaults to 0, so a signal-free call scores EXACTLY
+   * as before (the breach term and factor only appear when there is real exposure).
+   */
+  breachCount?: number;
 }
 
 export interface RiskResult {
@@ -46,7 +53,25 @@ export function computeRiskScore(signals: RiskSignals, language: AiLanguage = "e
   const sent = Math.max(0, signals.sent);
   const tr = language === "tr";
 
+  // PS-DARKWEB-01: breach-exposure component. 0 when absent (identical to pre-feature behavior);
+  // scales 1 breach → 0.34 up to 3+ breaches → 1.0. Real data only — never fabricated.
+  const breachCount = Math.max(0, signals.breachCount ?? 0);
+  const breachFactor = breachCount > 0 ? clamp(breachCount / 3, 0.34, 1) : 0;
+  const breachLine = tr
+    ? `Kimlik bilgileri ${breachCount} bilinen veri ihlalinde görünüyor (karanlık ağ).`
+    : `Credentials appear in ${breachCount} known breach${breachCount === 1 ? "" : "es"} (dark web).`;
+
   if (sent === 0) {
+    // No simulation history → honest unknown (50). A dark-web exposure still raises it,
+    // because that is a real, measured signal independent of simulation history.
+    if (breachFactor > 0) {
+      return {
+        riskScore: clamp(Math.round(50 + 30 * breachFactor), 0, 100),
+        predictedClickProbability: 0.5,
+        factors: { history: 0, breachExposure: round2(breachFactor) },
+        rationale: [breachLine],
+      };
+    }
     return {
       riskScore: 50,
       predictedClickProbability: 0.5,
@@ -64,19 +89,23 @@ export function computeRiskScore(signals: RiskSignals, language: AiLanguage = "e
   const recencyFactor =
     signals.daysSinceLastClick == null ? 0 : clamp(1 - signals.daysSinceLastClick / 90, 0, 1);
 
-  const factors = {
+  const factors: Record<string, number> = {
     clickRate: round2(clickRate),
     submitRate: round2(submitRate),
     reportRate: round2(reportRate),
     trainingGap: round2(trainingGap),
     recency: round2(recencyFactor),
   };
+  // Only surface the breach factor when there is real exposure, so a non-exposed target's
+  // factor set is byte-for-byte what it was before this feature.
+  if (breachFactor > 0) factors.breachExposure = round2(breachFactor);
 
   const raw =
     0.3 * clickRate +
     0.45 * submitRate +
     0.15 * trainingGap +
-    0.1 * recencyFactor -
+    0.1 * recencyFactor +
+    0.2 * breachFactor -
     0.3 * reportRate;
   // Center around a mild baseline so a user with only "opened" (no click) sits slightly below
   // neutral rather than at 0.
@@ -104,6 +133,7 @@ export function computeRiskScore(signals: RiskSignals, language: AiLanguage = "e
   if (recencyFactor > 0.5) rationale.push(tr
     ? "Yakın zamanda bir simülasyona tıkladı."
     : "Clicked a simulation recently.");
+  if (breachFactor > 0) rationale.push(breachLine);
   if (rationale.length === 0) rationale.push(tr ? "Düşük riskli davranış." : "Low-risk behavior.");
 
   return { riskScore, predictedClickProbability, factors, rationale };
@@ -131,7 +161,10 @@ async function gatherSignals(orgId: number, targetId: number): Promise<RiskSigna
     .from(trainingCompletions)
     .where(and(eq(trainingCompletions.orgId, orgId), eq(trainingCompletions.targetId, targetId)));
 
-  return { sent, opened, clicked, submitted, reported, trainingCompleted: trainingRows.length, daysSinceLastClick };
+  // PS-DARKWEB-01: pull the breach-exposure component (0 when unknown/none; best-effort).
+  const breachCount = await targetBreachCount(orgId, targetId).catch(() => 0);
+
+  return { sent, opened, clicked, submitted, reported, trainingCompleted: trainingRows.length, daysSinceLastClick, breachCount };
 }
 
 /**

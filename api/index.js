@@ -76139,7 +76139,7 @@ function tapModelCallStream(stream, onFinal, onError2) {
     }
     onFinal(state);
   };
-  const fail2 = (error47) => {
+  const fail3 = (error47) => {
     if (settled) {
       return;
     }
@@ -76158,7 +76158,7 @@ function tapModelCallStream(stream, onFinal, onError2) {
         text2 += accumulateChunk(state, value) ?? "";
         controller.enqueue(value);
       } catch (error47) {
-        fail2(error47);
+        fail3(error47);
         controller.error(error47);
       }
     },
@@ -125651,7 +125651,7 @@ function __addDisposableResource(env, value, async) {
   return value;
 }
 function __disposeResources(env) {
-  function fail2(e) {
+  function fail3(e) {
     env.error = env.hasError ? new _SuppressedError(e, env.error, "An error was suppressed during disposal.") : e;
     env.hasError = true;
   }
@@ -125663,12 +125663,12 @@ function __disposeResources(env) {
         if (r.dispose) {
           var result = r.dispose.call(r.value);
           if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e) {
-            fail2(e);
+            fail3(e);
             return next();
           });
         } else s |= 1;
       } catch (e) {
-        fail2(e);
+        fail3(e);
       }
     }
     if (s === 1) return env.hasError ? Promise.reject(env.error) : Promise.resolve();
@@ -278157,6 +278157,678 @@ var init_cronAuth = __esm({
   }
 });
 
+// drizzle/aiSchema.ts
+var userRiskProfiles, adaptiveCampaigns, vishingSimulations, microTrainingMoments, reportedPhishTemplates, aiAutopilotSettings, aiAuditLog, aiUsageDaily;
+var init_aiSchema = __esm({
+  "drizzle/aiSchema.ts"() {
+    "use strict";
+    init_pg_core();
+    userRiskProfiles = pgTable("user_risk_profiles", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      targetId: integer2("targetId").notNull(),
+      riskScore: real("riskScore").default(50).notNull(),
+      // 0 = safe, 100 = high risk
+      predictedClickProbability: real("predictedClickProbability").default(0.5).notNull(),
+      // 0..1
+      // Explainable factors, e.g. { clickRate: 0.4, reportRate: 0.1, trainingGap: 0.2, recency: 0.3 }
+      susceptibilityFactors: jsonb("susceptibilityFactors").$type().default({}),
+      // Short human-readable rationale lines (localized to the org language).
+      rationale: jsonb("rationale").$type().default([]),
+      lastEventType: varchar("lastEventType", { length: 32 }),
+      // open|click|submit|report|training
+      autoEnqueued: boolean4("autoEnqueued").default(false).notNull(),
+      // picked up by the orchestrator
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      lastRecalculatedAt: timestamp("lastRecalculatedAt", { withTimezone: true }).defaultNow().notNull(),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+      updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
+    }, (t2) => [
+      index("user_risk_profiles_orgId_idx").on(t2.orgId),
+      index("user_risk_profiles_score_idx").on(t2.orgId, t2.riskScore),
+      uniqueIndex("user_risk_profiles_org_target_uniq").on(t2.orgId, t2.targetId)
+    ]);
+    adaptiveCampaigns = pgTable("adaptive_campaigns", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      targetId: integer2("targetId").notNull(),
+      recommendedAttackType: varchar("recommendedAttackType", { length: 32 }).notNull(),
+      // credential_harvest|link_click|attachment|smishing|vishing|pretexting
+      recommendedDifficulty: varchar("recommendedDifficulty", { length: 16 }).notNull(),
+      // easy|medium|hard
+      recommendedChannel: varchar("recommendedChannel", { length: 16 }).notNull(),
+      // email|sms|vishing
+      reason: text("reason"),
+      status: varchar("status", { length: 16 }).default("planned").notNull(),
+      // planned|enqueued|sent|skipped
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      riskScoreAtPlan: real("riskScoreAtPlan"),
+      scheduledFor: timestamp("scheduledFor", { withTimezone: true }),
+      // PS-AI-AUTOPILOT: execution columns. status gains launching|launched|awaiting_approval|skipped.
+      // campaignId/templateId link the real campaign the Autopilot created; launchedAt stamps the send;
+      // skipReason is the plain-language reason a plan was NOT executed (cap, cooldown, no template…).
+      campaignId: integer2("campaignId"),
+      templateId: integer2("templateId"),
+      launchedAt: timestamp("launchedAt", { withTimezone: true }),
+      skipReason: text("skipReason"),
+      vishingId: integer2("vishingId"),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      index("adaptive_campaigns_orgId_idx").on(t2.orgId),
+      index("adaptive_campaigns_status_idx").on(t2.orgId, t2.status),
+      index("adaptive_campaigns_target_idx").on(t2.targetId)
+    ]);
+    vishingSimulations = pgTable("vishing_simulations", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      campaignId: integer2("campaignId"),
+      // optional link to a campaign
+      targetId: integer2("targetId"),
+      // optional specific target
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      scenario: text("scenario").notNull(),
+      // the one-line scenario prompt
+      scriptText: text("scriptText").notNull(),
+      // generated spoken script
+      callerPretext: varchar("callerPretext", { length: 255 }),
+      // e.g. "IT help desk (lookalike)"
+      voiceId: varchar("voiceId", { length: 64 }),
+      // ElevenLabs generic voice id used
+      synthProvider: varchar("synthProvider", { length: 32 }).default("elevenlabs").notNull(),
+      audioStorageKey: varchar("audioStorageKey", { length: 512 }),
+      audioUrl: text("audioUrl"),
+      durationSeconds: integer2("durationSeconds"),
+      status: varchar("status", { length: 16 }).default("draft").notNull(),
+      // draft|script_ready|audio_ready|failed
+      createdByUserId: integer2("createdByUserId"),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      index("vishing_simulations_orgId_idx").on(t2.orgId),
+      index("vishing_simulations_status_idx").on(t2.orgId, t2.status)
+    ]);
+    microTrainingMoments = pgTable("micro_training_moments", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      targetId: integer2("targetId").notNull(),
+      campaignResultId: integer2("campaignResultId"),
+      // the simulation event that triggered it
+      trigger: varchar("trigger", { length: 24 }).notNull(),
+      // click|credential_submit
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      cuesMissed: jsonb("cuesMissed").$type().default([]),
+      title: varchar("title", { length: 255 }).notNull(),
+      bodyMarkdown: text("bodyMarkdown").notNull(),
+      estimatedSeconds: integer2("estimatedSeconds").default(75).notNull(),
+      deliveredAt: timestamp("deliveredAt", { withTimezone: true }),
+      acknowledgedAt: timestamp("acknowledgedAt", { withTimezone: true }),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      index("micro_training_moments_orgId_idx").on(t2.orgId),
+      index("micro_training_moments_target_idx").on(t2.targetId)
+    ]);
+    reportedPhishTemplates = pgTable("reported_phish_templates", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      phishReportId: integer2("phishReportId"),
+      // FK → phish_reports.id (nullable: ad-hoc text)
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      extractedTtps: jsonb("extractedTtps").$type().default({}),
+      threatIntelTags: jsonb("threatIntelTags").$type().default([]),
+      generatedTemplateId: integer2("generatedTemplateId"),
+      // FK → templates.id once generated
+      status: varchar("status", { length: 24 }).default("extracted").notNull(),
+      // extracted|template_generated|published|failed
+      confidence: real("confidence"),
+      // 0..1 model confidence in the extraction
+      createdByUserId: integer2("createdByUserId"),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      index("reported_phish_templates_orgId_idx").on(t2.orgId),
+      index("reported_phish_templates_status_idx").on(t2.orgId, t2.status)
+    ]);
+    aiAutopilotSettings = pgTable("ai_autopilot_settings", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      enabled: boolean4("enabled").default(false).notNull(),
+      posture: varchar("posture", { length: 16 }).default("standard").notNull(),
+      // gentle|standard|aggressive
+      language: varchar("language", { length: 2 }).default("en").notNull(),
+      // org working language for autonomous content (set from the UI locale)
+      dailyCap: integer2("dailyCap").default(20).notNull(),
+      // max autonomous sends per org per UTC day
+      weeklyCap: integer2("weeklyCap").default(60).notNull(),
+      // max autonomous sends per org per rolling 7 days
+      cooldownDays: integer2("cooldownDays").default(14).notNull(),
+      // min days between simulations for ONE employee
+      autoLaunchBuilder: boolean4("autoLaunchBuilder").default(true).notNull(),
+      microTrainingOnClick: boolean4("microTrainingOnClick").default(true).notNull(),
+      microTrainingOnSubmit: boolean4("microTrainingOnSubmit").default(true).notNull(),
+      reportToSimAuto: boolean4("reportToSimAuto").default(true).notNull(),
+      vishingRequiresApproval: boolean4("vishingRequiresApproval").default(true).notNull(),
+      enabledAt: timestamp("enabledAt", { withTimezone: true }),
+      pausedAt: timestamp("pausedAt", { withTimezone: true }),
+      updatedByUserId: integer2("updatedByUserId"),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+      updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      uniqueIndex("ai_autopilot_settings_org_uniq").on(t2.orgId)
+    ]);
+    aiAuditLog = pgTable("ai_audit_log", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      actor: varchar("actor", { length: 16 }).notNull(),
+      // autopilot|admin|system
+      capability: varchar("capability", { length: 24 }).notNull(),
+      // autopilot|risk|builder|orchestrator|micro_training|report_to_sim|vishing
+      action: varchar("action", { length: 48 }).notNull(),
+      subjectType: varchar("subjectType", { length: 24 }),
+      subjectId: integer2("subjectId"),
+      reason: jsonb("reason").$type().notNull(),
+      payload: jsonb("payload").$type().default({}),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
+    }, (t2) => [
+      index("ai_audit_log_org_created_idx").on(t2.orgId, t2.createdAt)
+    ]);
+    aiUsageDaily = pgTable("ai_usage_daily", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      day: varchar("day", { length: 10 }).notNull(),
+      // YYYY-MM-DD (UTC)
+      calls: integer2("calls").default(0).notNull(),
+      tokensEstimate: integer2("tokensEstimate").default(0).notNull()
+    }, (t2) => [
+      uniqueIndex("ai_usage_daily_org_day_uniq").on(t2.orgId, t2.day)
+    ]);
+  }
+});
+
+// server/ai/_core/ensure.ts
+async function ensureAiCoreTables() {
+  if (_ensured6) return true;
+  try {
+    const db = await getDb();
+    if (!db) return false;
+    for (const stmt of STATEMENTS7) {
+      await db.execute(sql.raw(stmt));
+    }
+    _ensured6 = true;
+    return true;
+  } catch (e) {
+    console.warn("[ai-core] ensureAiCoreTables (will degrade gracefully):", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+var _ensured6, STATEMENTS7;
+var init_ensure5 = __esm({
+  "server/ai/_core/ensure.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    _ensured6 = false;
+    STATEMENTS7 = [
+      `CREATE TABLE IF NOT EXISTS user_risk_profiles (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "targetId" integer NOT NULL,
+     "riskScore" real NOT NULL DEFAULT 50,
+     "predictedClickProbability" real NOT NULL DEFAULT 0.5,
+     "susceptibilityFactors" jsonb DEFAULT '{}'::jsonb,
+     "rationale" jsonb DEFAULT '[]'::jsonb,
+     "lastEventType" varchar(32),
+     "autoEnqueued" boolean NOT NULL DEFAULT false,
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "lastRecalculatedAt" timestamptz NOT NULL DEFAULT now(),
+     "createdAt" timestamptz NOT NULL DEFAULT now(),
+     "updatedAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS user_risk_profiles_orgId_idx ON user_risk_profiles ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS user_risk_profiles_score_idx ON user_risk_profiles ("orgId", "riskScore")`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS user_risk_profiles_org_target_uniq ON user_risk_profiles ("orgId", "targetId")`,
+      `CREATE TABLE IF NOT EXISTS adaptive_campaigns (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "targetId" integer NOT NULL,
+     "recommendedAttackType" varchar(32) NOT NULL,
+     "recommendedDifficulty" varchar(16) NOT NULL,
+     "recommendedChannel" varchar(16) NOT NULL,
+     "reason" text,
+     "status" varchar(16) NOT NULL DEFAULT 'planned',
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "riskScoreAtPlan" real,
+     "scheduledFor" timestamptz,
+     "createdAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS adaptive_campaigns_orgId_idx ON adaptive_campaigns ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS adaptive_campaigns_status_idx ON adaptive_campaigns ("orgId", "status")`,
+      `CREATE INDEX IF NOT EXISTS adaptive_campaigns_target_idx ON adaptive_campaigns ("targetId")`,
+      `CREATE TABLE IF NOT EXISTS vishing_simulations (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "campaignId" integer,
+     "targetId" integer,
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "scenario" text NOT NULL,
+     "scriptText" text NOT NULL,
+     "callerPretext" varchar(255),
+     "voiceId" varchar(64),
+     "synthProvider" varchar(32) NOT NULL DEFAULT 'elevenlabs',
+     "audioStorageKey" varchar(512),
+     "audioUrl" text,
+     "durationSeconds" integer,
+     "status" varchar(16) NOT NULL DEFAULT 'draft',
+     "createdByUserId" integer,
+     "createdAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS vishing_simulations_orgId_idx ON vishing_simulations ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS vishing_simulations_status_idx ON vishing_simulations ("orgId", "status")`,
+      `CREATE TABLE IF NOT EXISTS micro_training_moments (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "targetId" integer NOT NULL,
+     "campaignResultId" integer,
+     "trigger" varchar(24) NOT NULL,
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "cuesMissed" jsonb DEFAULT '[]'::jsonb,
+     "title" varchar(255) NOT NULL,
+     "bodyMarkdown" text NOT NULL,
+     "estimatedSeconds" integer NOT NULL DEFAULT 75,
+     "deliveredAt" timestamptz,
+     "acknowledgedAt" timestamptz,
+     "createdAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS micro_training_moments_orgId_idx ON micro_training_moments ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS micro_training_moments_target_idx ON micro_training_moments ("targetId")`,
+      `CREATE TABLE IF NOT EXISTS reported_phish_templates (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "phishReportId" integer,
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "extractedTtps" jsonb DEFAULT '{}'::jsonb,
+     "threatIntelTags" jsonb DEFAULT '[]'::jsonb,
+     "generatedTemplateId" integer,
+     "status" varchar(24) NOT NULL DEFAULT 'extracted',
+     "confidence" real,
+     "createdByUserId" integer,
+     "createdAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS reported_phish_templates_orgId_idx ON reported_phish_templates ("orgId")`,
+      `CREATE INDEX IF NOT EXISTS reported_phish_templates_status_idx ON reported_phish_templates ("orgId", "status")`,
+      // ── PS-AI-AUTOPILOT additions (idempotent; also authored as migration 0041) ──
+      `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "campaignId" integer`,
+      `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "templateId" integer`,
+      `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "launchedAt" timestamptz`,
+      `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "skipReason" text`,
+      `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "vishingId" integer`,
+      `CREATE TABLE IF NOT EXISTS ai_autopilot_settings (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "enabled" boolean NOT NULL DEFAULT false,
+     "posture" varchar(16) NOT NULL DEFAULT 'standard',
+     "language" varchar(2) NOT NULL DEFAULT 'en',
+     "dailyCap" integer NOT NULL DEFAULT 20,
+     "weeklyCap" integer NOT NULL DEFAULT 60,
+     "cooldownDays" integer NOT NULL DEFAULT 14,
+     "autoLaunchBuilder" boolean NOT NULL DEFAULT true,
+     "microTrainingOnClick" boolean NOT NULL DEFAULT true,
+     "microTrainingOnSubmit" boolean NOT NULL DEFAULT true,
+     "reportToSimAuto" boolean NOT NULL DEFAULT true,
+     "vishingRequiresApproval" boolean NOT NULL DEFAULT true,
+     "enabledAt" timestamptz,
+     "pausedAt" timestamptz,
+     "updatedByUserId" integer,
+     "createdAt" timestamptz NOT NULL DEFAULT now(),
+     "updatedAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS ai_autopilot_settings_org_uniq ON ai_autopilot_settings ("orgId")`,
+      `CREATE TABLE IF NOT EXISTS ai_audit_log (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "actor" varchar(16) NOT NULL,
+     "capability" varchar(24) NOT NULL,
+     "action" varchar(48) NOT NULL,
+     "subjectType" varchar(24),
+     "subjectId" integer,
+     "reason" jsonb NOT NULL,
+     "payload" jsonb DEFAULT '{}'::jsonb,
+     "createdAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS ai_audit_log_org_created_idx ON ai_audit_log ("orgId", "createdAt")`,
+      `CREATE TABLE IF NOT EXISTS ai_usage_daily (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "day" varchar(10) NOT NULL,
+     "calls" integer NOT NULL DEFAULT 0,
+     "tokensEstimate" integer NOT NULL DEFAULT 0
+   )`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS ai_usage_daily_org_day_uniq ON ai_usage_daily ("orgId", "day")`
+    ];
+  }
+});
+
+// drizzle/darkwebSchema.ts
+var darkwebExposureSnapshots;
+var init_darkwebSchema = __esm({
+  "drizzle/darkwebSchema.ts"() {
+    "use strict";
+    init_pg_core();
+    darkwebExposureSnapshots = pgTable("darkweb_exposure_snapshots", {
+      id: serial("id").primaryKey(),
+      orgId: integer2("orgId").notNull(),
+      scope: varchar("scope", { length: 64 }).default("org").notNull(),
+      // 'org' | 'target:<id>'
+      count: integer2("count").default(0).notNull(),
+      breaches: jsonb("breaches").$type().default([]).notNull(),
+      source: varchar("source", { length: 16 }).default("none").notNull(),
+      // xposedornot | hibp | none
+      status: varchar("status", { length: 16 }).default("not_checked").notNull(),
+      // checked | not_checked
+      note: text("note"),
+      checkedAt: timestamp("checkedAt", { withTimezone: true }).defaultNow().notNull(),
+      createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+      updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
+    }, (t2) => [
+      index("darkweb_exposure_orgId_idx").on(t2.orgId),
+      uniqueIndex("darkweb_exposure_org_scope_uniq").on(t2.orgId, t2.scope)
+    ]);
+  }
+});
+
+// server/darkweb/ensure.ts
+async function ensureDarkwebTables() {
+  if (_ensured7) return true;
+  try {
+    const db = await getDb();
+    if (!db) return false;
+    for (const stmt of STATEMENTS8) await db.execute(sql.raw(stmt));
+    _ensured7 = true;
+    return true;
+  } catch (e) {
+    console.warn("[darkweb] ensureDarkwebTables (will degrade gracefully):", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+var _ensured7, STATEMENTS8;
+var init_ensure6 = __esm({
+  "server/darkweb/ensure.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    _ensured7 = false;
+    STATEMENTS8 = [
+      `CREATE TABLE IF NOT EXISTS darkweb_exposure_snapshots (
+     id serial PRIMARY KEY,
+     "orgId" integer NOT NULL,
+     "scope" varchar(64) NOT NULL DEFAULT 'org',
+     "count" integer NOT NULL DEFAULT 0,
+     "breaches" jsonb NOT NULL DEFAULT '[]'::jsonb,
+     "source" varchar(16) NOT NULL DEFAULT 'none',
+     "status" varchar(16) NOT NULL DEFAULT 'not_checked',
+     "note" text,
+     "checkedAt" timestamptz NOT NULL DEFAULT now(),
+     "createdAt" timestamptz NOT NULL DEFAULT now(),
+     "updatedAt" timestamptz NOT NULL DEFAULT now()
+   )`,
+      `CREATE INDEX IF NOT EXISTS darkweb_exposure_orgId_idx ON darkweb_exposure_snapshots ("orgId")`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS darkweb_exposure_org_scope_uniq ON darkweb_exposure_snapshots ("orgId", "scope")`
+    ];
+  }
+});
+
+// server/darkweb/db.ts
+async function writeSnapshot(orgId, scope, exposure) {
+  try {
+    await ensureDarkwebTables();
+    const db = await getDb();
+    if (!db) return;
+    const breaches = exposure.breaches.map((b3) => ({ name: b3.name, date: b3.date, dataClasses: b3.dataClasses }));
+    await db.insert(darkwebExposureSnapshots).values({
+      orgId,
+      scope,
+      count: exposure.count,
+      breaches,
+      source: exposure.source,
+      status: exposure.status,
+      note: exposure.note ?? null,
+      checkedAt: new Date(exposure.checkedAt)
+    }).onConflictDoUpdate({
+      target: [darkwebExposureSnapshots.orgId, darkwebExposureSnapshots.scope],
+      set: {
+        count: exposure.count,
+        breaches,
+        source: exposure.source,
+        status: exposure.status,
+        note: exposure.note ?? null,
+        checkedAt: new Date(exposure.checkedAt),
+        updatedAt: /* @__PURE__ */ new Date()
+      }
+    });
+  } catch (e) {
+    console.warn("[darkweb] writeSnapshot:", e instanceof Error ? e.message : e);
+  }
+}
+async function readSnapshot(orgId, scope = ORG_SCOPE) {
+  try {
+    await ensureDarkwebTables();
+    const db = await getDb();
+    if (!db) return null;
+    const [row] = await db.select().from(darkwebExposureSnapshots).where(and(eq(darkwebExposureSnapshots.orgId, orgId), eq(darkwebExposureSnapshots.scope, scope))).limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+async function readTargetSnapshots(orgId) {
+  try {
+    await ensureDarkwebTables();
+    const db = await getDb();
+    if (!db) return [];
+    const rows3 = await db.select().from(darkwebExposureSnapshots).where(eq(darkwebExposureSnapshots.orgId, orgId)).orderBy(desc(darkwebExposureSnapshots.count));
+    return rows3.filter((r) => r.scope.startsWith("target:"));
+  } catch {
+    return [];
+  }
+}
+async function targetBreachCount(orgId, targetId) {
+  const row = await readSnapshot(orgId, targetScope(targetId));
+  if (!row || row.status !== "checked") return 0;
+  return row.count > 0 ? row.count : 0;
+}
+var ORG_SCOPE, targetScope;
+var init_db4 = __esm({
+  "server/darkweb/db.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    init_darkwebSchema();
+    init_ensure6();
+    ORG_SCOPE = "org";
+    targetScope = (targetId) => `target:${targetId}`;
+  }
+});
+
+// server/ai/risk/riskEngine.ts
+var riskEngine_exports = {};
+__export(riskEngine_exports, {
+  computeRiskScore: () => computeRiskScore,
+  enqueueTopRisk: () => enqueueTopRisk,
+  getActiveTargetIds: () => getActiveTargetIds,
+  getRiskProfiles: () => getRiskProfiles,
+  recalculateRiskProfile: () => recalculateRiskProfile,
+  recomputeOrgProfiles: () => recomputeOrgProfiles,
+  selectTopRisk: () => selectTopRisk
+});
+function computeRiskScore(signals, language2 = "en") {
+  const sent = Math.max(0, signals.sent);
+  const tr2 = language2 === "tr";
+  const breachCount = Math.max(0, signals.breachCount ?? 0);
+  const breachFactor = breachCount > 0 ? clamp(breachCount / 3, 0.34, 1) : 0;
+  const breachLine = tr2 ? `Kimlik bilgileri ${breachCount} bilinen veri ihlalinde g\xF6r\xFCn\xFCyor (karanl\u0131k a\u011F).` : `Credentials appear in ${breachCount} known breach${breachCount === 1 ? "" : "es"} (dark web).`;
+  if (sent === 0) {
+    if (breachFactor > 0) {
+      return {
+        riskScore: clamp(Math.round(50 + 30 * breachFactor), 0, 100),
+        predictedClickProbability: 0.5,
+        factors: { history: 0, breachExposure: round2(breachFactor) },
+        rationale: [breachLine]
+      };
+    }
+    return {
+      riskScore: 50,
+      predictedClickProbability: 0.5,
+      factors: { history: 0 },
+      rationale: [tr2 ? "Hen\xFCz sim\xFClasyon verisi yok \u2014 n\xF6tr ba\u015Flang\u0131\xE7 skoru." : "No simulation history yet \u2014 neutral starting score."]
+    };
+  }
+  const clickRate = clamp(signals.clicked / sent, 0, 1);
+  const submitRate = clamp(signals.submitted / sent, 0, 1);
+  const reportRate = clamp(signals.reported / sent, 0, 1);
+  const expectedTraining = Math.max(1, Math.ceil(sent / 2));
+  const trainingGap = clamp(1 - signals.trainingCompleted / expectedTraining, 0, 1);
+  const recencyFactor = signals.daysSinceLastClick == null ? 0 : clamp(1 - signals.daysSinceLastClick / 90, 0, 1);
+  const factors = {
+    clickRate: round2(clickRate),
+    submitRate: round2(submitRate),
+    reportRate: round2(reportRate),
+    trainingGap: round2(trainingGap),
+    recency: round2(recencyFactor)
+  };
+  if (breachFactor > 0) factors.breachExposure = round2(breachFactor);
+  const raw = 0.3 * clickRate + 0.45 * submitRate + 0.15 * trainingGap + 0.1 * recencyFactor + 0.2 * breachFactor - 0.3 * reportRate;
+  const riskScore = clamp(Math.round(100 * (0.15 + raw)), 0, 100);
+  const predictedClickProbability = clamp(
+    round2(0.12 + 0.55 * clickRate + 0.33 * submitRate + 0.18 * recencyFactor - 0.2 * reportRate),
+    0.02,
+    0.98
+  );
+  const rationale = [];
+  if (submitRate > 0) rationale.push(tr2 ? `Kimlik bilgisi g\xF6nderme oran\u0131 y\xFCksek (%${Math.round(submitRate * 100)}).` : `Elevated credential-submit rate (${Math.round(submitRate * 100)}%).`);
+  if (clickRate > 0) rationale.push(tr2 ? `Ba\u011Flant\u0131 t\u0131klama oran\u0131 %${Math.round(clickRate * 100)}.` : `Link click rate ${Math.round(clickRate * 100)}%.`);
+  if (reportRate > 0) rationale.push(tr2 ? `\u015E\xFCpheli e-postalar\u0131 raporluyor (%${Math.round(reportRate * 100)}) \u2014 koruyucu davran\u0131\u015F.` : `Reports suspicious emails (${Math.round(reportRate * 100)}%) \u2014 protective behavior.`);
+  if (trainingGap > 0.5) rationale.push(tr2 ? "E\u011Fitim tamamlama a\xE7\u0131\u011F\u0131 var." : "Training completion gap.");
+  if (recencyFactor > 0.5) rationale.push(tr2 ? "Yak\u0131n zamanda bir sim\xFClasyona t\u0131klad\u0131." : "Clicked a simulation recently.");
+  if (breachFactor > 0) rationale.push(breachLine);
+  if (rationale.length === 0) rationale.push(tr2 ? "D\xFC\u015F\xFCk riskli davran\u0131\u015F." : "Low-risk behavior.");
+  return { riskScore, predictedClickProbability, factors, rationale };
+}
+async function gatherSignals(orgId, targetId) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows3 = await db.select().from(campaignResults).where(and(eq(campaignResults.orgId, orgId), eq(campaignResults.targetId, targetId)));
+  const sent = rows3.filter((r) => r.emailSentAt).length;
+  const opened = rows3.filter((r) => r.emailOpenedAt).length;
+  const clicked = rows3.filter((r) => r.linkClickedAt).length;
+  const submitted = rows3.filter((r) => r.credentialSubmittedAt).length;
+  const reported = rows3.filter((r) => r.reportedAt).length;
+  const clickDates = rows3.map((r) => r.linkClickedAt).filter(Boolean);
+  const lastClick = clickDates.length ? new Date(Math.max(...clickDates.map((d2) => +new Date(d2)))) : null;
+  const daysSinceLastClick = lastClick ? Math.max(0, Math.round((Date.now() - +lastClick) / 864e5)) : null;
+  const trainingRows = await db.select({ id: trainingCompletions.id }).from(trainingCompletions).where(and(eq(trainingCompletions.orgId, orgId), eq(trainingCompletions.targetId, targetId)));
+  const breachCount = await targetBreachCount(orgId, targetId).catch(() => 0);
+  return { sent, opened, clicked, submitted, reported, trainingCompleted: trainingRows.length, daysSinceLastClick, breachCount };
+}
+async function recalculateRiskProfile(orgId, targetId, eventType, language2 = "en") {
+  try {
+    await ensureAiCoreTables();
+    const db = await getDb();
+    if (!db) return null;
+    const signals = await gatherSignals(orgId, targetId);
+    if (!signals) return null;
+    const result = computeRiskScore(signals, language2);
+    await db.insert(userRiskProfiles).values({
+      orgId,
+      targetId,
+      riskScore: result.riskScore,
+      predictedClickProbability: result.predictedClickProbability,
+      susceptibilityFactors: result.factors,
+      rationale: result.rationale,
+      lastEventType: eventType,
+      language: language2,
+      lastRecalculatedAt: /* @__PURE__ */ new Date()
+    }).onConflictDoUpdate({
+      target: [userRiskProfiles.orgId, userRiskProfiles.targetId],
+      set: {
+        riskScore: result.riskScore,
+        predictedClickProbability: result.predictedClickProbability,
+        susceptibilityFactors: result.factors,
+        rationale: result.rationale,
+        lastEventType: eventType,
+        language: language2,
+        lastRecalculatedAt: /* @__PURE__ */ new Date(),
+        updatedAt: /* @__PURE__ */ new Date()
+      }
+    });
+    const [row] = await db.select().from(userRiskProfiles).where(and(eq(userRiskProfiles.orgId, orgId), eq(userRiskProfiles.targetId, targetId))).limit(1);
+    return row ?? null;
+  } catch (e) {
+    console.warn("[ai-risk] recalculateRiskProfile:", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+async function getActiveTargetIds(orgId) {
+  try {
+    const db = await getDb();
+    if (!db) return [];
+    const rows3 = await db.selectDistinct({ targetId: campaignResults.targetId }).from(campaignResults).where(eq(campaignResults.orgId, orgId));
+    return rows3.map((r) => r.targetId);
+  } catch {
+    return [];
+  }
+}
+async function recomputeOrgProfiles(orgId, language2 = "en") {
+  const ids = await getActiveTargetIds(orgId);
+  let n = 0;
+  for (const targetId of ids) {
+    const row = await recalculateRiskProfile(orgId, targetId, "open", language2);
+    if (row) n++;
+  }
+  return n;
+}
+async function getRiskProfiles(orgId) {
+  try {
+    await ensureAiCoreTables();
+    const db = await getDb();
+    if (!db) return [];
+    return db.select().from(userRiskProfiles).where(eq(userRiskProfiles.orgId, orgId)).orderBy(desc(userRiskProfiles.riskScore));
+  } catch {
+    return [];
+  }
+}
+function selectTopRisk(profiles, pct3 = 0.2) {
+  if (!profiles.length) return [];
+  const sorted = [...profiles].sort((a2, b3) => b3.riskScore - a2.riskScore);
+  const n = Math.max(1, Math.ceil(sorted.length * pct3));
+  return sorted.slice(0, n);
+}
+async function enqueueTopRisk(orgId, pct3 = 0.2) {
+  try {
+    await ensureAiCoreTables();
+    const db = await getDb();
+    if (!db) return [];
+    const all = await getRiskProfiles(orgId);
+    const top = selectTopRisk(all, pct3);
+    for (const p2 of top) {
+      await db.update(userRiskProfiles).set({ autoEnqueued: true, updatedAt: /* @__PURE__ */ new Date() }).where(and(eq(userRiskProfiles.orgId, orgId), eq(userRiskProfiles.targetId, p2.targetId)));
+    }
+    return top.map((p2) => ({ ...p2, autoEnqueued: true }));
+  } catch {
+    return [];
+  }
+}
+var clamp, round2;
+var init_riskEngine = __esm({
+  "server/ai/risk/riskEngine.ts"() {
+    "use strict";
+    init_drizzle_orm();
+    init_db2();
+    init_schema2();
+    init_aiSchema();
+    init_ensure5();
+    init_db4();
+    clamp = (v2, lo3, hi) => Math.max(lo3, Math.min(hi, v2));
+    round2 = (v2) => Math.round(v2 * 100) / 100;
+  }
+});
+
 // node_modules/.pnpm/is-node-process@1.2.0/node_modules/is-node-process/lib/index.mjs
 function isNodeProcess() {
   if (typeof navigator !== "undefined" && navigator.product === "ReactNative") {
@@ -297002,7 +297674,7 @@ var init_autonomyGate = __esm({
 
 // server/os/circuitBreaker.ts
 function sha256(s) {
-  return (0, import_node_crypto10.createHash)("sha256").update(s).digest("hex");
+  return (0, import_node_crypto11.createHash)("sha256").update(s).digest("hex");
 }
 function primaryFingerprint(productId, taskId) {
   return sha256(`${productId}:${taskId}`);
@@ -297275,11 +297947,11 @@ function makeSqlBreakerStore(sql2) {
 function makeSqlBreakerDeps() {
   return { store: makeSqlBreakerStore(getSql()), now: () => Date.now() };
 }
-var import_node_crypto10, HOUR_MS, BASE_COOLDOWN_MS, MAX_COOLDOWN_MS, TRIP_THRESHOLD, MAX_FILES_DELETED, MAX_NET_LINES_REMOVED, PROTECTED_CATEGORIES, PROTECTED_PATH_RES, HardStopError;
+var import_node_crypto11, HOUR_MS, BASE_COOLDOWN_MS, MAX_COOLDOWN_MS, TRIP_THRESHOLD, MAX_FILES_DELETED, MAX_NET_LINES_REMOVED, PROTECTED_CATEGORIES, PROTECTED_PATH_RES, HardStopError;
 var init_circuitBreaker = __esm({
   "server/os/circuitBreaker.ts"() {
     "use strict";
-    import_node_crypto10 = require("node:crypto");
+    import_node_crypto11 = require("node:crypto");
     init_conn();
     init_version5();
     init_autonomyGate();
@@ -297736,7 +298408,7 @@ __export(outreachThrottle_exports, {
   newTouchAllowance: () => newTouchAllowance,
   secondTouchAllowance: () => secondTouchAllowance,
   sentTodayCounts: () => sentTodayCounts,
-  sleep: () => sleep
+  sleep: () => sleep2
 });
 function countsTowardSecondSentToday(row) {
   if (!row.touch2SentAt) return false;
@@ -297786,7 +298458,7 @@ async function sentTodayCounts(sql2) {
     secondSentToday: Number(rows3[0]?.second_today ?? 0)
   };
 }
-var NEW_TOUCH_DAILY_CAP, SECOND_TOUCH_DAILY_CAP, COMBINED_DAILY_CAP, SECOND_TOUCH_PER_RUN, NEW_TOUCH_PER_RUN, SEND_SPACING_MS, sleep;
+var NEW_TOUCH_DAILY_CAP, SECOND_TOUCH_DAILY_CAP, COMBINED_DAILY_CAP, SECOND_TOUCH_PER_RUN, NEW_TOUCH_PER_RUN, SEND_SPACING_MS, sleep2;
 var init_outreachThrottle = __esm({
   "server/os/outreachThrottle.ts"() {
     "use strict";
@@ -297796,7 +298468,7 @@ var init_outreachThrottle = __esm({
     SECOND_TOUCH_PER_RUN = 10;
     NEW_TOUCH_PER_RUN = 50;
     SEND_SPACING_MS = 1e4;
-    sleep = (ms2) => new Promise((r) => setTimeout(r, ms2));
+    sleep2 = (ms2) => new Promise((r) => setTimeout(r, ms2));
   }
 });
 
@@ -306157,7 +306829,7 @@ async function verifyViaService(email3) {
   const endpoint = useSandbox() ? SANDBOX_ENDPOINT : REAL_ENDPOINT;
   try {
     const url2 = `${endpoint}?email=${encodeURIComponent(email3)}&apikey=${encodeURIComponent(key)}`;
-    const res = await fetch(url2, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const res = await fetch(url2, { signal: AbortSignal.timeout(TIMEOUT_MS4) });
     const remaining = readCredits(res);
     if (remaining != null && remaining <= 0) {
       _creditsExhausted = true;
@@ -306189,14 +306861,14 @@ async function verifyViaService(email3) {
     return held(`QEV unreachable: ${String(e?.message).slice(0, 80)}`);
   }
 }
-var REAL_ENDPOINT, SANDBOX_ENDPOINT, TIMEOUT_MS, DAILY_CAP, _spentThisRun, _creditsExhausted;
+var REAL_ENDPOINT, SANDBOX_ENDPOINT, TIMEOUT_MS4, DAILY_CAP, _spentThisRun, _creditsExhausted;
 var init_verifierClient = __esm({
   "server/os/verifierClient.ts"() {
     "use strict";
     init_providerUsage();
     REAL_ENDPOINT = "https://api.quickemailverification.com/v1/verify";
     SANDBOX_ENDPOINT = "https://api.quickemailverification.com/v1/verify/sandbox";
-    TIMEOUT_MS = 15e3;
+    TIMEOUT_MS4 = 15e3;
     DAILY_CAP = Number(process.env.QEV_DAILY_CAP || 100);
     _spentThisRun = 0;
     _creditsExhausted = false;
@@ -307782,7 +308454,7 @@ async function ensureSequenceOutbox(sql2 = getSql()) {
 async function claimSequenceSend(sql2, leadId, touch, recipient) {
   await ensureSequenceOutbox(sql2);
   const key = sequenceIdempotencyKey(leadId, touch);
-  const claimToken = (0, import_node_crypto12.randomUUID)();
+  const claimToken = (0, import_node_crypto13.randomUUID)();
   const claimed = await sql2`
     INSERT INTO outreach_sequence_outbox
       (idempotency_key, lead_id, touch, recipient, status, claim_token, claim_expires_at, attempts)
@@ -307942,7 +308614,7 @@ async function runTouch2Batch(sqlOverride, opts) {
   const leads = await touch2Eligible(sql2, runLimit, { includePostCutoff });
   const now = /* @__PURE__ */ new Date();
   for (const lead of leads) {
-    if (out.sent > 0) await sleep(SEND_SPACING_MS);
+    if (out.sent > 0) await sleep2(SEND_SPACING_MS);
     out.attempted++;
     try {
       const dom = domainOf(String(lead.email));
@@ -308724,7 +309396,7 @@ ${CANSPAM_TEXT}`.replace(/\{\{TOKEN\}\}/g, token);
   }
   return out;
 }
-var import_node_crypto12, FROM2, REPLY_TO, DAILY_SEND_LIMIT, PAUSE_ON_BOUNCE_RATE, RAMP_START, RAMP_MAX, RAMP, sequenceOutboxReady, SEQUENCE, TOUCH2_BATCH1_LIMIT, TOUCH2_EPOCH, TOUCH2_SCALE_KEY, SEND_ALLOWED_COUNTRIES, GEO2, runSequence, WARM_CONVERSION_TOUCH, WARM_FOLLOWUP_TOUCHES, WARM_CTA_TOUCHES, WARM_CTA_COOLDOWN_DAYS, CRISIS_WARM_FOLLOWUP_HOURS, EMPTY_WARM_POOL;
+var import_node_crypto13, FROM2, REPLY_TO, DAILY_SEND_LIMIT, PAUSE_ON_BOUNCE_RATE, RAMP_START, RAMP_MAX, RAMP, sequenceOutboxReady, SEQUENCE, TOUCH2_BATCH1_LIMIT, TOUCH2_EPOCH, TOUCH2_SCALE_KEY, SEND_ALLOWED_COUNTRIES, GEO2, runSequence, WARM_CONVERSION_TOUCH, WARM_FOLLOWUP_TOUCHES, WARM_CTA_TOUCHES, WARM_CTA_COOLDOWN_DAYS, CRISIS_WARM_FOLLOWUP_HOURS, EMPTY_WARM_POOL;
 var init_sequences = __esm({
   "server/os/sequences.ts"() {
     "use strict";
@@ -308741,7 +309413,7 @@ var init_sequences = __esm({
     init_version5();
     init_cleanDays();
     init_outreachThrottle();
-    import_node_crypto12 = require("node:crypto");
+    import_node_crypto13 = require("node:crypto");
     init_cgoMandate();
     init_trueTrials();
     init_trialCta();
@@ -311134,7 +311806,7 @@ async function reopenFalseAutoReplies(sql2, opts = {}) {
   return n;
 }
 async function claimReplyQueue(sql2, limit = 50) {
-  const claimToken = (0, import_node_crypto13.randomUUID)();
+  const claimToken = (0, import_node_crypto14.randomUUID)();
   const rows3 = await sql2.query(
     `WITH candidates AS (
        SELECT d.id
@@ -311297,7 +311969,7 @@ async function cronSalesReplies(req, res) {
     return res.status(500).json({ success: false, error: String(e?.message || e) });
   }
 }
-var import_node_crypto13, TRIAL_URL, SUPPRESSING, SUPPRESS_MIN_CONFIDENCE, UNSUB_RE, HOSTILE_RE, AUTO_RE, INTEREST_RE, OBJECTION_RE, INTERNAL_EXCLUSION_SQL, EMPTY_LINE;
+var import_node_crypto14, TRIAL_URL, SUPPRESSING, SUPPRESS_MIN_CONFIDENCE, UNSUB_RE, HOSTILE_RE, AUTO_RE, INTEREST_RE, OBJECTION_RE, INTERNAL_EXCLUSION_SQL, EMPTY_LINE;
 var init_salesReplies = __esm({
   "server/os/agents/salesReplies.ts"() {
     "use strict";
@@ -311305,7 +311977,7 @@ var init_salesReplies = __esm({
     init_llmChat();
     init_telegram();
     init_cronAuth();
-    import_node_crypto13 = require("node:crypto");
+    import_node_crypto14 = require("node:crypto");
     init_trialCta();
     TRIAL_URL = TRIAL_CTA_URL;
     SUPPRESSING = ["unsubscribe", "hostile"];
@@ -313325,7 +313997,7 @@ async function issueTask(agentId, task, companyId = COMPANY_ID, opts = {}) {
     return { task_id: dup.id, agent: agent.name, title: task.title, deduped: true };
   }
   const now = (/* @__PURE__ */ new Date()).toISOString();
-  const evidenceId = `issuance:${companyId}:${agentId}:${(0, import_node_crypto14.createHash)("sha256").update(`${normalizeTaskTitle(task.title)}:${now.slice(0, 10)}`).digest("hex").slice(0, 16)}`;
+  const evidenceId = `issuance:${companyId}:${agentId}:${(0, import_node_crypto15.createHash)("sha256").update(`${normalizeTaskTitle(task.title)}:${now.slice(0, 10)}`).digest("hex").slice(0, 16)}`;
   const evidenceIds = task.evidenceIds?.length ? task.evidenceIds : [evidenceId];
   const dependencyReports = task.dependencyReports?.length ? task.dependencyReports : evidenceIds.map((reportId) => ({
     reportId,
@@ -313333,9 +314005,9 @@ async function issueTask(agentId, task, companyId = COMPANY_ID, opts = {}) {
     maxAgeMs: Math.max(import_os_core4.AGENT_REGISTRY[agentId].healthCadenceMs * 2, 60 * 60 * 1e3)
   }));
   const permittedCapability = task.permittedCapability ?? import_os_core4.AGENT_REGISTRY[agentId].allowedTaskCapabilities[0];
-  const token = (0, import_node_crypto14.createHash)("sha256").update(`${companyId}:${agentId}:${normalizeTaskTitle(task.title)}`).digest("hex").slice(0, 16);
+  const token = (0, import_node_crypto15.createHash)("sha256").update(`${companyId}:${agentId}:${normalizeTaskTitle(task.title)}`).digest("hex").slice(0, 16);
   const durableTask = {
-    id: (0, import_node_crypto14.randomUUID)(),
+    id: (0, import_node_crypto15.randomUUID)(),
     companyId,
     productId: companyId,
     owner: agentId,
@@ -313495,7 +314167,7 @@ function buildVerifiedTaskExecution(task, output, at = (/* @__PURE__ */ new Date
   if (!isSubstantiveTaskOutput(output)) {
     throw new Error("Task output is prose acknowledgement or lacks substantive evidence sections");
   }
-  const digest = `sha256:${(0, import_node_crypto14.createHash)("sha256").update(output).digest("hex")}`;
+  const digest = `sha256:${(0, import_node_crypto15.createHash)("sha256").update(output).digest("hex")}`;
   const artifact = {
     id: `artifact:${task.id}`,
     taskId: task.id,
@@ -313507,7 +314179,7 @@ function buildVerifiedTaskExecution(task, output, at = (/* @__PURE__ */ new Date
     evidenceIds: [...task.evidenceIds],
     createdAt: at
   };
-  const digestVerified = artifact.digest === `sha256:${(0, import_node_crypto14.createHash)("sha256").update(output).digest("hex")}`;
+  const digestVerified = artifact.digest === `sha256:${(0, import_node_crypto15.createHash)("sha256").update(output).digest("hex")}`;
   const verification = {
     id: `verification:${task.id}`,
     taskId: task.id,
@@ -314462,13 +315134,13 @@ async function getOSStatus(companyId = COMPANY_ID) {
     system: "Kaan AI OS v4 \u2014 Janet CGO + 8 Specialists"
   };
 }
-var import_node_crypto14, import_os_core4, PRODUCT_AGENT_DETAILS, AGENTS, PLAN_PRICING, INTERNAL_RECIPIENT_DOMAINS, MIN_RATE_DENOMINATOR, TASK_DEDUPE_WINDOW_HOURS, VOID_PREMISE_TASKS, ANALYSIS_SCORE_CEILING, CRISIS_ANALYSIS_SCORE_CEILING, HONEST_BLOCKER_SCORE_FLOOR, IDLE_THEATER_SCORE_CEILING, TASK_MAX_ATTEMPTS, STUCK_IN_PROGRESS_MINUTES, PASS_BAR, SUPERSEDE_RE, AGENT_REPORT_LIMIT;
+var import_node_crypto15, import_os_core4, PRODUCT_AGENT_DETAILS, AGENTS, PLAN_PRICING, INTERNAL_RECIPIENT_DOMAINS, MIN_RATE_DENOMINATOR, TASK_DEDUPE_WINDOW_HOURS, VOID_PREMISE_TASKS, ANALYSIS_SCORE_CEILING, CRISIS_ANALYSIS_SCORE_CEILING, HONEST_BLOCKER_SCORE_FLOOR, IDLE_THEATER_SCORE_CEILING, TASK_MAX_ATTEMPTS, STUCK_IN_PROGRESS_MINUTES, PASS_BAR, SUPERSEDE_RE, AGENT_REPORT_LIMIT;
 var init_kaan_os_v4 = __esm({
   "server/lib/kaan_os_v4.ts"() {
     "use strict";
     init_llmChat();
     init_serverless();
-    import_node_crypto14 = require("node:crypto");
+    import_node_crypto15 = require("node:crypto");
     import_os_core4 = __toESM(require_dist4(), 1);
     init_memory();
     init_telegram();
@@ -315534,7 +316206,7 @@ ${text2.slice(0, 6e3)}` }
   }
 }
 function proposalSignature(agentId, sourceSlug, claim) {
-  const h = (0, import_node_crypto15.createHash)("sha256").update(`${sourceSlug}|${claim.toLowerCase()}`).digest("hex").slice(0, 16);
+  const h = (0, import_node_crypto16.createHash)("sha256").update(`${sourceSlug}|${claim.toLowerCase()}`).digest("hex").slice(0, 16);
   return `${agentId}:currency:${h}`;
 }
 function formatProposal(src, f, capturedISO, screen) {
@@ -315595,11 +316267,11 @@ function currencyLine(run2) {
   const ref = run2.refused ? ` \xB7 ${run2.refused} REFUSED (touched protected doctrine \u2014 pricing/voice/honesty/guardrails)` : "";
   return `Currency: ${run2.fetched}/${run2.sourcesConfigured} sources read \xB7 ${run2.proposals} new cited proposal(s) recorded for human review${ref}${nc}. Proposals are NOT adopted doctrine.`;
 }
-var import_node_crypto15, COMPANY2, FETCH_TIMEOUT_MS, MAX_PROPOSALS_PER_RUN, PROTECTED;
+var import_node_crypto16, COMPANY2, FETCH_TIMEOUT_MS, MAX_PROPOSALS_PER_RUN, PROTECTED;
 var init_currency = __esm({
   "server/os/agents/currency.ts"() {
     "use strict";
-    import_node_crypto15 = require("node:crypto");
+    import_node_crypto16 = require("node:crypto");
     init_conn();
     init_llmChat();
     COMPANY2 = "phishsimai";
@@ -317187,7 +317859,7 @@ function normalisePage(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
 function hashContent(text2) {
-  return (0, import_node_crypto16.createHash)("sha256").update(text2).digest("hex").slice(0, 32);
+  return (0, import_node_crypto17.createHash)("sha256").update(text2).digest("hex").slice(0, 32);
 }
 async function fetchPage(url2) {
   const ctl = new AbortController();
@@ -317335,11 +318007,11 @@ async function cronCompetitorIntel(req, res) {
     return res.status(500).json({ ok: false, error: String(e?.message || e) });
   }
 }
-var import_node_crypto16, COMPANY6, FETCH_TIMEOUT_MS2, COMPETITORS, FIELDS;
+var import_node_crypto17, COMPANY6, FETCH_TIMEOUT_MS2, COMPETITORS, FIELDS;
 var init_competitorIntel = __esm({
   "server/os/competitorIntel.ts"() {
     "use strict";
-    import_node_crypto16 = require("node:crypto");
+    import_node_crypto17 = require("node:crypto");
     init_conn();
     init_llmChat();
     COMPANY6 = "phishsimai";
@@ -357955,509 +358627,28 @@ function renderLoginPage(brand, token) {
 init_drizzle_orm();
 init_db2();
 init_schema2();
-
-// server/ai/risk/riskEngine.ts
-init_drizzle_orm();
-init_db2();
-init_schema2();
-
-// drizzle/aiSchema.ts
-init_pg_core();
-var userRiskProfiles = pgTable("user_risk_profiles", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  targetId: integer2("targetId").notNull(),
-  riskScore: real("riskScore").default(50).notNull(),
-  // 0 = safe, 100 = high risk
-  predictedClickProbability: real("predictedClickProbability").default(0.5).notNull(),
-  // 0..1
-  // Explainable factors, e.g. { clickRate: 0.4, reportRate: 0.1, trainingGap: 0.2, recency: 0.3 }
-  susceptibilityFactors: jsonb("susceptibilityFactors").$type().default({}),
-  // Short human-readable rationale lines (localized to the org language).
-  rationale: jsonb("rationale").$type().default([]),
-  lastEventType: varchar("lastEventType", { length: 32 }),
-  // open|click|submit|report|training
-  autoEnqueued: boolean4("autoEnqueued").default(false).notNull(),
-  // picked up by the orchestrator
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  lastRecalculatedAt: timestamp("lastRecalculatedAt", { withTimezone: true }).defaultNow().notNull(),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => /* @__PURE__ */ new Date()).notNull()
-}, (t2) => [
-  index("user_risk_profiles_orgId_idx").on(t2.orgId),
-  index("user_risk_profiles_score_idx").on(t2.orgId, t2.riskScore),
-  uniqueIndex("user_risk_profiles_org_target_uniq").on(t2.orgId, t2.targetId)
-]);
-var adaptiveCampaigns = pgTable("adaptive_campaigns", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  targetId: integer2("targetId").notNull(),
-  recommendedAttackType: varchar("recommendedAttackType", { length: 32 }).notNull(),
-  // credential_harvest|link_click|attachment|smishing|vishing|pretexting
-  recommendedDifficulty: varchar("recommendedDifficulty", { length: 16 }).notNull(),
-  // easy|medium|hard
-  recommendedChannel: varchar("recommendedChannel", { length: 16 }).notNull(),
-  // email|sms|vishing
-  reason: text("reason"),
-  status: varchar("status", { length: 16 }).default("planned").notNull(),
-  // planned|enqueued|sent|skipped
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  riskScoreAtPlan: real("riskScoreAtPlan"),
-  scheduledFor: timestamp("scheduledFor", { withTimezone: true }),
-  // PS-AI-AUTOPILOT: execution columns. status gains launching|launched|awaiting_approval|skipped.
-  // campaignId/templateId link the real campaign the Autopilot created; launchedAt stamps the send;
-  // skipReason is the plain-language reason a plan was NOT executed (cap, cooldown, no template…).
-  campaignId: integer2("campaignId"),
-  templateId: integer2("templateId"),
-  launchedAt: timestamp("launchedAt", { withTimezone: true }),
-  skipReason: text("skipReason"),
-  vishingId: integer2("vishingId"),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  index("adaptive_campaigns_orgId_idx").on(t2.orgId),
-  index("adaptive_campaigns_status_idx").on(t2.orgId, t2.status),
-  index("adaptive_campaigns_target_idx").on(t2.targetId)
-]);
-var vishingSimulations = pgTable("vishing_simulations", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  campaignId: integer2("campaignId"),
-  // optional link to a campaign
-  targetId: integer2("targetId"),
-  // optional specific target
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  scenario: text("scenario").notNull(),
-  // the one-line scenario prompt
-  scriptText: text("scriptText").notNull(),
-  // generated spoken script
-  callerPretext: varchar("callerPretext", { length: 255 }),
-  // e.g. "IT help desk (lookalike)"
-  voiceId: varchar("voiceId", { length: 64 }),
-  // ElevenLabs generic voice id used
-  synthProvider: varchar("synthProvider", { length: 32 }).default("elevenlabs").notNull(),
-  audioStorageKey: varchar("audioStorageKey", { length: 512 }),
-  audioUrl: text("audioUrl"),
-  durationSeconds: integer2("durationSeconds"),
-  status: varchar("status", { length: 16 }).default("draft").notNull(),
-  // draft|script_ready|audio_ready|failed
-  createdByUserId: integer2("createdByUserId"),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  index("vishing_simulations_orgId_idx").on(t2.orgId),
-  index("vishing_simulations_status_idx").on(t2.orgId, t2.status)
-]);
-var microTrainingMoments = pgTable("micro_training_moments", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  targetId: integer2("targetId").notNull(),
-  campaignResultId: integer2("campaignResultId"),
-  // the simulation event that triggered it
-  trigger: varchar("trigger", { length: 24 }).notNull(),
-  // click|credential_submit
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  cuesMissed: jsonb("cuesMissed").$type().default([]),
-  title: varchar("title", { length: 255 }).notNull(),
-  bodyMarkdown: text("bodyMarkdown").notNull(),
-  estimatedSeconds: integer2("estimatedSeconds").default(75).notNull(),
-  deliveredAt: timestamp("deliveredAt", { withTimezone: true }),
-  acknowledgedAt: timestamp("acknowledgedAt", { withTimezone: true }),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  index("micro_training_moments_orgId_idx").on(t2.orgId),
-  index("micro_training_moments_target_idx").on(t2.targetId)
-]);
-var reportedPhishTemplates = pgTable("reported_phish_templates", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  phishReportId: integer2("phishReportId"),
-  // FK → phish_reports.id (nullable: ad-hoc text)
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  extractedTtps: jsonb("extractedTtps").$type().default({}),
-  threatIntelTags: jsonb("threatIntelTags").$type().default([]),
-  generatedTemplateId: integer2("generatedTemplateId"),
-  // FK → templates.id once generated
-  status: varchar("status", { length: 24 }).default("extracted").notNull(),
-  // extracted|template_generated|published|failed
-  confidence: real("confidence"),
-  // 0..1 model confidence in the extraction
-  createdByUserId: integer2("createdByUserId"),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  index("reported_phish_templates_orgId_idx").on(t2.orgId),
-  index("reported_phish_templates_status_idx").on(t2.orgId, t2.status)
-]);
-var aiAutopilotSettings = pgTable("ai_autopilot_settings", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  enabled: boolean4("enabled").default(false).notNull(),
-  posture: varchar("posture", { length: 16 }).default("standard").notNull(),
-  // gentle|standard|aggressive
-  language: varchar("language", { length: 2 }).default("en").notNull(),
-  // org working language for autonomous content (set from the UI locale)
-  dailyCap: integer2("dailyCap").default(20).notNull(),
-  // max autonomous sends per org per UTC day
-  weeklyCap: integer2("weeklyCap").default(60).notNull(),
-  // max autonomous sends per org per rolling 7 days
-  cooldownDays: integer2("cooldownDays").default(14).notNull(),
-  // min days between simulations for ONE employee
-  autoLaunchBuilder: boolean4("autoLaunchBuilder").default(true).notNull(),
-  microTrainingOnClick: boolean4("microTrainingOnClick").default(true).notNull(),
-  microTrainingOnSubmit: boolean4("microTrainingOnSubmit").default(true).notNull(),
-  reportToSimAuto: boolean4("reportToSimAuto").default(true).notNull(),
-  vishingRequiresApproval: boolean4("vishingRequiresApproval").default(true).notNull(),
-  enabledAt: timestamp("enabledAt", { withTimezone: true }),
-  pausedAt: timestamp("pausedAt", { withTimezone: true }),
-  updatedByUserId: integer2("updatedByUserId"),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  uniqueIndex("ai_autopilot_settings_org_uniq").on(t2.orgId)
-]);
-var aiAuditLog = pgTable("ai_audit_log", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  actor: varchar("actor", { length: 16 }).notNull(),
-  // autopilot|admin|system
-  capability: varchar("capability", { length: 24 }).notNull(),
-  // autopilot|risk|builder|orchestrator|micro_training|report_to_sim|vishing
-  action: varchar("action", { length: 48 }).notNull(),
-  subjectType: varchar("subjectType", { length: 24 }),
-  subjectId: integer2("subjectId"),
-  reason: jsonb("reason").$type().notNull(),
-  payload: jsonb("payload").$type().default({}),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull()
-}, (t2) => [
-  index("ai_audit_log_org_created_idx").on(t2.orgId, t2.createdAt)
-]);
-var aiUsageDaily = pgTable("ai_usage_daily", {
-  id: serial("id").primaryKey(),
-  orgId: integer2("orgId").notNull(),
-  day: varchar("day", { length: 10 }).notNull(),
-  // YYYY-MM-DD (UTC)
-  calls: integer2("calls").default(0).notNull(),
-  tokensEstimate: integer2("tokensEstimate").default(0).notNull()
-}, (t2) => [
-  uniqueIndex("ai_usage_daily_org_day_uniq").on(t2.orgId, t2.day)
-]);
-
-// server/ai/_core/ensure.ts
-init_drizzle_orm();
-init_db2();
-var _ensured6 = false;
-var STATEMENTS7 = [
-  `CREATE TABLE IF NOT EXISTS user_risk_profiles (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "targetId" integer NOT NULL,
-     "riskScore" real NOT NULL DEFAULT 50,
-     "predictedClickProbability" real NOT NULL DEFAULT 0.5,
-     "susceptibilityFactors" jsonb DEFAULT '{}'::jsonb,
-     "rationale" jsonb DEFAULT '[]'::jsonb,
-     "lastEventType" varchar(32),
-     "autoEnqueued" boolean NOT NULL DEFAULT false,
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "lastRecalculatedAt" timestamptz NOT NULL DEFAULT now(),
-     "createdAt" timestamptz NOT NULL DEFAULT now(),
-     "updatedAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS user_risk_profiles_orgId_idx ON user_risk_profiles ("orgId")`,
-  `CREATE INDEX IF NOT EXISTS user_risk_profiles_score_idx ON user_risk_profiles ("orgId", "riskScore")`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS user_risk_profiles_org_target_uniq ON user_risk_profiles ("orgId", "targetId")`,
-  `CREATE TABLE IF NOT EXISTS adaptive_campaigns (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "targetId" integer NOT NULL,
-     "recommendedAttackType" varchar(32) NOT NULL,
-     "recommendedDifficulty" varchar(16) NOT NULL,
-     "recommendedChannel" varchar(16) NOT NULL,
-     "reason" text,
-     "status" varchar(16) NOT NULL DEFAULT 'planned',
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "riskScoreAtPlan" real,
-     "scheduledFor" timestamptz,
-     "createdAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS adaptive_campaigns_orgId_idx ON adaptive_campaigns ("orgId")`,
-  `CREATE INDEX IF NOT EXISTS adaptive_campaigns_status_idx ON adaptive_campaigns ("orgId", "status")`,
-  `CREATE INDEX IF NOT EXISTS adaptive_campaigns_target_idx ON adaptive_campaigns ("targetId")`,
-  `CREATE TABLE IF NOT EXISTS vishing_simulations (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "campaignId" integer,
-     "targetId" integer,
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "scenario" text NOT NULL,
-     "scriptText" text NOT NULL,
-     "callerPretext" varchar(255),
-     "voiceId" varchar(64),
-     "synthProvider" varchar(32) NOT NULL DEFAULT 'elevenlabs',
-     "audioStorageKey" varchar(512),
-     "audioUrl" text,
-     "durationSeconds" integer,
-     "status" varchar(16) NOT NULL DEFAULT 'draft',
-     "createdByUserId" integer,
-     "createdAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS vishing_simulations_orgId_idx ON vishing_simulations ("orgId")`,
-  `CREATE INDEX IF NOT EXISTS vishing_simulations_status_idx ON vishing_simulations ("orgId", "status")`,
-  `CREATE TABLE IF NOT EXISTS micro_training_moments (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "targetId" integer NOT NULL,
-     "campaignResultId" integer,
-     "trigger" varchar(24) NOT NULL,
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "cuesMissed" jsonb DEFAULT '[]'::jsonb,
-     "title" varchar(255) NOT NULL,
-     "bodyMarkdown" text NOT NULL,
-     "estimatedSeconds" integer NOT NULL DEFAULT 75,
-     "deliveredAt" timestamptz,
-     "acknowledgedAt" timestamptz,
-     "createdAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS micro_training_moments_orgId_idx ON micro_training_moments ("orgId")`,
-  `CREATE INDEX IF NOT EXISTS micro_training_moments_target_idx ON micro_training_moments ("targetId")`,
-  `CREATE TABLE IF NOT EXISTS reported_phish_templates (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "phishReportId" integer,
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "extractedTtps" jsonb DEFAULT '{}'::jsonb,
-     "threatIntelTags" jsonb DEFAULT '[]'::jsonb,
-     "generatedTemplateId" integer,
-     "status" varchar(24) NOT NULL DEFAULT 'extracted',
-     "confidence" real,
-     "createdByUserId" integer,
-     "createdAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS reported_phish_templates_orgId_idx ON reported_phish_templates ("orgId")`,
-  `CREATE INDEX IF NOT EXISTS reported_phish_templates_status_idx ON reported_phish_templates ("orgId", "status")`,
-  // ── PS-AI-AUTOPILOT additions (idempotent; also authored as migration 0041) ──
-  `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "campaignId" integer`,
-  `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "templateId" integer`,
-  `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "launchedAt" timestamptz`,
-  `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "skipReason" text`,
-  `ALTER TABLE adaptive_campaigns ADD COLUMN IF NOT EXISTS "vishingId" integer`,
-  `CREATE TABLE IF NOT EXISTS ai_autopilot_settings (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "enabled" boolean NOT NULL DEFAULT false,
-     "posture" varchar(16) NOT NULL DEFAULT 'standard',
-     "language" varchar(2) NOT NULL DEFAULT 'en',
-     "dailyCap" integer NOT NULL DEFAULT 20,
-     "weeklyCap" integer NOT NULL DEFAULT 60,
-     "cooldownDays" integer NOT NULL DEFAULT 14,
-     "autoLaunchBuilder" boolean NOT NULL DEFAULT true,
-     "microTrainingOnClick" boolean NOT NULL DEFAULT true,
-     "microTrainingOnSubmit" boolean NOT NULL DEFAULT true,
-     "reportToSimAuto" boolean NOT NULL DEFAULT true,
-     "vishingRequiresApproval" boolean NOT NULL DEFAULT true,
-     "enabledAt" timestamptz,
-     "pausedAt" timestamptz,
-     "updatedByUserId" integer,
-     "createdAt" timestamptz NOT NULL DEFAULT now(),
-     "updatedAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS ai_autopilot_settings_org_uniq ON ai_autopilot_settings ("orgId")`,
-  `CREATE TABLE IF NOT EXISTS ai_audit_log (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "actor" varchar(16) NOT NULL,
-     "capability" varchar(24) NOT NULL,
-     "action" varchar(48) NOT NULL,
-     "subjectType" varchar(24),
-     "subjectId" integer,
-     "reason" jsonb NOT NULL,
-     "payload" jsonb DEFAULT '{}'::jsonb,
-     "createdAt" timestamptz NOT NULL DEFAULT now()
-   )`,
-  `CREATE INDEX IF NOT EXISTS ai_audit_log_org_created_idx ON ai_audit_log ("orgId", "createdAt")`,
-  `CREATE TABLE IF NOT EXISTS ai_usage_daily (
-     id serial PRIMARY KEY,
-     "orgId" integer NOT NULL,
-     "day" varchar(10) NOT NULL,
-     "calls" integer NOT NULL DEFAULT 0,
-     "tokensEstimate" integer NOT NULL DEFAULT 0
-   )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS ai_usage_daily_org_day_uniq ON ai_usage_daily ("orgId", "day")`
-];
-async function ensureAiCoreTables() {
-  if (_ensured6) return true;
-  try {
-    const db = await getDb();
-    if (!db) return false;
-    for (const stmt of STATEMENTS7) {
-      await db.execute(sql.raw(stmt));
-    }
-    _ensured6 = true;
-    return true;
-  } catch (e) {
-    console.warn("[ai-core] ensureAiCoreTables (will degrade gracefully):", e instanceof Error ? e.message : e);
-    return false;
-  }
-}
-
-// server/ai/risk/riskEngine.ts
-var clamp = (v2, lo3, hi) => Math.max(lo3, Math.min(hi, v2));
-var round2 = (v2) => Math.round(v2 * 100) / 100;
-function computeRiskScore(signals, language2 = "en") {
-  const sent = Math.max(0, signals.sent);
-  const tr2 = language2 === "tr";
-  if (sent === 0) {
-    return {
-      riskScore: 50,
-      predictedClickProbability: 0.5,
-      factors: { history: 0 },
-      rationale: [tr2 ? "Hen\xFCz sim\xFClasyon verisi yok \u2014 n\xF6tr ba\u015Flang\u0131\xE7 skoru." : "No simulation history yet \u2014 neutral starting score."]
-    };
-  }
-  const clickRate = clamp(signals.clicked / sent, 0, 1);
-  const submitRate = clamp(signals.submitted / sent, 0, 1);
-  const reportRate = clamp(signals.reported / sent, 0, 1);
-  const expectedTraining = Math.max(1, Math.ceil(sent / 2));
-  const trainingGap = clamp(1 - signals.trainingCompleted / expectedTraining, 0, 1);
-  const recencyFactor = signals.daysSinceLastClick == null ? 0 : clamp(1 - signals.daysSinceLastClick / 90, 0, 1);
-  const factors = {
-    clickRate: round2(clickRate),
-    submitRate: round2(submitRate),
-    reportRate: round2(reportRate),
-    trainingGap: round2(trainingGap),
-    recency: round2(recencyFactor)
-  };
-  const raw = 0.3 * clickRate + 0.45 * submitRate + 0.15 * trainingGap + 0.1 * recencyFactor - 0.3 * reportRate;
-  const riskScore = clamp(Math.round(100 * (0.15 + raw)), 0, 100);
-  const predictedClickProbability = clamp(
-    round2(0.12 + 0.55 * clickRate + 0.33 * submitRate + 0.18 * recencyFactor - 0.2 * reportRate),
-    0.02,
-    0.98
-  );
-  const rationale = [];
-  if (submitRate > 0) rationale.push(tr2 ? `Kimlik bilgisi g\xF6nderme oran\u0131 y\xFCksek (%${Math.round(submitRate * 100)}).` : `Elevated credential-submit rate (${Math.round(submitRate * 100)}%).`);
-  if (clickRate > 0) rationale.push(tr2 ? `Ba\u011Flant\u0131 t\u0131klama oran\u0131 %${Math.round(clickRate * 100)}.` : `Link click rate ${Math.round(clickRate * 100)}%.`);
-  if (reportRate > 0) rationale.push(tr2 ? `\u015E\xFCpheli e-postalar\u0131 raporluyor (%${Math.round(reportRate * 100)}) \u2014 koruyucu davran\u0131\u015F.` : `Reports suspicious emails (${Math.round(reportRate * 100)}%) \u2014 protective behavior.`);
-  if (trainingGap > 0.5) rationale.push(tr2 ? "E\u011Fitim tamamlama a\xE7\u0131\u011F\u0131 var." : "Training completion gap.");
-  if (recencyFactor > 0.5) rationale.push(tr2 ? "Yak\u0131n zamanda bir sim\xFClasyona t\u0131klad\u0131." : "Clicked a simulation recently.");
-  if (rationale.length === 0) rationale.push(tr2 ? "D\xFC\u015F\xFCk riskli davran\u0131\u015F." : "Low-risk behavior.");
-  return { riskScore, predictedClickProbability, factors, rationale };
-}
-async function gatherSignals(orgId, targetId) {
-  const db = await getDb();
-  if (!db) return null;
-  const rows3 = await db.select().from(campaignResults).where(and(eq(campaignResults.orgId, orgId), eq(campaignResults.targetId, targetId)));
-  const sent = rows3.filter((r) => r.emailSentAt).length;
-  const opened = rows3.filter((r) => r.emailOpenedAt).length;
-  const clicked = rows3.filter((r) => r.linkClickedAt).length;
-  const submitted = rows3.filter((r) => r.credentialSubmittedAt).length;
-  const reported = rows3.filter((r) => r.reportedAt).length;
-  const clickDates = rows3.map((r) => r.linkClickedAt).filter(Boolean);
-  const lastClick = clickDates.length ? new Date(Math.max(...clickDates.map((d2) => +new Date(d2)))) : null;
-  const daysSinceLastClick = lastClick ? Math.max(0, Math.round((Date.now() - +lastClick) / 864e5)) : null;
-  const trainingRows = await db.select({ id: trainingCompletions.id }).from(trainingCompletions).where(and(eq(trainingCompletions.orgId, orgId), eq(trainingCompletions.targetId, targetId)));
-  return { sent, opened, clicked, submitted, reported, trainingCompleted: trainingRows.length, daysSinceLastClick };
-}
-async function recalculateRiskProfile(orgId, targetId, eventType, language2 = "en") {
-  try {
-    await ensureAiCoreTables();
-    const db = await getDb();
-    if (!db) return null;
-    const signals = await gatherSignals(orgId, targetId);
-    if (!signals) return null;
-    const result = computeRiskScore(signals, language2);
-    await db.insert(userRiskProfiles).values({
-      orgId,
-      targetId,
-      riskScore: result.riskScore,
-      predictedClickProbability: result.predictedClickProbability,
-      susceptibilityFactors: result.factors,
-      rationale: result.rationale,
-      lastEventType: eventType,
-      language: language2,
-      lastRecalculatedAt: /* @__PURE__ */ new Date()
-    }).onConflictDoUpdate({
-      target: [userRiskProfiles.orgId, userRiskProfiles.targetId],
-      set: {
-        riskScore: result.riskScore,
-        predictedClickProbability: result.predictedClickProbability,
-        susceptibilityFactors: result.factors,
-        rationale: result.rationale,
-        lastEventType: eventType,
-        language: language2,
-        lastRecalculatedAt: /* @__PURE__ */ new Date(),
-        updatedAt: /* @__PURE__ */ new Date()
-      }
-    });
-    const [row] = await db.select().from(userRiskProfiles).where(and(eq(userRiskProfiles.orgId, orgId), eq(userRiskProfiles.targetId, targetId))).limit(1);
-    return row ?? null;
-  } catch (e) {
-    console.warn("[ai-risk] recalculateRiskProfile:", e instanceof Error ? e.message : e);
-    return null;
-  }
-}
-async function getActiveTargetIds(orgId) {
-  try {
-    const db = await getDb();
-    if (!db) return [];
-    const rows3 = await db.selectDistinct({ targetId: campaignResults.targetId }).from(campaignResults).where(eq(campaignResults.orgId, orgId));
-    return rows3.map((r) => r.targetId);
-  } catch {
-    return [];
-  }
-}
-async function recomputeOrgProfiles(orgId, language2 = "en") {
-  const ids = await getActiveTargetIds(orgId);
-  let n = 0;
-  for (const targetId of ids) {
-    const row = await recalculateRiskProfile(orgId, targetId, "open", language2);
-    if (row) n++;
-  }
-  return n;
-}
-async function getRiskProfiles(orgId) {
-  try {
-    await ensureAiCoreTables();
-    const db = await getDb();
-    if (!db) return [];
-    return db.select().from(userRiskProfiles).where(eq(userRiskProfiles.orgId, orgId)).orderBy(desc(userRiskProfiles.riskScore));
-  } catch {
-    return [];
-  }
-}
-function selectTopRisk(profiles, pct3 = 0.2) {
-  if (!profiles.length) return [];
-  const sorted = [...profiles].sort((a2, b3) => b3.riskScore - a2.riskScore);
-  const n = Math.max(1, Math.ceil(sorted.length * pct3));
-  return sorted.slice(0, n);
-}
-async function enqueueTopRisk(orgId, pct3 = 0.2) {
-  try {
-    await ensureAiCoreTables();
-    const db = await getDb();
-    if (!db) return [];
-    const all = await getRiskProfiles(orgId);
-    const top = selectTopRisk(all, pct3);
-    for (const p2 of top) {
-      await db.update(userRiskProfiles).set({ autoEnqueued: true, updatedAt: /* @__PURE__ */ new Date() }).where(and(eq(userRiskProfiles.orgId, orgId), eq(userRiskProfiles.targetId, p2.targetId)));
-    }
-    return top.map((p2) => ({ ...p2, autoEnqueued: true }));
-  } catch {
-    return [];
-  }
-}
+init_riskEngine();
 
 // server/ai/orchestrator/orchestrator.ts
 init_drizzle_orm();
 init_db2();
 init_schema2();
+init_aiSchema();
+init_ensure5();
+init_riskEngine();
 
 // server/ai/autopilot/executor.ts
 init_drizzle_orm();
 init_db2();
 init_schema2();
+init_aiSchema();
 init_entitlements();
 
 // server/ai/_core/auditLog.ts
 init_drizzle_orm();
 init_db2();
+init_aiSchema();
+init_ensure5();
 var FORBIDDEN_PAYLOAD_KEYS = /password|passwd|secret|credential|token|htmlBody|emailHtml|landingPageHtml|scriptText/i;
 function scrubPayload(p2) {
   if (!p2) return {};
@@ -358535,6 +358726,7 @@ init_llmChat();
 // server/ai/_core/budget.ts
 init_drizzle_orm();
 init_db2();
+init_ensure5();
 var AiBudgetExceeded = class extends Error {
   status = 429;
   constructor(orgId, cap) {
@@ -358751,6 +358943,8 @@ async function buildCampaign(req) {
 // server/ai/vishing/vishing.ts
 init_drizzle_orm();
 init_db2();
+init_aiSchema();
+init_ensure5();
 init_guardrails();
 init_storage();
 init_db2();
@@ -358899,6 +359093,8 @@ async function decideVishing(orgId, vishingId, decision, userId) {
 init_drizzle_orm();
 init_db2();
 init_schema2();
+init_aiSchema();
+init_ensure5();
 init_complianceGuard();
 var POSTURES = ["gentle", "standard", "aggressive"];
 var POSTURE_DEFAULTS = {
@@ -359477,6 +359673,7 @@ async function executePlans(orgId, trigger) {
 }
 
 // server/ai/orchestrator/orchestrator.ts
+init_aiSchema();
 function planNextSimulation(profile) {
   const tr2 = profile.language === "tr";
   const score2 = profile.riskScore;
@@ -359621,6 +359818,8 @@ async function getAdaptiveQueue(orgId) {
 // server/ai/micro-training/microTraining.ts
 init_drizzle_orm();
 init_db2();
+init_aiSchema();
+init_ensure5();
 var clamp2 = (v2, lo3, hi) => Math.max(lo3, Math.min(hi, v2));
 async function generateMicroTraining(req) {
   const { context: ctx } = req;
@@ -359736,6 +359935,8 @@ async function acknowledgeMomentForResult(orgId, campaignResultId) {
 init_drizzle_orm();
 init_db2();
 init_schema2();
+init_aiSchema();
+init_ensure5();
 function strArr(v2) {
   return Array.isArray(v2) ? v2.filter((x2) => typeof x2 === "string").map((x2) => x2.trim()).filter(Boolean) : [];
 }
@@ -360434,6 +360635,7 @@ init_schema2();
 init_drizzle_orm();
 init_guardrails();
 init_entitlements();
+init_riskEngine();
 var ATTACK_TYPES2 = /* @__PURE__ */ new Set(["credential_harvest", "link_click", "attachment", "vishing", "smishing", "pretexting"]);
 var CreateError = class extends Error {
   status;
@@ -360802,6 +361004,7 @@ async function miaHttpFeedback(req, res) {
 
 // server/ai/http.ts
 init_db2();
+init_riskEngine();
 
 // server/ai/risk/evidenceExport.ts
 function esc4(s) {
@@ -361425,6 +361628,395 @@ function mountAiApi(app2) {
   app2.get("/api/ai/vishing/list", vishingList);
 }
 
+// server/darkweb/http.ts
+init_db2();
+
+// server/darkweb/flag.ts
+function isDarkwebEnabled() {
+  const v2 = (process.env.DARKWEB_EXPOSURE_ENABLED ?? "").trim().toLowerCase();
+  if (v2 === "0" || v2 === "false" || v2 === "off" || v2 === "no") return false;
+  return true;
+}
+
+// server/darkweb/service.ts
+init_db2();
+
+// server/darkweb/types.ts
+var EMPTY_NOT_CHECKED = (source, note) => ({
+  count: 0,
+  breaches: [],
+  source,
+  checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+  status: "not_checked",
+  ...note ? { note } : {}
+});
+function mergeExposures(parts, source) {
+  const checked = parts.filter((p2) => p2.status === "checked");
+  if (checked.length === 0) {
+    return EMPTY_NOT_CHECKED(source, parts.find((p2) => p2.note)?.note);
+  }
+  const byName = /* @__PURE__ */ new Map();
+  let count2 = 0;
+  for (const p2 of checked) {
+    count2 += p2.count;
+    for (const b3 of p2.breaches) {
+      const key = b3.name.toLowerCase();
+      const prev = byName.get(key);
+      if (!prev) {
+        byName.set(key, { name: b3.name, date: b3.date, dataClasses: [...b3.dataClasses] });
+      } else {
+        const merged = /* @__PURE__ */ new Set([...prev.dataClasses, ...b3.dataClasses]);
+        prev.dataClasses = [...merged];
+        if (!prev.date && b3.date) prev.date = b3.date;
+      }
+    }
+  }
+  return {
+    count: count2,
+    breaches: [...byName.values()].sort((a2, b3) => a2.name.localeCompare(b3.name)),
+    source,
+    checkedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    status: "checked"
+  };
+}
+
+// server/darkweb/xposedornot.ts
+var BASE = "https://api.xposedornot.com/v1";
+var TIMEOUT_MS = 1e4;
+function parseXonAnalytics(json4) {
+  const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const data = json4;
+  const details = data?.ExposedBreaches?.breaches_details;
+  if (!details || !Array.isArray(details) || details.length === 0) {
+    return { count: 0, breaches: [], source: "xposedornot", checkedAt, status: "checked" };
+  }
+  const breaches = details.filter((d2) => typeof d2?.breach === "string" && d2.breach.trim()).map((d2) => ({
+    name: String(d2.breach).trim(),
+    date: d2.xposed_date != null && String(d2.xposed_date).trim() ? String(d2.xposed_date).trim() : null,
+    dataClasses: typeof d2.xposed_data === "string" ? d2.xposed_data.split(";").map((s) => s.trim()).filter(Boolean) : []
+  }));
+  return {
+    count: breaches.length > 0 ? 1 : 0,
+    breaches,
+    source: "xposedornot",
+    checkedAt,
+    status: "checked"
+  };
+}
+async function fetchJson(url2) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(url2, {
+      method: "GET",
+      headers: { Accept: "application/json", "User-Agent": "PhishSimAI-DarkWebExposure/1.0" },
+      signal: ctrl.signal
+    });
+    if (r.status === 404) return {};
+    if (!r.ok) {
+      const err = new Error(`xposedornot ${r.status}`);
+      err.httpStatus = r.status;
+      throw err;
+    }
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+var xposedOrNotProvider = {
+  id: "xposedornot",
+  async emailExposure(email3) {
+    const addr = String(email3 || "").trim();
+    if (!addr) return EMPTY_NOT_CHECKED("xposedornot", "empty email");
+    try {
+      const json4 = await fetchJson(`${BASE}/breach-analytics?email=${encodeURIComponent(addr)}`);
+      return parseXonAnalytics(json4);
+    } catch (e) {
+      const status = e.httpStatus;
+      const note = status === 429 ? "rate limited (429)" : e instanceof Error ? e.message : "error";
+      return EMPTY_NOT_CHECKED("xposedornot", note);
+    }
+  }
+};
+
+// server/darkweb/hibp.ts
+var BASE2 = "https://haveibeenpwned.com/api/v3";
+var TIMEOUT_MS2 = 12e3;
+function hibpApiKey() {
+  const k = (process.env.HIBP_API_KEY || "").trim();
+  return k.length > 0 ? k : null;
+}
+function parseHibpDomain(json4) {
+  const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const map3 = json4 ?? {};
+  const aliases = Object.keys(map3);
+  const names = /* @__PURE__ */ new Set();
+  for (const a2 of aliases) {
+    const arr = map3[a2];
+    if (Array.isArray(arr)) {
+      for (const n of arr) if (typeof n === "string" && n.trim()) names.add(n.trim());
+    }
+  }
+  const breaches = [...names].sort().map((name2) => ({ name: name2, date: null, dataClasses: [] }));
+  return { count: aliases.length, breaches, source: "hibp", checkedAt, status: "checked" };
+}
+async function fetchDomain(domain2, key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS2);
+  try {
+    const r = await fetch(`${BASE2}/breachedDomain/${encodeURIComponent(domain2)}`, {
+      method: "GET",
+      headers: {
+        "hibp-api-key": key,
+        "user-agent": "PhishSimAI-DarkWebExposure/1.0",
+        Accept: "application/json"
+      },
+      signal: ctrl.signal
+    });
+    if (r.status === 404) return {};
+    if (!r.ok) {
+      const err = new Error(`hibp ${r.status}`);
+      err.httpStatus = r.status;
+      throw err;
+    }
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+var hibpProvider = {
+  id: "hibp",
+  async domainExposure(domain2) {
+    const key = hibpApiKey();
+    if (!key) return EMPTY_NOT_CHECKED("hibp", "HIBP_API_KEY not set");
+    const dom = String(domain2 || "").trim().toLowerCase().replace(/^@/, "");
+    if (!dom) return EMPTY_NOT_CHECKED("hibp", "empty domain");
+    try {
+      const json4 = await fetchDomain(dom, key);
+      return parseHibpDomain(json4);
+    } catch (e) {
+      const status = e.httpStatus;
+      const note = status === 403 ? "domain not verified on HIBP account (403)" : status === 429 ? "rate limited (429)" : e instanceof Error ? e.message : "error";
+      return EMPTY_NOT_CHECKED("hibp", note);
+    }
+  }
+};
+
+// server/darkweb/pwnedPasswords.ts
+var import_node_crypto10 = require("node:crypto");
+var BASE3 = "https://api.pwnedpasswords.com";
+var TIMEOUT_MS3 = 8e3;
+function sha1Hex(password) {
+  return (0, import_node_crypto10.createHash)("sha1").update(password, "utf8").digest("hex").toUpperCase();
+}
+function splitHash(hashHex) {
+  const h = hashHex.toUpperCase();
+  return { prefix: h.slice(0, 5), suffix: h.slice(5) };
+}
+function matchSuffix(rangeBody, suffix) {
+  const want = suffix.toUpperCase();
+  for (const raw of rangeBody.split(/\r?\n/)) {
+    const line2 = raw.trim();
+    if (!line2) continue;
+    const idx = line2.indexOf(":");
+    if (idx < 0) continue;
+    if (line2.slice(0, idx).toUpperCase() === want) {
+      const n = parseInt(line2.slice(idx + 1), 10);
+      return Number.isFinite(n) ? n : 0;
+    }
+  }
+  return 0;
+}
+async function checkPasswordPwned(password) {
+  const pw = String(password ?? "");
+  if (!pw) return { pwned: false, count: 0, checked: false, note: "empty candidate" };
+  const { prefix, suffix } = splitHash(sha1Hex(pw));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS3);
+  try {
+    const r = await fetch(`${BASE3}/range/${prefix}`, {
+      method: "GET",
+      headers: { "Add-Padding": "true", "User-Agent": "PhishSimAI-DarkWebExposure/1.0" },
+      signal: ctrl.signal
+    });
+    if (!r.ok) return { pwned: false, count: 0, checked: false, note: `pwnedpasswords ${r.status}` };
+    const body = await r.text();
+    const count2 = matchSuffix(body, suffix);
+    return { pwned: count2 > 0, count: count2, checked: true };
+  } catch (e) {
+    return { pwned: false, count: 0, checked: false, note: e instanceof Error ? e.message : "error" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function runPasswordSignal(candidates = []) {
+  const list = (candidates || []).filter((c) => typeof c === "string" && c.length > 0);
+  if (list.length === 0) {
+    return { available: true, checked: 0, pwned: 0, source: "pwned_passwords", status: "checked", note: "no stored credentials to check (by design)" };
+  }
+  let pwned = 0;
+  let anyChecked = false;
+  for (const c of list) {
+    const r = await checkPasswordPwned(c);
+    if (r.checked) {
+      anyChecked = true;
+      if (r.pwned) pwned++;
+    }
+  }
+  return {
+    available: true,
+    checked: anyChecked ? list.length : 0,
+    pwned,
+    source: "pwned_passwords",
+    status: anyChecked ? "checked" : "not_checked"
+  };
+}
+
+// server/darkweb/dispatch.ts
+function selectProvider() {
+  if (hibpApiKey()) return { provider: hibpProvider, mode: "domain" };
+  return { provider: xposedOrNotProvider, mode: "email" };
+}
+function passwordSignal(candidates = []) {
+  return runPasswordSignal(candidates);
+}
+
+// server/darkweb/service.ts
+init_db4();
+var MAX_EMAILS_PER_REFRESH = 40;
+var EMAIL_SPACING_MS = 600;
+var sleep = (ms2) => new Promise((r) => setTimeout(r, ms2));
+async function refreshExposure(orgId) {
+  const { provider, mode } = selectProvider();
+  const pwSignal = await passwordSignal([]);
+  let org;
+  const perTarget = [];
+  let scopeSize = 0;
+  try {
+    if (mode === "domain" && provider.domainExposure) {
+      const domains = await getVerifiedDomains(orgId);
+      scopeSize = domains.length;
+      if (domains.length === 0) {
+        org = EMPTY_NOT_CHECKED(provider.id, "no verified domains enrolled");
+      } else {
+        const parts = [];
+        for (const d2 of domains) parts.push(await provider.domainExposure(d2));
+        org = mergeExposures(parts, provider.id);
+      }
+    } else if (provider.emailExposure) {
+      const { targets: targets2 } = await enrolledTargets(orgId);
+      scopeSize = targets2.length;
+      if (targets2.length === 0) {
+        org = EMPTY_NOT_CHECKED(provider.id, "no enrolled targets");
+      } else {
+        const slice = targets2.slice(0, MAX_EMAILS_PER_REFRESH);
+        const parts = [];
+        for (let i = 0; i < slice.length; i++) {
+          const t2 = slice[i];
+          const ex = await provider.emailExposure(t2.email);
+          parts.push(ex);
+          if (ex.status === "checked") {
+            perTarget.push({ targetId: t2.id, email: t2.email, exposure: ex });
+          }
+          if (i < slice.length - 1) await sleep(EMAIL_SPACING_MS);
+        }
+        org = mergeExposures(parts, provider.id);
+        if (slice.length < targets2.length && org.status === "checked") {
+          org.note = `checked ${slice.length} of ${targets2.length} enrolled credentials this run`;
+        }
+      }
+    } else {
+      org = EMPTY_NOT_CHECKED("none", "no provider available");
+    }
+  } catch (e) {
+    org = EMPTY_NOT_CHECKED(provider.id, e instanceof Error ? e.message : "error");
+  }
+  await writeSnapshot(orgId, ORG_SCOPE, org);
+  for (const pt2 of perTarget) await writeSnapshot(orgId, targetScope(pt2.targetId), pt2.exposure);
+  void feedRiskScore(orgId, perTarget);
+  return { org, perTarget, passwordSignal: pwSignal, scopeSize };
+}
+async function feedRiskScore(orgId, perTarget) {
+  try {
+    const exposed = perTarget.filter((p2) => p2.exposure.count > 0);
+    if (exposed.length === 0) return;
+    const { recalculateRiskProfile: recalculateRiskProfile2 } = await Promise.resolve().then(() => (init_riskEngine(), riskEngine_exports));
+    for (const p2 of exposed) {
+      await recalculateRiskProfile2(orgId, p2.targetId, "open").catch(() => {
+      });
+    }
+  } catch {
+  }
+}
+async function getExposure(orgId) {
+  const row = await readSnapshot(orgId, ORG_SCOPE);
+  if (!row) return { count: 0, breaches: [], source: "none", checkedAt: (/* @__PURE__ */ new Date()).toISOString(), status: "not_checked", note: "not checked yet" };
+  return {
+    count: row.count,
+    breaches: Array.isArray(row.breaches) ? row.breaches : [],
+    source: row.source,
+    checkedAt: (row.checkedAt instanceof Date ? row.checkedAt : new Date(row.checkedAt)).toISOString(),
+    status: row.status,
+    ...row.note ? { note: row.note } : {}
+  };
+}
+
+// server/darkweb/http.ts
+init_db4();
+function fail2(res, e) {
+  const err = e;
+  const status = err.status ?? err.statusCode;
+  const msg = e instanceof Error ? e.message : String(e);
+  if (status === 400 || status === 404) return res.status(status).json({ error: msg });
+  if (status === 401 || /invalid session|user not found|unauthorized/i.test(msg)) return res.status(401).json({ error: "Please sign in again." });
+  if (status === 403 || /^forbidden$/i.test(msg)) return res.status(403).json({ error: "You do not have access to this workspace." });
+  return res.status(500).json({ error: "Something went wrong. Try again." });
+}
+async function requireOrg2(req, orgId) {
+  const user = await sdk.authenticateRequest(req);
+  const member = await getOrgMember(orgId, user.id);
+  if (!member) {
+    const err = new Error("Forbidden");
+    err.status = 403;
+    throw err;
+  }
+  return user;
+}
+async function exposureGet(req, res) {
+  try {
+    const orgId = Number(req.query.orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    const enabled2 = isDarkwebEnabled();
+    if (!enabled2) return res.json({ ok: true, enabled: false, exposure: null, targets: [] });
+    await requireOrg2(req, orgId);
+    const [exposure, targets2] = await Promise.all([getExposure(orgId), readTargetSnapshots(orgId)]);
+    res.json({
+      ok: true,
+      enabled: true,
+      exposure,
+      targets: targets2.map((t2) => ({ scope: t2.scope, count: t2.count, breaches: t2.breaches, status: t2.status }))
+    });
+  } catch (e) {
+    fail2(res, e);
+  }
+}
+async function exposureRefresh(req, res) {
+  try {
+    const orgId = Number((req.body ?? {}).orgId);
+    if (!orgId) return res.status(400).json({ error: "orgId required" });
+    if (!isDarkwebEnabled()) return res.status(404).json({ error: "Dark Web Exposure is disabled." });
+    await requireOrg2(req, orgId);
+    const result = await refreshExposure(orgId);
+    res.json({ ok: true, enabled: true, exposure: result.org, scopeSize: result.scopeSize, passwordSignal: result.passwordSignal });
+  } catch (e) {
+    fail2(res, e);
+  }
+}
+function mountDarkwebApi(app2) {
+  app2.get("/api/darkweb/exposure", exposureGet);
+  app2.post("/api/darkweb/refresh", exposureRefresh);
+}
+
 // server/api/productApiV1.ts
 init_securityDb();
 init_db2();
@@ -361908,7 +362500,7 @@ async function captureErrorToBugReport(input, sqlOverride, runArchitect) {
   const fingerprint = fingerprintFor(message2, route);
   const severity = input.severity ?? "high";
   const source = input.source ?? "sentry:server";
-  const fail2 = { bugId: null, fingerprint, duplicate: false, occurrenceCount: 0, diagnosed: false };
+  const fail3 = { bugId: null, fingerprint, duplicate: false, occurrenceCount: 0, diagnosed: false };
   try {
     const sql2 = sqlOverride ?? getSql();
     await ensureOnce(sql2);
@@ -361932,7 +362524,7 @@ async function captureErrorToBugReport(input, sqlOverride, runArchitect) {
       console.warn(`[sentry-bridge] upsert failed (${e?.message}) \u2014 falling back to check-then-insert`);
       row = await fallbackUpsert(sql2, { message: message2, stack, route, severity, source, fingerprint });
     }
-    if (!row?.id) return fail2;
+    if (!row?.id) return fail3;
     const bugId = String(row.id);
     const inserted = row.inserted === true;
     const occurrenceCount = Number(row.occurrence_count ?? 1);
@@ -361953,7 +362545,7 @@ async function captureErrorToBugReport(input, sqlOverride, runArchitect) {
     return { bugId, fingerprint, duplicate: false, occurrenceCount, diagnosed };
   } catch (e) {
     console.warn(`[sentry-bridge] failed to record bug: ${e?.message}`);
-    return fail2;
+    return fail3;
   }
 }
 
@@ -362030,6 +362622,7 @@ function mountProductApi(app2) {
   app2.post("/api/mia/feedback", miaHttpFeedback);
   app2.get("/api/scheduled/mia-feedback-digest", miaFeedbackDigest);
   mountAiApi(app2);
+  mountDarkwebApi(app2);
   registerProductApiV1(app2);
   registerExportRoutes(app2);
   app2.use(
@@ -362158,7 +362751,7 @@ function registerStripeWebhook(app2) {
 
 // server/email/resendWebhook.ts
 var import_express5 = __toESM(require_express2(), 1);
-var import_node_crypto11 = require("node:crypto");
+var import_node_crypto12 = require("node:crypto");
 init_db2();
 init_drizzle_orm();
 init_sentryServer();
@@ -362172,7 +362765,7 @@ function verifySvix(raw, headers, secret3, nowMs) {
   if (!Number.isFinite(tsNum) || Math.abs(nowMs - tsNum) > TOLERANCE_MS) return false;
   const secretBytes = Buffer.from(secret3.replace(/^whsec_/, ""), "base64");
   const signedContent = `${id}.${ts3}.${raw.toString("utf8")}`;
-  const expected = (0, import_node_crypto11.createHmac)("sha256", secretBytes).update(signedContent).digest();
+  const expected = (0, import_node_crypto12.createHmac)("sha256", secretBytes).update(signedContent).digest();
   for (const part of sigHeader.split(" ")) {
     const comma = part.indexOf(",");
     const b64 = comma >= 0 ? part.slice(comma + 1) : part;
@@ -362182,7 +362775,7 @@ function verifySvix(raw, headers, secret3, nowMs) {
     } catch {
       continue;
     }
-    if (got.length === expected.length && (0, import_node_crypto11.timingSafeEqual)(got, expected)) return true;
+    if (got.length === expected.length && (0, import_node_crypto12.timingSafeEqual)(got, expected)) return true;
   }
   return false;
 }

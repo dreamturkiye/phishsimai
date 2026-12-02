@@ -1425,6 +1425,24 @@ export const EN: Dict = {
   "tcert.none": "No certificates issued yet.",
   "tcert.grade": "Grade",
   "tcert.date": "Issued",
+
+  // PS-DARKWEB-01 — Dark Web Exposure panel (free to all tiers)
+  "darkweb.title": "Dark Web Exposure",
+  "darkweb.subtitle": "Your enrolled credentials found in known breaches",
+  "darkweb.refresh": "Refresh",
+  "darkweb.loading": "Checking breach sources…",
+  "darkweb.notCheckedTitle": "Not checked",
+  "darkweb.notCheckedBody": "The breach source was unavailable, or no verified domain / enrolled users are set up yet. We never show a count we did not measure. Add a verified domain and refresh.",
+  "darkweb.countLabel": "exposed credentials",
+  "darkweb.cleanLabel": "exposed credentials",
+  "darkweb.cleanBody": "None of your enrolled credentials were found in the breaches we checked.",
+  "darkweb.breachesHeading": "Breaches",
+  "darkweb.moreBreaches": "+{n} more",
+  "darkweb.provenance": "Source: {source} · checked {when}",
+  "darkweb.provNotChecked": "Source unavailable — not checked",
+  "darkweb.freeBadge": "Free",
+  "darkweb.refreshed": "Checked — {n} exposed credential(s) found",
+  "darkweb.refreshNotChecked": "Could not reach the breach source. Nothing was changed.",
 };
 
 export const TR: Dict = {
@@ -2842,4 +2860,22 @@ export const TR: Dict = {
   "tcert.none": "Henüz sertifika düzenlenmedi.",
   "tcert.grade": "Not",
   "tcert.date": "Düzenlenme",
+
+  // PS-DARKWEB-01 — Karanlık Ağ Maruziyeti paneli (tüm paketlerde ücretsiz)
+  "darkweb.title": "Karanlık Ağ Maruziyeti",
+  "darkweb.subtitle": "Bilinen veri ihlallerinde bulunan kayıtlı kimlik bilgileriniz",
+  "darkweb.refresh": "Yenile",
+  "darkweb.loading": "İhlal kaynakları kontrol ediliyor…",
+  "darkweb.notCheckedTitle": "Kontrol edilmedi",
+  "darkweb.notCheckedBody": "İhlal kaynağına ulaşılamadı veya henüz doğrulanmış bir alan adı ya da kayıtlı kullanıcı tanımlı değil. Ölçmediğimiz bir sayıyı asla göstermeyiz. Doğrulanmış bir alan adı ekleyip yenileyin.",
+  "darkweb.countLabel": "açığa çıkan kimlik bilgisi",
+  "darkweb.cleanLabel": "açığa çıkan kimlik bilgisi",
+  "darkweb.cleanBody": "Kontrol ettiğimiz ihlallerde kayıtlı kimlik bilgilerinizin hiçbiri bulunamadı.",
+  "darkweb.breachesHeading": "İhlaller",
+  "darkweb.moreBreaches": "+{n} tane daha",
+  "darkweb.provenance": "Kaynak: {source} · {when} tarihinde kontrol edildi",
+  "darkweb.provNotChecked": "Kaynağa ulaşılamadı — kontrol edilmedi",
+  "darkweb.freeBadge": "Ücretsiz",
+  "darkweb.refreshed": "Kontrol edildi — {n} açığa çıkan kimlik bilgisi bulundu",
+  "darkweb.refreshNotChecked": "İhlal kaynağına ulaşılamadı. Hiçbir şey değiştirilmedi.",
 };

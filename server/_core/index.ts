@@ -24,6 +24,7 @@ import {
 import { miaSpeak, miaFeedbackDigest } from '../mia/routes';
 import { mountMiaApi } from '../mia/vercelMount';
 import { mountAiApi } from '../ai/http';
+import { mountDarkwebApi } from '../darkweb/http';
 import { outreachDiscoverHandler, outreachSequenceHandler, outreachLinkedInHandler } from "../outreach/outreachCrons";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -234,6 +235,8 @@ async function startServer() {
   mountMiaApi(app);
   // PS-AI-CORE — six new AI capabilities (same handlers as the Vercel path).
   mountAiApi(app);
+  // PS-DARKWEB-01 — Dark Web Exposure panel (free to all tiers; same handlers as Vercel).
+  mountDarkwebApi(app);
   // ────────────────────────────────────────────────────────────────────────
 
 
