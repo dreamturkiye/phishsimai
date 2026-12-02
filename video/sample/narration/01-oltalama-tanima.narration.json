@@ -1,0 +1,56 @@
+{
+  "id": "01-oltalama-tanima",
+  "title": "Oltalama E-postasını Tanıma",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Oltalama saldırıları, kurumların karşılaştığı en yaygın siber tehdittir. Bu kısa videoda bir oltalama e-postasını nasıl tanıyacağınızı öğreneceğiz.",
+      "ssml": "<speak><prosody rate=\"96%\">Oltalama saldırıları, kurumların karşılaştığı en yaygın siber tehdittir.<break time=\"320ms\"/> Bu kısa videoda bir oltalama e-postasını nasıl tanıyacağınızı öğreneceğiz.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "amac",
+      "narration": "Oltalama e-postalarının ortak bir amacı vardır: sizi düşünmeden, acele biçimde harekete geçirmek. Panik, en büyük zafiyetinizdir.",
+      "ssml": "<speak><prosody rate=\"96%\">Oltalama e-postalarının ortak bir amacı vardır: sizi düşünmeden, acele biçimde harekete geçirmek.<break time=\"320ms\"/> Panik, en büyük zafiyetinizdir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "sinyaller",
+      "narration": "Çoğu oltalama e-postası benzer ipuçları taşır: yapay bir aciliyet, genel bir hitap, bozuk bir dil, tıklanmasını isteyen bağlantılar ve gerçeğe benzeyen ama farklı bir gönderen adresi.",
+      "ssml": "<speak><prosody rate=\"96%\">Çoğu oltalama e-postası benzer ipuçları taşır: yapay bir aciliyet, genel bir hitap, bozuk bir dil, tıklanmasını isteyen bağlantılar ve gerçeğe benzeyen ama farklı bir gönderen adresi.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "ornek",
+      "narration": "Bu örneğe bakalım. Gönderen adı tanıdık görünüyor; ama alan adı bulutposta-destek-nokta-co, gerçek kurumsal adres değil. Hitap geneldir ve mesaj sizi yapay bir aciliyetle bir bağlantıya tıklamaya zorlar.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu örneğe bakalım.<break time=\"320ms\"/> Gönderen adı tanıdık görünüyor; ama alan adı bulutposta-destek-nokta-co, gerçek kurumsal adres değil.<break time=\"320ms\"/> Hitap geneldir ve mesaj sizi yapay bir aciliyetle bir bağlantıya tıklamaya zorlar.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "uc-soru",
+      "narration": "Tıklamadan önce kendinize üç soru sorun: Gönderenin tam adresi doğru mu? Bu mesajı bekliyor muydum? Ve bağlantının gerçek hedefi neresi? Bağlantının üzerine gelerek hedef adresi her zaman kontrol edin.",
+      "ssml": "<speak><prosody rate=\"96%\">Tıklamadan önce kendinize üç soru sorun: Gönderenin tam adresi doğru mu?<break time=\"320ms\"/> Bu mesajı bekliyor muydum?<break time=\"320ms\"/> Ve bağlantının gerçek hedefi neresi?<break time=\"320ms\"/> Bağlantının üzerine gelerek hedef adresi her zaman kontrol edin.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Sahte e-postalar aciliyet, sahte adres ve bilgi talebiyle gelir. Güvenli alışkanlık ise basittir: durun, adresi harf harf kontrol edin, resmî kanaldan doğrulayın ve şüphede bildirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Sahte e-postalar aciliyet, sahte adres ve bilgi talebiyle gelir.<break time=\"320ms\"/> Güvenli alışkanlık ise basittir: durun, adresi harf harf kontrol edin, resmî kanaldan doğrulayın ve şüphede bildirin.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "ne-yap",
+      "narration": "Şüphelendiğinizde üç adım izleyin: bağlantıya tıklamayın ve eki açmayın; göndereni bildiğiniz resmî bir kanaldan doğrulayın; ve e-postayı bilişim güvenlik ekibine bildirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Şüphelendiğinizde üç adım izleyin: bağlantıya tıklamayın ve eki açmayın; göndereni bildiğiniz resmî bir kanaldan doğrulayın; ve e-postayı bilişim güvenlik ekibine bildirin.</prosody></speak>"
+    },
+    {
+      "index": 7,
+      "id": "kapanis",
+      "narration": "Unutmayın: tek bir tıklama tüm kurumu riske atabilir. Durun, kontrol edin ve şüpheniz varsa bildirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Unutmayın: tek bir tıklama tüm kurumu riske atabilir.<break time=\"320ms\"/> Durun, kontrol edin ve şüpheniz varsa bildirin.</prosody></speak>"
+    }
+  ]
+}

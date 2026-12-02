@@ -1,0 +1,50 @@
+{
+  "id": "04-tehlikeli-ek-makro",
+  "title": "Tehlikeli Ek Dosya ve Makrolar",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "E-posta ekleri işimizin bir parçası; ama aynı zamanda zararlı yazılımın en sık giriş yoludur. Bu videoda tehlikeli ekleri ve makro tuzağını tanıyacağız.",
+      "ssml": "<speak><prosody rate=\"96%\">E-posta ekleri işimizin bir parçası; ama aynı zamanda zararlı yazılımın en sık giriş yoludur.<break time=\"320ms\"/> Bu videoda tehlikeli ekleri ve makro tuzağını tanıyacağız.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "risk",
+      "narration": "Beklemediğiniz bir ek, açtığınız anda arka planda zararlı kod çalıştırabilir. En büyük soru şudur: Bu dosyayı gerçekten bekliyor muydum?",
+      "ssml": "<speak><prosody rate=\"96%\">Beklemediğiniz bir ek, açtığınız anda arka planda zararlı kod çalıştırabilir.<break time=\"320ms\"/> En büyük soru şudur: Bu dosyayı gerçekten bekliyor muydum?</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "riskli-turler",
+      "narration": "Bazı dosya türleri özellikle risklidir: çalıştırılabilir dosyalar, makro içerebilen ofis belgeleri, taramayı atlatmak için parola konmuş arşivler ve çift uzantılı dosyalar. Fatura-nokta-pdf-nokta-exe gördüğünüzde durun.",
+      "ssml": "<speak><prosody rate=\"96%\">Bazı dosya türleri özellikle risklidir: çalıştırılabilir dosyalar, makro içerebilen ofis belgeleri, taramayı atlatmak için parola konmuş arşivler ve çift uzantılı dosyalar.<break time=\"320ms\"/> Fatura-nokta-pdf-nokta-exe gördüğünüzde durun.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "makro-tuzagi",
+      "narration": "Bu örnek klasik makro tuzağıdır. Dosya bir xlsm, yani makro içerebilen bir tablodur. Açıldığında sizden içeriği etkinleştirmenizi ister. O butona basmak, belgedeki gizli makronun çalışmasına izin vermek demektir. Meşru belgeler sizden makro açmanızı istemez.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu örnek klasik makro tuzağıdır.<break time=\"320ms\"/> Dosya bir xlsm, yani makro içerebilen bir tablodur.<break time=\"320ms\"/> Açıldığında sizden içeriği etkinleştirmenizi ister.<break time=\"320ms\"/> O butona basmak, belgedeki gizli makronun çalışmasına izin vermek demektir.<break time=\"320ms\"/> Meşru belgeler sizden makro açmanızı istemez.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "ne-yap",
+      "narration": "Bir ek geldiğinde üç kural: beklemiyorsanız açmayın ve göndereni ayrı bir kanaldan doğrulayın; makro uyarısı çıkarsa etkinleştir butonuna asla basmayın; ve şüpheliyse dosyayı açmadan güvenlik ekibine iletin.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir ek geldiğinde üç kural: beklemiyorsanız açmayın ve göndereni ayrı bir kanaldan doğrulayın; makro uyarısı çıkarsa etkinleştir butonuna asla basmayın; ve şüpheliyse dosyayı açmadan güvenlik ekibine iletin.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Riskli ek; beklenmedik bir dosya, makro isteği ya da parolalı bir arşivle gelir. Güvenli davranış ise göndereni doğrulamak, makroları kapalı tutmak ve korumalı görünümden çıkmamaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Riskli ek; beklenmedik bir dosya, makro isteği ya da parolalı bir arşivle gelir.<break time=\"320ms\"/> Güvenli davranış ise göndereni doğrulamak, makroları kapalı tutmak ve korumalı görünümden çıkmamaktır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: beklemediğiniz bir eki açmayın. Ve hiçbir gerçek belge sizden içeriği etkinleştir demenizi istemez.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: beklemediğiniz bir eki açmayın.<break time=\"320ms\"/> Ve hiçbir gerçek belge sizden içeriği etkinleştir demenizi istemez.</prosody></speak>"
+    }
+  ]
+}

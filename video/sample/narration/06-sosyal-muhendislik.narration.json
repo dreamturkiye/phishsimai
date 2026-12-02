@@ -1,0 +1,50 @@
+{
+  "id": "06-sosyal-muhendislik",
+  "title": "Sosyal Mühendislik",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Sosyal mühendislik, teknolojiyi değil insanı hedef alır. Saldırgan güveninizi, aceleniziyi ve yardım etme isteğinizi kullanır. Bu videoda bu oyunu nasıl tanıyacağımızı göreceğiz.",
+      "ssml": "<speak><prosody rate=\"96%\">Sosyal mühendislik, teknolojiyi değil insanı hedef alır.<break time=\"320ms\"/> Saldırgan güveninizi, aceleniziyi ve yardım etme isteğinizi kullanır.<break time=\"320ms\"/> Bu videoda bu oyunu nasıl tanıyacağımızı göreceğiz.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "tetikleyiciler",
+      "narration": "Her sosyal mühendislik saldırısının ortak noktası bir duyguyu tetiklemesidir: korku, aciliyet, merak ya da otoriteye duyulan güven. Duygu devreye girdiğinde mantık geri çekilir.",
+      "ssml": "<speak><prosody rate=\"96%\">Her sosyal mühendislik saldırısının ortak noktası bir duyguyu tetiklemesidir: korku, aciliyet, merak ya da otoriteye duyulan güven.<break time=\"320ms\"/> Duygu devreye girdiğinde mantık geri çekilir.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "teknikler",
+      "narration": "Saldırganlar otorite, aciliyet, yardımseverlik, merak ve karşılıklılık gibi psikolojik kaldıraçları kullanır. Birisi aynı anda hem otorite hem aciliyet kuruyorsa, dikkatli olun.",
+      "ssml": "<speak><prosody rate=\"96%\">Saldırganlar otorite, aciliyet, yardımseverlik, merak ve karşılıklılık gibi psikolojik kaldıraçları kullanır.<break time=\"320ms\"/> Birisi aynı anda hem otorite hem aciliyet kuruyorsa, dikkatli olun.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "telefon-pretext",
+      "narration": "Bu, sahte BT destek aramasıdır. Arayan kendini yetkili gösterir, acil bir sorundan bahseder ve sizden uzak erişim uygulaması kurmanızı ya da doğrulama kodunu okumanızı ister. Gerçek BT ekibi sizden asla şifrenizi veya tek kullanımlık kodunuzu istemez.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu, sahte BT destek aramasıdır.<break time=\"320ms\"/> Arayan kendini yetkili gösterir, acil bir sorundan bahseder ve sizden uzak erişim uygulaması kurmanızı ya da doğrulama kodunu okumanızı ister.<break time=\"320ms\"/> Gerçek BT ekibi sizden asla şifrenizi veya tek kullanımlık kodunuzu istemez.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "savunma",
+      "narration": "Baskı hissettiğinizde üç adım izleyin: durun, çünkü aciliyet hissi aslında yavaşlama işaretidir; kimliği siz geri arayarak bağımsız biçimde doğrulayın; ve şifre, kod veya erişim talebini reddedip durumu bildirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Baskı hissettiğinizde üç adım izleyin: durun, çünkü aciliyet hissi aslında yavaşlama işaretidir; kimliği siz geri arayarak bağımsız biçimde doğrulayın; ve şifre, kod veya erişim talebini reddedip durumu bildirin.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Manipülasyon; yapay aciliyet, olağan dışı gizlilik ve kod talebiyle belli olur. Güvenli tepki ise yavaşlamak, kimliği kendiniz geri arayarak doğrulamak ve hiçbir kodu paylaşmamaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Manipülasyon; yapay aciliyet, olağan dışı gizlilik ve kod talebiyle belli olur.<break time=\"320ms\"/> Güvenli tepki ise yavaşlamak, kimliği kendiniz geri arayarak doğrulamak ve hiçbir kodu paylaşmamaktır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: sizi acele ettiren her talebe şüpheyle yaklaşın. Sosyal mühendisliğin panzehiri, bir an durup düşünmektir.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: sizi acele ettiren her talebe şüpheyle yaklaşın.<break time=\"320ms\"/> Sosyal mühendisliğin panzehiri, bir an durup düşünmektir.</prosody></speak>"
+    }
+  ]
+}

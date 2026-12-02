@@ -1,0 +1,50 @@
+{
+  "id": "09-smishing-mobil-oltalama",
+  "title": "SMS ve Mobil Oltalama (Smishing)",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Oltalama yalnızca e-postada kalmaz. SMS, mesajlaşma uygulamaları ve QR kodları üzerinden gelen saldırılara smishing denir. Telefonda her şey daha küçük ve daha acele olduğu için bu saldırılar daha etkilidir.",
+      "ssml": "<speak><prosody rate=\"96%\">Oltalama yalnızca e-postada kalmaz.<break time=\"320ms\"/> SMS, mesajlaşma uygulamaları ve QR kodları üzerinden gelen saldırılara smishing denir.<break time=\"320ms\"/> Telefonda her şey daha küçük ve daha acele olduğu için bu saldırılar daha etkilidir.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "neden-etkili",
+      "narration": "Mobil cihazlarda bağlantının gerçek adresini görmek zordur, bildirimler bizi acele ettirir ve yürürken dikkatimiz dağınıktır. İşte bu yüzden smishing, e-postadan bile daha kolay sonuç alır.",
+      "ssml": "<speak><prosody rate=\"96%\">Mobil cihazlarda bağlantının gerçek adresini görmek zordur, bildirimler bizi acele ettirir ve yürürken dikkatimiz dağınıktır.<break time=\"320ms\"/> İşte bu yüzden smishing, e-postadan bile daha kolay sonuç alır.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "sik-senaryolar",
+      "narration": "En sık senaryolar bellidir: teslim edilemeyen kargo, kilitlenen hesap, kazanılan ödül, sahte QR kodları ve tanımadığınız numaralardan gelen samimi sohbetler. Hepsinin ortak amacı sizi bir bağlantıya ya da ödemeye yönlendirmektir.",
+      "ssml": "<speak><prosody rate=\"96%\">En sık senaryolar bellidir: teslim edilemeyen kargo, kilitlenen hesap, kazanılan ödül, sahte QR kodları ve tanımadığınız numaralardan gelen samimi sohbetler.<break time=\"320ms\"/> Hepsinin ortak amacı sizi bir bağlantıya ya da ödemeye yönlendirmektir.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "ornek",
+      "narration": "Bu klasik bir sahte kargo mesajıdır. Çok küçük bir ücret istenir; çünkü küçük tutar, kart bilgilerinizi girmenizi mantıklı gösterir. Oysa amaç o yedi lira değil, kart bilgilerinizdir. Alan adı da gerçek kargo firmasının adresi değildir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu klasik bir sahte kargo mesajıdır.<break time=\"320ms\"/> Çok küçük bir ücret istenir; çünkü küçük tutar, kart bilgilerinizi girmenizi mantıklı gösterir.<break time=\"320ms\"/> Oysa amaç o yedi lira değil, kart bilgilerinizdir.<break time=\"320ms\"/> Alan adı da gerçek kargo firmasının adresi değildir.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "ne-yap",
+      "narration": "Böyle bir mesaj aldığınızda üç kural: mesajdaki bağlantıya tıklamayın ve bilinmeyen QR kodlarını okutmayın; durumu firmanın resmî uygulamasından kendiniz kontrol edin; ve mesajı silip, iş hesabınızı ilgilendiriyorsa güvenlik ekibine bildirin.",
+      "ssml": "<speak><prosody rate=\"96%\">Böyle bir mesaj aldığınızda üç kural: mesajdaki bağlantıya tıklamayın ve bilinmeyen QR kodlarını okutmayın; durumu firmanın resmî uygulamasından kendiniz kontrol edin; ve mesajı silip, iş hesabınızı ilgilendiriyorsa güvenlik ekibine bildirin.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Smishing; beklenmeyen bir bağlantı, tuhaf bir alan adı ve küçük bir ücretle gelir. Güvenli tepki ise bağlantıya dokunmadan resmî uygulamadan kontrol etmek ve hiçbir kodu paylaşmamaktır.",
+      "ssml": "<speak><prosody rate=\"96%\">Smishing; beklenmeyen bir bağlantı, tuhaf bir alan adı ve küçük bir ücretle gelir.<break time=\"320ms\"/> Güvenli tepki ise bağlantıya dokunmadan resmî uygulamadan kontrol etmek ve hiçbir kodu paylaşmamaktır.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: cebinize gelen bağlantıya da güvenmeyin. SMS, mesajlaşma uygulamaları ve QR kodları da oltalama taşır.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: cebinize gelen bağlantıya da güvenmeyin.<break time=\"320ms\"/> SMS, mesajlaşma uygulamaları ve QR kodları da oltalama taşır.</prosody></speak>"
+    }
+  ]
+}

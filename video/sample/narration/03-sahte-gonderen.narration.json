@@ -1,0 +1,50 @@
+{
+  "id": "03-sahte-gonderen",
+  "title": "Sahte Gönderen ve Adres Taklidi",
+  "model": "eleven_multilingual_v2",
+  "voiceEnv": "ELEVENLABS_VOICE_ID_TR",
+  "scenes": [
+    {
+      "index": 0,
+      "id": "intro",
+      "narration": "Bir e-postada en çok güvendiğimiz şey gönderenin adıdır. Oysa saldırganların en kolay taklit ettiği şey de budur. Bu videoda gönderen taklidini nasıl fark edeceğimizi göreceğiz.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir e-postada en çok güvendiğimiz şey gönderenin adıdır.<break time=\"320ms\"/> Oysa saldırganların en kolay taklit ettiği şey de budur.<break time=\"320ms\"/> Bu videoda gönderen taklidini nasıl fark edeceğimizi göreceğiz.</prosody></speak>"
+    },
+    {
+      "index": 1,
+      "id": "ad-adres",
+      "narration": "Görünen ad, bir saldırganın istediği gibi yazabileceği serbest bir metindir. Asıl kimlik, et işaretinden sonraki alan adında saklıdır. Her zaman tam adresi açıp okuyun.",
+      "ssml": "<speak><prosody rate=\"96%\">Görünen ad, bir saldırganın istediği gibi yazabileceği serbest bir metindir.<break time=\"320ms\"/> Asıl kimlik, et işaretinden sonraki alan adında saklıdır.<break time=\"320ms\"/> Her zaman tam adresi açıp okuyun.</prosody></speak>"
+    },
+    {
+      "index": 2,
+      "id": "taklit-turleri",
+      "narration": "Saldırganlar dört yolla taklit yapar: tanıdık bir görünen ad kullanır, benzer bir alan adı kaydeder, harfleri değiştirir ya da yanıt adresini gizlice başka bir yere yönlendirir.",
+      "ssml": "<speak><prosody rate=\"96%\">Saldırganlar dört yolla taklit yapar: tanıdık bir görünen ad kullanır, benzer bir alan adı kaydeder, harfleri değiştirir ya da yanıt adresini gizlice başka bir yere yönlendirir.</prosody></speak>"
+    },
+    {
+      "index": 3,
+      "id": "ceo-dolandiriciligi",
+      "narration": "Bu, yönetici taklidi dolandırıcılığının klasik örneğidir. Görünen ad genel müdür; ama adres kurumun gerçek alan adı değil. Aciliyet, gizlilik ve telefonla doğrulamayı engelleyen bahaneler bir arada görünüyorsa, bu güçlü bir uyarı işaretidir.",
+      "ssml": "<speak><prosody rate=\"96%\">Bu, yönetici taklidi dolandırıcılığının klasik örneğidir.<break time=\"320ms\"/> Görünen ad genel müdür; ama adres kurumun gerçek alan adı değil.<break time=\"320ms\"/> Aciliyet, gizlilik ve telefonla doğrulamayı engelleyen bahaneler bir arada görünüyorsa, bu güçlü bir uyarı işaretidir.</prosody></speak>"
+    },
+    {
+      "index": 4,
+      "id": "dogrulama",
+      "narration": "Bir talebe göre harekete geçmeden önce üç adım izleyin: tam adresi açıp alan adını okuyun; para ya da bilgi talebini bildiğiniz bir numaradan arayarak doğrulayın; ve yanıtlamak yerine rehberinizdeki doğru adrese yeni bir e-posta yazın.",
+      "ssml": "<speak><prosody rate=\"96%\">Bir talebe göre harekete geçmeden önce üç adım izleyin: tam adresi açıp alan adını okuyun; para ya da bilgi talebini bildiğiniz bir numaradan arayarak doğrulayın; ve yanıtlamak yerine rehberinizdeki doğru adrese yeni bir e-posta yazın.</prosody></speak>"
+    },
+    {
+      "index": 5,
+      "id": "karsilastir",
+      "narration": "Taklit; tanıdık bir ad ama yabancı bir adres, olağan dışı aciliyet ve para talebiyle belli olur. Doğru refleks ise basittir: tam adresi açın, ikinci bir kanaldan doğrulayın ve baskı altında karar vermeyin.",
+      "ssml": "<speak><prosody rate=\"96%\">Taklit; tanıdık bir ad ama yabancı bir adres, olağan dışı aciliyet ve para talebiyle belli olur.<break time=\"320ms\"/> Doğru refleks ise basittir: tam adresi açın, ikinci bir kanaldan doğrulayın ve baskı altında karar vermeyin.</prosody></speak>"
+    },
+    {
+      "index": 6,
+      "id": "kapanis",
+      "narration": "Özetle: isme değil, adrese bakın. Tanıdık bir görünen ad tek başına güven sebebi değildir.",
+      "ssml": "<speak><prosody rate=\"96%\">Özetle: isme değil, adrese bakın.<break time=\"320ms\"/> Tanıdık bir görünen ad tek başına güven sebebi değildir.</prosody></speak>"
+    }
+  ]
+}

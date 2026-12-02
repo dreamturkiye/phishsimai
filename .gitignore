@@ -128,3 +128,9 @@ leads_import.csv
 .mig.mjs
 .icy*.ts
 .p.ts
+
+# Video pipeline render artifacts (generated; the committed proof lives in video/sample/)
+video/out/
+video/.probe/
+video/**/.fccache/
+.env.render.local

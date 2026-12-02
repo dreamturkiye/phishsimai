@@ -118,6 +118,14 @@ Microsoft 365 tarafının Google karşılığı: kuruluşun **Google Workspace**
 - 🔄 **Otomatik kayıt:** simülasyonda tıklayan ya da bilgi giren, ilgili eğitime kendiliğinden yönlenir.
 - 🏆 **Oyunlaştırma:** puan, rozet ve lider tablosu — katılım kendiliğinden artar.
 
+### 🎬 Farkındalık Videoları (üretim hattı + ilk 10 senaryo)
+
+- 🏭 **Tekrarlanabilir video üretim hattı** (`video/`): bir Türkçe senaryo → **1080p animasyonlu-anlatım (motion-explainer) MP4**. Canlı çekim değil; güvenlik-farkındalığı kütüphaneleri için standart olan profesyonel animasyonlu slayt formatı. Tasarım dili **Concept A** (`rsvg-convert` + `ffmpeg`, headless tarayıcı gerekmez). Altyazılar Türkçe ve **gömülü** (ç ğ ı İ ö ş ü doğru).
+- 📝 **İlk 10 Türkçe senaryo** (`video/scripts/tr/`): oltalama e-postasını tanıma; şüpheli bağlantı ve sahte alan adı; sahte gönderen/adres taklidi; tehlikeli ek dosya ve makro; güçlü parola + çok adımlı doğrulama (MFA); sosyal mühendislik; KVKK ve veri koruma; USB/çıkarılabilir medya riski; SMS/mobil oltalama (smishing); şüpheli e-postayı bildirme. **Yalnızca uydurma / benzer-marka** (gerçek marka asla taklit edilmez; `npm run video:lint` ile denetlenir).
+- 🔊 **Seslendirme takılabilir bir adımdır:** `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID_TR` (zaten prod ortamında) varsa `eleven_multilingual_v2` ile sahne-başına Türkçe seslendirme üretilip videoya eklenir. Anahtarsız ortamda video **sessiz** render edilir ve her sahne için anlatım metni + SSML yazılır — hiçbir ses uydurulmaz.
+- 📦 **Ölçek:** "senaryo ekle, render et" ile ~100 videoya doğru büyür (`video/README.md`). Uygulama için manifest: `npm run video:manifest` → `video/manifest/awareness-videos.tr.json` + `client/src/content/awarenessVideos.tr.ts` (Eğitim bölümü ileride buradan okuyabilir). Türkçe-özeldir; İngilizce içeriğe dokunmaz.
+- ▶️ **Komut:** `npm run video:render -- <senaryoId>` (ya da `all`).
+
 ## ⚡ Anında Mikro-Eğitim
 
 > En iyi ders, hata yapıldığı saniyede verilir.
