@@ -16,6 +16,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useT, useLocale, fmtDate, fmtNumber } from "@/i18n";
 import { useAiOverview } from "@/lib/aiApi";
 import { Bot } from "lucide-react";
+import DarkWebExposureCard from "@/components/DarkWebExposureCard";
 
 const mockTrend = [
   { month: "Nov", clickRate: 32 },
@@ -150,6 +151,11 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* PS-DARKWEB-01 — Dark Web Exposure panel (free to all tiers; feeds the Human Risk Score). */}
+        <div className="mb-4">
+          <DarkWebExposureCard orgId={orgId} />
+        </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

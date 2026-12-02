@@ -8,7 +8,9 @@
 // warm/transactional email gets the logo without editing individual templates.
 //
 // Uses the on-white logo variant because the footer renders on the email client's default
-// (light) background, below the message card. Logo is 667x128; width 160 keeps the ratio.
+// (light) background, below the message card. The new mark is light-silver and would vanish on
+// white, so phishsim-logo-on-white.png is the mark on a dark rounded brand chip (reads on white).
+// width 160 with height:auto preserves whatever aspect ratio the asset has.
 export const BRAND_LOGO_FOOTER =
   '<div style="max-width:600px;margin:18px auto 0;padding:0 8px;text-align:center;' +
   'font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif">' +

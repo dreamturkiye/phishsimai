@@ -14,6 +14,7 @@ import { scheduledCampaignHandler } from './scheduledHandlers'
 import { miaSpeak, miaFeedbackDigest } from './mia/routes'
 import { miaHttpChat, miaHttpActivation, miaHttpFeedback } from './mia/http'
 import { mountAiApi } from './ai/http'
+import { mountDarkwebApi } from './darkweb/http'
 import { registerProductApiV1 } from './api/productApiV1'
 import { registerExportRoutes } from './reports/exportRoutes'
 import { initSentry } from './os/sentryServer'
@@ -50,6 +51,9 @@ export function mountProductApi(app: Express): void {
   // PS-AI-CORE — the six new AI capabilities (risk, campaign builder, orchestrator,
   // micro-training, report-to-sim, vishing). Bilingual, consent-gated, guarded.
   mountAiApi(app)
+
+  // PS-DARKWEB-01 — Dark Web Exposure panel. Free to all tiers, consent-gated, provenance-honest.
+  mountDarkwebApi(app)
 
   // PS-TIER3-APITOKEN-01 — the customer READ API (v1), bearer-token auth, org-scoped, rate-limited.
   registerProductApiV1(app)

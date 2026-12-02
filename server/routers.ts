@@ -272,13 +272,14 @@ export const appRouter = router({
         const fc = (...ns: string[]) => ns.reduce((a: number, n: string) => a >= 0 ? a : h.indexOf(n), -1);
         const fi=fc('first name','firstname','first'), li=fc('last name','lastname','last');
         const ei=fc('email','email address'), ti=fc('title','job title','position');
+        const pi=fc('phone','phone number','mobile','gsm','telefon','cep'); // PS-SMS-01
         if (ei < 0) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No Email column found' });
         const rows: any[] = [];
         for (let i = 1; i < ls.length; i++) {
           const c = ls[i].split(',').map((x: string) => x.trim().replace(/^\"|\"$/g, ''));
           const em = c[ei]?.toLowerCase().trim();
           if (!em || !em.includes('@') || !em.includes('.')) continue;
-          rows.push({ orgId: input.orgId, firstName: fi>=0?(c[fi]??''):'', lastName: li>=0?(c[li]??''):'', email: em, title: ti>=0?(c[ti]??null):null, departmentId: input.departmentId??null, isActive: true });
+          rows.push({ orgId: input.orgId, firstName: fi>=0?(c[fi]??''):'', lastName: li>=0?(c[li]??''):'', email: em, title: ti>=0?(c[ti]??null):null, phone: pi>=0?(c[pi]||null):null, departmentId: input.departmentId??null, isActive: true });
         }
         if (!rows.length) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No valid emails in CSV' });
         // COMPLIANCE FLOOR (mandatory): every imported target's domain must be VERIFIED
@@ -404,6 +405,7 @@ export const appRouter = router({
         email: z.string().email(),
         title: z.string().optional(),
         departmentId: z.number().optional(),
+        phone: z.string().max(32).optional(), // PS-SMS-01
       }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
@@ -424,7 +426,7 @@ export const appRouter = router({
             throw new TRPCError({ code: "FORBIDDEN", message: upgradeMessage("targets", `Your free plan includes ${tgtEnt.limits.targets} targets. Upgrade to add your full team.`) });
           }
         }
-        return createTarget({ ...input, isActive: true, title: input.title ?? null, departmentId: input.departmentId ?? null });
+        return createTarget({ ...input, isActive: true, title: input.title ?? null, departmentId: input.departmentId ?? null, phone: input.phone ?? null });
       }),
 
     update: protectedProcedure
@@ -437,6 +439,7 @@ export const appRouter = router({
         title: z.string().optional(),
         departmentId: z.number().nullable().optional(),
         isActive: z.boolean().optional(),
+        phone: z.string().max(32).nullable().optional(), // PS-SMS-01
       }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
@@ -1180,6 +1183,14 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         try { return await sendSurvey({ orgId: input.orgId, surveyId: input.surveyId, targetIds: input.targetIds }); }
         catch (e) { if (e instanceof SurveyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
       }),
+    sendSms: protectedProcedure // PS-SMS-01 — anket + SMS
+      .input(z.object({ orgId: z.number(), surveyId: z.number(), targetIds: z.array(z.number()).min(1) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendSurveyBySms, SurveyError } = await import("./tier2/surveys");
+        try { return await sendSurveyBySms({ orgId: input.orgId, surveyId: input.surveyId, targetIds: input.targetIds }); }
+        catch (e) { if (e instanceof SurveyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
+      }),
     close: protectedProcedure
       .input(z.object({ orgId: z.number(), surveyId: z.number() }))
       .mutation(async ({ ctx, input }) => {
@@ -1236,6 +1247,14 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         await requireOrgMember(input.orgId, ctx.user.id, true);
         const { sendPolicy, PolicyError } = await import("./tier2/policyAck");
         try { return await sendPolicy({ orgId: input.orgId, policyId: input.policyId, targetIds: input.targetIds }); }
+        catch (e) { if (e instanceof PolicyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
+      }),
+    sendSms: protectedProcedure // PS-SMS-01 — policy acknowledgment notice by SMS
+      .input(z.object({ orgId: z.number(), policyId: z.number(), targetIds: z.array(z.number()).min(1) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendPolicyBySms, PolicyError } = await import("./tier2/policyAck");
+        try { return await sendPolicyBySms({ orgId: input.orgId, policyId: input.policyId, targetIds: input.targetIds }); }
         catch (e) { if (e instanceof PolicyError) throw new TRPCError({ code: e.code === "NOT_FOUND" ? "NOT_FOUND" : "BAD_REQUEST", message: e.message }); throw e; }
       }),
     close: protectedProcedure
@@ -2440,6 +2459,113 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         await requireOrgMember(input.orgId, ctx.user.id, true);
         const { removeDoNotEmail } = await import("./lib/doNotEmailDb");
         await removeDoNotEmail(input.orgId, input.id);
+        return { success: true };
+      }),
+  }),
+
+  // ─── SMS gateway + smishing (PS-SMS-01) ───────────────────────────────────────
+  // Per-org, customer-selectable provider (Netgsm | İleti Merkezi), each org's OWN encrypted
+  // credentials; no central/shared SMS account.
+  sms: router({
+    getConfig: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { getSmsConfig, toPublic } = await import("./sms/smsConfigDb");
+        const { smsTokenKeyConfigured } = await import("./sms/crypto");
+        return { config: toPublic(await getSmsConfig(input.orgId)), keyConfigured: smsTokenKeyConfigured() };
+      }),
+    setConfig: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        enabled: z.boolean().optional(),
+        provider: z.enum(["netgsm", "iletimerkezi"]).optional(),
+        senderId: z.string().max(32).nullable().optional(),
+        // Credentials come in as plaintext and are AES-256-GCM encrypted at rest. Provide the pair
+        // for the chosen provider; omit to keep the stored credentials unchanged.
+        netgsmUsercode: z.string().max(128).optional(),
+        netgsmPassword: z.string().max(256).optional(),
+        iletimerkeziKey: z.string().max(256).optional(),
+        iletimerkeziHash: z.string().max(512).optional(),
+        clearCredentials: z.boolean().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { getSmsConfig, upsertSmsConfig, configCredentials } = await import("./sms/smsConfigDb");
+        const { encryptCredentials, smsTokenKeyConfigured } = await import("./sms/crypto");
+        const patch: Record<string, unknown> = {};
+        if (input.enabled !== undefined) patch.enabled = input.enabled;
+        if (input.provider !== undefined) patch.provider = input.provider;
+        if (input.senderId !== undefined) patch.senderId = input.senderId;
+
+        const hasNewCreds = input.netgsmUsercode || input.netgsmPassword || input.iletimerkeziKey || input.iletimerkeziHash;
+        if (input.clearCredentials) {
+          patch.credentialsEnc = null;
+        } else if (hasNewCreds) {
+          if (!smsTokenKeyConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Cannot store SMS credentials securely: no encryption key configured on the server." });
+          // Merge onto any existing creds so a partial update keeps the other provider's fields.
+          const existing = (await getSmsConfig(input.orgId).then(configCredentials)) ?? {};
+          const merged = {
+            ...existing,
+            ...(input.netgsmUsercode !== undefined ? { usercode: input.netgsmUsercode } : {}),
+            ...(input.netgsmPassword !== undefined ? { password: input.netgsmPassword } : {}),
+            ...(input.iletimerkeziKey !== undefined ? { key: input.iletimerkeziKey } : {}),
+            ...(input.iletimerkeziHash !== undefined ? { hash: input.iletimerkeziHash } : {}),
+            ...(input.senderId !== undefined && input.senderId !== null ? { senderId: input.senderId } : {}),
+          };
+          patch.credentialsEnc = encryptCredentials(merged);
+        }
+        await upsertSmsConfig(input.orgId, patch, ctx.user.id);
+        return { success: true };
+      }),
+    // Send a real test SMS through the org's gateway to an admin-supplied enrolled recipient.
+    test: protectedProcedure
+      .input(z.object({ orgId: z.number(), recipientEmail: z.string().email(), phone: z.string().min(7).max(32) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendTestSms } = await import("./sms/dispatch");
+        const r = await sendTestSms(input.orgId, input.recipientEmail, input.phone);
+        return { ok: r.ok, error: r.ok ? undefined : r.error, errorKind: r.errorKind, messageId: r.messageId };
+      }),
+    // Launch an SMS phishing (smishing) simulation. Invented/lookalike brands only (enforced).
+    sendSmishing: protectedProcedure
+      .input(z.object({ orgId: z.number(), campaignId: z.number(), targetIds: z.array(z.number()).min(1), template: z.string().min(1).max(640) }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { sendSmishingCampaign } = await import("./sms/smishing");
+        const { RealBrandViolation } = await import("./ai/_core/guardrails");
+        try {
+          return await sendSmishingCampaign({ orgId: input.orgId, campaignId: input.campaignId, targetIds: input.targetIds, template: input.template });
+        } catch (e) {
+          if (e instanceof RealBrandViolation) throw new TRPCError({ code: "BAD_REQUEST", message: e.message });
+          throw e;
+        }
+      }),
+  }),
+
+  doNotSms: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { listDoNotSms } = await import("./sms/doNotSmsDb");
+        return listDoNotSms(input.orgId);
+      }),
+    add: protectedProcedure
+      .input(z.object({ orgId: z.number(), phone: z.string().min(7).max(32), reason: z.string().max(255).optional() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { addDoNotSms } = await import("./sms/doNotSmsDb");
+        try { await addDoNotSms({ orgId: input.orgId, phone: input.phone, reason: input.reason ?? null, source: "manual", createdByUserId: ctx.user.id }); }
+        catch (e) { throw new TRPCError({ code: "BAD_REQUEST", message: e instanceof Error ? e.message : "Could not add number" }); }
+        return { success: true };
+      }),
+    remove: protectedProcedure
+      .input(z.object({ orgId: z.number(), id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { removeDoNotSms } = await import("./sms/doNotSmsDb");
+        await removeDoNotSms(input.orgId, input.id);
         return { success: true };
       }),
   }),

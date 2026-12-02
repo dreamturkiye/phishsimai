@@ -46,9 +46,11 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // + set env — only Kaan can do the Azure registration/consent). Was 5.
     // PS-GOOGLE-DIRSYNC-01 (2026-12-01): +1 founder item (create the Google Cloud OAuth app + set env
     // — only Kaan can do the Google Cloud project/consent-screen setup). Was 6.
+    // PS-SEC-AUDIT-2026-12 (2026-12-02): +1 founder item (security hardening decisions — CSP,
+    // prod rate-limiting, body-limit reduction left for founder/eng). Was 9.
     // PS-TIER2 PR-2 (2026-12-02): +2 founder items (awareness video production; remaining posters
     // need design). Was 7.
-    expect(items.filter((c) => c.owner === 'founder').length).toBe(9)
+    expect(items.filter((c) => c.owner === 'founder').length).toBe(10)
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
@@ -73,7 +75,10 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // security tables + users.passwordChangedAt). Was 18.
     // PS-TIER3 PR-B (2026-12-02): +1 operator item (apply migrations 0050–0053 to prod — recycle-bin
     // soft-delete columns + do-not-email / SIEM / certificate tables). Was 19.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(20)
+    // PS-DARKWEB-01 (2026-12-02): +1 operator item (apply migration 0055 to prod — darkweb_exposure_snapshots). Was 20.
+    // PS-SEC-AUDIT-2026-12 (2026-12-02): +1 operator item (remaining dependency HIGHs — undici major bump,
+    // drizzle-orm 0.45 minor, lodash no-fix-yet). Was 21.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(22)
   })
 
   it('signup canary pings the live register route without creating an account', () => {
