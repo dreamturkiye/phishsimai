@@ -73,7 +73,8 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // security tables + users.passwordChangedAt). Was 18.
     // PS-TIER3 PR-B (2026-12-02): +1 operator item (apply migrations 0050–0053 to prod — recycle-bin
     // soft-delete columns + do-not-email / SIEM / certificate tables). Was 19.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(20)
+    // PS-DARKWEB-01 (2026-12-02): +1 operator item (apply migration 0055 to prod — darkweb_exposure_snapshots). Was 20.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(21)
   })
 
   it('signup canary pings the live register route without creating an account', () => {
