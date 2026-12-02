@@ -1,0 +1,18 @@
+/*
+ * Toolbar icon for the PhishSim AI report Zimlet.
+ *
+ * The handler passes image:"PhishSimReport". Different classic-client builds
+ * compose the CSS class as either the bare name or an "Img"-prefixed name, so
+ * both spellings are defined here with the same self-contained data-URI (a red
+ * shield). If neither class matches on a given build, the button still shows
+ * its text label — the icon is cosmetic only.
+ */
+.ImgPhishSimReport,
+.PhishSimReport {
+  background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%23dc2626'%20d='M12%201L3%205v6c0%205.55%203.84%2010.74%209%2012%205.16-1.26%209-6.45%209-12V5l-9-4z'/%3E%3Cpath%20fill='%23ffffff'%20d='M11%207h2v6h-2zm0%208h2v2h-2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center center;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
