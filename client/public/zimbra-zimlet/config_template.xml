@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Global configuration for the PhishSim AI report Zimlet.
+
+  `endpointBase` + `endpointPath` make the report URL configurable, exactly
+  like the Outlook add-in's AppDomain. They default to the production PhishSim
+  report URL used by the Outlook add-in (report.html POSTs to
+  https://phishsimai.com/api/phish-report). An MSP running a white-labelled or
+  self-hosted PhishSim changes `endpointBase` here, redeploys, and every
+  mailbox follows the new target with no code change.
+
+  Admins edit this file and apply it with:
+      zmzimletctl configure config_template.xml
+
+  Read in the handler with this.getConfig("endpointBase") /
+  this.getConfig("endpointPath"); the JS falls back to these same defaults if
+  the config was never applied.
+-->
+<zimletConfig name="com_phishsimai_report" version="1.0.0">
+  <global>
+    <property name="endpointBase">https://phishsimai.com</property>
+    <property name="endpointPath">/api/phish-report</property>
+  </global>
+</zimletConfig>

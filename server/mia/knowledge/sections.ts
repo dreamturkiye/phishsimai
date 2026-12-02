@@ -189,7 +189,7 @@ export const SECTIONS: KbSection[] = [
         'Campaigns (first item in the sidebar) → "New Campaign" opens a 3-step wizard: Basics (Campaign Name, Language EN/ES/TR, Sender Name, Sender E-mail, optional "Simulate Credential Capture" with a Login Page Template: Microsoft-style, Google-style, Okta-style or a brand-less Generic IT Portal) → Template (search the library, or "No template (custom)") → Targets (tick employees, "Select all") → "Create Campaign".',
         'Creating a campaign makes a Draft. Open it and click "Launch" — a confirmation dialog warns that a real simulation e-mail goes to every assigned target and cannot be undone. Launch requires: a template, at least one target, and the allowlist step confirmed or skipped (Settings → Domains).',
         'Attack types: Link Click, Attachment, Vishing (voice), Smishing (SMS), Pretexting; difficulty Easy / Medium / Hard. Campaign status: Draft → Scheduled / Active → Completed ("Mark Complete").',
-        'Scheduling a campaign for a later time is done from AI → Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. SMS plans are currently delivered by e-mail (no SMS channel yet).',
+        'Scheduling a campaign for a later time is done from AI → Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. There is now a real SMS channel — configure a gateway under Settings → SMS (Netgsm or İleti Merkezi); see the SMS section. An autonomous Autopilot plan that picks the SMS channel is still delivered by e-mail (honest downgrade).',
         'After the trial, a free-expired organization is limited to 1 campaign and 10 targets, no scheduling and no exports; launching more shows an "Upgrade" dialog.',
         'Campaign type (Basics step) can be "Email phishing" or "USB drop". A USB-drop campaign needs no template: on launch it generates one bait HTML file per enrolled target (same verified-domain compliance gate, same tracking token). Download each file from the campaign page and copy it onto a USB stick; when a user opens it the open is logged and the person sees the training page. The bait file is a tracking document only — no macro, no payload, no credential capture.',
       ],
@@ -197,7 +197,7 @@ export const SECTIONS: KbSection[] = [
         'Kampanyalar (sol menüde ilk sırada) → "Yeni Kampanya" üç adımlı sihirbazı açar: Temel (Kampanya Adı, Dil İngilizce/İspanyolca/Türkçe, Gönderen Adı, Gönderen E-posta, isteğe bağlı "Kimlik Bilgisi Yakalamayı Simüle Et" ve Giriş Sayfası Şablonu: Microsoft tarzı, Google tarzı, Okta tarzı ya da markasız Genel BT Portalı) → Şablon (kütüphanede arayın ya da "Şablon yok (özel)") → Hedefler (çalışanları işaretleyin, "Tümünü seç") → "Kampanya Oluştur".',
         'Oluşturulan kampanya Taslak olur. Kampanyayı açıp "Başlat" düğmesine tıklayın — onay penceresi, atanmış her hedefe gerçek bir simülasyon e-postası gideceğini ve geri alınamayacağını hatırlatır. Başlatmak için gerekenler: bir şablon, en az bir hedef ve izin listesi adımının onaylanmış ya da atlanmış olması (Ayarlar → Alan Adları).',
         'Saldırı türleri: Bağlantı Tıklama, Ek Dosya, Vishing (Sesli), Smishing (SMS), Bahane (Pretexting); zorluk Kolay / Orta / Zor. Kampanya durumu: Taslak → Planlandı / Aktif → Tamamlandı ("Tamamlandı İşaretle").',
-        'Kampanyayı ileri bir tarihe zamanlamak Yapay Zekâ → Kampanya Oluşturucu ekranındaki "Kampanyayı zamanla" ile yapılır; klasik sihirbaz hemen başlatır. SMS planları şu an e-posta ile iletilir (SMS kanalı henüz yok).',
+        'Kampanyayı ileri bir tarihe zamanlamak Yapay Zekâ → Kampanya Oluşturucu ekranındaki "Kampanyayı zamanla" ile yapılır; klasik sihirbaz hemen başlatır. Artık gerçek bir SMS kanalı var — Ayarlar → SMS\'ten kendi ağ geçidinizi (Netgsm veya İleti Merkezi) tanımlayın; SMS bölümüne bakın. Otopilot kendi başına çalışırken SMS kanalını seçen bir plan yine e-posta ile iletilir (dürüst geri düşüş).',
         'Deneme bittikten sonra ücretsiz durumdaki kuruluş 1 kampanya ve 10 hedef ile sınırlıdır; zamanlama ve dışa aktarma kapalıdır; daha fazlası için "Yükselt" penceresi açılır.',
         'Kampanya türü (Temel adımı) "E-posta oltalama" ya da "USB bırakma" olabilir. USB bırakma kampanyası şablon gerektirmez: başlatmada kayıtlı her hedef için bir yem HTML dosyası oluşturur (aynı doğrulanmış alan adı onay kapısı, aynı izleme belirteci). Her dosyayı kampanya sayfasından indirip bir USB belleğe kopyalayın; kullanıcı dosyayı açtığında açılma kaydedilir ve kişiye eğitim sayfası gösterilir. Yem dosyası yalnızca bir izleme belgesidir — makro yok, yük yok, kimlik bilgisi yakalama yok.',
       ],
@@ -231,7 +231,7 @@ export const SECTIONS: KbSection[] = [
   {
     id: 'templates',
     area: 'templates',
-    title: { en: 'Template library, 102 Turkish lookalike templates, AI template generator', tr: 'Şablon Kütüphanesi, 102 Türkçe taklit-marka şablonu, yapay zekâ şablon üreticisi' },
+    title: { en: 'Template library, 500 Turkish lookalike templates, AI template generator', tr: 'Şablon Kütüphanesi, 500 Türkçe taklit-marka şablonu, yapay zekâ şablon üreticisi' },
     routes: ['/templates'],
     navKeys: ['nav.templates'],
     keywords: {
@@ -242,13 +242,13 @@ export const SECTIONS: KbSection[] = [
     facts: {
       en: [
         'Templates → "Template Library": filter by Source (All / Built-in / My Templates / Community), Attack Type, Difficulty, Industry and Language; search by name, subject or tag; each card has "Preview" and "Use" (Use opens the campaign wizard with that template).',
-        'The built-in set includes 102 Turkish lookalike templates (cargo, bank, e-government, corporate IT, HR, invoice, cloud storage…). All use invented, lookalike brands — no real brand name or logo is copied. If the library is empty, the Dashboard offers "Load Built-in Content".',
+        'The built-in set includes 500 Turkish lookalike templates (cargo, bank, e-government, corporate IT, HR, invoice, cloud storage, social media, corporate announcement, VPN/remote access, survey/reward, security alert…). All use invented, lookalike brands — no real brand name or logo is copied. If the library is empty, the Dashboard offers "Load Built-in Content".',
         '"Generate with AI": choose Industry, Attack Type, Language, Difficulty and optional extra context → "Generate Template" → review the subject and HTML body with live preview → "Save Template". "New Template" / "Create Manually" lets you paste or write HTML with a live preview and tags.',
         'AI → Report-to-Simulation also produces templates from reported e-mails; converted ones appear under Templates. Templates generated in your workspace are private to it and never shared with the community.',
       ],
       tr: [
         'Şablonlar → "Şablon Kütüphanesi": Kaynak (Tüm Şablonlar / Yerleşik / Şablonlarım / Topluluk), Saldırı Türü, Zorluk, Sektör ve Dil filtreleri; ada, konuya veya etikete göre arama; her kartta "Önizle" ve "Kullan" ("Kullan" kampanya sihirbazını o şablonla açar).',
-        'Yerleşik set 102 Türkçe taklit-marka şablonu içerir (kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama…). Hepsi kurgusal, benzeşen markalar kullanır — gerçek marka adı veya logosu kopyalanmaz. Kütüphane boşsa Panel\'de "Hazır İçeriği Yükle" düğmesi görünür.',
+        'Yerleşik set 500 Türkçe taklit-marka şablonu içerir (kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama, sosyal medya, kurumsal duyuru, VPN/uzaktan erişim, anket/ödül, güvenlik uyarısı…). Hepsi kurgusal, benzeşen markalar kullanır — gerçek marka adı veya logosu kopyalanmaz. Kütüphane boşsa Panel\'de "Hazır İçeriği Yükle" düğmesi görünür.',
         '"Yapay Zekâ ile Üret": Sektör, Saldırı Türü, Dil, Zorluk ve isteğe bağlı Ek Bağlam seçin → "Şablon Üret" → konu ve HTML gövdeyi canlı önizlemeyle inceleyin → "Şablonu Kaydet". "Yeni Şablon" / "Elle Oluştur" ile HTML yapıştırıp canlı önizleme ve etiketlerle kendiniz yazabilirsiniz.',
         'Yapay Zekâ → Rapordan Simülasyon da bildirilen e-postalardan şablon üretir; dönüştürülenler Şablonlar altında görünür. Çalışma alanınızda üretilen şablonlar size özeldir, toplulukla asla paylaşılmaz.',
       ],
@@ -465,12 +465,12 @@ export const SECTIONS: KbSection[] = [
       en: [
         'AI → Adaptive Orchestrator decides the next simulation for each high-risk employee — type, difficulty and channel (e-mail / SMS / voice) — and shows why. It runs daily and reacts to events; "Run now" plans (and, with Autopilot on, launches) immediately.',
         'Screen: "Upcoming adaptive simulations" (employee, risk at plan time, next simulation, why, when, status: Planned / Enqueued / Launching / Launched / Awaiting approval / Skipped), "Auto-execute plans" toggle (on = launched on the daily run through the same consent-gated path as the admin Launch button; off = suggestions only), "Recent runs and decisions", counters Launched / Awaiting approval.',
-        'Vishing plans are prepared (script + synthetic voice) and wait for your approval under Vishing. SMS plans are delivered by e-mail (no SMS channel yet). The run toast reports new plans, launched, and deferred-by-rails counts.',
+        'Vishing plans are prepared (script + synthetic voice) and wait for your approval under Vishing. The Orchestrator recommends the SMS channel for mid-risk employees, but an autonomous run still delivers that lure by e-mail (honest downgrade — no autonomous SMS rail yet); real SMS goes out through the org\'s configured gateway (Settings → SMS). The run toast reports new plans, launched, and deferred-by-rails counts.',
       ],
       tr: [
         'Yapay Zekâ → Uyarlanabilir Orkestratör, yüksek riskli her çalışan için bir sonraki simülasyona — tür, zorluk ve kanal (e-posta / SMS / sesli) — karar verir ve nedenini gösterir. Günlük çalışır, olaylara anında tepki verir; "Şimdi çalıştır" hemen planlar (Otopilot açıksa başlatır).',
         'Ekran: "Yaklaşan uyarlanabilir simülasyonlar" (çalışan, plan anındaki risk, sonraki simülasyon, neden, ne zaman, sonuç: Planlandı / Sıraya alındı / Başlatılıyor / Başlatıldı / Onay bekliyor / Atlandı), "Planları otomatik yürüt" anahtarı (açık = günlük çalışmada yöneticinin Başlat düğmesiyle aynı onay kapılı yoldan başlatılır; kapalı = yalnızca öneri), "Son çalışmalar ve kararlar", Başlatıldı / Onay bekliyor sayaçları.',
-        'Sesli arama planları hazırlanır (senaryo + sentetik ses) ve Sesli Oltalama ekranında onayınızı bekler. SMS planları e-posta ile iletilir (SMS kanalı henüz yok). Çalışma sonucu bildirimi yeni plan, başlatılan ve güvenlik sınırları nedeniyle ertelenen sayılarını verir.',
+        'Sesli arama planları hazırlanır (senaryo + sentetik ses) ve Sesli Oltalama ekranında onayınızı bekler. Orkestratör orta riskli çalışanlara SMS kanalını önerir, ancak kendi başına çalışırken o yemi yine e-posta ile iletir (dürüst geri düşüş — henüz otonom SMS hattı yok); gerçek SMS, kuruluşun yapılandırdığı ağ geçidinden (Ayarlar → SMS) gönderilir. Çalışma sonucu bildirimi yeni plan, başlatılan ve güvenlik sınırları nedeniyle ertelenen sayılarını verir.',
       ],
     },
   },
@@ -834,14 +834,14 @@ export const SECTIONS: KbSection[] = [
         'Surveys (under the Phishing group → "Surveys") lets you create a security-awareness questionnaire from your own questions or a ready Turkish template (e.g. Güvenlik Farkındalığı, Parola Hijyeni, Uzaktan Çalışma), send it to employees by e-mail, and read a percentage distribution per question.',
         'Question types: single choice, multiple choice, 1–5 scale, and free text. Build questions in the "New survey" dialog (type + comma-separated options), or pick a template to prefill them.',
         'An optional "Anonymous" switch severs the person↔answer link: when on, responses are never tied to an individual (you still see totals and per-question percentages). When off, you also see who responded and who has not.',
-        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to. Delivery is by e-mail; SMS delivery is not available yet.',
+        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to. Delivery is by e-mail; the platform can also send the invitation by SMS through the org\'s configured gateway (Settings → SMS), under the same enrolment + Do-Not-SMS + İYS floor.',
         'Open the "Report" to see, for each question, the percentage and count per option (bars), free-text answers, and (non-anonymous only) the responded/not-yet list.',
       ],
       tr: [
         'Anketler (Oltalama grubu → "Anketler"), kendi sorularınızdan ya da hazır bir Türkçe şablondan (ör. Güvenlik Farkındalığı, Parola Hijyeni, Uzaktan Çalışma) bir güvenlik farkındalığı anketi oluşturmanızı, e-postayla çalışanlara göndermenizi ve her soru için yüzde dağılımını okumanızı sağlar.',
         'Soru türleri: tek seçim, çok seçim, 1–5 ölçek ve serbest metin. Soruları "Yeni anket" penceresinde oluşturun (tür + virgülle ayrılmış seçenekler) ya da bir şablon seçerek otomatik doldurun.',
         'İsteğe bağlı "Anonim" anahtarı kişi↔yanıt bağını keser: açıkken yanıtlar hiçbir bireye bağlanmaz (yine de toplamları ve soru başına yüzdeleri görürsünüz). Kapalıyken kimin yanıtladığını ve kimin yanıtlamadığını da görürsünüz.',
-        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir. İletim e-posta iledir; SMS iletimi henüz yoktur.',
+        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir. İletim e-posta iledir; davet, kuruluşun yapılandırdığı ağ geçidinden (Ayarlar → SMS) aynı kayıt + SMS Engel + İYS zemini altında SMS ile de gönderilebilir.',
         '"Rapor" bölümünde her soru için seçenek başına yüzde ve sayı (çubuklar), serbest metin yanıtları ve (yalnızca anonim olmayan ankette) yanıtlayan/yanıtlamayan listesi görünür.',
       ],
     },
@@ -863,14 +863,14 @@ export const SECTIONS: KbSection[] = [
         'Policy Sign-off (under the Phishing group → "Policy Sign-off") sends an HTML policy notice to employees; the employee clicks "I have read and understood" (Okudum, anladım) and the acknowledgment is recorded with a timestamp.',
         'A policy can repeat automatically: one-off, or every 3, 6 or 12 months. Each repeat cycle creates a fresh acknowledgment round so you can see compliance per cycle.',
         'You can attach a document (URL) shown in the notice, and attach a training module to run before or after the acknowledgment.',
-        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to; delivery is by e-mail.',
+        'Sending obeys the same consent gate as campaigns — only employees on a verified, enrolled domain can be sent to; delivery is by e-mail, and the notice can also be delivered by SMS through the org\'s configured gateway (Settings → SMS).',
         'Open the "Report" to see, for the latest cycle, who acknowledged and who has not.',
       ],
       tr: [
         'Politika Onayı (Oltalama grubu → "Politika Onayı"), çalışanlara bir HTML politika bildirimi gönderir; çalışan "Okudum, anladım" düğmesine tıklar ve onay zaman damgasıyla kaydedilir.',
         'Bir politika otomatik tekrarlanabilir: tek seferlik ya da 3, 6 veya 12 ayda bir. Her tekrar turu yeni bir onay turu oluşturur; böylece tur başına uyumu görebilirsiniz.',
         'Bildirimde gösterilen bir belge (bağlantı) ekleyebilir ve onaydan önce ya da sonra çalıştırılacak bir eğitim modülü iliştirebilirsiniz.',
-        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir; iletim e-posta iledir.',
+        'Gönderim, kampanyalarla aynı onay kapısına uyar — yalnızca doğrulanmış ve kayıtlı bir alan adındaki çalışanlara gönderilebilir; iletim e-posta iledir, bildirim kuruluşun yapılandırdığı ağ geçidinden (Ayarlar → SMS) SMS ile de iletilebilir.',
         '"Rapor" bölümünde en son tur için kimin onayladığını ve kimin onaylamadığını görürsünüz.',
       ],
     },
@@ -1038,6 +1038,89 @@ export const SECTIONS: KbSection[] = [
       tr: [
         'Uyumluluk → Eğitim sertifikaları, puana göre kişi başına bir tamamlama sertifikası düzenler. Yazdırılabilir, Türkçe güvenli bir belge (PDF olarak kaydet) olarak açılır; puanı ve bir A–F notunu gösterir.',
         'A–F notlandırma bir puanı analitik, raporlar ve sertifikalarda tutarlı biçimde A/B/C/D/F\'ye eşler; sertifikadaki İdare adı/logosu isteğe bağlıdır.',
+      ],
+    },
+  },
+  // ─── Dark Web Exposure (PS-DARKWEB-01) ───────────────────────────────────────
+  {
+    id: 'dark-web',
+    area: 'analytics',
+    title: { en: 'Dark Web Exposure: enrolled credentials found in breaches', tr: 'Karanlık Ağ Maruziyeti: ihlallerde geçen kayıtlı kimlik bilgileri' },
+    routes: ['/dashboard'],
+    navKeys: [],
+    keywords: {
+      en: ['dark web', 'dark web exposure', 'breach', 'breaches', 'data breach', 'leaked credentials', 'leaked password', 'password leak', 'exposed', 'compromised', 'pwned', 'haveibeenpwned', 'hibp', 'xposedornot', 'credential exposure', 'free'],
+      tr: ['karanlık ağ', 'karanlık ağ maruziyeti', 'veri ihlali', 'ihlal', 'sızıntı', 'sızdırılmış', 'parola sızıntısı', 'ifşa', 'maruziyet', 'ele geçirilmiş', 'karanlik ag', 'kimlik bilgisi sızıntısı', 'ücretsiz', 'ihlalde geçti'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Dark Web Exposure is a Dashboard card, free on every plan (not gated by tier). It shows how many of your enrolled credentials appear in known data breaches, lists the breaches, and has a "Refresh" button to re-check.',
+        'It is consent-gated: it only ever checks your OWN enrolled employees and verified domains (the same enrolment consent as simulations) — never an unverified third-party domain or a non-enrolled address. Add a verified domain and enrol employees first, or the card honestly shows "Not checked".',
+        'Sources: XposedOrNot (the free default, checked per enrolled e-mail) or, when an HIBP key is configured, Have I Been Pwned Pro (verified-domain search). Every result carries its source and the time it was checked; if the source is unavailable the card says "not checked" and never invents a count. Only counts and breach names are stored — never a password value.',
+        'The exposure count feeds the Human Risk Score: an employee whose credential is in one or more breaches gets a breach-exposure factor added to their 0–100 score (more breaches → higher factor), so AI → Human Risk and the Orchestrator prioritise them. With no exposure the score is unchanged.',
+        'An admin can switch the panel off org-wide, for incident control only; it is never used to sell an upgrade.',
+      ],
+      tr: [
+        'Karanlık Ağ Maruziyeti, Panel\'de bir karttır ve her planda ücretsizdir (kademeye bağlı değildir). Kayıtlı kimlik bilgilerinizden kaçının bilinen veri ihlallerinde geçtiğini gösterir, ihlalleri listeler ve yeniden denetlemek için bir "Refresh" (yenile) düğmesi vardır.',
+        'Onay kapılıdır: yalnızca KENDİ kayıtlı çalışanlarınızı ve doğrulanmış alan adlarınızı denetler (simülasyonlarla aynı kayıt onamı) — doğrulanmamış üçüncü taraf bir alan adını ya da kayıtlı olmayan bir adresi asla denetlemez. Önce bir alan adı doğrulayıp çalışan kaydedin; yoksa kart dürüstçe "Not checked" (denetlenmedi) der.',
+        'Kaynaklar: XposedOrNot (ücretsiz varsayılan, kayıtlı e-posta başına denetlenir) ya da bir HIBP anahtarı tanımlıysa "Have I Been Pwned Pro" (doğrulanmış alan adı sorgusu). Her sonuç kaynağını ve denetlenme zamanını taşır; kaynak erişilemezse kart "denetlenmedi" der ve asla uydurma sayı üretmez. Yalnızca sayılar ve ihlal adları saklanır — asla parola değeri saklanmaz.',
+        'Maruziyet sayısı İnsan Risk Puanı\'nı besler: kimlik bilgisi bir veya daha fazla ihlalde geçen çalışana 0–100 puanına bir ihlal-maruziyeti etkeni eklenir (ihlal arttıkça etken büyür); böylece Yapay Zekâ → İnsan Riski ve Orkestratör onları önceliklendirir. Maruziyet yoksa puan değişmez.',
+        'Yönetici paneli kuruluş genelinde kapatabilir; yalnızca olay kontrolü içindir, asla bir yükseltme satmak için kullanılmaz.',
+      ],
+    },
+  },
+  // ─── SMS / smishing gateway (PS-SMS-01) ──────────────────────────────────────
+  {
+    id: 'sms-gateway',
+    area: 'settings',
+    title: { en: 'SMS gateway & smishing: your own Netgsm or İleti Merkezi, Do-Not-SMS (İYS)', tr: 'SMS ağ geçidi ve smishing: kendi Netgsm veya İleti Merkezi\'niz, SMS Engel (İYS)' },
+    routes: ['/settings'],
+    navKeys: [],
+    keywords: {
+      en: ['sms', 'smishing', 'text message', 'sms gateway', 'netgsm', 'ileti merkezi', 'sender id', 'baslik', 'iys', 'opt out', 'do not sms', 'sms credentials', 'provider', 'test sms', 'ret', 'sms settings'],
+      tr: ['sms', 'smishing', 'kısa mesaj', 'sms ağ geçidi', 'netgsm', 'ileti merkezi', 'gönderici başlığı', 'iys', 'ret', 'çıkış', 'sms engel', 'gönderilmeyecek numara', 'sağlayıcı', 'test sms', 'sms ayarı'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Settings → SMS: send smishing simulations, survey invitations and policy notices by SMS. You pick your own provider — Netgsm or İleti Merkezi — and enter your OWN gateway credentials (Netgsm usercode + password, or İleti Merkezi API key + hash) plus an approved Sender ID (başlık). PhishSim AI never sends from a shared account.',
+        'Credentials are stored encrypted (shown hidden; leave the fields blank to keep them). A server encryption key (PS_SMS_TOKEN_KEY, or JWT_SECRET) must be set or the tab says credentials cannot be stored yet. "Send a test SMS" delivers to an enrolled org user (whose e-mail domain is verified) and shows the last send status.',
+        'Every SMS passes the shared compliance floor: the recipient must be an enrolled, active user on a verified domain, must not be on the Do-Not-SMS list, and simulated SMS must use invented lookalike brands only (a real brand refuses the whole send).',
+        'Settings → Do-Not-SMS (ret) list: numbers here are never texted, enforced on every SMS path. Inbound opt-out keywords (RET, İPTAL, DUR, STOP) add a number automatically — this is the İYS opt-out. İleti Merkezi commercial sends carry the İYS consent flag; informational sends do not.',
+        'Honest limit: when Autopilot auto-runs, a plan that recommends the SMS channel is still delivered by e-mail (no autonomous SMS rail yet). Real SMS goes out through your configured gateway on the explicit smishing, survey and policy SMS paths.',
+      ],
+      tr: [
+        'Ayarlar → SMS: smishing simülasyonlarını, anket davetlerini ve politika bildirimlerini SMS ile gönderin. Kendi sağlayıcınızı seçersiniz — Netgsm veya İleti Merkezi — ve KENDİ ağ geçidi bilgilerinizi girersiniz (Netgsm kullanıcı kodu + parolası ya da İleti Merkezi API anahtarı + hash) ve onaylı bir gönderici başlığı. PhishSim AI asla ortak bir hesaptan göndermez.',
+        'Kimlik bilgileri şifrelenerek saklanır (gizli görünür; korumak için alanları boş bırakın). Sunucuda bir şifreleme anahtarı (PS_SMS_TOKEN_KEY ya da JWT_SECRET) tanımlı olmalıdır; yoksa sekme kimlik bilgilerinin henüz saklanamayacağını söyler. "Test SMS\'i gönder" kayıtlı bir kuruluş kullanıcısına (e-posta alan adı doğrulanmış olan) iletir ve son gönderim durumunu gösterir.',
+        'Her SMS paylaşılan uyum zemininden geçer: alıcı doğrulanmış bir alan adında kayıtlı ve aktif bir kullanıcı olmalı, SMS Engel listesinde olmamalı ve simüle SMS yalnızca uydurma taklit markalar kullanmalıdır (gerçek marka tüm gönderimi reddettirir).',
+        'Ayarlar → SMS Engel (ret) listesi: buradaki numaralara asla SMS gönderilmez, her SMS yolunda uygulanır. Gelen çıkış anahtar kelimeleri (RET, İPTAL, DUR, STOP) numarayı otomatik ekler — bu, İYS çıkışıdır. İleti Merkezi ticari gönderimleri İYS onam bayrağını taşır; bilgilendirme gönderimleri taşımaz.',
+        'Dürüst sınır: Otopilot kendi başına çalışırken SMS kanalını öneren bir plan yine e-posta ile iletilir (henüz otonom SMS hattı yok). Gerçek SMS, yapılandırdığınız ağ geçidinden açık smishing, anket ve politika SMS yollarında gönderilir.',
+      ],
+    },
+  },
+  // ─── Reporting add-ins: Outlook + Zimbra (PS-OUTLOOK-ADDIN / PS-ZIMBRA-01) ────
+  {
+    id: 'reporting-addins',
+    area: 'settings',
+    title: { en: 'Reporting add-ins: Outlook add-in and Zimbra Zimlet', tr: 'Bildirim eklentileri: Outlook eklentisi ve Zimbra Zimlet' },
+    routes: ['/ai/report-to-sim'],
+    navKeys: [],
+    keywords: {
+      en: ['outlook', 'zimbra', 'zimlet', 'add-in', 'addin', 'reporting add-in', 'report phishing', 'report button', 'mailbox', 'manifest', 'one-click report', 'plugin', 'owa', 'm365', 'mobile outlook', 'report add-in'],
+      tr: ['outlook', 'zimbra', 'zimlet', 'eklenti', 'bildirim eklentisi', 'oltalama bildir', 'bildir düğmesi', 'posta kutusu', 'manifest', 'tek tık bildirim', 'eklenti kur', 'rapor eklentisi'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Reporting add-ins put a one-click "Report Phishing" button in your people\'s mailbox. Download them from AI → Report-to-Simulation ("Reporting add-ins" card): the Outlook add-in (manifest) and the Zimbra Zimlet (.zip). Both are live.',
+        'The Outlook add-in installs from its manifest and shows the report button across Outlook on the desktop, on the web/OWA and Microsoft 365, and on mobile Outlook. The Zimbra Zimlet is a classic Zimlet (prebuilt .zip + README) that an admin deploys to the Zimbra web client with zmzimletctl.',
+        'A reported message posts to PhishSim\'s report endpoint (the add-in and the Zimlet are tagged by source). When the reported mail is a running simulation it is scored as "Reported"; when it is a real suspicious e-mail and Autopilot is on, it is auto-converted into a lookalike training template on this screen. Admin install steps are in each package\'s README.',
+      ],
+      tr: [
+        'Bildirim eklentileri, çalışanlarınızın posta kutusuna tek tıkla "Oltalama Bildir" düğmesi koyar. Yapay Zekâ → Rapordan Simülasyon ekranındaki "Bildirim eklentileri" kartından indirin: Outlook eklentisi (manifest) ve Zimbra Zimlet eklentisi (.zip). İkisi de kullanılabilir durumdadır.',
+        'Outlook eklentisi manifest dosyasından kurulur ve bildirim düğmesini masaüstü Outlook\'ta, web/OWA ile Microsoft 365\'te ve mobil Outlook\'ta gösterir. Zimbra Zimlet, bir yöneticinin zmzimletctl ile Zimbra web istemcisine dağıttığı klasik bir Zimlet\'tir (hazır .zip + README).',
+        'Bildirilen ileti, PhishSim\'in bildirim uç noktasına gönderilir (eklenti ve Zimlet kaynağa göre etiketlenir). Bildirilen posta çalışan bir simülasyonsa "Bildirildi" olarak puanlanır; gerçek şüpheli bir e-postaysa ve Otopilot açıksa bu ekranda otomatik olarak taklit eğitim şablonuna dönüştürülür. Yönetici kurulum adımları her paketin README dosyasındadır.',
       ],
     },
   },
