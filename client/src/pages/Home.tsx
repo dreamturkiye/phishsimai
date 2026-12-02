@@ -11,7 +11,8 @@ import {
   Shield, Zap, BarChart3, Users, Brain, CheckCircle2,
   ChevronRight, Building2, Globe, Mail, Phone, MapPin,
   Lock, AlertTriangle, FileText, Award, Target,
-  ArrowRight, X, Check, TrendingUp, Layers, BookOpen, Palette, Menu, ShieldCheck
+  ArrowRight, X, Check, TrendingUp, Layers, BookOpen, Palette, Menu, ShieldCheck,
+  RefreshCw, MessageSquare, KeyRound, type LucideIcon
 } from "lucide-react";
 
 // PS-RETAIL-01 / Concept A (2026-11-30): the public landing's design is Concept A — dark abyss-teal
@@ -61,6 +62,20 @@ const STEP_STYLE = [
   { step: "02", icon: Brain, color: "text-sky-glow", bg: "bg-sky-glow/10 border-sky-glow/20" },
   { step: "03", icon: TrendingUp, color: "text-lure", bg: "bg-lure/10 border-lure/20" },
   { step: "04", icon: Award, color: "text-amber-glow", bg: "bg-amber-glow/10 border-amber-glow/20" },
+];
+// Capability icons for the AI Autopilot + Platform grids. Keyed by the `icon` string in homeCopy so
+// each card keeps the right glyph regardless of language or order (the TR list has an extra item).
+const CAP_ICONS: Record<string, LucideIcon> = {
+  risk: BarChart3, builder: Zap, orchestrator: TrendingUp, training: BookOpen, report: RefreshCw,
+  vishing: Phone, darkweb: Globe, scenarios: Layers, sms: MessageSquare, outlook: Mail,
+  dirsync: Users, surveys: FileText, certificates: Award, export: ShieldCheck, security: KeyRound,
+};
+// Concept A accent rotation (mint glow → sky → pink lure → amber), indexed modulo at the call site.
+const CAP_ACCENT = [
+  { color: "text-glow", bg: "bg-glow/10" },
+  { color: "text-sky-glow", bg: "bg-sky-glow/10" },
+  { color: "text-lure", bg: "bg-lure/10" },
+  { color: "text-amber-glow", bg: "bg-amber-glow/10" },
 ];
 const MSP_CARD_STYLE = [
   { icon: Users, color: "text-sky-glow", bg: "bg-sky-glow/10" },
@@ -444,6 +459,78 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* AI Autopilot — the six AI capabilities, framed as one autonomous program (PS-AI-LANDING). */}
+      {t.autopilot && (
+      <section id="autopilot" className="py-20 border-t border-glow/20 bg-gradient-to-br from-reef/50 via-abyss to-abyss">
+        <div className="container">
+          <div className="text-center mb-14 max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-5">
+              <Brain className="w-3.5 h-3.5 text-glow" />
+              <span className="text-glow font-bold text-xs uppercase tracking-widest">{t.autopilot.kicker}</span>
+            </div>
+            <h2 className="ca-display text-4xl mb-4 text-foam">{t.autopilot.title}</h2>
+            <p className="text-kelp text-lg">{t.autopilot.sub}</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {t.autopilot.items.map((f, i) => {
+              const Icon = CAP_ICONS[f.icon] ?? Brain;
+              const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
+              return (
+                <Card key={f.title} className="border-line bg-reef/40 hover:border-glow/40 transition-colors">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center"}>
+                        <Icon className={"w-5 h-5 " + color} />
+                      </div>
+                      {f.tag && (
+                        <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-xs">{f.tag}</Badge>
+                      )}
+                    </div>
+                    <h3 className="font-bold mb-2 text-foam">{f.title}</h3>
+                    <p className="text-sm text-kelp leading-relaxed">{f.description}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+          <p className="text-center text-xs text-kelp/80 mt-8 max-w-2xl mx-auto">{t.autopilot.foot}</p>
+        </div>
+      </section>
+      )}
+
+      {/* Platform capabilities — shipped operational features beyond the AI core (PS-AI-LANDING). */}
+      {t.platform && (
+      <section className="py-20 border-t border-line bg-trench/40">
+        <div className="container">
+          <div className="text-center mb-14 max-w-3xl mx-auto">
+            <p className="text-sm text-glow font-semibold uppercase tracking-widest mb-4">{t.platform.kicker}</p>
+            <h2 className="ca-display text-4xl mb-4 text-foam">{t.platform.title}</h2>
+            <p className="text-kelp text-lg">{t.platform.sub}</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {t.platform.items.map((f, i) => {
+              const Icon = CAP_ICONS[f.icon] ?? Shield;
+              const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
+              return (
+                <div key={f.title} className="rounded-2xl border border-line bg-reef/40 p-5 hover:border-glow/40 transition-colors flex flex-col">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center"}>
+                      <Icon className={"w-4 h-4 " + color} />
+                    </div>
+                    {f.tag && (
+                      <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-[10px] px-2 whitespace-normal text-right leading-tight">{f.tag}</Badge>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-sm mb-1.5 text-foam">{f.title}</h3>
+                  <p className="text-xs text-kelp leading-relaxed">{f.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      )}
 
       {/* Speed — replaces the competitor comparison (PS-PRICE-05). */}
       <section className="py-20 border-t border-line">
