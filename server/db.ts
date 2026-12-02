@@ -56,6 +56,10 @@ export async function getDb() {
     try {
       // Neon HTTP driver — one coherent Postgres DATABASE_URL shared with the OS layer.
       _db = drizzle(neon(process.env.DATABASE_URL), { schema });
+      // PS-TIER3: one-time additive self-heal so a just-deployed column/table never 500s the app
+      // before the operator applies the migration out-of-band. Idempotent, best-effort, runs once.
+      const { ensureRuntimeSchema } = await import("./db/ensureRuntime");
+      await ensureRuntimeSchema(_db);
     } catch (error) {
       console.warn("[Database] Failed to create connection:", error);
       _db = null;
