@@ -144,21 +144,26 @@ export function AuroraBackdrop({
   );
 }
 
-/* GlowOrb — a single soft colour orb for section ambiance. */
+/* GlowOrb — a single soft colour orb for section ambiance. PS-LANDING-COLOR-01: expanded hues so
+ * dark stretches can be warmed with varied colour, not just mint. */
+export type OrbColor = "glow" | "lure" | "sky" | "amber" | "violet" | "coral" | "cyan";
 export function GlowOrb({
   color = "glow",
   className = "",
 }: {
-  color?: "glow" | "lure" | "sky" | "amber";
+  color?: OrbColor;
   className?: string;
 }) {
-  const bg = {
+  const bg: Record<OrbColor, string> = {
     glow: "bg-glow/12",
     lure: "bg-lure/10",
     sky: "bg-sky-glow/10",
     amber: "bg-amber-glow/10",
-  }[color];
-  return <div className={`pointer-events-none absolute rounded-full blur-[110px] ${bg} ${className}`} aria-hidden="true" />;
+    violet: "bg-violet/10",
+    coral: "bg-coral/10",
+    cyan: "bg-cyan-glow/10",
+  };
+  return <div className={`pointer-events-none absolute rounded-full blur-[110px] ${bg[color]} ${className}`} aria-hidden="true" />;
 }
 
 /* GridTexture — a faint technical grid wash for section backgrounds. */
@@ -173,5 +178,82 @@ export function SectionDivider({ className = "" }: { className?: string }) {
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-glow/40 to-transparent" />
       <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-glow/50 bg-abyss" />
     </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * PS-LANDING-COLOR-01 — colourful decorative graphics so no section is a flat teal
+ * void. All code-only SVG/CSS; decorative (aria-hidden); motion gated via `ps-*`.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/* RainbowRule — a slim multi-accent gradient hairline for section tops / bands. */
+export function RainbowRule({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={"h-[2px] w-full rounded-full bg-gradient-to-r from-glow via-sky-glow via-violet to-lure opacity-70 " + className}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* ColorMesh — a connected-node network tinted across the full accent set. The brand "net",
+ * now in colour. Deterministic layout (SSR-safe). Decorative. */
+const MESH_HUES = ["#7CF2D8", "#8FB8FF", "#FF3D7F", "#FFB547", "#A78BFA", "#FF7A59", "#4FD6E8"];
+export function ColorMesh({ className = "", animated = true }: { className?: string; animated?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
+      <g strokeWidth="0.25">
+        {CLINKS.map(([a, b], i) => (
+          <line
+            key={i}
+            x1={CONSTELLATION[a][0]} y1={CONSTELLATION[a][1]}
+            x2={CONSTELLATION[b][0]} y2={CONSTELLATION[b][1]}
+            stroke={MESH_HUES[i % MESH_HUES.length]}
+            strokeOpacity="0.18"
+          />
+        ))}
+      </g>
+      <g>
+        {CONSTELLATION.map(([cx, cy], i) => (
+          <circle
+            key={i}
+            cx={cx} cy={cy}
+            r={i % 5 === 0 ? 0.85 : 0.5}
+            fill={MESH_HUES[i % MESH_HUES.length]}
+            fillOpacity={i % 3 === 0 ? 0.9 : 0.5}
+            className={animated ? "ps-twinkle" : undefined}
+            style={animated ? { animationDelay: `${(i % 7) * 0.6}s` } : undefined}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/* RadiantRings — concentric rings drawn with a multi-accent gradient stroke; a bright, premium
+ * spot graphic for section corners. Rotation is gentle and gated. */
+export function RadiantRings({ className = "", spin = true }: { className?: string; spin?: boolean }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg viewBox="0 0 120 120" className={className} fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-g`} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#7CF2D8" />
+          <stop offset="0.35" stopColor="#8FB8FF" />
+          <stop offset="0.7" stopColor="#A78BFA" />
+          <stop offset="1" stopColor="#FF3D7F" />
+        </linearGradient>
+      </defs>
+      <g className={spin ? "ps-spin-slow" : undefined} style={{ transformOrigin: "60px 60px" }}>
+        <circle cx="60" cy="60" r="54" stroke={`url(#${id}-g)`} strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="6 10" />
+        <circle cx="60" cy="60" r="40" stroke={`url(#${id}-g)`} strokeOpacity="0.7" strokeWidth="1.4" strokeDasharray="2 7" />
+      </g>
+      <g className={spin ? "ps-spin-rev" : undefined} style={{ transformOrigin: "60px 60px" }}>
+        <circle cx="60" cy="60" r="26" stroke={`url(#${id}-g)`} strokeOpacity="0.9" strokeWidth="1.6" strokeDasharray="4 6" />
+      </g>
+      {[[60, 6], [114, 60], [60, 114], [6, 60]].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="2.6" fill={MESH_HUES[i * 2]} />
+      ))}
+    </svg>
   );
 }
