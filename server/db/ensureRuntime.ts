@@ -80,6 +80,26 @@ const STATEMENTS: string[] = [
      "issuedByUserId" integer, "issuedAt" timestamptz NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS training_certificates_orgId_idx ON training_certificates ("orgId")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS training_certificates_certId_uniq ON training_certificates ("certId")`,
+
+  // PS-SMS-01 — SMS send path. targets.phone MUST be here (a drizzle select on targets names every
+  // column, so the column has to exist the instant a new deploy runs, before the operator applies
+  // drizzle/pg/0054 by hand). The two SMS tables are additive/degrading but kept here too so the
+  // whole feature is schema-safe on first connection.
+  `ALTER TABLE targets ADD COLUMN IF NOT EXISTS "phone" varchar(32)`,
+  `CREATE TABLE IF NOT EXISTS sms_configs (
+     id serial PRIMARY KEY, "orgId" integer NOT NULL,
+     "provider" varchar(16) NOT NULL DEFAULT 'netgsm', "credentialsEnc" text,
+     "senderId" varchar(32), "enabled" boolean NOT NULL DEFAULT false,
+     "lastStatus" varchar(32), "lastError" text, "lastSendAt" timestamptz,
+     "updatedByUserId" integer,
+     "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now())`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS sms_configs_orgId_uniq ON sms_configs ("orgId")`,
+  `CREATE TABLE IF NOT EXISTS org_do_not_sms (
+     id serial PRIMARY KEY, "orgId" integer NOT NULL, "phone" varchar(32) NOT NULL,
+     "reason" varchar(255), "source" varchar(16) NOT NULL DEFAULT 'manual',
+     "createdByUserId" integer, "createdAt" timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS org_do_not_sms_orgId_idx ON org_do_not_sms ("orgId")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS org_do_not_sms_org_phone_uniq ON org_do_not_sms ("orgId", "phone")`,
 ];
 
 /** Append DDL from other Tier-3 modules (PR-B) without editing this list literal. */

@@ -142,6 +142,54 @@ export async function sendPolicy(opts: { orgId: number; policyId: number; target
   return { sent, rejected: rejected.length, rejectedDetail: rejected.slice(0, 10), cycle, message: `Cycle ${cycle}: ${sent} sent${rejected.length ? `, ${rejected.length} blocked/failed` : ""}.` };
 }
 
+/**
+ * PS-SMS-01 — send the policy-acknowledgment notice by SMS instead of email. Reuses the same
+ * policy_ack_records row/cycle/token/link as sendPolicy; the SMS goes through the gated dispatcher
+ * (sendOrgSms), which enforces enrolment + do-not-sms + İYS and routes to the org's chosen provider.
+ * A policy notice to an enrolled employee is 'bilgilendirme' (informational), not commercial.
+ */
+export async function sendPolicyBySms(opts: { orgId: number; policyId: number; targetIds: number[] }): Promise<PolicySendResult> {
+  const policy = await getPolicyById(opts.policyId, opts.orgId);
+  if (!policy) throw new PolicyError("NOT_FOUND", "Policy not found");
+  const allTargets = await getTargets(opts.orgId);
+  const targets = allTargets.filter((t) => opts.targetIds.includes(t.id));
+  if (targets.length === 0) throw new PolicyError("BAD_REQUEST", "No recipients selected.");
+  const org = await getOrgById(opts.orgId);
+  const base = (process.env.VITE_APP_URL ?? "https://phishsimai.com").replace(/\/+$/, "");
+  const { nanoid } = await import("nanoid");
+  const { sendOrgSms } = await import("../sms/dispatch");
+  const db = await getDb();
+  if (db) await ensureTier2Tables();
+  const cycle = (policy.currentCycle ?? 0) + 1;
+  const tr = policy.language === "tr";
+  let sent = 0; const rejected: string[] = [];
+  for (const target of targets) {
+    if (!target.phone) { rejected.push(`${target.email} (no_phone)`); continue; }
+    const token = nanoid(32);
+    const link = `${base}/ack/${token}`;
+    const message = tr
+      ? `${org?.name ?? ""} güvenlik politikası onayınızı bekliyor: ${policy.title}. Okuyup onaylamak için: ${link}`
+      : `${org?.name ?? ""} needs you to acknowledge a security policy: ${policy.title}. Read and acknowledge: ${link}`;
+    const res = await sendOrgSms({
+      orgId: opts.orgId, recipientEmail: target.email, phone: target.phone, message,
+      targetActive: target.isActive, context: `policy_sms:policy:${opts.policyId} target:${target.id}`,
+      opts: { messageType: "bilgilendirme" },
+    });
+    if (!res.ok) { rejected.push(`${target.email} (${res.errorKind ?? "send_failed"})`); continue; }
+    if (db) await db.execute(sql`INSERT INTO policy_ack_records ("policyId","orgId","targetId","token","cycle","sentAt") VALUES (${opts.policyId}, ${opts.orgId}, ${target.id}, ${token}, ${cycle}, now())`);
+    sent++;
+  }
+  if (db && sent > 0) {
+    const next = nextRunAfter(new Date(), (policy.repeatInterval as RepeatInterval) ?? "once");
+    await db.execute(sql`
+      UPDATE policy_acknowledgments
+         SET "status" = 'active', "currentCycle" = ${cycle}, "lastSentAt" = now(),
+             "nextRunAt" = ${next ? next.toISOString() : null}
+       WHERE id = ${opts.policyId} AND "orgId" = ${opts.orgId}`);
+  }
+  return { sent, rejected: rejected.length, rejectedDetail: rejected.slice(0, 10), cycle, message: `Cycle ${cycle}: ${sent} SMS sent${rejected.length ? `, ${rejected.length} blocked/failed` : ""}.` };
+}
+
 export function policyNoticeEmailHtml(opts: { orgName: string; title: string; link: string; language: "en" | "tr"; documentUrl?: string | null }): string {
   const tr = opts.language === "tr";
   const doc = opts.documentUrl ? (tr ? `<p style="margin:0 0 20px"><a href="${opts.documentUrl}" style="color:#818cf8">İlgili belgeyi görüntüle</a></p>` : `<p style="margin:0 0 20px"><a href="${opts.documentUrl}" style="color:#818cf8">View the attached document</a></p>`) : "";

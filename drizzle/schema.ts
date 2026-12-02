@@ -136,6 +136,9 @@ export const targets = pgTable("targets", {
   // manually-added ones. Both nullable/defaulted so existing rows and the CSV path are untouched.
   source: varchar("source", { length: 16 }).default("manual").notNull(),
   externalId: varchar("externalId", { length: 128 }),
+  // PS-SMS-01: optional mobile number for SMS paths (smishing simulation, survey/policy by SMS).
+  // Additive + nullable so existing rows and the CSV/directory-sync paths are untouched.
+  phone: varchar("phone", { length: 32 }),
   // PS-TIER3-RECYCLE-01: soft-delete. deletedAt set = in the Recycle Bin (Çöp Kutusu), hidden from
   // every normal list but restorable; hard-delete (purge) still removes the row and is admin-gated.
   deletedAt: timestamp("deletedAt", { withTimezone: true }),
@@ -945,6 +948,48 @@ export const orgDoNotEmail = pgTable("org_do_not_email", {
   uniqueIndex("org_do_not_email_org_email_uniq").on(t.orgId, t.email),
 ]);
 export type OrgDoNotEmail = typeof orgDoNotEmail.$inferSelect;
+
+// ─── SMS gateway config + do-not-sms suppression (PS-SMS-01) ─────────────────────
+// Per-org, customer-selectable SMS. Each org chooses ONE provider (Netgsm | İleti Merkezi) and
+// stores ITS OWN gateway credentials — there is no central/shared SMS account. The credentials are
+// a secret → the whole credential object is AES-256-GCM encrypted (server/sms/crypto.ts) in
+// `credentialsEnc` and NEVER returned to the client. `provider` is a typed varchar (same convention
+// as siem.format / do-not-email.kind) so the runtime self-heal DDL needs no pre-existing pg enum.
+// Additive + self-healed at runtime (server/sms/ensure.ts + server/db/ensureRuntime.ts).
+export const smsConfigs = pgTable("sms_configs", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  provider: varchar("provider", { length: 16 }).$type<"netgsm" | "iletimerkezi">().default("netgsm").notNull(),
+  credentialsEnc: text("credentialsEnc"),               // AES-256-GCM ciphertext of the credential object
+  senderId: varchar("senderId", { length: 32 }),        // approved gönderici başlığı / originator
+  enabled: boolean("enabled").default(false).notNull(),
+  lastStatus: varchar("lastStatus", { length: 32 }),    // honest last-send outcome (never an optimistic "connected")
+  lastError: text("lastError"),
+  lastSendAt: timestamp("lastSendAt", { withTimezone: true }),
+  updatedByUserId: integer("updatedByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("sms_configs_orgId_uniq").on(t.orgId),
+]);
+export type SmsConfig = typeof smsConfigs.$inferSelect;
+
+// Per-org do-not-sms (ret) suppression list. An entry here is refused by the SHARED SMS floor
+// (checkSmsSendAllowed) on every path. `source` = 'manual' (added by an admin) | 'optout' (added by
+// an inbound RET/İPTAL keyword). Numbers stored normalised (MSISDN) for an exact suppression match.
+export const orgDoNotSms = pgTable("org_do_not_sms", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  reason: varchar("reason", { length: 255 }),
+  source: varchar("source", { length: 16 }).default("manual").notNull(), // manual | optout
+  createdByUserId: integer("createdByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("org_do_not_sms_orgId_idx").on(t.orgId),
+  uniqueIndex("org_do_not_sms_org_phone_uniq").on(t.orgId, t.phone),
+]);
+export type OrgDoNotSms = typeof orgDoNotSms.$inferSelect;
 
 // ─── SIEM event export config (PS-TIER3-SIEM-01) ────────────────────────────────
 // One row per org. Emits security/campaign events to a configurable webhook in CEF or JSON. The

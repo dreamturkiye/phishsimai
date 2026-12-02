@@ -295,7 +295,7 @@ export async function createTarget(data: Omit<Target, "id" | "createdAt" | "upda
   return target;
 }
 
-export async function updateTarget(id: number, orgId: number, data: Partial<Pick<Target, "firstName" | "lastName" | "email" | "title" | "departmentId" | "isActive">>) {
+export async function updateTarget(id: number, orgId: number, data: Partial<Pick<Target, "firstName" | "lastName" | "email" | "title" | "departmentId" | "isActive" | "phone">>) {
   const db = await getDb();
   if (!db) return;
   await db.update(targets).set(data).where(and(eq(targets.id, id), eq(targets.orgId, orgId)));

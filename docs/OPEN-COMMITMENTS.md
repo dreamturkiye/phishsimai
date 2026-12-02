@@ -96,3 +96,16 @@ Defne/fanagent work.*
   premade multilingual voice (PS-MIA-TR-VOICE-02 — correct Turkish, non-native accent). To use the
   chosen native voice: add/share that voice into PhishSim's ElevenLabs account (or point
   `ELEVENLABS_API_KEY` at the account that owns it), then confirm `ELEVENLABS_VOICE_ID_TR`.
+
+- [2026-12-02] PS-SMS-01 — SMS send path shipped (customer-selectable provider: Netgsm | İleti
+  Merkezi, each org's OWN AES-256-GCM-encrypted credentials; no central/shared SMS account).
+  Provider abstraction `server/sms/` (interface + two adapters + dispatcher), per-org `sms_configs`
+  + `org_do_not_sms` (ret) suppression, İYS ticari/bilgilendirme handling + inbound opt-out webhook
+  (`/api/sms/inbound`), wired into surveys (anket+SMS), policy-ack notices, and smishing (lookalike
+  brands enforced via `scanForRealBrands`). Migration `drizzle/pg/0054_sms.sql` is self-healing
+  (`server/sms/ensure.ts` + `server/db/ensureRuntime.ts`): the deploy is schema-safe before apply.
+  OPEN: operator to apply 0054 to prod via Vercel → Storage → phishsim-prod → Query (owner: Kaan);
+  operator to set `PS_SMS_TOKEN_KEY` or confirm `JWT_SECRET` is the intended SMS credential key.
+- [2026-12-02] PS-SMS-01 country carry-over (owner: Claude, next "carry the country queue" run) —
+  SMS gateway + do-not-sms + smishing/survey/policy SMS to be ported country-adapted to au, uz
+  (us/gb/ca/nz frozen); İYS specifics are Türkiye-only, each country uses its own SMS regulator.

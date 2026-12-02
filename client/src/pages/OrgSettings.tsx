@@ -9,6 +9,7 @@ import VerifiedDomainsSection from "@/components/VerifiedDomainsSection";
 import AllowlistWizard from "@/components/AllowlistWizard";
 import { SecurityTabContent, ApiTokensTabContent } from "@/components/SecurityTab";
 import { DoNotEmailTabContent, SiemTabContent, RecycleBinTabContent } from "@/components/SettingsExtras";
+import { SmsSettingsTabContent, DoNotSmsTabContent } from "@/components/SmsSettings";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -16,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Users, Mail, Shield, Plus, Trash2, Crown, UserCheck, Copy, CheckCheck, Clock, CreditCard, Check, Globe } from "lucide-react";
+import { Settings, Users, Mail, Shield, Plus, Trash2, Crown, UserCheck, Copy, CheckCheck, Clock, CreditCard, Check, Globe, MessageSquare, PhoneOff } from "lucide-react";
 import { useT } from "@/i18n";
 
 
@@ -191,6 +192,12 @@ export default function OrgSettings() {
             </TabsTrigger>
             <TabsTrigger value="dne" className="text-xs h-6 px-3">
               <Mail className="w-3 h-3 mr-1.5" />{t("dne.tab")}
+            </TabsTrigger>
+            <TabsTrigger value="sms" className="text-xs h-6 px-3">
+              <MessageSquare className="w-3 h-3 mr-1.5" />{t("sms.tab")}
+            </TabsTrigger>
+            <TabsTrigger value="dns2" className="text-xs h-6 px-3">
+              <PhoneOff className="w-3 h-3 mr-1.5" />{t("dns2.tab")}
             </TabsTrigger>
             <TabsTrigger value="siem" className="text-xs h-6 px-3">
               <Shield className="w-3 h-3 mr-1.5" />{t("siem.tab")}
@@ -380,6 +387,8 @@ export default function OrgSettings() {
           <TabsContent value="security" className="mt-4"><SecurityTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
           <TabsContent value="api" className="mt-4"><ApiTokensTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
           <TabsContent value="dne" className="mt-4"><DoNotEmailTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="sms" className="mt-4"><SmsSettingsTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="dns2" className="mt-4"><DoNotSmsTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
           <TabsContent value="siem" className="mt-4"><SiemTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
           <TabsContent value="trash" className="mt-4"><RecycleBinTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
         </Tabs>
