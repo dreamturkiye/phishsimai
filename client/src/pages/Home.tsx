@@ -10,10 +10,13 @@ import { getLoginUrl, getSignupUrl } from "@/const";
 import {
   Shield, Zap, BarChart3, Users, Brain, CheckCircle2,
   ChevronRight, Building2, Globe, Mail, Phone, MapPin,
-  Lock, AlertTriangle, FileText, Award, Target,
-  ArrowRight, X, Check, TrendingUp, Layers, BookOpen, Palette, Menu, ShieldCheck,
-  RefreshCw, MessageSquare, KeyRound, type LucideIcon
+  Lock, AlertTriangle, FileText,
+  ArrowRight, X, Check, Palette, Menu
 } from "lucide-react";
+import { BrandIcon } from "@/components/landing/BrandIcon";
+import { HeroArt } from "@/components/landing/HeroArt";
+import { ProductMockup } from "@/components/landing/ProductMockup";
+import { AuroraBackdrop, GlowOrb, GridTexture, SectionDivider, FishMesh } from "@/components/landing/brandArt";
 
 // PS-RETAIL-01 / Concept A (2026-11-30): the public landing's design is Concept A — dark abyss-teal
 // surface, mint-green (glow) accents, lure-pink primary CTA, Big Shoulders display + Geist text.
@@ -45,31 +48,27 @@ const RECOMMENDED_FRAMEWORKS = [
 // accent rotation: glow (mint), sky, lure (pink), amber.
 // Aligned to the order of features.items in homeCopy.tsx. Indexed modulo its length at the call
 // site, so adding a feature never crashes the (pre)render even if a style is not added here.
+// PS-LANDING-GFX-01: custom BrandIcon keys per feature slot (same cohesive icon system as the
+// capability grids). Aligned to the order of features.items in homeCopy.tsx; indexed modulo at the
+// call site so adding a feature never crashes the (pre)render.
 const FEATURE_STYLE = [
-  { icon: Brain, color: "text-glow", bg: "bg-glow/10" },            // AI template engine
-  { icon: Zap, color: "text-amber-glow", bg: "bg-amber-glow/10" },  // one-sentence campaign builder
-  { icon: TrendingUp, color: "text-sky-glow", bg: "bg-sky-glow/10" }, // adaptive orchestrator
-  { icon: BarChart3, color: "text-lure", bg: "bg-lure/10" },        // real-time human risk score
-  { icon: BookOpen, color: "text-glow", bg: "bg-glow/10" },         // instant micro-training
-  { icon: ShieldCheck, color: "text-sky-glow", bg: "bg-sky-glow/10" }, // consent-first
-  { icon: Target, color: "text-lure", bg: "bg-lure/10" },           // department targeting
-  { icon: BarChart3, color: "text-glow", bg: "bg-glow/10" },        // real-time analytics
-  { icon: BookOpen, color: "text-amber-glow", bg: "bg-amber-glow/10" }, // training modules
-  { icon: Award, color: "text-sky-glow", bg: "bg-sky-glow/10" },    // compliance certificates
+  { key: "ai", color: "text-glow", bg: "bg-glow/10" },              // AI template engine
+  { key: "builder", color: "text-amber-glow", bg: "bg-amber-glow/10" }, // one-sentence campaign builder
+  { key: "orchestrator", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // adaptive orchestrator
+  { key: "risk", color: "text-lure", bg: "bg-lure/10" },           // real-time human risk score
+  { key: "training", color: "text-glow", bg: "bg-glow/10" },       // instant micro-training
+  { key: "consent", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // consent-first
+  { key: "target", color: "text-lure", bg: "bg-lure/10" },         // department targeting
+  { key: "analytics", color: "text-glow", bg: "bg-glow/10" },      // real-time analytics
+  { key: "scenarios", color: "text-amber-glow", bg: "bg-amber-glow/10" }, // training modules
+  { key: "certificates", color: "text-sky-glow", bg: "bg-sky-glow/10" }, // compliance certificates
 ];
 const STEP_STYLE = [
-  { step: "01", icon: Users, color: "text-glow", bg: "bg-glow/10 border-glow/20" },
-  { step: "02", icon: Brain, color: "text-sky-glow", bg: "bg-sky-glow/10 border-sky-glow/20" },
-  { step: "03", icon: TrendingUp, color: "text-lure", bg: "bg-lure/10 border-lure/20" },
-  { step: "04", icon: Award, color: "text-amber-glow", bg: "bg-amber-glow/10 border-amber-glow/20" },
+  { step: "01", key: "connect", color: "text-glow", bg: "bg-glow/10 border-glow/20" },
+  { step: "02", key: "ai", color: "text-sky-glow", bg: "bg-sky-glow/10 border-sky-glow/20" },
+  { step: "03", key: "launch", color: "text-lure", bg: "bg-lure/10 border-lure/20" },
+  { step: "04", key: "certificates", color: "text-amber-glow", bg: "bg-amber-glow/10 border-amber-glow/20" },
 ];
-// Capability icons for the AI Autopilot + Platform grids. Keyed by the `icon` string in homeCopy so
-// each card keeps the right glyph regardless of language or order (the TR list has an extra item).
-const CAP_ICONS: Record<string, LucideIcon> = {
-  risk: BarChart3, builder: Zap, orchestrator: TrendingUp, training: BookOpen, report: RefreshCw,
-  vishing: Phone, darkweb: Globe, scenarios: Layers, sms: MessageSquare, outlook: Mail,
-  dirsync: Users, surveys: FileText, certificates: Award, export: ShieldCheck, security: KeyRound,
-};
 // Concept A accent rotation (mint glow → sky → pink lure → amber), indexed modulo at the call site.
 const CAP_ACCENT = [
   { color: "text-glow", bg: "bg-glow/10" },
@@ -128,10 +127,11 @@ export default function Home() {
     <div className="min-h-screen ca-surface bg-abyss text-foam">
       <Seo title={seo.title} description={seo.description} path={seo.path} lang={seo.lang} alternates={seo.alternates} />
       {/* Navigation */}
-      <header className="border-b border-line bg-abyss/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="container flex items-center justify-between h-16">
+      <header className="bg-abyss/70 backdrop-blur-xl sticky top-0 z-50">
+        <div className="container flex items-center justify-between h-24">
           <div className="flex items-center gap-2.5">
-            <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={168} height={32} className="h-8 w-auto" />
+            {/* PS-LANDING-GFX-01: logo ~2× (h-8 → h-16), nav bar raised to h-24 so it never clips; header border removed so the nav blends into the hero. */}
+            <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={336} height={64} className="h-16 w-auto" />
           </div>
           <nav className="hidden md:flex items-center gap-6 text-sm text-kelp">
             {t.nav.map(({ label, href }) => (
@@ -172,45 +172,66 @@ export default function Home() {
         )}
       </header>
 
-      {/* Hero */}
+      {/* Hero — Concept A, two-column on lg. Copy unchanged; code-only brand art alongside it. */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-reef/50 via-abyss to-abyss pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-glow/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="container relative py-24 md:py-32">
-          <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="outline" className="mb-6 border-glow/30 bg-glow/10 text-glow text-xs px-3 py-1 whitespace-normal">
-              <Zap className="w-3 h-3 mr-1.5" />
-              {t.hero.badge}
-            </Badge>
-            <h1 className="ca-display text-5xl md:text-7xl tracking-tight mb-6 text-foam">
-              {t.hero.title}
-            </h1>
-            <p className="text-xl text-kelp mb-4 max-w-2xl mx-auto leading-relaxed">
-              {t.hero.sub}
-            </p>
-            {t.hero.badges && (
-              <div className="flex flex-wrap items-center justify-center gap-2 mb-10 text-sm">
-                {t.hero.badges.map(label => (
-                  <Badge key={label} variant="outline" className="border-lure/30 bg-lure/10 text-lure">
-                    <AlertTriangle className="w-3 h-3 mr-1" />{label}
-                  </Badge>
+        <AuroraBackdrop />
+        <div className="container relative pt-12 pb-20 md:pt-16 md:pb-28">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+            {/* Copy */}
+            <div className="text-center lg:text-left">
+              <Badge variant="outline" className="mb-6 border-glow/30 bg-glow/10 text-glow text-xs px-3 py-1 whitespace-normal">
+                <Zap className="w-3 h-3 mr-1.5" />
+                {t.hero.badge}
+              </Badge>
+              <h1 className="ca-display text-5xl md:text-7xl tracking-tight mb-6 text-foam">
+                {t.hero.title}
+              </h1>
+              <p className="text-xl text-kelp mb-4 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                {t.hero.sub}
+              </p>
+              {t.hero.badges && (
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-10 text-sm">
+                  {t.hero.badges.map(label => (
+                    <Badge key={label} variant="outline" className="border-lure/30 bg-lure/10 text-lure">
+                      <AlertTriangle className="w-3 h-3 mr-1" />{label}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+              {!t.hero.badges && <div className="mb-10" />}
+              <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-10">
+                <Button asChild size="lg" className={"text-base px-8 h-12 " + BTN_LURE}>
+                  <a href={getSignupUrl()}>
+                    {t.hero.cta} <ArrowRight className="w-4 h-4 ml-2" />
+                  </a>
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-kelp">
+                {t.hero.checks.map(c => (
+                  <span key={c} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-glow" />{c}</span>
                 ))}
               </div>
-            )}
-            {!t.hero.badges && <div className="mb-10" />}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-              <Button asChild size="lg" className={"text-base px-8 h-12 " + BTN_LURE}>
-                <a href={getSignupUrl()}>
-                  {t.hero.cta} <ArrowRight className="w-4 h-4 ml-2" />
-                </a>
-              </Button>
+              {t.hero.note && <p className="mt-6 text-xs text-kelp/80 max-w-xl mx-auto lg:mx-0">{t.hero.note}</p>}
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-kelp">
-              {t.hero.checks.map(c => (
-                <span key={c} className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-glow" />{c}</span>
-              ))}
+            {/* Brand art — the phishing-lure → caught → AI-shield story (fish + network mesh). */}
+            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-[520px]">
+              <HeroArt
+                className="ps-float w-full drop-shadow-[0_24px_70px_rgba(124,242,216,0.18)]"
+                label={t.lang === "tr" ? "PhishSim AI bir oltalama yemini ağında yakalar ve bu anı yapay zekâ destekli bir derse ve A güvenlik notuna dönüştürür." : undefined}
+              />
             </div>
-            {t.hero.note && <p className="mt-6 text-xs text-kelp/80 max-w-xl mx-auto">{t.hero.note}</p>}
+          </div>
+        </div>
+      </section>
+
+      {/* Product preview — the stylized dashboard mockup so visitors "see" the product. */}
+      <section className="relative overflow-hidden border-y border-line bg-trench/30">
+        <GridTexture />
+        <GlowOrb color="glow" className="-top-24 left-1/4 h-72 w-72" />
+        <GlowOrb color="lure" className="-bottom-24 right-24 h-72 w-72" />
+        <div className="container relative py-16">
+          <div className="mx-auto max-w-5xl">
+            <ProductMockup lang={t.lang} />
           </div>
         </div>
       </section>
@@ -418,11 +439,11 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-4 gap-8">
             {t.how.steps.map(({ title, desc }, i) => {
-              const { step, icon: Icon, color, bg } = STEP_STYLE[i];
+              const { step, key, color, bg } = STEP_STYLE[i];
               return (
-                <div key={step} className="text-center">
-                  <div className={"w-16 h-16 rounded-2xl border " + bg + " flex items-center justify-center mx-auto mb-4"}>
-                    <Icon className={"w-7 h-7 " + color} />
+                <div key={step} className="group text-center">
+                  <div className={"w-16 h-16 rounded-2xl border " + bg + " flex items-center justify-center mx-auto mb-4 transition-transform duration-300 group-hover:-translate-y-1"}>
+                    <BrandIcon name={key} className={"w-7 h-7 " + color} />
                   </div>
                   <div className="text-xs font-mono text-kelp mb-2">{step}</div>
                   <h3 className="font-bold mb-2 text-foam">{title}</h3>
@@ -443,12 +464,12 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.features.items.map((f, i) => {
-              const { icon: Icon, color, bg } = FEATURE_STYLE[i % FEATURE_STYLE.length];
+              const { key, color, bg } = FEATURE_STYLE[i % FEATURE_STYLE.length];
               return (
-                <Card key={f.title} className="border-line bg-reef/40 hover:border-glow/40 transition-colors">
+                <Card key={f.title} className="group border-line bg-reef/40 hover:border-glow/40 transition-colors">
                   <CardContent className="p-6">
-                    <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center mb-4"}>
-                      <Icon className={"w-5 h-5 " + color} />
+                    <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"}>
+                      <BrandIcon name={key} className={"w-5 h-5 " + color} />
                     </div>
                     <h3 className="font-bold mb-2 text-foam">{f.title}</h3>
                     <p className="text-sm text-kelp leading-relaxed">{f.description}</p>
@@ -462,8 +483,10 @@ export default function Home() {
 
       {/* AI Autopilot — the six AI capabilities, framed as one autonomous program (PS-AI-LANDING). */}
       {t.autopilot && (
-      <section id="autopilot" className="py-20 border-t border-glow/20 bg-gradient-to-br from-reef/50 via-abyss to-abyss">
-        <div className="container">
+      <section id="autopilot" className="relative overflow-hidden py-20 border-t border-glow/20 bg-gradient-to-br from-reef/50 via-abyss to-abyss">
+        <GlowOrb color="glow" className="-top-28 right-1/3 h-80 w-80" />
+        <FishMesh className="pointer-events-none absolute -right-10 top-16 w-64 opacity-[0.07] rotate-6" />
+        <div className="container relative">
           <div className="text-center mb-14 max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-5">
               <Brain className="w-3.5 h-3.5 text-glow" />
@@ -474,14 +497,14 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.autopilot.items.map((f, i) => {
-              const Icon = CAP_ICONS[f.icon] ?? Brain;
               const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
               return (
-                <Card key={f.title} className="border-line bg-reef/40 hover:border-glow/40 transition-colors">
-                  <CardContent className="p-6">
+                <Card key={f.title} className="group relative overflow-hidden border-line bg-reef/40 hover:border-glow/40 transition-colors">
+                  <GlowOrb color="glow" className="-right-10 -top-10 h-24 w-24 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  <CardContent className="relative p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className={"w-10 h-10 rounded-xl " + bg + " flex items-center justify-center"}>
-                        <Icon className={"w-5 h-5 " + color} />
+                        <BrandIcon name={f.icon} className={"w-5 h-5 " + color} />
                       </div>
                       {f.tag && (
                         <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-xs">{f.tag}</Badge>
@@ -510,13 +533,12 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {t.platform.items.map((f, i) => {
-              const Icon = CAP_ICONS[f.icon] ?? Shield;
               const { color, bg } = CAP_ACCENT[i % CAP_ACCENT.length];
               return (
-                <div key={f.title} className="rounded-2xl border border-line bg-reef/40 p-5 hover:border-glow/40 transition-colors flex flex-col">
+                <div key={f.title} className="group rounded-2xl border border-line bg-reef/40 p-5 hover:border-glow/40 transition-colors flex flex-col">
                   <div className="flex items-center justify-between mb-3">
-                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center"}>
-                      <Icon className={"w-4 h-4 " + color} />
+                    <div className={"w-9 h-9 rounded-lg " + bg + " flex items-center justify-center transition-transform duration-300 group-hover:scale-110"}>
+                      <BrandIcon name={f.icon} className={"w-4 h-4 " + color} />
                     </div>
                     {f.tag && (
                       <Badge variant="outline" className="border-glow/30 bg-glow/10 text-glow text-[10px] px-2 whitespace-normal text-right leading-tight">{f.tag}</Badge>
@@ -706,8 +728,11 @@ export default function Home() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-24 border-t border-line bg-gradient-to-br from-reef/50 via-abyss to-abyss">
-        <div className="container text-center max-w-3xl">
+      <section className="relative overflow-hidden py-24 border-t border-line bg-gradient-to-br from-reef/50 via-abyss to-abyss">
+        <AuroraBackdrop withConstellation={false} />
+        <FishMesh className="pointer-events-none absolute -left-12 bottom-4 w-72 opacity-[0.06] -rotate-6" />
+        <div className="container relative text-center max-w-3xl">
+          <SectionDivider className="mb-12" />
           <h2 className="ca-display text-5xl mb-4 text-foam">
             {t.finalCta.title}
           </h2>
