@@ -136,6 +136,10 @@ export const targets = pgTable("targets", {
   // manually-added ones. Both nullable/defaulted so existing rows and the CSV path are untouched.
   source: varchar("source", { length: 16 }).default("manual").notNull(),
   externalId: varchar("externalId", { length: 128 }),
+  // PS-TIER3-RECYCLE-01: soft-delete. deletedAt set = in the Recycle Bin (Çöp Kutusu), hidden from
+  // every normal list but restorable; hard-delete (purge) still removes the row and is admin-gated.
+  deletedAt: timestamp("deletedAt", { withTimezone: true }),
+  deletedByUserId: integer("deletedByUserId"),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [
@@ -166,6 +170,9 @@ export const templates = pgTable("templates", {
   isMspTemplate: boolean("isMspTemplate").default(false).notNull(), // MSP private template
   tags: jsonb("tags").$type<string[]>().default([]),
   usageCount: integer("usageCount").default(0).notNull(),
+  // PS-TIER3-RECYCLE-01: soft-delete (see targets.deletedAt). Built-in templates are never deletable.
+  deletedAt: timestamp("deletedAt", { withTimezone: true }),
+  deletedByUserId: integer("deletedByUserId"),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [
@@ -211,6 +218,9 @@ export const campaigns = pgTable("campaigns", {
   // usb_drop campaign reuses the SAME compliance floor and the SAME tracking token mechanism — the
   // only difference is the artifact is a file the İdare copies onto USB sticks, not an email.
   campaignType: varchar("campaignType", { length: 16 }).default("email").notNull(),
+  // PS-TIER3-RECYCLE-01: soft-delete (see targets.deletedAt).
+  deletedAt: timestamp("deletedAt", { withTimezone: true }),
+  deletedByUserId: integer("deletedByUserId"),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [
@@ -910,3 +920,76 @@ export const apiTokens = pgTable("api_tokens", {
   uniqueIndex("api_tokens_tokenHash_uniq").on(t.tokenHash),
 ]);
 export type ApiToken = typeof apiTokens.$inferSelect;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PS-TIER3 PR-B — do-not-email suppression, SIEM export config, training certificates.
+//  Additive, self-healed at runtime (server/db/ensureRuntime.ts). No secret in plaintext: the SIEM
+//  webhook auth header is AES-256-GCM encrypted (reuses server/auth/secretBox.ts).
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── Do-not-email list (PS-TIER3-DNE-01) ────────────────────────────────────────
+// Explicit per-org exclusion list. An address here is refused by the SHARED compliance floor
+// (checkSendAllowed), so NOTHING can send to it — phishing, survey, policy, USB — it only ever
+// strengthens the gate, never widens it. kind distinguishes a single person from a group label
+// (informational; both suppress by exact lowercased email). Never stores anything but the address.
+export const orgDoNotEmail = pgTable("org_do_not_email", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  kind: varchar("kind", { length: 16 }).default("person").notNull(), // person | group
+  reason: varchar("reason", { length: 255 }),
+  createdByUserId: integer("createdByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("org_do_not_email_orgId_idx").on(t.orgId),
+  uniqueIndex("org_do_not_email_org_email_uniq").on(t.orgId, t.email),
+]);
+export type OrgDoNotEmail = typeof orgDoNotEmail.$inferSelect;
+
+// ─── SIEM event export config (PS-TIER3-SIEM-01) ────────────────────────────────
+// One row per org. Emits security/campaign events to a configurable webhook in CEF or JSON. The
+// optional auth header value is a secret → stored AES-256-GCM encrypted in authHeaderEnc, never
+// returned to the client. `events` is the set of event types to emit. last* columns keep the honesty
+// state visible (what actually happened on the last delivery), never an optimistic "connected".
+export const siemConfigs = pgTable("siem_configs", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  enabled: boolean("enabled").default(false).notNull(),
+  endpointUrl: text("endpointUrl"),
+  format: varchar("format", { length: 8 }).default("json").notNull(), // json | cef
+  authHeaderName: varchar("authHeaderName", { length: 64 }),           // e.g. Authorization
+  authHeaderEnc: text("authHeaderEnc"),                                // AES-256-GCM ciphertext of the value
+  events: jsonb("events").$type<string[]>().default(["sent", "click", "credential", "report", "training_complete"]).notNull(),
+  lastStatus: integer("lastStatus"),
+  lastError: text("lastError"),
+  lastDeliveryAt: timestamp("lastDeliveryAt", { withTimezone: true }),
+  updatedByUserId: integer("updatedByUserId"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (t) => [
+  uniqueIndex("siem_configs_orgId_uniq").on(t.orgId),
+]);
+export type SiemConfig = typeof siemConfigs.$inferSelect;
+
+// ─── Training / exam certificates (PS-TIER3-CERT-01) ────────────────────────────
+// A per-user completion certificate issued by score, rendered as Turkish-safe HTML print-to-PDF.
+// Stored so it can be re-opened/verified by its certId. score 0–100; grade is the A–F mapping.
+export const trainingCertificates = pgTable("training_certificates", {
+  id: serial("id").primaryKey(),
+  orgId: integer("orgId").notNull(),
+  certId: varchar("certId", { length: 40 }).notNull().unique(),  // e.g. PS-CERT-ABC12345
+  targetId: integer("targetId"),                                 // employee, if issued for one
+  userId: integer("userId"),                                     // platform user, if issued for one
+  recipientName: varchar("recipientName", { length: 255 }).notNull(),
+  moduleId: integer("moduleId"),
+  moduleTitle: varchar("moduleTitle", { length: 255 }).notNull(),
+  score: integer("score").notNull(),
+  grade: varchar("grade", { length: 2 }).notNull(),
+  language: language("language").default("tr").notNull(),
+  issuedByUserId: integer("issuedByUserId"),
+  issuedAt: timestamp("issuedAt", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("training_certificates_orgId_idx").on(t.orgId),
+  uniqueIndex("training_certificates_certId_uniq").on(t.certId),
+]);
+export type TrainingCertificate = typeof trainingCertificates.$inferSelect;

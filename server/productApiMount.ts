@@ -15,6 +15,7 @@ import { miaSpeak, miaFeedbackDigest } from './mia/routes'
 import { miaHttpChat, miaHttpActivation, miaHttpFeedback } from './mia/http'
 import { mountAiApi } from './ai/http'
 import { registerProductApiV1 } from './api/productApiV1'
+import { registerExportRoutes } from './reports/exportRoutes'
 import { initSentry } from './os/sentryServer'
 import { sentryErrorMiddleware } from './os/sentryExpress'
 
@@ -52,6 +53,9 @@ export function mountProductApi(app: Express): void {
 
   // PS-TIER3-APITOKEN-01 — the customer READ API (v1), bearer-token auth, org-scoped, rate-limited.
   registerProductApiV1(app)
+
+  // PS-TIER3 PR-B — certificate (print-to-PDF HTML) + report exports (CSV/XLSX/PDF), session-authed.
+  registerExportRoutes(app)
 
   app.use(
     '/api/trpc',

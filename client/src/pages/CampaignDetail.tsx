@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Mail, MousePointer, KeyRound, AlertCircle, Play, CheckCircle2, Users, Eye } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { useT } from "@/i18n";
+import { ExportMenu } from "@/components/ExportMenu";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-kelp/15 text-kelp border-kelp/30" },
@@ -114,6 +115,7 @@ export default function CampaignDetail() {
       title={campaign.name}
       actions={
         <div className="flex items-center gap-2">
+          <ExportMenu kind="campaign" orgId={orgId ?? undefined} campaignId={campaignId} />
           <Badge variant="outline" className={`border ${sc.className}`}>{t("status." + campaign.status)}</Badge>
           {isUsb && (campaign.status === "draft" || (usbArtifacts ?? []).length === 0) && (
             <Button

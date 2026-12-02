@@ -1,6 +1,6 @@
 import type { AllowlistState } from "./lib/allowlistGate";
 import { neon } from "@neondatabase/serverless";
-import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, isNotNull, or, sql } from "drizzle-orm";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../drizzle/schema";
@@ -56,6 +56,10 @@ export async function getDb() {
     try {
       // Neon HTTP driver — one coherent Postgres DATABASE_URL shared with the OS layer.
       _db = drizzle(neon(process.env.DATABASE_URL), { schema });
+      // PS-TIER3: one-time additive self-heal so a just-deployed column/table never 500s the app
+      // before the operator applies the migration out-of-band. Idempotent, best-effort, runs once.
+      const { ensureRuntimeSchema } = await import("./db/ensureRuntime");
+      await ensureRuntimeSchema(_db);
     } catch (error) {
       console.warn("[Database] Failed to create connection:", error);
       _db = null;
@@ -277,12 +281,12 @@ export async function deleteDepartment(id: number, orgId: number) {
 export async function getTargets(orgId: number, departmentId?: number): Promise<Target[]> {
   const db = await getDb();
   if (!db) return [];
-  const conditions = [eq(targets.orgId, orgId)];
+  const conditions = [eq(targets.orgId, orgId), isNull(targets.deletedAt)];
   if (departmentId !== undefined) conditions.push(eq(targets.departmentId, departmentId));
   return db.select().from(targets).where(and(...conditions)).orderBy(targets.lastName);
 }
 
-export async function createTarget(data: Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId"> & { source?: string; externalId?: string | null }): Promise<Target> {
+export async function createTarget(data: Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId" | "deletedAt" | "deletedByUserId"> & { source?: string; externalId?: string | null }): Promise<Target> {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
   const [row] = await db.insert(targets).values(data).returning({ id: targets.id });
@@ -303,7 +307,7 @@ export async function deleteTarget(id: number, orgId: number) {
   await db.delete(targets).where(and(eq(targets.id, id), eq(targets.orgId, orgId)));
 }
 
-export async function bulkCreateTargets(rows: (Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId"> & { source?: string; externalId?: string | null })[]): Promise<number> {
+export async function bulkCreateTargets(rows: (Omit<Target, "id" | "createdAt" | "updatedAt" | "source" | "externalId" | "deletedAt" | "deletedByUserId"> & { source?: string; externalId?: string | null })[]): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
   if (rows.length === 0) return 0;
@@ -413,6 +417,7 @@ export async function getTemplates(opts: { orgId?: number; isBuiltIn?: boolean; 
   if (opts.attackType) conditions.push(eq(templates.attackType, opts.attackType as any));
   if (opts.difficulty) conditions.push(eq(templates.difficulty, opts.difficulty as any));
   if (opts.industry) conditions.push(eq(templates.industry, opts.industry));
+  conditions.push(isNull(templates.deletedAt)); // PS-TIER3-RECYCLE-01: hide soft-deleted
   return db.select().from(templates).where(conditions.length ? and(...conditions) : undefined).orderBy(desc(templates.usageCount));
 }
 
@@ -431,7 +436,7 @@ export async function getTemplateById(id: number, requestingOrgId?: number): Pro
   return t;
 }
 
-export async function createTemplate(data: Omit<Template, "id" | "createdAt" | "updatedAt" | "usageCount" | "senderName" | "moderationStatus"> & { senderName?: string | null; moderationStatus?: string }): Promise<Template> {
+export async function createTemplate(data: Omit<Template, "id" | "createdAt" | "updatedAt" | "usageCount" | "senderName" | "moderationStatus" | "deletedAt" | "deletedByUserId"> & { senderName?: string | null; moderationStatus?: string }): Promise<Template> {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
   const [row] = await db.insert(templates).values({ ...data, usageCount: 0 }).returning({ id: templates.id });
@@ -462,7 +467,7 @@ export async function incrementTemplateUsage(id: number) {
 export async function getCampaigns(orgId: number): Promise<Campaign[]> {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(campaigns).where(eq(campaigns.orgId, orgId)).orderBy(desc(campaigns.createdAt));
+  return db.select().from(campaigns).where(and(eq(campaigns.orgId, orgId), isNull(campaigns.deletedAt))).orderBy(desc(campaigns.createdAt));
 }
 
 export async function getCampaignById(id: number, orgId: number): Promise<Campaign | undefined> {
@@ -472,7 +477,7 @@ export async function getCampaignById(id: number, orgId: number): Promise<Campai
   return c;
 }
 
-export async function createCampaign(data: Omit<Campaign, "id" | "createdAt" | "updatedAt">): Promise<Campaign> {
+export async function createCampaign(data: Omit<Campaign, "id" | "createdAt" | "updatedAt" | "deletedAt" | "deletedByUserId">): Promise<Campaign> {
   const db = await getDb();
   if (!db) throw new Error("DB unavailable");
   const [row] = await db.insert(campaigns).values(data).returning({ id: campaigns.id });
@@ -594,6 +599,37 @@ export async function trackEvent(token: string, event: "open" | "click" | "submi
   if (meta?.ip) updateData.ipAddress = meta.ip;
   if (meta?.ua) updateData.userAgent = meta.ua;
   await db.update(campaignResults).set(updateData).where(eq(campaignResults.trackingToken, token));
+  // PS-TIER3-SIEM-01: emit the security event to the org's SIEM webhook (fire-and-forget; never
+  // blocks or throws on the tracking path). 'open' is intentionally NOT exported (not in the
+  // configured event set); click → click, submit → credential, report → report.
+  if (event !== "open") {
+    emitTrackingSiem(token, event, now, meta).catch(() => {});
+  }
+}
+
+const SIEM_EVENT_MAP = { click: "click", submit: "credential", report: "report" } as const;
+
+async function emitTrackingSiem(token: string, event: "click" | "submit" | "report", at: Date, meta?: { ip?: string; ua?: string }) {
+  try {
+    const db = await getDb();
+    if (!db) return;
+    const [row] = await db.select().from(campaignResults).where(eq(campaignResults.trackingToken, token)).limit(1);
+    if (!row) return;
+    const { emitSiemEventAsync } = await import("./siem/emit");
+    const [camp] = row.campaignId ? await db.select({ name: campaigns.name }).from(campaigns).where(eq(campaigns.id, row.campaignId)).limit(1) : [];
+    const [tgt] = row.targetId ? await db.select({ email: targets.email }).from(targets).where(eq(targets.id, row.targetId)).limit(1) : [];
+    emitSiemEventAsync({
+      type: SIEM_EVENT_MAP[event],
+      orgId: row.orgId,
+      at: at.toISOString(),
+      campaignId: row.campaignId,
+      targetId: row.targetId,
+      targetEmail: tgt?.email ?? null,
+      campaignName: camp?.name ?? null,
+      srcIp: meta?.ip ?? null,
+      userAgent: meta?.ua ?? null,
+    });
+  } catch { /* SIEM emit is best-effort */ }
 }
 
 export async function getOrgAnalytics(orgId: number) {
@@ -673,6 +709,21 @@ export async function recordTrainingCompletion(data: Omit<TrainingCompletion, "i
       ));
     await updateGamificationOnTraining(data.orgId, data.targetId);
   }
+  // PS-TIER3-SIEM-01: training_complete event (fire-and-forget).
+  try {
+    const { emitSiemEventAsync } = await import("./siem/emit");
+    const [mod] = await db.select({ title: trainingModules.title }).from(trainingModules).where(eq(trainingModules.id, data.moduleId)).limit(1);
+    const [tgt] = data.targetId ? await db.select({ email: targets.email }).from(targets).where(eq(targets.id, data.targetId)).limit(1) : [];
+    emitSiemEventAsync({
+      type: "training_complete",
+      orgId: data.orgId,
+      at: new Date().toISOString(),
+      targetId: data.targetId ?? null,
+      targetEmail: tgt?.email ?? null,
+      moduleTitle: mod?.title ?? null,
+      score: data.score ?? null,
+    });
+  } catch { /* best-effort */ }
 }
 
 /**
@@ -987,4 +1038,45 @@ export async function creditReportForToken(token: string): Promise<{ reportCount
   } catch {
     return null;
   }
+}
+
+// ─── PS-TIER3-RECYCLE-01: soft-delete / restore / trash listing ────────────────
+// The router's delete mutations call these SOFT variants (row goes to the Çöp Kutusu). The hard
+// deleteX functions above remain for an admin-gated PURGE and for autopilot rollback. Restoring
+// clears deletedAt; a built-in template can never be soft-deleted (orgId scope already prevents it).
+export async function softDeleteTarget(id: number, orgId: number, byUserId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(targets).set({ deletedAt: new Date(), deletedByUserId: byUserId }).where(and(eq(targets.id, id), eq(targets.orgId, orgId)));
+}
+export async function softDeleteTemplate(id: number, orgId: number, byUserId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(templates).set({ deletedAt: new Date(), deletedByUserId: byUserId }).where(and(eq(templates.id, id), eq(templates.orgId, orgId)));
+}
+export async function softDeleteCampaign(id: number, orgId: number, byUserId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(campaigns).set({ deletedAt: new Date(), deletedByUserId: byUserId }).where(and(eq(campaigns.id, id), eq(campaigns.orgId, orgId)));
+}
+export async function restoreTarget(id: number, orgId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(targets).set({ deletedAt: null, deletedByUserId: null }).where(and(eq(targets.id, id), eq(targets.orgId, orgId)));
+}
+export async function restoreTemplate(id: number, orgId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(templates).set({ deletedAt: null, deletedByUserId: null }).where(and(eq(templates.id, id), eq(templates.orgId, orgId)));
+}
+export async function restoreCampaign(id: number, orgId: number) {
+  const db = await getDb(); if (!db) return;
+  await db.update(campaigns).set({ deletedAt: null, deletedByUserId: null }).where(and(eq(campaigns.id, id), eq(campaigns.orgId, orgId)));
+}
+export async function listDeletedTargets(orgId: number): Promise<Target[]> {
+  const db = await getDb(); if (!db) return [];
+  return db.select().from(targets).where(and(eq(targets.orgId, orgId), isNotNull(targets.deletedAt))).orderBy(desc(targets.deletedAt));
+}
+export async function listDeletedTemplates(orgId: number): Promise<Template[]> {
+  const db = await getDb(); if (!db) return [];
+  return db.select().from(templates).where(and(eq(templates.orgId, orgId), isNotNull(templates.deletedAt))).orderBy(desc(templates.deletedAt));
+}
+export async function listDeletedCampaigns(orgId: number): Promise<Campaign[]> {
+  const db = await getDb(); if (!db) return [];
+  return db.select().from(campaigns).where(and(eq(campaigns.orgId, orgId), isNotNull(campaigns.deletedAt))).orderBy(desc(campaigns.deletedAt));
 }

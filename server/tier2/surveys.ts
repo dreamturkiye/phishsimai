@@ -161,6 +161,8 @@ export async function sendSurvey(opts: { orgId: number; surveyId: number; target
   const targets = allTargets.filter((t) => opts.targetIds.includes(t.id));
   if (targets.length === 0) throw new SurveyError("BAD_REQUEST", "No recipients selected.");
   const verifiedDomains = await getVerifiedDomains(opts.orgId);
+  const { getDoNotEmailSet } = await import("../lib/doNotEmailDb");
+  const suppressedEmails = await getDoNotEmailSet(opts.orgId); // PS-TIER3-DNE-01
   const org = await getOrgById(opts.orgId);
   const base = (process.env.VITE_APP_URL ?? "https://phishsimai.com").replace(/\/+$/, "");
   const { nanoid } = await import("nanoid");
@@ -169,7 +171,7 @@ export async function sendSurvey(opts: { orgId: number; surveyId: number; target
   if (db) await ensureTier2Tables();
   let sent = 0; const rejected: string[] = [];
   for (const target of targets) {
-    const verdict = checkSendAllowed(opts.orgId, target.email, verifiedDomains, { targetActive: target.isActive });
+    const verdict = checkSendAllowed(opts.orgId, target.email, verifiedDomains, { targetActive: target.isActive, suppressedEmails });
     if (!verdict.allowed) { rejected.push(`${target.email} (${verdict.reason})`); continue; }
     const token = nanoid(32);
     if (db) await db.execute(sql`INSERT INTO survey_recipients ("surveyId","orgId","targetId","token","sentAt") VALUES (${opts.surveyId}, ${opts.orgId}, ${target.id}, ${token}, now())`);

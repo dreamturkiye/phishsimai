@@ -37,8 +37,13 @@ export async function enqueueCampaignSend(
   trackingToken: string,
 ): Promise<EnqueueOutcome> {
   const verifiedDomains = await getVerifiedDomains(target.orgId);
+  // PS-TIER3-DNE-01: the per-org do-not-email list, honored here so BOTH the email-campaign and the
+  // USB-drop paths (both flow through enqueueCampaignSend) refuse a suppressed address.
+  const { getDoNotEmailSet } = await import("./doNotEmailDb");
+  const suppressedEmails = await getDoNotEmailSet(target.orgId);
   const verdict = checkSendAllowed(target.orgId, target.email, verifiedDomains, {
     targetActive: target.isActive,
+    suppressedEmails,
   });
 
   await audit(
@@ -103,6 +108,25 @@ export async function markCampaignResultSent(resultId: number, providerMessageId
       ? sql`UPDATE campaign_results SET "emailSentAt" = now(), "providerMessageId" = ${providerMessageId} WHERE id = ${resultId}`
       : sql`UPDATE campaign_results SET "emailSentAt" = now() WHERE id = ${resultId}`,
   );
+  // PS-TIER3-SIEM-01: 'sent' event (fire-and-forget; a SIEM outage never affects the send record).
+  try {
+    const rows = (await db.execute(
+      sql`SELECT cr."orgId", cr."campaignId", cr."targetId", c.name AS "campaignName", t.email AS "targetEmail"
+          FROM campaign_results cr
+          LEFT JOIN campaigns c ON c.id = cr."campaignId"
+          LEFT JOIN targets t ON t.id = cr."targetId"
+          WHERE cr.id = ${resultId} LIMIT 1`,
+    )) as any;
+    const r = (rows.rows ?? rows)?.[0];
+    if (r) {
+      const { emitSiemEventAsync } = await import("../siem/emit");
+      emitSiemEventAsync({
+        type: "sent", orgId: Number(r.orgId), at: new Date().toISOString(),
+        campaignId: r.campaignId ?? null, targetId: r.targetId ?? null,
+        targetEmail: r.targetEmail ?? null, campaignName: r.campaignName ?? null,
+      });
+    }
+  } catch { /* best-effort */ }
 }
 
 // Idempotent guard so the delivery columns exist even before the 0011 migration is applied — same
