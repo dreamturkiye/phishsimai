@@ -124,7 +124,17 @@ async function startServer() {
   app.post("/api/scheduled/outreach-linkedin", outreachLinkedInHandler);
 
   // One-time migration: create outreach_leads table
-  app.post("/api/admin/migrate-outreach", async (_req, res) => {
+  app.post("/api/admin/migrate-outreach", async (req, res) => {
+    // SECURITY (PS-SEC-AUDIT-2026-12): this endpoint executes DDL — gate it exactly like
+    // /api/admin/seed below. Disabled in production unless explicitly allowed, and always
+    // requires the admin secret header. Previously unauthenticated.
+    if (process.env.NODE_ENV === "production" && !process.env.ALLOW_SEED_IN_PROD) {
+      return res.status(403).json({ success: false, error: "Migration endpoint disabled in production" });
+    }
+    const adminSecret = process.env.ADMIN_SEED_SECRET;
+    if (!adminSecret || req.headers["x-admin-secret"] !== adminSecret) {
+      return res.status(403).json({ success: false, error: "Forbidden" });
+    }
     try {
       const { getDb } = await import("../db");
       const { sql } = await import("drizzle-orm");
