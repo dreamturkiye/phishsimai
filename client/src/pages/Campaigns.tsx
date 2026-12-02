@@ -65,6 +65,7 @@ type WizardForm = {
   targetSearch: string;
   captureCredentials: boolean;
   loginPageBrand: string;
+  campaignType: "email" | "usb_drop";
 };
 
 const DEFAULT_FORM: WizardForm = {
@@ -78,6 +79,7 @@ const DEFAULT_FORM: WizardForm = {
   targetSearch: "",
   captureCredentials: false,
   loginPageBrand: "microsoft365",
+  campaignType: "email",
 };
 
 export default function Campaigns() {
@@ -158,6 +160,7 @@ export default function Campaigns() {
       targetIds: form.selectedTargetIds,
       captureCredentials: form.captureCredentials,
       loginPageBrand: form.loginPageBrand as "microsoft365" | "google_workspace" | "okta" | "generic_it",
+      campaignType: form.campaignType,
     });
   }
 
@@ -176,7 +179,9 @@ export default function Campaigns() {
   // before submit, not a rejection after. The "No template (custom)" wizard option resolves to
   // templateId null, which is exactly what this blocks.
   const missingToCreate = [
-    !form.templateId ? t("cp.needTemplate") : null,
+    // PS-USB-DROP-01: a USB-drop campaign has no email template, so the template requirement
+    // applies only to email campaigns.
+    form.campaignType !== "usb_drop" && !form.templateId ? t("cp.needTemplate") : null,
     form.selectedTargetIds.length === 0 ? t("cp.needTarget") : null,
   ].filter(Boolean) as string[];
   const canCreate = missingToCreate.length === 0;
@@ -291,6 +296,22 @@ export default function Campaigns() {
             {step === 0 && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
+                  <Label className="text-xs">{t("cp.typeLabel")}</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([["email", t("cp.typeEmail"), t("cp.typeEmailDesc")], ["usb_drop", t("cp.typeUsb"), t("cp.typeUsbDesc")]] as const).map(([val, label, desc]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setForm(f => ({ ...f, campaignType: val, ...(val === "usb_drop" ? { templateId: null, captureCredentials: false } : {}) }))}
+                        className={`text-left p-3 rounded-lg border transition-all ${form.campaignType === val ? "border-primary bg-primary/5" : "border-border/60 hover:border-border"}`}
+                      >
+                        <div className="font-medium text-sm">{label}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
                   <Label className="text-xs">{t("cp.name")}</Label>
                   <Input
                     placeholder={t("cp.namePh")}
@@ -367,6 +388,9 @@ export default function Campaigns() {
             {/* ── Step 1: Template ── */}
             {step === 1 && (
               <div className="space-y-3">
+                {form.campaignType === "usb_drop" && (
+                  <p className="text-xs text-muted-foreground rounded-md border border-border/60 p-3">{t("cp.usbNoTemplate")}</p>
+                )}
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                   <Input

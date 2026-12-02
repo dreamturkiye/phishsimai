@@ -61,6 +61,24 @@ export default function CampaignDetail() {
     onError: (e) => toast.error(e.message),
   });
 
+  // PS-USB-DROP-01: generate the per-target bait files (compliance floor per target, no email).
+  const isUsb = data?.campaign.campaignType === "usb_drop";
+  const { data: usbArtifacts, refetch: refetchUsb } = trpc.campaigns.usbArtifacts.useQuery(
+    { orgId: orgId!, campaignId },
+    { enabled: !!orgId && !!campaignId && isUsb },
+  );
+  const launchUsbMutation = trpc.campaigns.launchUsb.useMutation({
+    onSuccess: (res) => { res.rejected > 0 ? toast.warning(res.message) : toast.success(res.message); refetch(); refetchUsb(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const downloadBait = (fileName: string, html: string) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = fileName; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+  };
+
   if (!data) return (
     <AppLayout title={t("cd.campaign")}>
       <div className="flex items-center justify-center h-64">
@@ -97,7 +115,17 @@ export default function CampaignDetail() {
       actions={
         <div className="flex items-center gap-2">
           <Badge variant="outline" className={`border ${sc.className}`}>{t("status." + campaign.status)}</Badge>
-          {campaign.status === "draft" && (
+          {isUsb && (campaign.status === "draft" || (usbArtifacts ?? []).length === 0) && (
+            <Button
+              size="sm"
+              disabled={launchUsbMutation.isPending}
+              onClick={() => { if (!window.confirm(t("cd.usb.confirmGenerate", { name: campaign.name }))) return; launchUsbMutation.mutate({ orgId: orgId!, campaignId }); }}
+            >
+              <Play className="w-3.5 h-3.5 mr-1.5" />
+              {launchUsbMutation.isPending ? t("cd.usb.generating") : t("cd.usb.generate")}
+            </Button>
+          )}
+          {!isUsb && campaign.status === "draft" && (
             <Button
               size="sm"
               disabled={launchMutation.isPending}
@@ -234,6 +262,42 @@ export default function CampaignDetail() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* PS-USB-DROP-01: generated bait files + who opened them */}
+        {isUsb && (usbArtifacts ?? []).length > 0 && (
+          <Card className="border-border/60">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold">{t("cd.usb.filesTitle", { n: (usbArtifacts ?? []).length })}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-muted-foreground mb-3">{t("cd.usb.filesHelp")}</p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border/50">
+                      <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("cd.colTarget")}</th>
+                      <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("cd.usb.fileName")}</th>
+                      <th className="text-center py-2 px-3 text-muted-foreground font-medium">{t("cd.usb.opened")}</th>
+                      <th className="text-right py-2 px-3 text-muted-foreground font-medium"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(usbArtifacts ?? []).map((a) => (
+                      <tr key={a.id} className="border-b border-border/30 hover:bg-accent/30">
+                        <td className="py-2 px-3 font-medium">{a.targetName}</td>
+                        <td className="py-2 px-3 font-mono">{a.fileName}</td>
+                        <td className="py-2 px-3 text-center">{a.openedAt ? <AlertCircle className="w-3.5 h-3.5 text-amber-400 mx-auto" /> : "—"}</td>
+                        <td className="py-2 px-3 text-right">
+                          <Button size="sm" variant="outline" onClick={() => downloadBait(a.fileName, a.html)}>{t("cd.usb.download")}</Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </CardContent>
           </Card>

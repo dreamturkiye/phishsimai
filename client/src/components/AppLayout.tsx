@@ -10,7 +10,8 @@ import {
   Shield, LayoutDashboard, Mail, BookTemplate, Users, BarChart3,
   Settings, LogOut, ChevronDown, ChevronRight, Trophy, BookOpen,
   Menu, Building2, ShieldCheck, Network, ArrowLeftRight, ExternalLink,
-  Bot, Wand2, Gauge, Activity, GraduationCap, Inbox, PhoneCall
+  Bot, Wand2, Gauge, Activity, GraduationCap, Inbox, PhoneCall,
+  ClipboardList, FileCheck2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import MiaWidget from "@/components/MiaWidget";
@@ -58,6 +59,8 @@ const navItems: NavItem[] = [
       { label: "nav.templates", href: "/templates", icon: BookTemplate },
       { label: "nav.targets", href: "/targets", icon: Users },
       { label: "nav.training", href: "/training", icon: BookOpen },
+      { label: "nav.surveys", href: "/surveys", icon: ClipboardList },
+      { label: "nav.policy", href: "/policy", icon: FileCheck2 },
       { label: "nav.leaderboard", href: "/gamification", icon: Trophy },
     ],
   },

@@ -13,6 +13,8 @@ import Targets from "./pages/Targets";
 import Training from "./pages/Training";
 import Analytics from "./pages/Analytics";
 import Gamification from "./pages/Gamification";
+import Surveys from "./pages/Surveys";
+import PolicyAck from "./pages/PolicyAck";
 import OrgSettings from "./pages/OrgSettings";
 import OrgSetup from "./pages/OrgSetup";
 import AcceptInvite from "./pages/AcceptInvite";
@@ -50,6 +52,8 @@ function Router() {
       <Route path="/training" component={Training} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/gamification" component={Gamification} />
+      <Route path="/surveys" component={Surveys} />
+      <Route path="/policy" component={PolicyAck} />
       <Route path="/settings" component={OrgSettings} />
       {/* PS-AI-UI: the six AI capabilities + the Autopilot switch, inside the authed app */}
       <Route path="/ai" component={AiAutopilot} />

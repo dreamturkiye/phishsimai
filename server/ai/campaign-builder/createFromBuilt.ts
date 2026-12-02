@@ -120,6 +120,7 @@ export async function createFromBuilt(input: CreateFromBuiltInput): Promise<Crea
     notes: `${autopilot.enabled ? AUTOPILOT_NOTE_TAG + " " : ""}ai-builder targets:${input.targetMode}`,
     captureCredentials: template.attackType === "credential_harvest",
     loginPageBrand: "generic_it", // lookalike-only applies to the landing page skin too
+    campaignType: "email",
   });
 
   await aiAudit({ orgId: input.orgId, actor: "admin", capability: "builder", action: "campaign_created", subjectType: "campaign", subjectId: campaign.id,

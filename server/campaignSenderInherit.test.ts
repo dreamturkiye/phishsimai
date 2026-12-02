@@ -43,7 +43,9 @@ describe('the create handler actually wires the inheritance', () => {
   const ROUTERS = fs.readFileSync('server/routers.ts', 'utf8')
 
   it('fetches the seed template and resolves senderName from it', () => {
-    expect(ROUTERS).toContain('const seedTemplate = await getTemplateById(input.templateId, input.orgId)')
+    // PS-USB-DROP-01: the seed-template lookup is now guarded for USB-drop campaigns (no template),
+    // but still fetches the seed template when a templateId is present.
+    expect(ROUTERS).toContain('const seedTemplate = input.templateId ? await getTemplateById(input.templateId, input.orgId) : null')
     expect(ROUTERS).toContain('input.senderName ?? seedTemplate?.senderName ?? null')
   })
 

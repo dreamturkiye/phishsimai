@@ -132,6 +132,7 @@ async function createAndLaunch(opts: {
       // lookalike-only rule applies to the landing page too (no real-brand login skins).
       captureCredentials: opts.template.attackType === "credential_harvest",
       loginPageBrand: "generic_it",
+      campaignType: "email",
     });
     campaignId = c.id;
     const r = await launchCampaign({ orgId: opts.orgId, campaignId: c.id, actor: "autopilot" });
