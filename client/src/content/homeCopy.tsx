@@ -30,6 +30,9 @@ export interface HomePlan {
 export type MatrixCell = string | boolean;
 export interface HomeMatrixRow { feature: string; starter: MatrixCell; growth: MatrixCell; business: MatrixCell; enterprise: MatrixCell }
 export interface HomePhone { label: string; href: string }
+/** A capability card. `icon` is a string key mapped to a lucide icon in Home.tsx (so the icon stays
+ *  correct whatever order/language the items are in). `tag` is an optional pill (e.g. "Free"). */
+export interface CapItem { title: string; description: string; icon: string; tag?: string }
 
 export interface HomeCopy {
   lang: HomeLang;
@@ -47,6 +50,10 @@ export interface HomeCopy {
   /** EN only: the US federal/state regulatory section, hero "Required" badges, footer column. */
   compliance: boolean;
   how: { title: string; sub: string; steps: { title: string; desc: string }[] };
+  /** AI Autopilot — the six AI capabilities, framed as one autonomous program. */
+  autopilot: { kicker: string; title: ReactNode; sub: string; items: CapItem[]; foot: string };
+  /** Platform capabilities grid — the shipped operational features beyond the AI core. */
+  platform: { kicker: string; title: ReactNode; sub: string; items: CapItem[] };
   features: { title: string; sub: string; items: { title: string; description: string }[] };
   speed: { title: ReactNode; sub: ReactNode; proof: { stat: string; label: string }[]; foot: ReactNode };
   insurance: {
@@ -151,6 +158,7 @@ const RETAIL_MATRIX_TR: HomeMatrixRow[] = buildRetailMatrix("Aylık fiyat (USD)"
 export const HOME_EN: HomeCopy = {
   lang: "en",
   nav: [
+    { label: "AI Autopilot", href: "#autopilot" },
     { label: "Features", href: "#features" },
     { label: "Compliance", href: "#compliance" },
     { label: "Pricing", href: "#pricing" },
@@ -204,6 +212,35 @@ export const HOME_EN: HomeCopy = {
       { title: "Launch AI Campaigns", desc: "Choose from 100+ built-in templates or generate new ones with AI. Schedule recurring campaigns with automatic target rotation." },
       { title: "Track and Train", desc: "See who clicked, who submitted credentials, and who reported the email. Auto-enroll at-risk employees in targeted training modules." },
       { title: "Prove Compliance", desc: "Generate compliance reports and certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and more with one click." },
+    ],
+  },
+  autopilot: {
+    kicker: "AI Autopilot",
+    title: <>Six AI capabilities that{" "}<span className={GRAD}>run the program for you.</span></>,
+    sub: "Turn on Autopilot and PhishSim keeps testing, scoring and training your team on its own — you review the results, not run the campaigns.",
+    items: [
+      { icon: "risk", title: "Human Risk Scoring", description: "A live 0–100 human-risk score and predicted click-probability for every employee, recalculated after each open, click, report and lesson — with an explainable breakdown and an A–F grade." },
+      { icon: "builder", title: "Natural-Language Campaign Builder", description: "Describe a campaign in one sentence and the AI writes the email, the lookalike landing page and an optional SMS or voice script. Native-reading output, lookalike brands only." },
+      { icon: "orchestrator", title: "Adaptive Autonomous Orchestrator", description: "Autopilot watches every result and picks the next simulation — type, difficulty and channel — for each at-risk employee on its own, so your program keeps running without you scheduling it." },
+      { icon: "training", title: "Instant Micro-Training", description: "The moment someone clicks or submits, the AI delivers a 60–90 second lesson on the exact cues they missed — in their own language, auto-assigned." },
+      { icon: "report", title: "Report-to-Simulation", description: "Turn a real phishing email your team reported into a new, safe simulation template in one click — so your training mirrors the threats actually hitting your inbox." },
+      { icon: "vishing", title: "One-Click Vishing", description: "Add an opt-in, generic synthetic-voice vishing call to any campaign in one click — for authorized internal training only, never a real person's voice.", tag: "Opt-in" },
+    ],
+    foot: "Every AI output uses invented lookalike brands and your own data only — never a real company's logo or a real person's voice.",
+  },
+  platform: {
+    kicker: "One platform, everything included",
+    title: <>Beyond the AI core — <span className="text-glow">the whole toolkit.</span></>,
+    sub: "The operational capabilities a real security-awareness program needs, built in and included.",
+    items: [
+      { icon: "darkweb", title: "Dark Web Exposure", description: "See which of your employees' credentials have surfaced in known breaches and password dumps, folded into the same risk picture.", tag: "Free on every plan" },
+      { icon: "sms", title: "SMS / Smishing Campaigns", description: "Run text-message (smishing) simulations alongside email, with the same tracking, scoring and automatic training follow-up." },
+      { icon: "outlook", title: "Outlook Report Add-in", description: "A one-click “Report Phishing” button inside Outlook — desktop (Windows & Mac), Outlook on the web, the new Outlook, Microsoft 365 and Outlook Mobile. Simulations are scored; a reported real phish can open a service-desk ticket. Zimbra support is on the way." },
+      { icon: "dirsync", title: "Directory Auto-Sync", description: "Keep your employee list current automatically with Microsoft Entra ID / Microsoft 365 and Google Workspace directory sync." },
+      { icon: "surveys", title: "Surveys & Policy Acknowledgment", description: "Send awareness surveys and collect signed policy acknowledgments, tracked per employee for your audit file." },
+      { icon: "certificates", title: "Certificates & A–F Grading", description: "Issue per-user completion certificates and an A–F program grade per campaign, formatted for auditors." },
+      { icon: "export", title: "Multi-Format Export & SIEM", description: "Export analytics as CSV, XLSX or print-ready PDF, and stream security events to your SIEM." },
+      { icon: "security", title: "2FA & API Access", description: "Protect admin accounts with TOTP two-factor authentication and connect your own tools through read-only API tokens." },
     ],
   },
   features: {
@@ -361,6 +398,7 @@ export const HOME_EN: HomeCopy = {
 export const HOME_TR: HomeCopy = {
   lang: "tr",
   nav: [
+    { label: "AI Autopilot", href: "#autopilot" },
     { label: "Özellikler", href: "#features" },
     { label: "Fiyatlandırma", href: "#pricing" },
     { label: "İş Ortakları", href: "#msp" },
@@ -411,6 +449,36 @@ export const HOME_TR: HomeCopy = {
       { title: "Yapay zekâ ile kampanya başlatın", desc: "100'den fazla hazır şablondan seçin ya da yapay zekâ ile Türkçe yeni şablonlar üretin. Tekrarlayan kampanyaları otomatik hedef rotasyonuyla planlayın." },
       { title: "Takip edin ve eğitin", desc: "Kimin tıkladığını, kimin kimlik bilgisi girdiğini ve kimin e-postayı bildirdiğini görün. Riskli çalışanları otomatik olarak hedefli eğitim modüllerine kaydedin." },
       { title: "Sonuçları raporlayın", desc: "Kampanya ve eğitim sonuçlarını tek tıkla, yöneticinize ya da denetçinize sunabileceğiniz raporlara dönüştürün." },
+    ],
+  },
+  autopilot: {
+    kicker: "AI Autopilot (Otopilot)",
+    title: <>Programı sizin yerinize çalıştıran{" "}<span className={GRAD}>altı yapay zekâ yeteneği.</span></>,
+    sub: "Otopilot'u açın; PhishSim ekibinizi kendi başına test etmeye, puanlamaya ve eğitmeye devam etsin. Siz kampanyaları yürütmezsiniz, yalnızca sonuçları incelersiniz.",
+    items: [
+      { icon: "risk", title: "İnsan Risk Skoru", description: "Her çalışan için canlı 0–100 risk skoru ve tahmini tıklama olasılığı; her açılma, tıklama, bildirim ve eğitimden sonra yeniden hesaplanır — açıklanabilir dağılım ve A–F notu ile." },
+      { icon: "builder", title: "Doğal Dil Kampanya Oluşturucu", description: "Kampanyayı tek bir cümleyle anlatın; yapay zekâ e-postayı, taklit açılış sayfasını ve isteğe bağlı SMS ya da sesli arama senaryosunu yazsın. Ana dil gibi okunan metin, yalnızca taklit markalar." },
+      { icon: "orchestrator", title: "Uyarlanabilir Otonom Orkestratör", description: "Otopilot her sonucu izler ve riskli her çalışan için bir sonraki simülasyonun türünü, zorluğunu ve kanalını kendi seçer; böylece programınız siz planlamadan çalışmaya devam eder." },
+      { icon: "training", title: "Anında Mikro-Eğitim", description: "Bir çalışan tıkladığı ya da bilgi girdiği anda, yapay zekâ kaçırdığı tam ipuçlarını açıklayan 60–90 saniyelik dersi kendi dilinde otomatik atar." },
+      { icon: "report", title: "Bildirimden Simülasyona", description: "Ekibinizin bildirdiği gerçek bir phishing e-postasını tek tıkla yeni ve güvenli bir simülasyon şablonuna dönüştürün; eğitiminiz gelen kutunuza gerçekten ulaşan tehditleri yansıtsın." },
+      { icon: "vishing", title: "Tek Tıkla Vishing", description: "Herhangi bir kampanyaya tek tıkla, isteğe bağlı (opt-in) jenerik sentetik sesli arama ekleyin — yalnızca yetkili iç eğitim için, asla gerçek bir kişinin sesi değil.", tag: "Opt-in" },
+    ],
+    foot: "Her yapay zekâ çıktısı yalnızca taklit markalar ve sizin verilerinizi kullanır — asla gerçek bir şirketin logosu ya da gerçek bir kişinin sesi değil.",
+  },
+  platform: {
+    kicker: "Tek platform, her şey dahil",
+    title: <>Yapay zekâ çekirdeğinin ötesinde — <span className="text-glow">eksiksiz araç seti.</span></>,
+    sub: "Gerçek bir güvenlik farkındalığı programının ihtiyaç duyduğu operasyonel yetenekler, yerleşik ve dahil.",
+    items: [
+      { icon: "darkweb", title: "Karanlık Ağ Maruziyeti", description: "Çalışanlarınızın kimlik bilgilerinin bilinen veri ihlallerinde ve parola sızıntılarında geçip geçmediğini görün; aynı risk tablosuna dahil edilir.", tag: "Tüm planlarda ücretsiz" },
+      { icon: "scenarios", title: "500 Türkçe Phishing Senaryosu", description: "Türk kullanıcılar için özel hazırlanmış 500 taklit phishing senaryosu — bankacılık, kargo, e-devlet, operatör, e-ticaret ve daha fazlası. Türkçe'ye özgü içerik.", tag: "Türkçe'ye özel" },
+      { icon: "sms", title: "SMS / Smishing Kampanyaları", description: "E-postanın yanı sıra SMS (smishing) simülasyonları çalıştırın. Türkçe gönderim için sağlayıcınızı seçin (Netgsm veya İleti Merkezi), İYS uyumlu." },
+      { icon: "outlook", title: "Outlook Bildirim Eklentisi", description: "Outlook içinde tek tıkla “Phishing Bildir” düğmesi — masaüstü (Windows & Mac), Outlook web (OWA), yeni Outlook, Microsoft 365 ve Outlook Mobil. Simülasyonlar puanlanır; bildirilen gerçek bir phishing servis masanızda kayıt açabilir. Zimbra desteği yakında." },
+      { icon: "dirsync", title: "Dizin Otomatik Eşitleme", description: "Çalışan listenizi Microsoft Entra ID / Microsoft 365 ve Google Workspace dizin eşitlemesiyle otomatik güncel tutun." },
+      { icon: "surveys", title: "Anketler & Politika Onayı", description: "Farkındalık anketleri gönderin ve imzalı politika onaylarını toplayın; denetim dosyanız için çalışan bazında izlenir." },
+      { icon: "certificates", title: "Sertifikalar & A–F Notlandırma", description: "Çalışan bazında tamamlama sertifikaları ve kampanya başına A–F program notu verin; denetçiye hazır biçimde." },
+      { icon: "export", title: "Çok Formatlı Dışa Aktarma & SIEM", description: "Analizleri CSV, XLSX veya yazdırmaya hazır PDF olarak dışa aktarın ve güvenlik olaylarını SIEM'inize aktarın." },
+      { icon: "security", title: "2FA & API Erişimi", description: "Yönetici hesaplarını TOTP iki adımlı doğrulama ile koruyun ve kendi araçlarınızı salt-okunur API anahtarlarıyla bağlayın." },
     ],
   },
   features: {
