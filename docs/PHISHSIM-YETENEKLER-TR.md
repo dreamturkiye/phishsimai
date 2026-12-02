@@ -31,6 +31,9 @@
 | 🔁 | **Rapordan Simülasyon** | Bildirilen gerçek e-posta → yeni eğitim şablonu | Yapay Zekâ → Rapordan Simülasyon |
 | 📞 | **Sesli Oltalama** | Sentetik sesli, onaylı iç eğitim araması | Yapay Zekâ → Sesli Oltalama |
 | 🎯 | **Kampanyalar** | 500 Türkçe şablonla klasik simülasyon | Kampanyalar *(sol menüde ilk sırada)* |
+| 🌑 | **Karanlık Ağ Maruziyeti** | Kayıtlı kimlik bilgilerini ihlallerde arar — tüm planlarda ücretsiz | Panel |
+| 📱 | **SMS / Smishing** | Kendi ağ geçidinizle (Netgsm / İleti Merkezi) SMS | Ayarlar → SMS |
+| 🧩 | **Bildirim Eklentileri** | Outlook ve Zimbra'da tek tıkla "Oltalama Bildir" | Yapay Zekâ → Rapordan Simülasyon |
 | 💬 | **Mia** | Yazan **ve konuşan**, ürünün tamamını bilen, rol-duyarlı Türkçe asistan | Her ekranda, sağ altta |
 
 ---
@@ -134,7 +137,7 @@ Microsoft 365 tarafının Google karşılığı: kuruluşun **Google Workspace**
 - Türkçe ve İngilizce kurumlar için aynı zekâ.
 - 🚀 **Otopilot açıkken planları kendisi başlatır** — yöneticinin Başlat düğmesiyle **aynı onay kapılı yoldan** (izin listesi → alıcı uyum tabanı → onaylı gönderim sayımı), sınırlar ve bekleme süreleri içinde. Kapalıyken yalnızca öneri sunar.
 - Ekranda: çalışan başına karar (**tür / zorluk / kanal + neden**), "Şimdi çalıştır", başlatılan planlar, onay bekleyen sesli aramalar.
-- ℹ️ SMS kanalı henüz tanımlı olmadığı için SMS planları **e-posta ile** iletilir (ekranda açıkça belirtilir).
+- ℹ️ Orkestratör orta riskli çalışanlara **SMS kanalını** önerir; ancak **otonom** çalışma (Otopilot) bu yemi hâlâ **e-posta ile** iletir (dürüst geri düşüş — henüz otonom SMS hattı yok). Gerçek SMS, kuruluşun yapılandırdığı ağ geçidiyle açık smishing / anket / politika SMS yollarında gönderilir (aşağıdaki **SMS / Smishing** bölümüne bakın).
 
 ## 📞 Sesli Oltalama (Vishing)
 
@@ -284,6 +287,32 @@ Klasik e-posta oltalamasının yanında **USB bırakma** kampanyası da oluştur
 - Güvenlik olaylarını (gönderildi, tıklama, kimlik gönderimi, raporlandı, eğitim tamamlandı) kuruluş bazında yapılandırılabilir bir **webhook**'a **CEF veya JSON** biçiminde iletir (bulut-uygun biçim; syslog yerinedir).
 - İsteğe bağlı kimlik başlığı **şifreli** saklanır; "test olayı" düğmesi uç noktayı doğrular. Hiçbir **kimlik bilgisi değeri** aktarılmaz.
 
+## 🌑 Karanlık Ağ Maruziyeti — Tüm Planlarda Ücretsiz
+
+Panel'deki **Karanlık Ağ Maruziyeti** kartı, kayıtlı kimlik bilgilerinizden kaçının bilinen veri ihlallerinde geçtiğini gösterir.
+
+- 🆓 **Her planda ücretsiz** — kademeye bağlı değildir. "Refresh" ile yeniden denetlenir; ihlal listesi ve maruziyet sayısı gösterilir.
+- 🔐 **Onay kapılı:** yalnızca **kendi kayıtlı çalışanlarınız** ve **doğrulanmış alan adlarınız** denetlenir (simülasyonlarla aynı kayıt onamı). Doğrulanmamış üçüncü taraf bir alan adı asla denetlenmez.
+- 🔎 **Kaynak abstraksiyonu:** varsayılan **XposedOrNot** (ücretsiz, kayıtlı e-posta başına); bir HIBP anahtarı tanımlıysa **"Have I Been Pwned Pro"** (doğrulanmış alan adı sorgusu). Her sonuç kaynağını ve zamanını taşır; kaynak yoksa "denetlenmedi" der, **asla uydurma sayı üretmez**. Yalnızca sayı ve ihlal adı saklanır — parola değeri asla.
+- 🧠 **İnsan Riski'ni besler:** ihlalde geçen çalışana 0–100 puanına bir maruziyet etkeni eklenir; Orkestratör bu çalışanları önceliklendirir.
+
+## 📱 SMS / Smishing — Netgsm veya İleti Merkezi
+
+**Ayarlar → SMS** ile smishing simülasyonlarını, anket davetlerini ve politika bildirimlerini SMS ile gönderin.
+
+- 📨 **Kendi sağlayıcınız, kendi bilgileriniz:** Netgsm (kullanıcı kodu + parola) ya da İleti Merkezi (API anahtarı + hash) + onaylı gönderici başlığı. **PhishSim AI asla ortak bir hesaptan göndermez;** kimlik bilgileri şifreli saklanır.
+- 🧪 **Test SMS:** kayıtlı (doğrulanmış alan adındaki) bir kullanıcıya test gönderip son durumu görün.
+- 🛡️ **Uyum zemini:** alıcı kayıtlı/aktif olmalı, **SMS Engel (ret)** listesinde olmamalı, simüle SMS yalnızca **taklit marka** kullanmalı.
+- 🚫 **İYS çıkışı:** gelen **RET / İPTAL / DUR / STOP** anahtar kelimeleri numarayı otomatik engel listesine ekler. İleti Merkezi ticari gönderimleri İYS onam bayrağını taşır; bilgilendirme gönderimleri taşımaz.
+
+## 🧩 Bildirim Eklentileri — Outlook ve Zimbra
+
+Çalışanların posta kutusuna tek tıkla **"Oltalama Bildir"** düğmesi. **Yapay Zekâ → Rapordan Simülasyon** ekranındaki "Bildirim eklentileri" kartından indirilir.
+
+- 🟦 **Outlook eklentisi (manifest):** masaüstü Outlook, web/OWA, Microsoft 365 ve mobil Outlook'ta çalışır.
+- 🟨 **Zimbra Zimlet (.zip):** klasik Zimlet (hazır paket + README); yönetici `zmzimletctl` ile Zimbra web istemcisine dağıtır.
+- 🔁 Bildirilen ileti PhishSim'in bildirim uç noktasına gider (kaynağa göre etiketlenir). Çalışan bir simülasyonsa "Bildirildi" sayılır; gerçek şüpheli e-postaysa ve Otopilot açıksa otomatik taklit şablona dönüşür.
+
 ## ✅ Dürüstlük Notları
 
 Harika olduğunu söylediğimiz kadar, **ne olmadığını** da söyleriz:
@@ -291,10 +320,11 @@ Harika olduğunu söylediğimiz kadar, **ne olmadığını** da söyleriz:
 - 🚫 Sertifika vermez — **kanıt** üretir.
 - 🚫 Gerçek marka taklit etmez — **kurgusal benzer markalar** kullanır.
 - 🚫 Kimseyi deepfake'lemez — sesli oltalama **jenerik sentetik sesle**, **insan onayıyla**.
-- 🚫 Henüz telefon çevirmez; SMS henüz **e-posta ile** iletilir.
+- 🚫 Henüz telefon çevirmez (vishing varlığı yetkili iç eğitim araması içindir).
+- ℹ️ SMS **gerçektir:** kuruluşun kendi ağ geçidiyle (Netgsm / İleti Merkezi) gönderilir — yalnızca **otonom** Otopilot SMS planları hâlâ e-posta ile iletilir.
 - 🚫 Gerçek kimlik bilgisi toplamaz, saklamaz.
 
 ---
 
 *📂 Kaynak: PhishSim AI deposu — sayfalar, bileşenler, `server/trLookalikeTemplates.json`, `client/src/content/retailPricing.ts`, `server/ai/*`.
-🗓️ Güncelleme: 2026-12-01.*
+🗓️ Güncelleme: 2026-12-02.*
