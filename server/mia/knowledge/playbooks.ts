@@ -331,6 +331,30 @@ export const PLAYBOOKS: Playbook[] = [
       ],
     },
   },
+  {
+    id: 'r-connect-google-workspace',
+    track: 'retail',
+    title: { en: 'Connect Google Workspace to auto-populate employees', tr: 'Çalışanları otomatik eklemek için Google Workspace bağlama' },
+    routes: ['/targets', '/settings'],
+    keywords: {
+      en: ['google workspace', 'google', 'gsuite', 'g suite', 'directory sync', 'connect workspace', 'auto import employees', 'sync employees', 'admin sdk'],
+      tr: ['google workspace', 'google', 'gsuite', 'dizin eşitleme', 'workspace bağla', 'çalışanları otomatik ekle', 'çalışan eşitle', 'admin sdk'],
+    },
+    steps: {
+      en: [
+        'Settings → Domains: add and verify the company domain your employees\' e-mail uses (publish the DNS TXT record, "Check verification"). Only verified domains are imported.',
+        'Targets → Employees: on the "Google Workspace directory" card click "Connect Google Workspace" (admins only). If the card says "not configured yet", the integration is not set up on this deployment yet — use Import CSV meanwhile.',
+        'Sign in with a Google Workspace ADMIN account and grant read-only directory access. A non-admin account cannot read the directory and the card will say so. Approve, and you return to Targets; the first import runs automatically.',
+        'The roster then stays current on its own (a daily resync) and you can press "Sync now" any time. Employees on unverified domains are shown as skipped; leavers (suspended/removed) are deactivated, not deleted. "Disconnect" stops auto-updates but keeps the people already imported.',
+      ],
+      tr: [
+        'Ayarlar → Alan Adları: çalışanlarınızın e-postasının kullandığı şirket alan adını ekleyin ve doğrulayın (DNS TXT kaydını yayımlayın, "Check verification"). Yalnızca doğrulanmış alan adları içe aktarılır.',
+        'Hedefler → Çalışanlar: "Google Workspace dizini" kartında "Google Workspace\'i bağla" düğmesine tıklayın (yalnızca yöneticiler). Kart "henüz yapılandırılmadı" diyorsa entegrasyon bu kurulumda henüz ayarlı değildir — bu arada CSV İçe Aktar\'ı kullanın.',
+        'Bir Google Workspace YÖNETİCİ hesabıyla oturum açın ve salt-okunur dizin erişimini verin. Yönetici olmayan bir hesap dizini okuyamaz ve kart bunu belirtir. Onaylayın; Hedefler\'e dönersiniz ve ilk içe aktarma otomatik çalışır.',
+        'Liste bundan sonra kendiliğinden güncel kalır (günlük yeniden eşitleme) ve istediğiniz an "Şimdi eşitle" diyebilirsiniz. Doğrulanmamış alan adındaki çalışanlar atlanmış görünür; ayrılanlar (askıya alınan/silinen) silinmez, devre dışı bırakılır. "Bağlantıyı kes" otomatik güncellemeyi durdurur ama önceden içe aktarılan kişileri korur.',
+      ],
+    },
+  },
   // ─── MSP / MSSP partner track ──────────────────────────────────────────────
   {
     id: 'm-register-partner',
@@ -562,6 +586,30 @@ export const PLAYBOOKS: Playbook[] = [
         'MSP Portalı → Müşteriler: müşteri kuruluşunu açın (yönetin); böylece o kuruluşun içinde çalışırsınız — şeritte "Müşteriyi yönetiyorsunuz" görünür.',
         'Ayarlar → Alan Adları: o müşterinin şirket alan adını ekleyin ve doğrulayın (DNS TXT → "Check verification"). Dizin içe aktarması yalnızca o müşterinin doğrulanmış alan adındaki çalışanlarını getirir.',
         'Hedefler → Çalışanlar → "Microsoft 365 / Entra ID dizini" kartı → "Microsoft 365\'i bağla". Müşterinin yöneticisi olarak Microsoft\'ta salt-okunur dizin erişimi verirsiniz; müşterinin listesi otomatik içe aktarılır. Her müşteri kendi kiracısını bağlar — bağlantılar müşteriler arasında asla karışmaz.',
+        'Günlük yeniden eşitleme ve "Şimdi eşitle" düğmesiyle güncel kalır; ayrılanlar devre dışı bırakılır, doğrulanmamış alan adındaki kullanıcılar atlanır. Her müşteri için tekrarlayın. "Bağlantıyı kes" otomatik güncellemeyi durdurur ama içe aktarılan kişileri korur.',
+      ],
+    },
+  },
+  {
+    id: 'm-connect-client-google-workspace',
+    track: 'mssp',
+    title: { en: "Connect a client's Google Workspace directory", tr: 'Bir müşterinin Google Workspace dizinini bağlama' },
+    routes: ['/targets', '/settings', '/msp'],
+    keywords: {
+      en: ['client google workspace', 'client google', 'client gsuite', 'onboard client directory', 'sync client employees', 'client workspace', 'mssp directory sync'],
+      tr: ['müşteri google workspace', 'müşteri google', 'müşteri gsuite', 'müşteri dizinini bağla', 'müşteri çalışanlarını eşitle', 'müşteri workspace', 'mssp dizin eşitleme'],
+    },
+    steps: {
+      en: [
+        'MSP Portal → Customers: open (manage) the client organization so you are acting inside that org — the banner shows "Managing customer".',
+        "Settings → Domains: add and verify that client's company domain (DNS TXT → \"Check verification\"). The directory import only ever brings in that client's verified-domain employees.",
+        'Targets → Employees → "Google Workspace directory" card → "Connect Google Workspace". The client\'s Workspace ADMIN grants read-only directory access at Google; the client\'s roster imports automatically. Each client connects its own Workspace — connections never cross between clients.',
+        'It stays current with a daily resync and a "Sync now" button; leavers are deactivated, unverified-domain users are skipped. Repeat per client. "Disconnect" stops auto-updates but keeps the imported people.',
+      ],
+      tr: [
+        'MSP Portalı → Müşteriler: müşteri kuruluşunu açın (yönetin); böylece o kuruluşun içinde çalışırsınız — şeritte "Müşteriyi yönetiyorsunuz" görünür.',
+        'Ayarlar → Alan Adları: o müşterinin şirket alan adını ekleyin ve doğrulayın (DNS TXT → "Check verification"). Dizin içe aktarması yalnızca o müşterinin doğrulanmış alan adındaki çalışanlarını getirir.',
+        'Hedefler → Çalışanlar → "Google Workspace dizini" kartı → "Google Workspace\'i bağla". Müşterinin Workspace YÖNETİCİSİ Google\'da salt-okunur dizin erişimi verir; müşterinin listesi otomatik içe aktarılır. Her müşteri kendi Workspace\'ini bağlar — bağlantılar müşteriler arasında asla karışmaz.',
         'Günlük yeniden eşitleme ve "Şimdi eşitle" düğmesiyle güncel kalır; ayrılanlar devre dışı bırakılır, doğrulanmamış alan adındaki kullanıcılar atlanır. Her müşteri için tekrarlayın. "Bağlantıyı kes" otomatik güncellemeyi durdurur ama içe aktarılan kişileri korur.',
       ],
     },

@@ -44,7 +44,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // retail prices + wire live checkout). Was 4.
     // PS-ENTRA-DIRSYNC-01 (2026-12-01): +1 founder item (register the Microsoft 365 / Entra ID app
     // + set env — only Kaan can do the Azure registration/consent). Was 5.
-    expect(items.filter((c) => c.owner === 'founder').length).toBe(6)
+    // PS-GOOGLE-DIRSYNC-01 (2026-12-01): +1 founder item (create the Google Cloud OAuth app + set env
+    // — only Kaan can do the Google Cloud project/consent-screen setup). Was 6.
+    expect(items.filter((c) => c.owner === 'founder').length).toBe(7)
     // PS-RETAIL-02 (2026-11-30): two of the three PS-RETAIL-01 operator items are now DONE and moved
     // to the Closed section (Concept A app-page migration; TR templates to 100+). Open operator items
     // remaining: the follow-up-ladder note + the SEO-cluster MSSP-price scrub = 2.
@@ -60,7 +62,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // audience). Was 11.
     // PS-ENTRA-DIRSYNC-01 (2026-12-01): +1 operator item (apply migration 0042 to prod — entra
     // connection/sync tables + targets.source/externalId). Was 12.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(13)
+    // PS-GOOGLE-DIRSYNC-01 (2026-12-01): +1 operator item (apply migration 0043 to prod — google
+    // connection/sync tables). Was 13.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(14)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

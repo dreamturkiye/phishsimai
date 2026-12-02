@@ -16,6 +16,7 @@ import { Plus, Search, Users, Building2, Trash2, UserCheck, UserX, Upload, Downl
 import { useLocale, useT } from "@/i18n";
 import { parseTargetsCsv } from "@shared/csvImport";
 import DirectoryIntegration from "@/components/DirectoryIntegration";
+import GoogleDirectoryIntegration from "@/components/GoogleDirectoryIntegration";
 
 export default function Targets() {
   const t = useT();
@@ -178,7 +179,12 @@ export default function Targets() {
           </div>
 
           <TabsContent value="employees" className="mt-4 space-y-4">
-            {orgId && <DirectoryIntegration orgId={orgId} isAdmin={isAdmin} />}
+            {orgId && (
+              <div className="grid gap-4 lg:grid-cols-2">
+                <DirectoryIntegration orgId={orgId} isAdmin={isAdmin} />
+                <GoogleDirectoryIntegration orgId={orgId} isAdmin={isAdmin} />
+              </div>
+            )}
             {filteredTargets.length === 0 ? (
               <Card className="border-border/60">
                 <CardContent className="py-16 text-center">

@@ -84,6 +84,15 @@ Elle CSV yüklemeye son: kuruluşun **Microsoft 365** kiracısını bağlayın, 
 - 🛡️ **Uyumluluk zemini korunur:** CSV ile **aynı kural** — yalnızca **doğrulanmış/kayıtlı alan adınızdaki** çalışanlar içe aktarılır; doğrulanmamış alan adındaki herkes *atlanmış* sayılır, asla eklenmez. Kart; kiracıyı, son eşitleme zamanını, içe aktarılan/atlanan/çıkarılan sayılarını ve kapsanan alan adlarını gösterir.
 - ℹ️ **Dürüst durum:** Azure uygulaması bu kuruluma henüz tanımlanmadıysa kart "henüz yapılandırılmadı" der ve hiçbir şey yapmaz — operatör kurana kadar bağlantı kurulmaz. MSSP iş ortakları her müşterinin kendi kiracısını ayrı ayrı bağlar; bağlantılar müşteriler arasında karışmaz.
 
+## 🔗 Google Workspace Dizin Eşitlemesi
+
+Microsoft 365 tarafının Google karşılığı: kuruluşun **Google Workspace**'ini bağlayın, çalışan listesi **Google Admin SDK Directory API**'den kendiliğinden gelsin ve güncel kalsın.
+
+- 🔐 **Yönetici onamıyla bağlama (OAuth, çevrimdışı erişim):** Hedefler → Çalışanlar ekranındaki "Google Workspace dizini" kartından, bir **Workspace yöneticisi** salt-okunur dizin erişimini verir; ilk içe aktarma hemen çalışır. Yönetici olmayan bir hesap tüm dizini okuyamaz ve kart bunu açıkça söyler.
+- 🔄 **Güncel kalır:** ilk içe aktarma + "Şimdi eşitle" düğmesi + **günlük otomatik yeniden eşitleme**. Yeni çalışanlar eklenir; ayrılanlar (Workspace'te askıya alınan/silinen) **silinmez, devre dışı bırakılır**; tekrar çalıştırmak yinelenen kayıt oluşturmaz.
+- 🛡️ **Uyumluluk zemini korunur:** CSV ile **aynı kural** — yalnızca **doğrulanmış/kayıtlı alan adınızdaki** çalışanlar içe aktarılır; doğrulanmamış alan adındaki herkes *atlanmış* sayılır, asla eklenmez. Kart; workspace alan adını, son eşitleme zamanını, içe aktarılan/atlanan/çıkarılan sayılarını ve kapsanan alan adlarını gösterir.
+- ℹ️ **Dürüst durum:** Google OAuth istemcisi bu kuruluma henüz tanımlanmadıysa kart "henüz yapılandırılmadı" der ve hiçbir şey yapmaz — operatör kurana kadar bağlantı kurulmaz. Microsoft'tan farklı olarak Google uygulamasını kaydetmek **tüzel kişilik veya D-U-N-S numarası gerektirmez**. MSSP iş ortakları her müşterinin kendi Workspace'ini ayrı ayrı bağlar; bağlantılar müşteriler arasında karışmaz.
+
 ## ✍️ Tek Cümleyle Kampanya
 
 > *"Muhasebeye, ay sonu fatura onayı bahanesiyle, acil ve resmî tonda bir simülasyon gönder."* — bu kadar.
@@ -183,6 +192,7 @@ Elle CSV yüklemeye son: kuruluşun **Microsoft 365** kiracısını bağlayın, 
 - 🧩 **PSA:** ConnectWise Manage ve Halo PSA (MSSP iş akışı).
 - 📮 **Teslimat sihirbazı:** SPF / DKIM / DMARC ve Microsoft 365 izin listesi, adım adım.
 - 🔗 **Microsoft 365 / Entra ID dizin eşitlemesi:** kiracınızı bağlayın, hedef listesi otomatik gelsin ve güncel kalsın (üstteki bölüme bakın).
+- 🔗 **Google Workspace dizin eşitlemesi:** Workspace'inizi bağlayın, hedef listesi Admin SDK'den otomatik gelsin ve güncel kalsın (üstteki bölüme bakın).
 - 📥 **CSV** ile toplu hedef içe aktarma.
 
 ## 🌍 Dil ve Yerelleştirme

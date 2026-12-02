@@ -145,6 +145,33 @@ export const SECTIONS: KbSection[] = [
       ],
     },
   },
+  // ─── Google Workspace directory sync (PS-GOOGLE-DIRSYNC-01) ──────────────────
+  {
+    id: 'google-directory-sync',
+    area: 'targets',
+    title: { en: 'Google Workspace directory sync', tr: 'Google Workspace dizin eşitlemesi' },
+    routes: ['/targets'],
+    navKeys: [],
+    keywords: {
+      en: ['google workspace', 'google', 'gsuite', 'g suite', 'workspace directory', 'admin sdk', 'directory sync', 'connect workspace', 'auto import', 'roster sync', 'gmail directory'],
+      tr: ['google workspace', 'google', 'gsuite', 'workspace dizini', 'admin sdk', 'dizin eşitleme', 'dizin senkronizasyonu', 'workspace bağla', 'otomatik içe aktarma', 'çalışan senkronu', 'gmail dizini'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'On Targets (Employees tab) there is a "Google Workspace directory" card next to the Microsoft 365 one. An admin can connect the organization\'s Google Workspace so the employee roster is populated and kept current automatically from the Google Admin SDK Directory API, instead of manual CSV upload.',
+        'Connecting uses Google admin consent (OAuth with offline access): the admin is redirected to Google to grant read-only directory access, then returns and an initial import runs. Reading the full directory requires a Google Workspace administrator account — if a non-admin connects, the card says so plainly instead of failing silently. It stays current three ways — the initial import, a "Sync now" button, and a scheduled daily resync. Leavers (suspended or removed in Workspace) are deactivated, not deleted; re-runs never create duplicates.',
+        'The SAME compliance floor as CSV applies: only employees whose e-mail is on a verified/enrolled domain (Settings → Domains) are imported; anyone on an unverified domain is counted as skipped and never added. The card shows the workspace domain, last sync time, imported/skipped/removed counts and the covered domains.',
+        'If this deployment has not been configured for Google Workspace yet (the Google OAuth client credentials are not set), the card shows an honest "not configured yet" state and does nothing — no connection is possible until an operator sets it up. Unlike the Microsoft integration, registering the Google app needs no legal entity or D-U-N-S number.',
+      ],
+      tr: [
+        'Hedefler sayfasında (Çalışanlar sekmesi), Microsoft 365 kartının yanında bir "Google Workspace dizini" kartı vardır. Yönetici, kuruluşun Google Workspace\'ini bağlayabilir; böylece çalışan listesi elle CSV yüklemek yerine Google Admin SDK Directory API üzerinden otomatik olarak oluşturulur ve güncel kalır.',
+        'Bağlantı, Google yönetici onamıyla (çevrimdışı erişimli OAuth) kurulur: yönetici salt-okunur dizin erişimini vermek için Google\'a yönlendirilir, geri döner ve ilk içe aktarma çalışır. Tüm dizini okumak bir Google Workspace yönetici hesabı gerektirir — yönetici olmayan biri bağlanırsa kart bunu sessizce başarısız olmak yerine açıkça belirtir. Güncel kalması üç yolla olur — ilk içe aktarma, "Şimdi eşitle" düğmesi ve günlük zamanlanmış yeniden eşitleme. Ayrılanlar (Workspace\'te askıya alınan veya silinen) silinmez, devre dışı bırakılır; tekrar çalıştırmak asla yinelenen kayıt oluşturmaz.',
+        'CSV ile AYNI uyumluluk zemini geçerlidir: yalnızca e-postası doğrulanmış/kayıtlı bir alan adında olan çalışanlar (Ayarlar → Alan Adları) içe aktarılır; doğrulanmamış alan adındaki herkes atlanmış sayılır ve asla eklenmez. Kart; workspace alan adını, son eşitleme zamanını, içe aktarılan/atlanan/çıkarılan sayılarını ve kapsanan alan adlarını gösterir.',
+        'Bu kurulum henüz Google Workspace için yapılandırılmadıysa (Google OAuth istemci kimlik bilgileri ayarlı değilse) kart dürüst bir "henüz yapılandırılmadı" durumu gösterir ve hiçbir şey yapmaz — bir operatör kurmadan bağlantı mümkün değildir. Microsoft entegrasyonundan farklı olarak, Google uygulamasını kaydetmek için tüzel kişilik veya D-U-N-S numarası gerekmez.',
+      ],
+    },
+  },
   // ─── Campaigns ─────────────────────────────────────────────────────────────
   {
     id: 'campaigns',

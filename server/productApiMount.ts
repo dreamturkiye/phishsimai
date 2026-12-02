@@ -7,6 +7,7 @@ import { appRouter } from './routers'
 import { createContext } from './_core/context'
 import { registerOAuthRoutes } from './_core/oauth'
 import { registerEntraRoutes } from './entra/routes'
+import { registerGoogleRoutes } from './google/routes'
 import { registerTrackingRoutes } from './email/tracker'
 import { scheduledCampaignHandler } from './scheduledHandlers'
 import { miaSpeak, miaFeedbackDigest } from './mia/routes'
@@ -27,6 +28,8 @@ export function mountProductApi(app: Express): void {
   registerOAuthRoutes(app)
   // PS-ENTRA-DIRSYNC-01: Microsoft 365 / Entra ID OAuth callback + scheduled directory resync.
   registerEntraRoutes(app)
+  // PS-GOOGLE-DIRSYNC-01: Google Workspace OAuth callback + scheduled directory resync.
+  registerGoogleRoutes(app)
 
   app.post('/api/scheduled/campaign', scheduledCampaignHandler)
   app.post('/api/mia/speak', miaSpeak)
