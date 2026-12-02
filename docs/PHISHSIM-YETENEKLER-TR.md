@@ -30,7 +30,7 @@
 | ⚡ | **Mikro-Eğitim** | Tıklama anında kişiye özel 60–90 sn ders | Yapay Zekâ → Mikro Eğitim |
 | 🔁 | **Rapordan Simülasyon** | Bildirilen gerçek e-posta → yeni eğitim şablonu | Yapay Zekâ → Rapordan Simülasyon |
 | 📞 | **Sesli Oltalama** | Sentetik sesli, onaylı iç eğitim araması | Yapay Zekâ → Sesli Oltalama |
-| 🎯 | **Kampanyalar** | 102 Türkçe şablonla klasik simülasyon | Kampanyalar *(sol menüde ilk sırada)* |
+| 🎯 | **Kampanyalar** | 500 Türkçe şablonla klasik simülasyon | Kampanyalar *(sol menüde ilk sırada)* |
 | 💬 | **Mia** | Yazan **ve konuşan**, ürünün tamamını bilen, rol-duyarlı Türkçe asistan | Her ekranda, sağ altta |
 
 ---
@@ -71,7 +71,7 @@ Panelde ilk kullanım kartı sizi karşılar: *"Yapay Zekâ Otopilot'u açın"* 
 ## 🎯 Oltalama Simülasyonu
 
 - 📬 **Kampanyalar:** hedefleri seç, şablonu seç, zamanla, gönder. Açılma / tıklama / bilgi girişi / bildirim **gerçek zamanlı** izlenir.
-- 🎭 **102 Türkçe taklit-marka şablonu:** kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama… Hepsi **kurgusal, benzeşen markalar** — gerçek marka adı veya logosu kopyalanmaz. Gerçekçi ama hukuken temiz.
+- 🎭 **500 Türkçe taklit-marka şablonu:** kargo, banka, e-devlet, kurumsal BT, İK, fatura, bulut depolama, sosyal medya, kurumsal duyuru, VPN/uzaktan erişim, anket/ödül, güvenlik uyarısı… Hepsi **kurgusal, benzeşen markalar** — gerçek marka adı veya logosu kopyalanmaz. Gerçekçi ama hukuken temiz.
 - 👥 **Hedef yönetimi:** kullanıcılar, gruplar, departmanlar; CSV ile toplu içe aktarma **veya Microsoft 365 / Entra ID dizin eşitlemesi** (aşağıya bakın).
 - 🤖 **Yapay zekâ şablon üretici:** senaryo tarif edin, Türkçe oltalama şablonu çıksın.
 
