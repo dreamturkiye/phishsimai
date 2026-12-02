@@ -185,6 +185,136 @@ const CATEGORIES: Category[] = [
       { key: "anket-duyuru", subject: "ofis olanakları anketine katılımınız rica olunur", heading: "Ofis olanakları anketi", paragraphs: ["Çalışma ortamını iyileştirmek için kısa bir ankete katılımınızı rica ederiz. Anket birkaç dakikanızı alacaktır."], cta: "Ankete katıl", learningMoment: "İç anket gibi görünen bağlantılar da sahte olabilir; giriş bilgisi istiyorsa şüphelenin.", attackType: "link_click", difficulty: "easy" },
     ],
   },
+  {
+    tag: "vpn-uzaktan-erisim",
+    brands: [
+      { name: "UzakErişim Ağı", color: "#1E40AF", industry: "Remote Access" },
+      { name: "Güvenli Tünel", color: "#0F766E", industry: "Remote Access" },
+      { name: "BağlantıKapısı", color: "#4338CA", industry: "Remote Access" },
+      { name: "Ofis Dışı Erişim", color: "#7C2D12", industry: "Remote Access" },
+      { name: "Kurumsal VPN Servisi", color: "#111827", industry: "Remote Access" },
+    ],
+    frames: [
+      { key: "sertifika-yenile", subject: "VPN sertifikanız yarın sona eriyor — yenileyin", heading: "VPN sertifikanız sona eriyor", paragraphs: ["Uzaktan erişim sertifikanızın geçerlilik süresi yarın doluyor. Bağlantınızın kesilmemesi için sertifikanızı bugün yenileyin."], cta: "Sertifikayı yenile", learningMoment: "Sertifika veya erişim 'yenileme' bağlantıları kurumsal giriş bilgilerinizi toplamaya çalışır; yenilemeyi yalnızca bilinen iç sistemden yapın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "yeni-istemci", subject: "yeni uzaktan erişim istemcisini kurun", heading: "Yeni erişim istemcisi", paragraphs: ["Uzaktan erişim altyapımız yenilendi. Kesintisiz bağlanabilmeniz için yeni istemciyi bugün kurmanız gerekiyor."], cta: "İstemciyi kur", learningMoment: "'Yeni istemci kurun' istekleri sahte kurulum sayfasına veya zararlı dosyaya yönlendirebilir; kurulumları yalnızca BT ekibinizden alın.", attackType: "link_click", difficulty: "easy" },
+      { key: "oturum-dogrula", subject: "uzak oturumunuz doğrulanmayı bekliyor", heading: "Oturum doğrulaması gerekli", paragraphs: ["Uzaktan bağlantınız beklemede. Oturumu başlatmak için kimliğinizi doğrulamanız gerekiyor."], cta: "Oturumu doğrula", learningMoment: "Beklenmedik 'oturum doğrulama' istekleri kimlik bilgisi toplamak için tasarlanır; işlemleri yalnızca bilinen iç portaldan yapın.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "erisim-engellendi", subject: "uzaktan erişiminiz güvenlik nedeniyle engellendi", heading: "Erişiminiz engellendi", paragraphs: ["Hesabınızda olağan dışı bir bağlantı tespit edildiğinden uzaktan erişiminiz geçici olarak engellendi. Engeli kaldırmak için giriş yapın."], cta: "Engeli kaldır", learningMoment: "Aciliyet ile 'engeli kaldırın' kalıbı kimlik avının klasik baskı taktiğidir; şüphede BT ekibinizle doğrulayın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "yapilandirma-ek", subject: "uzaktan erişim yapılandırma dosyanız ekte", heading: "Yapılandırma dosyası", paragraphs: ["Bilgisayarınızın uzaktan erişim ayarları için gerekli yapılandırma dosyası ektedir. Dosyayı açarak kurulumu tamamlayın."], cta: "Dosyayı aç", learningMoment: "Beklemediğiniz 'yapılandırma dosyası' ekleri zararlı olabilir; açmadan önce BT ekibinizle doğrulayın.", attackType: "attachment", difficulty: "hard" },
+    ],
+  },
+  {
+    tag: "anket-odul",
+    brands: [
+      { name: "Ödül Dünyası", color: "#DB2777", industry: "Survey & Rewards" },
+      { name: "Puan Kazan", color: "#15803D", industry: "Survey & Rewards" },
+      { name: "Anket Merkezi", color: "#0369A1", industry: "Survey & Rewards" },
+      { name: "Çekiliş Kulübü", color: "#B45309", industry: "Survey & Rewards" },
+      { name: "Hediye Kapısı", color: "#6D28D9", industry: "Survey & Rewards" },
+    ],
+    frames: [
+      { key: "cekilis-kazandin", subject: "tebrikler, çekilişte hediye kazandınız", heading: "Hediye kazandınız", paragraphs: ["Düzenlediğimiz çekilişte adınız hediyeye hak kazandı. Hediyenizi teslim alabilmek için bilgilerinizi doğrulayın."], cta: "Hediyemi al", learningMoment: "'Çekiliş kazandınız' mesajları bilgilerinizi veya kart detaylarınızı girdirmek için en sık kullanılan tuzaklardandır.", attackType: "credential_harvest", difficulty: "easy" },
+      { key: "kisa-anket", subject: "2 dakikalık anketi doldurun, puan kazanın", heading: "Kısa anket, anında puan", paragraphs: ["Kısa bir memnuniyet anketini dolduran herkese puan hediye ediyoruz. Puanlarınızı almak için ankete katılın."], cta: "Ankete başla", learningMoment: "Ödül vaadiyle gelen anket bağlantıları sahte giriş sayfasına yönlendirebilir; giriş bilgisi istiyorsa durun ve doğrulayın.", attackType: "link_click", difficulty: "easy" },
+      { key: "odul-suresi", subject: "kazandığınız ödülün süresi doluyor", heading: "Ödülünüzün süresi doluyor", paragraphs: ["Hesabınızda kullanılmayı bekleyen bir ödül bulunuyor. Ödülünüz silinmeden önce bilgilerinizi girerek teslim alın."], cta: "Ödülü teslim al", learningMoment: "Aciliyet ve ödül kombinasyonu, düşünmeden tıklatmayı amaçlayan klasik bir baskı yöntemidir.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "puan-dogrula", subject: "biriken puanlarınızı doğrulayın", heading: "Puanlarınızı doğrulayın", paragraphs: ["Hesabınızda biriken puanların geçerli sayılması için doğrulama yapmanız gerekiyor. Doğrulamazsanız puanlarınız iptal edilecektir."], cta: "Puanları doğrula", learningMoment: "'Puanlarınızı doğrulayın' istekleri giriş bilgisi toplamaya yöneliktir; işlemi yalnızca resmî uygulamadan yapın.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "katilim-ek", subject: "anket katılım belgenizi ekten indirin", heading: "Katılım belgesi", paragraphs: ["Ankete katılımınız için hazırlanan belge ektedir. Belgeyi indirerek ödül kodunuzu görüntüleyebilirsiniz."], cta: "Belgeyi aç", learningMoment: "Beklemediğiniz 'ödül kodu' veya belge ekleri zararlı dosya olabilir; açmadan önce kaynağı doğrulayın.", attackType: "attachment", difficulty: "medium" },
+    ],
+  },
+  {
+    tag: "guvenlik-uyari",
+    brands: [
+      { name: "Güvenlik Merkezi", color: "#B91C1C", industry: "Security Alert" },
+      { name: "Hesap Koruma", color: "#111827", industry: "Security Alert" },
+      { name: "Tehdit Bildirimi", color: "#7C2D12", industry: "Security Alert" },
+      { name: "Dijital Güvenlik", color: "#0F766E", industry: "Security Alert" },
+      { name: "Koruma Servisi", color: "#1E3A8A", industry: "Security Alert" },
+    ],
+    frames: [
+      { key: "sifre-sizdi", subject: "parolanız bir veri sızıntısında görüldü", heading: "Parolanız açığa çıkmış olabilir", paragraphs: ["Güvenlik taramamız parolanızın bir veri sızıntısı listesinde yer aldığını tespit etti. Hesabınızı korumak için parolanızı hemen değiştirin."], cta: "Parolamı değiştir", learningMoment: "'Parolanız sızdı, hemen değiştirin' uyarıları sahte giriş sayfasına yönlendirmenin yaygın yoludur; parolayı yalnızca resmî siteden değiştirin.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "supheli-giris", subject: "hesabınızda şüpheli bir etkinlik durduruldu", heading: "Şüpheli etkinlik durduruldu", paragraphs: ["Hesabınızda şüpheli bir etkinlik tespit edip geçici olarak durdurduk. Erişiminizi sürdürmek için kimliğinizi doğrulayın."], cta: "Kimliğimi doğrula", learningMoment: "Panik yaratan güvenlik uyarıları kimlik bilgisi toplamak için tasarlanır; işlemlerinizi yalnızca resmî uygulamadan kontrol edin.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "cihaz-tarama", subject: "cihazınızda risk tespit edildi — tarama yapın", heading: "Cihazınızda risk tespit edildi", paragraphs: ["Yapılan kontrolde cihazınızda bir güvenlik riski belirlendi. Riski gidermek için güvenlik taramasını başlatın."], cta: "Taramayı başlat", learningMoment: "'Cihazınızda virüs var, tarayın' uyarıları sahte araç yükletmeye yöneliktir; yalnızca kurumsal güvenlik yazılımınıza güvenin.", attackType: "link_click", difficulty: "easy" },
+      { key: "oturum-kapat", subject: "tüm cihazlardan çıkış yapıldı — yeniden giriş yapın", heading: "Güvenlik için çıkış yapıldı", paragraphs: ["Güvenlik önlemi olarak tüm cihazlardaki oturumlarınız kapatıldı. Hesabınıza erişmek için yeniden giriş yapmanız gerekiyor."], cta: "Yeniden giriş yap", learningMoment: "'Tüm cihazlardan çıkış yapıldı' kalıbı sizi hemen bir giriş sayfasına yönlendirmek için kullanılır; uygulamadan kontrol edin.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "rapor-ek", subject: "güvenlik tarama raporunuz ekte", heading: "Güvenlik tarama raporu", paragraphs: ["Hesabınız için hazırlanan güvenlik tarama raporu ektedir. Tespit edilen riskleri görmek için raporu açın."], cta: "Raporu aç", learningMoment: "Beklemediğiniz 'güvenlik raporu' ekleri zararlı belge olabilir; açmadan önce kaynağı doğrulayın.", attackType: "attachment", difficulty: "hard" },
+    ],
+  },
+  {
+    tag: "kargo",
+    brands: [
+      { name: "Hızlı Teslimat Ağı", color: "#EA580C", industry: "Logistics" },
+      { name: "Kıta Kargo", color: "#0F766E", industry: "Logistics" },
+      { name: "Express Dağıtım", color: "#1D4ED8", industry: "Logistics" },
+      { name: "Rota Lojistik", color: "#B91C1C", industry: "Logistics" },
+      { name: "Taşıma Noktası", color: "#7C3AED", industry: "Logistics" },
+    ],
+    frames: [
+      { key: "sube-teslim", subject: "paketiniz şubeye bırakıldı — teslim kodunuzu alın", heading: "Paketiniz şubede", paragraphs: ["Gönderiniz adresinize teslim edilemediği için en yakın şubeye bırakıldı. Teslim kodunuzu almak için bilgilerinizi girin."], cta: "Teslim kodunu al", infoRow: "<span style=\"color:#6b7280;\">Takip No:</span> <b>KT-7731204</b>", learningMoment: "Şube veya teslim kodu istekleri sahte forma yönlendirebilir; takip işlemini yalnızca resmî uygulamadan yapın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "yeniden-teslimat", subject: "ikinci teslimat denemesi için onay gerekli", heading: "İkinci teslimat denemesi", paragraphs: ["İlk teslimat denemesi başarısız oldu. Kuryenin tekrar gelmesi için teslimatı onaylamanız gerekiyor."], cta: "Teslimatı onayla", learningMoment: "Yeniden teslimat 'onayı' acele ettirerek sahte sayfaya tıklatmayı hedefler; gönderen alan adını kontrol edin.", attackType: "link_click", difficulty: "easy" },
+      { key: "adres-degisiklik", subject: "teslimat adresinizde uyuşmazlık var", heading: "Adres uyuşmazlığı", paragraphs: ["Gönderinizin adresinde bir uyuşmazlık tespit edildi. Doğru adrese teslimat için bilgilerinizi güncelleyin."], cta: "Adresi güncelle", learningMoment: "'Adres uyuşmazlığı' bildirimleri bilgi toplamaya yönelik olabilir; gönderen alan adını ve takip numarasını kontrol edin.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "teslimat-ucreti", subject: "küçük bir yeniden teslimat ücreti bekliyor", heading: "Yeniden teslimat ücreti", paragraphs: ["Başarısız teslimat nedeniyle düşük tutarlı bir yeniden teslimat ücreti oluştu. Gönderinizin iadesini önlemek için ödemeyi tamamlayın."], cta: "Ücreti öde", learningMoment: "Beklenmedik ve küçük tutarlı 'teslimat ücreti' istekleri kart bilgisi toplamanın klasik tuzağıdır.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "irsaliye-ek", subject: "gönderinize ait irsaliye ekte", heading: "İrsaliye belgesi", paragraphs: ["Gönderinize ait irsaliye belgesi ektedir. Teslim sırasında ibraz etmek üzere belgeyi indirebilirsiniz."], cta: "Belgeyi aç", learningMoment: "Beklemediğiniz 'irsaliye' veya fatura ekleri zararlı dosya olabilir; açmadan önce doğrulayın.", attackType: "attachment", difficulty: "medium" },
+    ],
+  },
+  {
+    tag: "banka-benzeri",
+    brands: [
+      { name: "Meridyen Bankası", color: "#0B5394", industry: "Finance" },
+      { name: "Körfez Finans", color: "#064E3B", industry: "Finance" },
+      { name: "Zümrüt Katılım", color: "#9A3412", industry: "Finance" },
+      { name: "Ege Finans Birliği", color: "#1E3A8A", industry: "Finance" },
+      { name: "Başkent Bank", color: "#374151", industry: "Finance" },
+    ],
+    frames: [
+      { key: "iban-dogrula", subject: "hesap IBAN bilginizi doğrulamanız gerekiyor", heading: "IBAN doğrulaması gerekli", paragraphs: ["Sisteme kayıtlı IBAN bilginizin güncelliğini doğrulamanız gerekiyor. Doğrulamazsanız adınıza gelen havaleler iade edilebilir."], cta: "IBAN'ı doğrula", learningMoment: "Bankalar IBAN'ınızı e-posta bağlantısıyla doğrulatmaz; bu tür istekler bilgi toplamaya yöneliktir.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "limit-artis", subject: "kart limit artış talebiniz onaya hazır", heading: "Limit artışı onayınızı bekliyor", paragraphs: ["Kart limit artış talebiniz değerlendirildi. Artışı tamamlamak için giriş yaparak onaylayın."], cta: "Talebi onayla", learningMoment: "Beklemediğiniz 'limit artışı' bildirimleri merakı kötüye kullanır; işlemi yalnızca resmî uygulamadan kontrol edin.", attackType: "credential_harvest", difficulty: "easy" },
+      { key: "mobil-onay", subject: "mobil bankacılık girişiniz onay bekliyor", heading: "Mobil giriş onayı", paragraphs: ["Mobil bankacılık uygulamanıza yeni bir cihaz tanımlama isteği var. Siz yaptıysanız onaylayın, aksi halde hesabınızı güvene alın."], cta: "İsteği görüntüle", learningMoment: "'Cihaz tanımlama' bildirimleri paniğe sürükleyip sahte giriş sayfasına yönlendirir; yalnızca resmî uygulamadan kontrol edin.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "havale-bilgi", subject: "adınıza gelen havale beklemede", heading: "Bekleyen havale", paragraphs: ["Adınıza bir havale gönderildi ancak hesap bilgileriniz doğrulanmadığı için beklemede. Tutarı almak için bilgilerinizi doğrulayın."], cta: "Havaleyi al", learningMoment: "'Bekleyen para' vaatleri bilgilerinizi girdirmek için kullanılan en yaygın oltalardandır.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "dekont-ek", subject: "işleminize ait dekont ekte", heading: "İşlem dekontu", paragraphs: ["Son işleminize ait dekont ektedir. Kayıtlarınız için dekontu inceleyebilirsiniz."], cta: "Dekontu aç", learningMoment: "Beklemediğiniz 'dekont' ekleri zararlı belge olabilir; tanımadığınız işlemlerin eklerini açmayın.", attackType: "attachment", difficulty: "medium" },
+    ],
+  },
+  {
+    tag: "fatura-odeme",
+    brands: [
+      { name: "Fatura Noktası", color: "#0369A1", industry: "Billing" },
+      { name: "Ödeme Kapısı", color: "#15803D", industry: "Billing" },
+      { name: "Tahsilat Merkezi", color: "#B91C1C", industry: "Billing" },
+      { name: "Abonelik Servisi", color: "#6D28D9", industry: "Billing" },
+    ],
+    frames: [
+      { key: "son-uyari", subject: "faturanız için son ödeme uyarısı", heading: "Son ödeme uyarısı", paragraphs: ["Vadesi geçen faturanız için son uyarı niteliğindeki bu bildirimde, hizmet kesintisini önlemek adına ödemenizi bugün tamamlamanız gerekmektedir."], cta: "Hemen öde", infoRow: "<span style=\"color:#6b7280;\">Fatura No:</span> <b>FT-2026-90817</b>", learningMoment: "'Son uyarı' aciliyeti kart bilgisi girdirmeye yöneliktir; tutarı yalnızca resmî hesabınızdan doğrulayın.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "otomatik-talimat", subject: "otomatik ödeme talimatınız iptal edildi", heading: "Otomatik ödeme iptal edildi", paragraphs: ["Hesabınızdaki otomatik ödeme talimatı iptal edildi. Hizmetinizin aksamaması için talimatı yeniden tanımlayın."], cta: "Talimatı tanımla", learningMoment: "'Talimat iptal edildi, yeniden tanımlayın' mesajları ödeme bilgisi toplamaya çalışır.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "fazla-tahsilat", subject: "hesabınızdan fazla tahsilat yapıldı", heading: "Fazla tahsilat iadesi", paragraphs: ["Yapılan bir işlemde hesabınızdan fazla tahsilat gerçekleştiği belirlendi. Fazla tutarın iadesi için bilgilerinizi girin."], cta: "İadeyi başlat", learningMoment: "'Fazla tahsilat iadesi' vaatleri bilgi girdirmek için kullanılan klasik tuzaklardandır.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "donem-faturasi-ek", subject: "dönem faturanız ekte", heading: "Dönem faturası", paragraphs: ["Döneme ait faturanız ektedir. Ayrıntılar için belgeyi görüntüleyebilirsiniz."], cta: "Faturayı aç", learningMoment: "Beklemediğiniz 'fatura' ekleri zararlı dosya olabilir; açmadan önce kaynağı doğrulayın.", attackType: "attachment", difficulty: "medium" },
+    ],
+  },
+  {
+    tag: "kurumsal-bt",
+    brands: [
+      { name: "Teknik Destek Birimi", color: "#1E40AF", industry: "Corporate IT" },
+      { name: "Ağ Yönetimi", color: "#0F766E", industry: "Corporate IT" },
+      { name: "Yardım Masası", color: "#374151", industry: "Corporate IT" },
+      { name: "Bilgi İşlem", color: "#4338CA", industry: "Corporate IT" },
+    ],
+    frames: [
+      { key: "hesap-birlestir", subject: "hesaplarınız yeni sisteme taşınıyor — doğrulayın", heading: "Hesap taşıma işlemi", paragraphs: ["Kurumsal hesaplarınız yeni sisteme taşınıyor. Erişiminizin kaybolmaması için hesabınızı doğrulamanız gerekiyor."], cta: "Hesabı doğrula", learningMoment: "'Sisteme taşıma' bahaneleri kurumsal giriş bilgilerini toplamaya yöneliktir; yalnızca bilinen iç portaldan işlem yapın.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "disk-temizlik", subject: "disk alanınız kritik seviyede", heading: "Disk alanınız doluyor", paragraphs: ["Cihazınızın disk alanı kritik seviyeye ulaştı. Performans sorunlarını önlemek için temizlik aracını çalıştırın."], cta: "Aracı çalıştır", learningMoment: "'Disk dolu, aracı çalıştır' istekleri sahte araç yükletebilir; temizliği yalnızca BT ekibinizle yapın.", attackType: "link_click", difficulty: "easy" },
+      { key: "yazilim-lisans", subject: "yazılım lisansınızı bugün yenileyin", heading: "Lisans yenileme gerekli", paragraphs: ["Kullandığınız kurumsal yazılımın lisansı bugün sona eriyor. Kesintisiz kullanım için lisansınızı yenileyin."], cta: "Lisansı yenile", learningMoment: "Beklemediğiniz 'lisans yenileme' istekleri kimlik bilgisi toplayabilir; BT ekibinizle doğrulayın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "kurulum-ek", subject: "zorunlu istemci kurulum dosyası ekte", heading: "Zorunlu kurulum dosyası", paragraphs: ["Cihazınıza kurulması gereken zorunlu bir istemci dosyası ektedir. Kurulumu tamamlamak için dosyayı açın."], cta: "Dosyayı aç", learningMoment: "'Kurulum dosyasını ekten açın' istekleri zararlı yazılım çalıştırmaya yöneliktir; kurulumlar merkezi olarak dağıtılır.", attackType: "attachment", difficulty: "hard" },
+    ],
+  },
+  {
+    tag: "e-devlet-benzeri",
+    brands: [
+      { name: "Ulusal Başvuru Kapısı", color: "#B91C1C", industry: "Government" },
+      { name: "Kamu Bildirim Portalı", color: "#0F766E", industry: "Government" },
+      { name: "Vatandaş Hizmetleri", color: "#1D4ED8", industry: "Government" },
+      { name: "Resmî İşlem Merkezi", color: "#7C2D12", industry: "Government" },
+    ],
+    frames: [
+      { key: "vergi-iade", subject: "adınıza bir vergi iadesi tanımlandı", heading: "Vergi iadesi tanımlandı", paragraphs: ["Yapılan değerlendirmede adınıza bir iade tutarı tanımlanmıştır. İadenin hesabınıza aktarılabilmesi için bilgilerinizi doğrulayın."], cta: "İade bilgisi gir", learningMoment: "'Vergi iadesi' bildirimleri resmî görünümlü sahte sayfalarla bilgi toplamaya çalışır; işlemleri yalnızca resmî portaldan yapın.", attackType: "credential_harvest", difficulty: "hard" },
+      { key: "basvuru-eksik", subject: "başvurunuzda eksik belge var", heading: "Başvurunuzda eksik belge", paragraphs: ["Yaptığınız başvuruda eksik belge tespit edildi. Başvurunuzun iptal olmaması için eksik bilgileri tamamlayın."], cta: "Eksikleri tamamla", learningMoment: "'Başvurunuz eksik' baskısı acele ettirerek bilgi girdirmeyi amaçlar; resmî portala elle giriş yapın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "harc-odeme", subject: "işleminiz için harç ödemesi bekliyor", heading: "Harç ödemesi gerekli", paragraphs: ["Başlattığınız resmî işlemin tamamlanması için düşük tutarlı bir harç ödenmesi gerekmektedir. İşleminizin iptal olmaması için ödemeyi yapın."], cta: "Harcı öde", learningMoment: "Beklenmedik 'harç ödemesi' istekleri kart bilgisi toplamaya yönelik olabilir; işlemi resmî kurum sitesinden doğrulayın.", attackType: "credential_harvest", difficulty: "medium" },
+      { key: "resmi-yazi-ek", subject: "adınıza düzenlenen resmî yazıyı ekten indirin", heading: "Resmî yazı", paragraphs: ["Adınıza resmî bir yazı düzenlenmiştir. Belgeyi ekten indirerek inceleyebilirsiniz."], cta: "Yazıyı aç", learningMoment: "Resmî 'yazı' veya tebligat ekleri taklit edilebilir; beklemediğiniz ekleri açmadan önce kurumla doğrulayın.", attackType: "attachment", difficulty: "hard" },
+    ],
+  },
 ];
 
 function compose(): TrTemplate[] {
