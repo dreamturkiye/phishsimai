@@ -43,7 +43,7 @@ export const GOLDEN: GoldenCase[] = [
   { id: 'tr-r-18', locale: 'tr', audience: 'retail', pathname: '/campaigns', q: 'E-postalar spam klasörüne düşüyor, ne yapmalıyım?', anyOf: ['setup-allowlist'], mustMention: ['Advanced delivery', 'sim.phishsimai.com', 'I\'ve configured this'] },
   { id: 'tr-r-19', locale: 'tr', audience: 'retail', pathname: '/settings', q: 'Biz Google Workspace kullanıyoruz, izin listesi nasıl yapılır?', anyOf: ['setup-allowlist'], mustMention: ['Google Workspace yönergeleri HENÜZ yayımlanmadı'] },
   { id: 'tr-r-20', locale: 'tr', audience: 'retail', pathname: '/campaigns', q: 'Kampanya başlatırken "Allowlist step incomplete" hatası alıyorum', anyOf: ['setup-allowlist', 'campaigns'], mustMention: ['Skip for now', 'Ayarlar → Alan Adları'] },
-  { id: 'tr-r-21', locale: 'tr', audience: 'retail', pathname: '/templates', q: 'Türkçe şablonlar var mı? Gerçek banka logoları kullanılıyor mu?', anyOf: ['templates'], mustMention: ['102 Türkçe taklit-marka şablonu', 'gerçek marka adı veya logosu kopyalanmaz'] },
+  { id: 'tr-r-21', locale: 'tr', audience: 'retail', pathname: '/templates', q: 'Türkçe şablonlar var mı? Gerçek banka logoları kullanılıyor mu?', anyOf: ['templates'], mustMention: ['500 Türkçe taklit-marka şablonu', 'gerçek marka adı veya logosu kopyalanmaz'] },
   { id: 'tr-r-22', locale: 'tr', audience: 'retail', pathname: '/templates', q: 'Kendi senaryoma göre yapay zekâ ile şablon üretebilir miyim?', anyOf: ['templates'], playbook: 'r-ai-template', mustMention: ['Yapay Zekâ ile Üret', 'Şablon Üret', 'Şablonu Kaydet'] },
   { id: 'tr-r-23', locale: 'tr', audience: 'retail', pathname: '/ai/campaign-builder', q: 'Tek cümleyle kampanya nasıl oluşturulur?', anyOf: ['ai-builder'], playbook: 'r-one-sentence-campaign', mustMention: ['Kampanya Oluşturucu', 'Oluştur', 'Şimdi başlat', 'Kampanyayı zamanla'] },
   { id: 'tr-r-24', locale: 'tr', audience: 'retail', pathname: '/campaigns', q: 'Kampanyayı gelecek haftaya zamanlayabilir miyim?', anyOf: ['campaigns', 'ai-builder'], mustMention: ['Kampanyayı zamanla'] },
@@ -60,6 +60,10 @@ export const GOLDEN: GoldenCase[] = [
   { id: 'tr-r-35', locale: 'tr', audience: 'retail', pathname: '/dashboard', q: 'Çalışan ekliyorum ama "not a verified enrolled domain" diyor', anyOf: ['setup-domain', 'targets'], mustMention: ['Doğrulanmamış', 'Ayarlar → Alan Adları'] },
   { id: 'tr-r-36', locale: 'tr', audience: 'retail', pathname: '/dashboard', q: 'Panelde İnsan Risk Puanı "henüz yeterli veri yok" diyor, neden?', anyOf: ['dashboard'], mustMention: ['Henüz yeterli veri yok'] },
   { id: 'tr-r-37', locale: 'tr', audience: 'retail', pathname: '/dashboard', q: 'MSP portalı nedir, ben de iş ortağı olabilir miyim?', anyOf: ['msp-portal'], mustMention: ['MSP İş Ortağı Olarak Kaydol'] },
+  { id: 'tr-r-38', locale: 'tr', audience: 'retail', pathname: '/dashboard', q: 'Çalışanlarımın parolaları veri ihlallerinde sızmış mı, karanlık ağ kontrolü var mı?', anyOf: ['dark-web'], mustMention: ['Karanlık Ağ Maruziyeti', 'her planda ücretsiz', 'İnsan Risk Puanı'] },
+  { id: 'tr-r-39', locale: 'tr', audience: 'retail', pathname: '/settings', q: 'SMS ile smishing göndermek için Netgsm bilgilerimi nereye girerim?', anyOf: ['sms-gateway'], mustMention: ['Ayarlar → SMS', 'Netgsm veya İleti Merkezi', 'ortak bir hesaptan göndermez'] },
+  { id: 'tr-r-40', locale: 'tr', audience: 'retail', pathname: '/settings', q: 'Çalışanlarım istemediği numaralara SMS gitmesin, çıkış nasıl oluyor?', anyOf: ['sms-gateway'], mustMention: ['SMS Engel', 'RET, İPTAL, DUR, STOP', 'İYS'] },
+  { id: 'tr-r-41', locale: 'tr', audience: 'retail', pathname: '/ai/report-to-sim', q: 'Çalışanların Outlook\'una tek tıkla oltalama bildir düğmesi nasıl eklerim? Zimbra da var mı?', anyOf: ['reporting-addins'], mustMention: ['Bildirim eklentileri', 'Outlook eklentisi (manifest)', 'Zimbra Zimlet'] },
 
   // ─── MSSP partner (Turkish) ───────────────────────────────────────────────
   { id: 'tr-m-01', locale: 'tr', audience: 'mssp', pathname: '/msp', q: 'Yeni bir müşteri kiracısını nasıl hazırlarım?', anyOf: ['msp-portal'], playbook: 'm-onboard-client', mustMention: ['Müşteri Hazırla', 'URL Kısa Adı', 'Yönetici E-postası', 'davet e-postası otomatik olarak gönderilir'] },
@@ -80,6 +84,7 @@ export const GOLDEN: GoldenCase[] = [
   { id: 'tr-m-16', locale: 'tr', audience: 'mssp', pathname: '/campaigns', q: 'Müşterimin alan adını doğrulamadan kampanya gönderebilir miyim?', anyOf: ['setup-domain', 'campaigns'], mustMention: ['yalnızca doğruladığınız alan adlarına'] },
   { id: 'tr-m-17', locale: 'tr', audience: 'mssp', pathname: '/msp', q: 'Müşterim için Otopilotu açsam yeterli mi? Ne yapıyor?', anyOf: ['ai-autopilot'], mustMention: ['Yapay Zekâ → Yapay Zekâ Otopilot', 'onay kapısı'] },
   { id: 'tr-m-18', locale: 'tr', audience: 'mssp', pathname: '/msp', q: 'Müşteriye KVKK uyum kanıtını nasıl sunarım?', anyOf: ['compliance', 'msp-reporting'], playbook: 'm-hand-results', mustMention: ['Uyum Kanıt Paketini İndir', 'sertifika', 'PhishSim belgelendirme yapmaz'] },
+  { id: 'tr-m-19', locale: 'tr', audience: 'mssp', pathname: '/settings', q: 'Müşterim için SMS ile smishing yapabilir miyim, hangi sağlayıcı destekleniyor?', anyOf: ['sms-gateway'], mustMention: ['Netgsm veya İleti Merkezi', 'Ayarlar → SMS'] },
 
   // ─── MSSP partner (English) ───────────────────────────────────────────────
   { id: 'en-m-01', locale: 'en', audience: 'mssp', pathname: '/msp', q: 'How do I onboard a new client tenant?', anyOf: ['msp-portal'], playbook: 'm-onboard-client', mustMention: ['Provision Customer', 'URL Slug', 'invitation e-mail is sent automatically'] },
@@ -99,4 +104,7 @@ export const GOLDEN: GoldenCase[] = [
   { id: 'en-r-06', locale: 'en', audience: 'retail', pathname: '/compliance', q: 'Are we HIPAA certified after this? What can I show the auditor?', anyOf: ['compliance'], mustMention: ['HIPAA', 'Download Compliance Evidence Pack', 'not a certificate'] },
   { id: 'en-r-07', locale: 'en', audience: 'retail', pathname: '/campaigns', q: 'Simulation emails are landing in spam', anyOf: ['setup-allowlist'], mustMention: ['Advanced delivery', 'sim.phishsimai.com'] },
   { id: 'en-r-08', locale: 'en', audience: 'retail', pathname: '/dashboard', q: 'How do I switch the app to Turkish?', anyOf: ['language'], playbook: 'r-change-language', mustMention: ['top-right', 'saved to your account'] },
+  { id: 'en-r-09', locale: 'en', audience: 'retail', pathname: '/dashboard', q: 'Have any of my employees\' passwords shown up in data breaches?', anyOf: ['dark-web'], mustMention: ['Dark Web Exposure', 'free on every plan', 'Human Risk Score'] },
+  { id: 'en-r-10', locale: 'en', audience: 'retail', pathname: '/settings', q: 'How do I set up SMS smishing with my own Netgsm account?', anyOf: ['sms-gateway'], mustMention: ['Settings → SMS', 'Netgsm or İleti Merkezi', 'never sends from a shared account'] },
+  { id: 'en-r-11', locale: 'en', audience: 'retail', pathname: '/ai/report-to-sim', q: 'Give my staff a one-click Report Phishing button in Outlook', anyOf: ['reporting-addins'], mustMention: ['Outlook add-in (manifest)', 'Zimbra Zimlet', 'Report Phishing'] },
 ]
