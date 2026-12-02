@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { Inbox, Sparkles, CheckCircle2, Rocket, Tag } from "lucide-react";
+import { Inbox, Sparkles, CheckCircle2, Rocket, Tag, Download, Puzzle } from "lucide-react";
 import { useT, useLocale, fmtDate, fmtNumber } from "@/i18n";
 import { useAiOverview, useAiAudit, useReportedTemplates, useReportToSim, useConvertReported, useCreateCampaign, useSetAutopilot } from "@/lib/aiApi";
 import { AiHeader, DidDoingNext, AuditFeed, SectionTitle, AiEmpty, LookalikeBadge } from "@/components/ai/AiKit";
@@ -121,6 +121,21 @@ export default function AiReportToSim() {
           </div>
 
           <div className="space-y-6">
+            <Card className="border-border/60">
+              <CardContent className="p-5 space-y-3">
+                <SectionTitle>{t("ai.r2s.addins.title")}</SectionTitle>
+                <p className="text-xs text-muted-foreground leading-relaxed">{t("ai.r2s.addins.note")}</p>
+                <div className="flex flex-col gap-2">
+                  <a href="/outlook-addin/manifest.xml" download className="inline-flex items-center gap-2 text-sm text-sky-glow hover:underline">
+                    <Download className="w-3.5 h-3.5" aria-hidden />{t("ai.r2s.addins.outlook")}
+                  </a>
+                  <a href="/zimbra-zimlet/com_phishsimai_report.zip" download className="inline-flex items-center gap-2 text-sm text-sky-glow hover:underline">
+                    <Puzzle className="w-3.5 h-3.5" aria-hidden />{t("ai.r2s.addins.zimbra")}
+                  </a>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">{t("ai.r2s.addins.install")}</p>
+              </CardContent>
+            </Card>
             <Card className="border-glow/30 bg-glow/5">
               <CardContent className="p-5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
