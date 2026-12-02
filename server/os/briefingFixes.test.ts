@@ -69,7 +69,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-TIER2 (2026-12-02): +3 operator items (apply migrations 0044–0046 to prod — USB-drop /
     // surveys / policy-ack tables; SMS delivery for surveys; Zimbra report zimlet). Was 14.
     // PS-TIER2 PR-2 (2026-12-02): +1 operator item (seed the expanded Turkish content into prod). Was 17.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(18)
+    // PS-TIER3 PR-A (2026-12-02): +1 operator item (apply migrations 0047–0049 to prod — account
+    // security tables + users.passwordChangedAt). Was 18.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(19)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

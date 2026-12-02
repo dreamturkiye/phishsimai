@@ -99,6 +99,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     values.lastSignedIn = user.lastSignedIn;
     updateSet.lastSignedIn = user.lastSignedIn;
   }
+  // PS-TIER3-PWPOLICY-01: when the password was last set/changed (for per-org expiry).
+  if (user.passwordChangedAt !== undefined) {
+    values.passwordChangedAt = user.passwordChangedAt;
+    updateSet.passwordChangedAt = user.passwordChangedAt;
+  }
   if (user.role !== undefined) {
     values.role = user.role;
     updateSet.role = user.role;
@@ -120,6 +125,13 @@ export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  return result[0];
+}
+
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return result[0];
 }
 

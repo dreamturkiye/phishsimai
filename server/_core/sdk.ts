@@ -36,6 +36,28 @@ class AuthService {
       .sign(this.getSecret());
   }
 
+  // ─── PS-TIER3-2FA-01: short-lived two-factor challenge token ─────────────────────────────
+  // Minted when a password is correct but the user has active 2FA. It is NOT a session — it only
+  // authorizes the /api/auth/2fa/verify step, carries a distinct `twofa` claim so it can never be
+  // mistaken for a session cookie, and expires in 10 minutes.
+  async createTwofaChallenge(userId: number): Promise<string> {
+    return new SignJWT({ twofa: userId })
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setExpirationTime(Math.floor((Date.now() + 10 * 60 * 1000) / 1000))
+      .sign(this.getSecret());
+  }
+
+  async verifyTwofaChallenge(token: string | undefined | null): Promise<number | null> {
+    if (!token) return null;
+    try {
+      const { payload } = await jwtVerify(token, this.getSecret(), { algorithms: ["HS256"] });
+      const uid = (payload as Record<string, unknown>).twofa;
+      return typeof uid === "number" && Number.isInteger(uid) ? uid : null;
+    } catch {
+      return null;
+    }
+  }
+
   async verifySession(
     cookieValue: string | undefined | null
   ): Promise<SessionPayload | null> {
