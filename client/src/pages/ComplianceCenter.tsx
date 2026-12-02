@@ -15,6 +15,7 @@ import {
   Circle, AlertCircle, Download, ExternalLink, BookOpen,
   Building2, Zap, Lock, CreditCard, Globe, Scale
 } from "lucide-react";
+import { CertificatesCard } from "@/components/CertificatesCard";
 
 // ─── Framework Definitions ────────────────────────────────────────────────────
 
@@ -831,6 +832,7 @@ ${pendingProcedures.length === 0 ? `<p><em>${t("cc.rep.allCompleted")}</em></p>`
   return (
     <AppLayout title={t("cc.title")}>
       <div className="space-y-6">
+        <CertificatesCard orgId={orgId ?? undefined} />
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

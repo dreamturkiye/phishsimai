@@ -110,6 +110,8 @@ export async function sendPolicy(opts: { orgId: number; policyId: number; target
   const targets = allTargets.filter((t) => opts.targetIds.includes(t.id));
   if (targets.length === 0) throw new PolicyError("BAD_REQUEST", "No recipients selected.");
   const verifiedDomains = await getVerifiedDomains(opts.orgId);
+  const { getDoNotEmailSet } = await import("../lib/doNotEmailDb");
+  const suppressedEmails = await getDoNotEmailSet(opts.orgId); // PS-TIER3-DNE-01
   const org = await getOrgById(opts.orgId);
   const base = (process.env.VITE_APP_URL ?? "https://phishsimai.com").replace(/\/+$/, "");
   const { nanoid } = await import("nanoid");
@@ -119,7 +121,7 @@ export async function sendPolicy(opts: { orgId: number; policyId: number; target
   const cycle = (policy.currentCycle ?? 0) + 1;
   let sent = 0; const rejected: string[] = [];
   for (const target of targets) {
-    const verdict = checkSendAllowed(opts.orgId, target.email, verifiedDomains, { targetActive: target.isActive });
+    const verdict = checkSendAllowed(opts.orgId, target.email, verifiedDomains, { targetActive: target.isActive, suppressedEmails });
     if (!verdict.allowed) { rejected.push(`${target.email} (${verdict.reason})`); continue; }
     const token = nanoid(32);
     if (db) await db.execute(sql`INSERT INTO policy_ack_records ("policyId","orgId","targetId","token","cycle","sentAt") VALUES (${opts.policyId}, ${opts.orgId}, ${target.id}, ${token}, ${cycle}, now())`);

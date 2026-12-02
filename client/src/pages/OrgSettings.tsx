@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import VerifiedDomainsSection from "@/components/VerifiedDomainsSection";
 import AllowlistWizard from "@/components/AllowlistWizard";
 import { SecurityTabContent, ApiTokensTabContent } from "@/components/SecurityTab";
+import { DoNotEmailTabContent, SiemTabContent, RecycleBinTabContent } from "@/components/SettingsExtras";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -187,6 +188,15 @@ export default function OrgSettings() {
             </TabsTrigger>
             <TabsTrigger value="api" className="text-xs h-6 px-3">
               <Shield className="w-3 h-3 mr-1.5" />{t("sec.tab.api")}
+            </TabsTrigger>
+            <TabsTrigger value="dne" className="text-xs h-6 px-3">
+              <Mail className="w-3 h-3 mr-1.5" />{t("dne.tab")}
+            </TabsTrigger>
+            <TabsTrigger value="siem" className="text-xs h-6 px-3">
+              <Shield className="w-3 h-3 mr-1.5" />{t("siem.tab")}
+            </TabsTrigger>
+            <TabsTrigger value="trash" className="text-xs h-6 px-3">
+              <Trash2 className="w-3 h-3 mr-1.5" />{t("trash.tab")}
             </TabsTrigger>
           </TabsList>
 
@@ -369,6 +379,9 @@ export default function OrgSettings() {
           <TabsContent value="billing" className="mt-4"><BillingTabContent orgId={org?.id} /></TabsContent>
           <TabsContent value="security" className="mt-4"><SecurityTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
           <TabsContent value="api" className="mt-4"><ApiTokensTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="dne" className="mt-4"><DoNotEmailTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="siem" className="mt-4"><SiemTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
+          <TabsContent value="trash" className="mt-4"><RecycleBinTabContent orgId={org?.id} isAdmin={myRole === "admin"} /></TabsContent>
         </Tabs>
       </div>
 

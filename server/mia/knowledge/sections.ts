@@ -924,9 +924,120 @@ export const SECTIONS: KbSection[] = [
         'The API is read-only and scoped to the token\'s organization — it has no write endpoints and cannot reach another organization\'s data. Requests are rate-limited per token.',
       ],
       tr: [
-        'Ayarlar → API, bir yöneticinin kuruluşa özel API jetonları oluşturmasına olanak tanır. Jeton, oluşturulurken YALNIZCA bir kez gösterilir (özetlenerek saklanır) ve istendiği zaman iptal edilebilir.',
+        'Ayarlar → API, bir yöneticinin kuruluşa özel API jetonları oluşturmasına olanak tanır. Jeton, oluşturulurken YALNIZCA bir kez gösterilir (özetlenerek saklanır) ve istendiğinde iptal edilebilir.',
         'Jeton, salt-okunur v1 API\'sini yetkilendirir: "GET /api/v1/campaigns", "GET /api/v1/campaigns/:id/results", "GET /api/v1/risk-scores" (A–F notu ile) ve "GET /api/v1/ping". "Authorization: Bearer psk_..." başlığıyla gönderin.',
         'API salt-okunurdur ve jetonun kuruluşuna özeldir — yazma uç noktası yoktur ve başka bir kuruluşun verisine erişemez. İstekler jeton başına oran sınırlıdır.',
+      ],
+    },
+  },
+  // ─── PS-TIER3 PR-B: recycle bin, do-not-email, SIEM, exports, certificates, grading ───
+  {
+    id: 'recycle-bin',
+    area: 'settings',
+    title: { en: 'Recycle Bin (Trash)', tr: 'Çöp Kutusu' },
+    routes: ['/settings'],
+    navKeys: [],
+    keywords: {
+      en: ['recycle bin', 'trash', 'undelete', 'restore deleted', 'soft delete', 'deleted campaign', 'deleted target', 'deleted template', 'recover'],
+      tr: ['çöp kutusu', 'geri dönüşüm', 'silineni geri al', 'geri yükle', 'silinen kampanya', 'silinen hedef', 'silinen şablon', 'kurtar', 'çöp'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Deleting a campaign, target or template SOFT-deletes it: it moves to Settings → Trash (Çöp Kutusu) rather than disappearing, and is hidden from every normal list.',
+        'From the Trash an admin can Restore an item (it returns to its list) or permanently Delete it. Permanent delete is admin-only and cannot be undone.',
+      ],
+      tr: [
+        'Bir kampanyayı, hedefi veya şablonu silmek onu YUMUŞAK siler: kaybolmak yerine Ayarlar → Çöp Kutusu\'na taşınır ve normal listelerden gizlenir.',
+        'Çöp Kutusu\'ndan bir yönetici öğeyi Geri yükleyebilir (listesine döner) ya da kalıcı olarak silebilir. Kalıcı silme yalnızca yöneticiye özeldir ve geri alınamaz.',
+      ],
+    },
+  },
+  {
+    id: 'do-not-email',
+    area: 'settings',
+    title: { en: 'Do-not-email list', tr: 'Gönderilmeyecekler listesi' },
+    routes: ['/settings'],
+    navKeys: [],
+    keywords: {
+      en: ['do not email', 'do-not-email', 'suppression list', 'exclusion list', 'never send', 'opt out', 'unsubscribe list', 'exclude address'],
+      tr: ['gönderilmeyecekler', 'gönderilmeyecek', 'engelli liste', 'hariç tutma', 'asla gönderme', 'muaf', 'istisna adres'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Settings → Do Not Email holds an explicit per-organization exclusion list. An address on it is refused by the SHARED compliance floor, so it is honored on EVERY send: phishing, surveys, policy notices and USB drops.',
+        'The list can only BLOCK an address — it never widens who may be contacted. The domain-enrolment consent gate still applies on top of it.',
+      ],
+      tr: [
+        'Ayarlar → Gönderilmeyecekler, kuruluşa özel açık bir hariç-tutma listesi tutar. Listedeki bir adres PAYLAŞILAN uyum zemininde reddedilir; böylece HER gönderimde geçerlidir: oltalama, anketler, politika bildirimleri ve USB bırakma.',
+        'Liste bir adresi yalnızca ENGELLEYEBİLİR — iletişim kurulacak kişileri asla genişletmez. Alan adı onay kapısı bunun üzerine ek olarak uygulanır.',
+      ],
+    },
+  },
+  {
+    id: 'siem-export',
+    area: 'settings',
+    title: { en: 'SIEM event export', tr: 'SIEM olay dışa aktarımı' },
+    routes: ['/settings'],
+    navKeys: [],
+    keywords: {
+      en: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'qradar', 'event export', 'security events', 'syslog'],
+      tr: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'olay dışa aktarımı', 'güvenlik olayları', 'günlük aktarımı'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Settings → SIEM forwards security events (sent, click, credential submitted, reported, training completed) to a configurable webhook, in CEF or JSON, per organization.',
+        'An optional auth header is stored encrypted. A "Send test event" button verifies the endpoint and records the last delivery status. No credential VALUE is ever included — only that a submit happened.',
+      ],
+      tr: [
+        'Ayarlar → SIEM, güvenlik olaylarını (gönderildi, tıklama, kimlik gönderimi, raporlandı, eğitim tamamlandı) kuruluş bazında yapılandırılabilir bir webhook\'a CEF veya JSON biçiminde iletir.',
+        'İsteğe bağlı kimlik başlığı şifreli saklanır. "Test olayı gönder" düğmesi uç noktayı doğrular ve son iletim durumunu kaydeder. Hiçbir kimlik bilgisi DEĞERİ aktarılmaz — yalnızca bir gönderimin gerçekleştiği bilgisi.',
+      ],
+    },
+  },
+  {
+    id: 'report-export',
+    area: 'analytics',
+    title: { en: 'Report export — CSV / XLSX / PDF', tr: 'Rapor dışa aktarma — CSV / XLSX / PDF' },
+    routes: ['/analytics', '/campaigns/:id', '/compliance'],
+    navKeys: [],
+    keywords: {
+      en: ['export report', 'download report', 'csv export', 'xlsx', 'excel export', 'pdf export', 'print report', 'save as pdf'],
+      tr: ['rapor dışa aktar', 'rapor indir', 'csv dışa aktar', 'xlsx', 'excel dışa aktar', 'pdf dışa aktar', 'raporu yazdır', 'pdf olarak kaydet'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Analytics and a campaign\'s results both carry Export buttons for CSV, Excel (XLSX) and PDF.',
+        'CSV and XLSX download directly (UTF-8, Turkish-safe); PDF opens a print-ready page — use the browser\'s "Save as PDF". The analytics export includes the A–F program grade per campaign.',
+      ],
+      tr: [
+        'Analitik ve bir kampanyanın sonuçları, CSV, Excel (XLSX) ve PDF için Dışa Aktar düğmeleri taşır.',
+        'CSV ve XLSX doğrudan iner (UTF-8, Türkçe güvenli); PDF yazdırmaya hazır bir sayfa açar — tarayıcının "PDF olarak kaydet" seçeneğini kullanın. Analitik dışa aktarımı, kampanya başına A–F program notunu içerir.',
+      ],
+    },
+  },
+  {
+    id: 'certificates',
+    area: 'compliance',
+    title: { en: 'Training / exam certificates & A–F grading', tr: 'Eğitim / sınav sertifikaları ve A–F notlandırma' },
+    routes: ['/compliance', '/training'],
+    navKeys: [],
+    keywords: {
+      en: ['certificate', 'completion certificate', 'exam certificate', 'grade', 'a to f', 'a-f grading', 'score grade', 'printable certificate'],
+      tr: ['sertifika', 'tamamlama sertifikası', 'sınav sertifikası', 'not', 'a f notu', 'a-f notlandırma', 'puan notu', 'yazdırılabilir sertifika'],
+    },
+    audience: 'all',
+    facts: {
+      en: [
+        'Compliance → Training certificates issues a per-user completion certificate by score. It opens as a printable, Turkish-safe document (Save-as-PDF) showing the score and an A–F grade.',
+        'A–F grading maps a score to A/B/C/D/F consistently across analytics, reports and certificates; the İdare name/logo on a certificate are optional.',
+      ],
+      tr: [
+        'Uyumluluk → Eğitim sertifikaları, puana göre kişi başına bir tamamlama sertifikası düzenler. Yazdırılabilir, Türkçe güvenli bir belge (PDF olarak kaydet) olarak açılır; puanı ve bir A–F notunu gösterir.',
+        'A–F notlandırma bir puanı analitik, raporlar ve sertifikalarda tutarlı biçimde A/B/C/D/F\'ye eşler; sertifikadaki İdare adı/logosu isteğe bağlıdır.',
       ],
     },
   },

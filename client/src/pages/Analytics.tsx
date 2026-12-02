@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
 import { BarChart3, TrendingDown, Shield, Mail, MousePointer, KeyRound, Info } from "lucide-react";
 import { useT, useLocale } from "@/i18n";
+import { ExportMenu } from "@/components/ExportMenu";
 
 // Illustrative demo data shown when no real campaigns exist yet
 const demoTrend = [
@@ -62,6 +63,7 @@ export default function Analytics() {
   return (
     <AppLayout title={t("an.title")}>
       <div className="space-y-6">
+        <div className="flex justify-end"><ExportMenu kind="analytics" orgId={orgId ?? undefined} /></div>
         {/* Top stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[

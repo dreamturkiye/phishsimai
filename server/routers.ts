@@ -32,6 +32,15 @@ import {
   deleteDepartment,
   deleteTarget,
   deleteTemplate,
+  softDeleteTarget,
+  softDeleteTemplate,
+  softDeleteCampaign,
+  restoreTarget,
+  restoreTemplate,
+  restoreCampaign,
+  listDeletedTargets,
+  listDeletedTemplates,
+  listDeletedCampaigns,
   getCampaignById,
   getOrgAllowlistState,
   getCampaignByTaskUid,
@@ -440,7 +449,7 @@ export const appRouter = router({
       .input(z.object({ orgId: z.number(), targetId: z.number() }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
-        await deleteTarget(input.targetId, input.orgId);
+        await softDeleteTarget(input.targetId, input.orgId, ctx.user.id);
         return { success: true };
       }),
 
@@ -826,7 +835,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       .input(z.object({ orgId: z.number(), templateId: z.number() }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id);
-        await deleteTemplate(input.templateId, input.orgId);
+        await softDeleteTemplate(input.templateId, input.orgId, ctx.user.id);
         return { success: true };
       }),
 
@@ -987,7 +996,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       .input(z.object({ orgId: z.number(), campaignId: z.number() }))
       .mutation(async ({ ctx, input }) => {
         await requireOrgMember(input.orgId, ctx.user.id, true);
-        await deleteCampaign(input.campaignId, input.orgId);
+        await softDeleteCampaign(input.campaignId, input.orgId, ctx.user.id);
         return { success: true };
       }),
 
@@ -2367,6 +2376,154 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         const { revokeApiTokenRow } = await import("./auth/securityDb");
         await revokeApiTokenRow(input.orgId, input.id);
         return { success: true };
+      }),
+  }),
+
+  // ─── Recycle bin / Çöp Kutusu (PS-TIER3-RECYCLE-01) ───────────────────────────
+  recycleBin: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const [campaignsD, targetsD, templatesD] = await Promise.all([
+          listDeletedCampaigns(input.orgId),
+          listDeletedTargets(input.orgId),
+          listDeletedTemplates(input.orgId),
+        ]);
+        return {
+          campaigns: campaignsD.map((c) => ({ id: c.id, name: c.name, deletedAt: c.deletedAt })),
+          targets: targetsD.map((t) => ({ id: t.id, name: `${t.firstName} ${t.lastName}`.trim(), email: t.email, deletedAt: t.deletedAt })),
+          templates: templatesD.map((t) => ({ id: t.id, name: t.name, deletedAt: t.deletedAt })),
+        };
+      }),
+    restore: protectedProcedure
+      .input(z.object({ orgId: z.number(), kind: z.enum(["campaign", "target", "template"]), id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        if (input.kind === "campaign") await restoreCampaign(input.id, input.orgId);
+        else if (input.kind === "target") await restoreTarget(input.id, input.orgId);
+        else await restoreTemplate(input.id, input.orgId);
+        return { success: true };
+      }),
+    // Permanent delete — admin-gated (hard-delete stays gated per the tender requirement).
+    purge: protectedProcedure
+      .input(z.object({ orgId: z.number(), kind: z.enum(["campaign", "target", "template"]), id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        if (input.kind === "campaign") await deleteCampaign(input.id, input.orgId);
+        else if (input.kind === "target") await deleteTarget(input.id, input.orgId);
+        else await deleteTemplate(input.id, input.orgId);
+        return { success: true };
+      }),
+  }),
+
+  // ─── Do-not-email list / Gönderilmeyecekler (PS-TIER3-DNE-01) ─────────────────
+  doNotEmail: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { listDoNotEmail } = await import("./lib/doNotEmailDb");
+        return listDoNotEmail(input.orgId);
+      }),
+    add: protectedProcedure
+      .input(z.object({ orgId: z.number(), email: z.string().email(), kind: z.enum(["person", "group"]).default("person"), reason: z.string().max(255).optional() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { addDoNotEmail } = await import("./lib/doNotEmailDb");
+        await addDoNotEmail({ orgId: input.orgId, email: input.email, kind: input.kind, reason: input.reason ?? null, createdByUserId: ctx.user.id });
+        return { success: true };
+      }),
+    remove: protectedProcedure
+      .input(z.object({ orgId: z.number(), id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { removeDoNotEmail } = await import("./lib/doNotEmailDb");
+        await removeDoNotEmail(input.orgId, input.id);
+        return { success: true };
+      }),
+  }),
+
+  // ─── SIEM event export (PS-TIER3-SIEM-01) ─────────────────────────────────────
+  siem: router({
+    getConfig: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { getSiemConfig, toPublic } = await import("./siem/siemDb");
+        return toPublic(await getSiemConfig(input.orgId));
+      }),
+    setConfig: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        enabled: z.boolean().optional(),
+        endpointUrl: z.string().url().nullable().optional(),
+        format: z.enum(["json", "cef"]).optional(),
+        authHeaderName: z.string().max(64).nullable().optional(),
+        authHeaderValue: z.string().max(1024).nullable().optional(), // plaintext in → encrypted at rest
+        events: z.array(z.enum(["sent", "click", "credential", "report", "training_complete"])).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { upsertSiemConfig } = await import("./siem/siemDb");
+        const { encryptSecret, twoFactorKeyConfigured } = await import("./auth/secretBox");
+        const patch: Record<string, unknown> = {};
+        if (input.enabled !== undefined) patch.enabled = input.enabled;
+        if (input.endpointUrl !== undefined) patch.endpointUrl = input.endpointUrl;
+        if (input.format !== undefined) patch.format = input.format;
+        if (input.events !== undefined) patch.events = input.events;
+        if (input.authHeaderName !== undefined) patch.authHeaderName = input.authHeaderName;
+        if (input.authHeaderValue !== undefined) {
+          if (input.authHeaderValue === null || input.authHeaderValue === "") patch.authHeaderEnc = null;
+          else {
+            if (!twoFactorKeyConfigured()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Cannot store the auth header securely: no encryption key configured on the server." });
+            patch.authHeaderEnc = encryptSecret(input.authHeaderValue);
+          }
+        }
+        await upsertSiemConfig(input.orgId, patch, ctx.user.id);
+        return { success: true };
+      }),
+    // Send a synthetic event to verify the webhook is reachable and records the honest outcome.
+    test: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id, true);
+        const { emitSiemEvent } = await import("./siem/emit");
+        const ok = await emitSiemEvent({ type: "report", orgId: input.orgId, at: new Date().toISOString(), campaignName: "SIEM test event", targetEmail: "test@phishsimai.com" });
+        const { getSiemConfig, toPublic } = await import("./siem/siemDb");
+        return { ok, config: toPublic(await getSiemConfig(input.orgId)) };
+      }),
+  }),
+
+  // ─── Training/exam certificates (PS-TIER3-CERT-01) ────────────────────────────
+  certificates: router({
+    list: protectedProcedure
+      .input(z.object({ orgId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { listCertificates } = await import("./reports/certificate");
+        return listCertificates(input.orgId);
+      }),
+    // Issue a certificate for a completed module by score. Returns the certId; the printable
+    // Turkish-safe HTML is served at GET /api/cert/:certId.
+    issue: protectedProcedure
+      .input(z.object({
+        orgId: z.number(),
+        moduleId: z.number(),
+        score: z.number().min(0).max(100),
+        targetId: z.number().optional(),
+        recipientName: z.string().min(1).max(255).optional(),
+        language: z.enum(["en", "tr"]).default("tr"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await requireOrgMember(input.orgId, ctx.user.id);
+        const { issueCertificate } = await import("./reports/certificate");
+        return issueCertificate({
+          orgId: input.orgId, moduleId: input.moduleId, score: input.score,
+          targetId: input.targetId ?? null, userId: input.targetId ? null : ctx.user.id,
+          recipientName: input.recipientName ?? ctx.user.name ?? ctx.user.email ?? "—",
+          language: input.language, issuedByUserId: ctx.user.id,
+        });
       }),
   }),
 });

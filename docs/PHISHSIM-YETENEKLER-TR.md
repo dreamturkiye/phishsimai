@@ -259,6 +259,31 @@ Klasik e-posta oltalamasının yanında **USB bırakma** kampanyası da oluştur
 - İsteğe bağlı **belge bağlantısı** ve onaydan **önce/sonra eğitim** iliştirilebilir.
 - Gönderim kampanyalarla aynı onay kapısına uyar; iletim e-posta iledir.
 
+## ♻️ Çöp Kutusu (Geri Dönüşüm)
+
+- Kampanya, hedef ve şablon silme işlemi **yumuşak silmedir**: öğe kaybolmaz, **Ayarlar → Çöp Kutusu**'na taşınır ve normal listelerden gizlenir.
+- Yönetici öğeyi **geri yükleyebilir** ya da **kalıcı olarak silebilir** (kalıcı silme yöneticiye özeldir, geri alınamaz).
+
+## 🚫 Gönderilmeyecekler Listesi
+
+- Kuruluşa özel açık bir **hariç-tutma listesi**; listedeki adres **paylaşılan uyum zemininde** reddedilir, böylece **HER gönderimde** geçerlidir: oltalama, anket, politika, USB.
+- Yalnızca **engeller**, asla genişletmez; alan adı onay kapısı üzerine ek olarak uygulanır.
+
+## 📤 Rapor Dışa Aktarma — CSV · XLSX · PDF
+
+- Analitik ve kampanya sonuçları **CSV, Excel (XLSX) ve PDF** olarak dışa aktarılır.
+- CSV/XLSX doğrudan iner (UTF-8, Türkçe güvenli); PDF yazdırmaya hazır açılır (**PDF olarak kaydet**). Analitik dışa aktarımı kampanya başına **A–F notunu** içerir.
+
+## 🧾 Eğitim Sertifikaları ve A–F Notlandırma
+
+- Puana göre kişi başına **tamamlama sertifikası**; **yazdırılabilir, Türkçe güvenli** (ş/ğ/İ doğru) belge olarak açılır, puanı ve **A–F notunu** gösterir. İdare adı/logosu isteğe bağlıdır.
+- **A–F notlandırma** bir puanı analitik, raporlar ve sertifikalarda tutarlı biçimde A/B/C/D/F'ye eşler.
+
+## 🛰️ SIEM Olay Dışa Aktarımı
+
+- Güvenlik olaylarını (gönderildi, tıklama, kimlik gönderimi, raporlandı, eğitim tamamlandı) kuruluş bazında yapılandırılabilir bir **webhook**'a **CEF veya JSON** biçiminde iletir (bulut-uygun biçim; syslog yerinedir).
+- İsteğe bağlı kimlik başlığı **şifreli** saklanır; "test olayı" düğmesi uç noktayı doğrular. Hiçbir **kimlik bilgisi değeri** aktarılmaz.
+
 ## ✅ Dürüstlük Notları
 
 Harika olduğunu söylediğimiz kadar, **ne olmadığını** da söyleriz:

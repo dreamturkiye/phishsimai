@@ -17,6 +17,7 @@ import type { Express, Request, Response } from "express";
 import { resolveApiToken } from "../auth/securityDb";
 import { getCampaigns, getCampaignResults, getGamificationScores, getTargets } from "../db";
 import type { ApiToken } from "../../drizzle/schema";
+import { gradeFromRisk } from "../lib/grading";
 
 // ── Rate limiter: fixed 60s window per token id. Conservative default; honest 429 with Retry-After.
 const RATE_LIMIT = Number(process.env.PS_API_RATE_LIMIT || 120); // requests per window
@@ -48,14 +49,8 @@ async function authApi(req: Request, res: Response, needScope = "read"): Promise
   return row;
 }
 
-/** Map a 0–100 risk score to an A–F grade (lower risk = better grade). Mirrors server/lib/grading. */
-export function riskGrade(score: number): string {
-  if (score <= 20) return "A";
-  if (score <= 40) return "B";
-  if (score <= 60) return "C";
-  if (score <= 80) return "D";
-  return "F";
-}
+/** Map a 0–100 risk score to an A–F grade (lower risk = better grade). Single source: lib/grading. */
+export const riskGrade = gradeFromRisk;
 
 export function registerProductApiV1(app: Express): void {
   app.get("/api/v1/ping", async (req, res) => {

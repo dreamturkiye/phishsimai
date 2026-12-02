@@ -52,3 +52,41 @@ describe("checkSendAllowed — the compliance floor", () => {
     expect(checkSendAllowed(1, "z@acme.io", enrolled).allowed).toBe(true);
   });
 });
+
+describe("PS-TIER3-DNE-01 — do-not-email suppression in the shared compliance floor", () => {
+  const enrolled = ["corp.com"];
+  it("a suppressed address is refused even when the domain is enrolled", () => {
+    const v = checkSendAllowed(1, "alice@corp.com", enrolled, { targetActive: true, suppressedEmails: ["alice@corp.com"] });
+    expect(!v.allowed && v.reason).toBe("suppressed");
+  });
+  it("suppression is case-insensitive and accepts a Set", () => {
+    const v = checkSendAllowed(1, "Alice@Corp.com", enrolled, { suppressedEmails: new Set(["alice@corp.com"]) });
+    expect(!v.allowed && v.reason).toBe("suppressed");
+  });
+  it("a non-suppressed address on an enrolled domain still passes", () => {
+    expect(checkSendAllowed(1, "bob@corp.com", enrolled, { suppressedEmails: ["alice@corp.com"] }).allowed).toBe(true);
+  });
+  it("suppression only blocks — it never widens; an unenrolled domain is still refused", () => {
+    const v = checkSendAllowed(1, "alice@other.com", enrolled, { suppressedEmails: [] });
+    expect(!v.allowed && v.reason).toBe("domain_not_enrolled");
+  });
+});
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+describe("PS-TIER3-DNE-01 — suppression is wired into EVERY send path (structural)", () => {
+  // The floor only helps if every path passes the suppression set. Assert each of the four send
+  // paths fetches getDoNotEmailSet and forwards suppressedEmails — mirroring the Dex rail pattern.
+  const paths = [
+    "../lib/campaignSend.ts", // email campaign AND USB-drop (both flow through enqueueCampaignSend)
+    "../tier2/surveys.ts",
+    "../tier2/policyAck.ts",
+  ];
+  for (const p of paths) {
+    it(`${p} fetches getDoNotEmailSet and forwards suppressedEmails`, () => {
+      const src = readFileSync(join(__dirname, "..", p.replace(/^\.\.\//, "")), "utf8");
+      expect(src).toContain("getDoNotEmailSet");
+      expect(src).toMatch(/suppressedEmails/);
+    });
+  }
+});

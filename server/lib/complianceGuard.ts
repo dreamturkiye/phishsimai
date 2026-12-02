@@ -3,7 +3,7 @@
 // time (both doors). Callers pass the org's verified domains; this function never touches
 // the DB, so it is trivially testable and cannot drift between the two doors.
 
-export type SendRejectReason = "domain_not_enrolled" | "target_inactive" | "invalid_email";
+export type SendRejectReason = "domain_not_enrolled" | "target_inactive" | "invalid_email" | "suppressed";
 
 export type SendVerdict =
   | { allowed: true }
@@ -45,7 +45,7 @@ export function checkSendAllowed(
   orgId: number,
   recipientEmail: string,
   verifiedDomains: string[],
-  opts?: { targetActive?: boolean },
+  opts?: { targetActive?: boolean; suppressedEmails?: string[] | Set<string> },
 ): SendVerdict {
   if (typeof recipientEmail !== "string" || !EMAIL_RE.test(recipientEmail.trim())) {
     return {
@@ -56,6 +56,18 @@ export function checkSendAllowed(
   }
   if (opts && opts.targetActive === false) {
     return { allowed: false, reason: "target_inactive", detail: `org ${orgId}: ${recipientEmail}` };
+  }
+  // PS-TIER3-DNE-01: the explicit per-org do-not-email list. Checked here in the SHARED floor so it
+  // is honored on EVERY send path (phishing, survey, policy, USB) with no exception — it can only
+  // BLOCK an address, never widen who may be mailed. Exact, case-insensitive address match.
+  if (opts && opts.suppressedEmails) {
+    const addr = recipientEmail.trim().toLowerCase();
+    const set = opts.suppressedEmails instanceof Set
+      ? opts.suppressedEmails
+      : new Set(opts.suppressedEmails.map((e) => String(e).trim().toLowerCase()));
+    if (set.has(addr)) {
+      return { allowed: false, reason: "suppressed", detail: `org ${orgId}: ${addr} is on the do-not-email list` };
+    }
   }
   const dom = emailDomain(recipientEmail);
   if (!dom) {
