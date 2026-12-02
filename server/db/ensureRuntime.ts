@@ -58,7 +58,8 @@ export function registerRuntimeDDL(statements: string[]): void {
 }
 
 /** Run the additive self-heal once per process. Never throws. */
-export async function ensureRuntimeSchema(db: { execute: (q: unknown) => Promise<unknown> }): Promise<void> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function ensureRuntimeSchema(db: { execute: (q: any) => Promise<unknown> }): Promise<void> {
   if (_ran) return;
   _ran = true; // set first: a transient failure must not make every getDb re-run the whole batch
   try {
