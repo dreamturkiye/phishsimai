@@ -99,8 +99,8 @@ const EN_TIER_DESC = ["Small team", "Growing company", "Larger organization", "E
 const TR_TIER_LABEL = ["50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"];
 const TR_TIER_DESC = ["Küçük ekip", "Büyüyen şirket", "Daha büyük kurum", "Kurumsal / özel hacim"];
 // Every tier is all-inclusive — only the seat count (and the contact tier) differs.
-const EN_FEATURES = ["Unlimited phishing simulations", "100+ Turkish & English templates + AI generator", "All training modules", "Audit-ready reporting", "30-day free trial, no credit card", "Cancel anytime"];
-const TR_FEATURES = ["Sınırsız phishing simülasyonu", "100+ Türkçe ve İngilizce şablon + yapay zekâ üreticisi", "Tüm eğitim modülleri", "Denetime hazır raporlama", "30 gün ücretsiz deneme, kredi kartı gerekmez", "İstediğiniz zaman iptal"];
+const EN_FEATURES = ["Unlimited phishing simulations", "500+ Turkish & English templates + AI generator", "All training modules", "Audit-ready reporting", "30-day free trial, no credit card", "Cancel anytime"];
+const TR_FEATURES = ["Sınırsız phishing simülasyonu", "500+ Türkçe ve İngilizce şablon + yapay zekâ üreticisi", "Tüm eğitim modülleri", "Denetime hazır raporlama", "30 gün ücretsiz deneme, kredi kartı gerekmez", "İstediğiniz zaman iptal"];
 
 function buildRetailPlans(labels: string[], descs: string[], features: string[], lang: HomeLang): HomePlan[] {
   const period = lang === "tr" ? "/ay" : "/mo";
@@ -146,12 +146,12 @@ function buildRetailMatrix(priceRow: string, usersRow: string, rows: [string, bo
 const ALL = [true, true, true, true] as boolean[];
 const RETAIL_PLANS_EN: HomePlan[] = buildRetailPlans(EN_TIER_LABEL, EN_TIER_DESC, EN_FEATURES, "en");
 const RETAIL_MATRIX_EN: HomeMatrixRow[] = buildRetailMatrix("Monthly price (USD)", "Users included", [
-  ["Unlimited phishing simulations", ALL], ["100+ templates + AI generator", ALL], ["All training modules", ALL],
+  ["Unlimited phishing simulations", ALL], ["500+ templates + AI generator", ALL], ["All training modules", ALL],
   ["Audit-ready reporting", ALL], ["30-day free trial, no card", ALL], ["Cancel anytime", ALL],
 ]);
 const RETAIL_PLANS_TR: HomePlan[] = buildRetailPlans(TR_TIER_LABEL, TR_TIER_DESC, TR_FEATURES, "tr");
 const RETAIL_MATRIX_TR: HomeMatrixRow[] = buildRetailMatrix("Aylık fiyat (USD)", "Dahil kullanıcı", [
-  ["Sınırsız phishing simülasyonu", ALL], ["100+ şablon + yapay zekâ üreticisi", ALL], ["Tüm eğitim modülleri", ALL],
+  ["Sınırsız phishing simülasyonu", ALL], ["500+ şablon + yapay zekâ üreticisi", ALL], ["Tüm eğitim modülleri", ALL],
   ["Denetime hazır raporlama", ALL], ["30 gün ücretsiz deneme, kart gerekmez", ALL], ["İstediğiniz zaman iptal", ALL],
 ]);
 
@@ -182,7 +182,7 @@ export const HOME_EN: HomeCopy = {
   stats: [
     { value: "10 min", label: "from signup to first campaign live" },
     { value: "$4.9M", label: "average cost of a phishing breach" },
-    { value: "100+", label: "ready-to-send templates, plus AI generation" },
+    { value: "500+", label: "ready-to-send templates, plus AI generation" },
     { value: "67%", label: "of employees click without training" },
   ],
   pricingBand: {
@@ -191,7 +191,7 @@ export const HOME_EN: HomeCopy = {
   },
   pricing: {
     title: <>Straightforward pricing — <span className="text-glow">protect your whole team.</span></>,
-    sub: <>Every plan is all-inclusive: unlimited simulations, 100+ templates, training and reporting. Pick the tier that matches your team size. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
+    sub: <>Every plan is all-inclusive: unlimited simulations, 500+ templates, training and reporting. Pick the tier that matches your team size. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
     compareTitle: "Compare every feature",
     featureCol: "Feature",
     moreOrgs: "Managing security for several companies, or reselling to clients?",
@@ -209,7 +209,7 @@ export const HOME_EN: HomeCopy = {
     sub: "No IT team required. No weeks of onboarding. Sign up, import your team, and launch your first campaign.",
     steps: [
       { title: "Import Your Team", desc: "Upload a CSV or add employees manually. Organize by department — Finance, Sales, Management, Operations, Warehouse, or custom." },
-      { title: "Launch AI Campaigns", desc: "Choose from 100+ built-in templates or generate new ones with AI. Schedule recurring campaigns with automatic target rotation." },
+      { title: "Launch AI Campaigns", desc: "Choose from 500+ built-in templates or generate new ones with AI. Schedule recurring campaigns with automatic target rotation." },
       { title: "Track and Train", desc: "See who clicked, who submitted credentials, and who reported the email. Auto-enroll at-risk employees in targeted training modules." },
       { title: "Prove Compliance", desc: "Generate compliance reports and certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and more with one click." },
     ],
@@ -420,7 +420,7 @@ export const HOME_TR: HomeCopy = {
   stats: [
     { value: "10 dk", label: "kayıttan ilk kampanyaya" },
     { value: "$4,9 Mn", label: "bir phishing ihlalinin ortalama maliyeti" },
-    { value: "100+", label: "hazır şablon, ayrıca yapay zekâ ile üretim" },
+    { value: "500+", label: "hazır şablon, ayrıca yapay zekâ ile üretim" },
     { value: "3 dil", label: "yapay zekâ şablonları: Türkçe, İngilizce, İspanyolca" },
   ],
   pricingBand: {
@@ -429,7 +429,7 @@ export const HOME_TR: HomeCopy = {
   },
   pricing: {
     title: <>Anlaşılır fiyatlandırma — <span className="text-glow">Tüm ekibinizi koruyun.</span></>,
-    sub: <>Her plan her şeyi içerir: sınırsız simülasyon, 100+ şablon, eğitim ve raporlama. Ekibinizin büyüklüğüne uygun paketi seçin. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
+    sub: <>Her plan her şeyi içerir: sınırsız simülasyon, 500+ şablon, eğitim ve raporlama. Ekibinizin büyüklüğüne uygun paketi seçin. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
     moreOrgs: "Birden çok şirketin güvenliğini mi yönetiyorsunuz ya da müşterilerinize mi sunuyorsunuz?",

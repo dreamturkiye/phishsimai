@@ -647,27 +647,18 @@ export default function Home() {
 
       {/* Platform capabilities — shipped operational features beyond the AI core (PS-AI-LANDING). */}
       {t.platform && (
-      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-cream text-ink">
-        <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
+      <section className="relative overflow-hidden py-20 border-t border-line bg-gradient-to-b from-abyss via-reef/25 to-abyss">
+        <GlowOrb color="cyan" className="-top-24 left-1/4 h-80 w-80" />
+        <GlowOrb color="amber" className="top-1/3 right-[-4rem] h-72 w-72" />
+        <GlowOrb color="lure" className="-bottom-24 left-[-4rem] h-72 w-72" />
         <div className="container relative">
-          <div className="grid lg:grid-cols-2 gap-12 items-center mb-14">
-            <div className="text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-4 py-1.5 mb-5">
-                <span className="h-2 w-2 rounded-full bg-gradient-to-br from-gold to-amber-glow" aria-hidden="true" />
-                <span className="text-sm text-gold-deep font-semibold uppercase tracking-widest">{t.platform.kicker}</span>
-              </div>
-              <h2 className="ca-display text-4xl mb-4 text-ink">{t.platform.title}</h2>
-              <p className="text-ink-soft text-lg max-w-xl mx-auto lg:mx-0">{t.platform.sub}</p>
+          <div className="text-center mb-14 max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 rounded-full border border-glow/30 bg-glow/10 px-4 py-1.5 mb-5">
+              <span className="h-2 w-2 rounded-full bg-gradient-to-br from-glow to-sky-glow" aria-hidden="true" />
+              <span className="text-sm text-glow font-semibold uppercase tracking-widest">{t.platform.kicker}</span>
             </div>
-            <SectionImage
-              src="/brand/img/darkweb.jpg"
-              alt={eb(
-                "A sea of glowing leaked-credential cards on the dark web — dark web exposure monitoring.",
-                "Karanlık ağda parlayan sızdırılmış kimlik bilgisi kartlarından oluşan bir deniz — karanlık ağ maruziyeti takibi.",
-              )}
-              frame="gold"
-            />
+            <h2 className="ca-display text-4xl mb-4 text-foam">{t.platform.title}</h2>
+            <p className="text-kelp text-lg">{t.platform.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {t.platform.items.map((f, i) => {
@@ -843,24 +834,13 @@ export default function Home() {
 
       {/* PS-NOFAKE-01: product reasons, no invented testimonials or star ratings.
           CREAM "why it matters" band (PS-LANDING-WARM-01) with the hook + shield image. */}
-      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-cream text-ink">
-        <div className="pointer-events-none absolute -top-16 left-1/4 h-64 w-64 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-16 right-1/4 h-64 w-64 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
+      <section className="relative overflow-hidden py-20 border-t border-line bg-trench/30">
+        <GlowOrb color="glow" className="-top-16 left-1/4 h-64 w-64" />
+        <GlowOrb color="amber" className="-bottom-16 right-1/4 h-64 w-64" />
         <div className="container relative">
-          <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
-            <SectionImage
-              src="/brand/img/hookshield.jpg"
-              alt={eb(
-                "A person between a phishing hook and a protective shield — why phishing defense matters.",
-                "Bir oltalama kancası ile koruyucu bir kalkan arasındaki bir kişi — phishing savunması neden önemli.",
-              )}
-              frame="gold"
-              className="order-last lg:order-first"
-            />
-            <div className="text-center lg:text-left">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep mb-3">{eb("Why it matters", "Neden önemli")}</p>
-              <h2 className="ca-display text-4xl mb-4 text-ink">{t.why.title}</h2>
-            </div>
+          <div className="text-center mb-12 max-w-3xl mx-auto">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-glow mb-3">{eb("Why it matters", "Neden önemli")}</p>
+            <h2 className="ca-display text-4xl mb-4 text-foam">{t.why.title}</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {t.why.items.map((v, i) => {
@@ -939,7 +919,7 @@ export default function Home() {
           <div className={"grid grid-cols-2 gap-8 mb-10 " + (t.compliance ? "md:grid-cols-5" : "md:grid-cols-4")}>
             <div className="col-span-2">
               <div className="flex items-center gap-2.5 mb-4">
-                <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={126} height={24} className="h-6 w-auto" />
+                <img src="/brand/phishsim-nav.png" alt="PhishSim AI" width={252} height={48} className="h-12 w-auto" />
               </div>
               <p className="text-sm text-kelp mb-4 leading-relaxed max-w-xs">{t.footer.tagline}</p>
               <div className="space-y-1.5 text-sm text-kelp">
