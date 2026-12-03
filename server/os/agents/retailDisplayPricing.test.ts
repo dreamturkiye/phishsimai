@@ -20,11 +20,11 @@ describe('PS-PRICE-RETAIL — retail display pricing is a guarded, display-only 
   it('SOT carries exactly the approved numbers and is flagged display-only + sync-pending', () => {
     expect(RETAIL_DISPLAY_ONLY).toBe(true)
     expect(RETAIL_STRIPE_SYNC_PENDING).toBe(true)
-    expect(RETAIL_TIERS.map((t) => t.priceUsd)).toEqual([99, 179, 399, null])
-    expect(RETAIL_TIERS.map((t) => t.users)).toEqual([50, 100, 250, null])
-    expect(RETAIL_TIERS.map((t) => t.priceLabel)).toEqual(['$99', '$179', '$399', ''])
+    expect(RETAIL_TIERS.map((t) => t.priceUsd)).toEqual([49, 99, 179, 399, null])
+    expect(RETAIL_TIERS.map((t) => t.users)).toEqual([25, 50, 100, 250, null])
+    expect(RETAIL_TIERS.map((t) => t.priceLabel)).toEqual(['$49', '$99', '$179', '$399', ''])
     // priced tiers are trial-only; the 250+ tier is contact-only. NONE is a paid checkout.
-    expect(RETAIL_TIERS.map((t) => t.cta)).toEqual(['trial', 'trial', 'trial', 'contact'])
+    expect(RETAIL_TIERS.map((t) => t.cta)).toEqual(['trial', 'trial', 'trial', 'trial', 'contact'])
   })
 
   it('annual pricing is DERIVED as monthly × 10 (2 months free) — never a hardcoded second number', () => {
@@ -33,8 +33,8 @@ describe('PS-PRICE-RETAIL — retail display pricing is a guarded, display-only 
     for (const t of RETAIL_TIERS) {
       expect(t.annualUsd).toBe(t.priceUsd === null ? null : t.priceUsd * RETAIL_ANNUAL_MONTHS)
     }
-    expect(RETAIL_TIERS.map((t) => t.annualUsd)).toEqual([990, 1790, 3990, null])
-    expect(RETAIL_TIERS.map((t) => t.annualLabel)).toEqual(['$990', '$1,790', '$3,990', ''])
+    expect(RETAIL_TIERS.map((t) => t.annualUsd)).toEqual([490, 990, 1790, 3990, null])
+    expect(RETAIL_TIERS.map((t) => t.annualLabel)).toEqual(['$490', '$990', '$1,790', '$3,990', ''])
     // annual is display-only, same as monthly: still trial/contact CTAs, still sync-pending.
     expect(RETAIL_DISPLAY_ONLY).toBe(true)
     expect(RETAIL_STRIPE_SYNC_PENDING).toBe(true)
@@ -54,7 +54,7 @@ describe('PS-PRICE-RETAIL — retail display pricing is a guarded, display-only 
     expect(home).toContain('t.pricing.annualNote')
     // homeCopy builds the annual number straight from the SOT, never as a literal
     expect(HOME_COPY).toContain('annualPrice: contact ? customWord : t.annualLabel')
-    for (const n of ['$990', '$1,790', '$3,990']) {
+    for (const n of ['$490', '$990', '$1,790', '$3,990']) {
       expect(HOME_COPY, `annual price ${n} must come from the SOT, not a literal in homeCopy`).not.toContain(n)
     }
   })
@@ -64,18 +64,19 @@ describe('PS-PRICE-RETAIL — retail display pricing is a guarded, display-only 
     expect(HOME_COPY).toContain('import { RETAIL_TIERS } from "./retailPricing"')
     expect(HOME_COPY).toContain('price: contact ? customWord : t.priceLabel')
     // The retail numbers live ONLY in the SOT — homeCopy must not carry them as literals.
-    for (const n of ['$99', '$179', '$399']) {
+    for (const n of ['$49', '$99', '$179', '$399']) {
       expect(HOME_COPY, `retail price ${n} must come from the SOT, not a literal in homeCopy`).not.toContain(n)
     }
   })
 
   it('tier labels: EN uses English size names, TR is Turkish-only (no English plan names)', () => {
-    expect(HOME_COPY).toContain('tierNames: { starter: "50 Users", growth: "100 Users", business: "250 Users", enterprise: "250+ Users" }')
-    expect(HOME_COPY).toContain('tierNames: { starter: "50 Kullanıcı", growth: "100 Kullanıcı", business: "250 Kullanıcı", enterprise: "250+ Kullanıcı" }')
-    expect(HOME_COPY).toContain('"50 Kullanıcı"')
+    expect(HOME_COPY).toContain('tierNames: { entry: "25 Users", starter: "50 Users", growth: "100 Users", business: "250 Users", enterprise: "250+ Users" }')
+    expect(HOME_COPY).toContain('tierNames: { entry: "25 Kullanıcı", starter: "50 Kullanıcı", growth: "100 Kullanıcı", business: "250 Kullanıcı", enterprise: "250+ Kullanıcı" }')
+    expect(HOME_COPY).toContain('"25 Kullanıcı"')
     // The Turkish tier labels/descriptors carry no English plan names.
-    expect(HOME_COPY).toContain('const TR_TIER_LABEL = ["50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"]')
+    expect(HOME_COPY).toContain('const TR_TIER_LABEL = ["25 Kullanıcı", "50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"]')
     for (const banned of ['Starter', 'Growth', 'Pro', 'Business', 'Enterprise']) {
+      expect(HOME_COPY).not.toContain(`"25 ${banned}`)
       expect(HOME_COPY).not.toContain(`"50 ${banned}`)
     }
   })

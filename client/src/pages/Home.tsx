@@ -364,7 +364,7 @@ export default function Home() {
           </div>
           {/* PS-RETAIL-01: retail per-seat tiers. Prices are DRAFT placeholders (see homeCopy.tsx) —
               no public MSSP pricing. */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-5 max-w-6xl mx-auto">
             {t.plans.map((plan) => (
               <div key={plan.name} className={"rounded-2xl border p-7 flex flex-col relative " + (plan.highlight ? "border-glow/50 bg-glow/5 shadow-lg shadow-glow/10" : "border-line bg-reef/40")}>
                 {plan.badge && (
@@ -408,6 +408,7 @@ export default function Home() {
                 <thead>
                   <tr className="border-b border-line bg-reef/40">
                     <th className="text-left p-4 font-semibold text-foam">{t.pricing.featureCol}</th>
+                    <th className="p-4 font-semibold text-foam">{t.tierNames.entry}</th>
                     <th className="p-4 font-semibold text-foam">{t.tierNames.starter}</th>
                     <th className="p-4 font-semibold text-glow">{t.tierNames.growth}</th>
                     <th className="p-4 font-semibold text-foam">{t.tierNames.business}</th>
@@ -418,8 +419,8 @@ export default function Home() {
                   {t.matrix.map((row, i) => (
                     <tr key={row.feature} className={"border-b border-line last:border-0 " + (i % 2 ? "bg-reef/20" : "")}>
                       <td className="p-4 text-kelp">{row.feature}</td>
-                      {([row.starter, row.growth, row.business, row.enterprise] as (string | boolean)[]).map((cell, j) => (
-                        <td key={j} className={"p-4 text-center " + (j === 1 ? "bg-glow/5" : "")}>
+                      {([row.entry, row.starter, row.growth, row.business, row.enterprise] as (string | boolean)[]).map((cell, j) => (
+                        <td key={j} className={"p-4 text-center " + (j === 2 ? "bg-glow/5" : "")}>
                           {cell === false ? (
                             <span className="text-kelp/40">—</span>
                           ) : cell === true ? (
