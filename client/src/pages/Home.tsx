@@ -17,7 +17,7 @@ import type { LucideIcon } from "lucide-react";
 import { BrandIcon, type BrandIconName } from "@/components/landing/BrandIcon";
 import { HeroArt } from "@/components/landing/HeroArt";
 import { ProductMockup } from "@/components/landing/ProductMockup";
-import { AuroraBackdrop, GlowOrb, GridTexture, SectionDivider, FishMesh, ColorMesh, RadiantRings, RainbowRule } from "@/components/landing/brandArt";
+import { AuroraBackdrop, GlowOrb, GridTexture, SectionDivider, FishMesh, RadiantRings, RainbowRule } from "@/components/landing/brandArt";
 import type { OrbColor } from "@/components/landing/brandArt";
 
 // PS-RETAIL-01 / Concept A (2026-11-30): the public landing's design is Concept A — dark abyss-teal
@@ -97,6 +97,37 @@ function IconTile({
   );
 }
 
+// PS-LANDING-WARM-01 — real high-res imagery, wired prominently into the sections they
+// illustrate (not one image at the top). Each is 1600×900, on-brand (teal + gold + mint),
+// framed with the shared ring motif (.ps-imgframe + mint/gold ring), rounded, soft-shadowed,
+// loading="lazy" (except the hero), decoding="async". Hover lift via .ps-tilt is gated behind
+// prefers-reduced-motion in index.css. EN + TR share the same images (one component).
+function SectionImage({
+  src, alt, frame = "mint", eager = false, className = "",
+}: {
+  src: string;
+  alt: string;
+  frame?: "mint" | "gold";
+  eager?: boolean;
+  className?: string;
+}) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={1600}
+      height={900}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={
+        "ps-tilt ps-imgframe w-full aspect-[16/9] object-cover " +
+        (frame === "gold" ? "ps-imgframe-gold" : "ps-imgframe-mint") +
+        " " + className
+      }
+    />
+  );
+}
+
 // Icon keys per feature slot (words come from homeCopy.tsx). Colour now rotates via accentAt(i).
 const FEATURE_KEYS = ["ai", "builder", "orchestrator", "risk", "training", "consent", "target", "analytics", "scenarios", "certificates"];
 const STEP_DEFS = [
@@ -138,6 +169,9 @@ export default function Home() {
   const [location] = useLocation();
   const seo = seoForPath(location); // PS-SEO-02: shared with the prerender so raw HTML == hydrated
   const t = homeCopyFor(location); // PS-TR-01: "/" -> EN, "/tr" -> TR. Same layout, injected words.
+  // PS-LANDING-WARM-01: language-aware strings for image alt text + gold section eyebrows.
+  // EN + TR parity is automatic (both routes render this component); only the words differ.
+  const eb = (en: string, tr: string) => (t.lang === "tr" ? tr : en);
   // PS-I18N-02: the landing you arrive on sets the authed app's language — /tr -> Turkish,
   // / (English) -> English. It ALWAYS writes the choice (not only when unset) so that merely
   // peeking at /tr can no longer leave the English site + Mia stuck in Turkish, and vice versa.
@@ -237,10 +271,21 @@ export default function Home() {
               </div>
               {t.hero.note && <p className="mt-6 text-xs text-kelp/80 max-w-xl mx-auto lg:mx-0">{t.hero.note}</p>}
             </div>
-            {/* Brand art — the phishing-lure → caught → AI-shield story (fish + network mesh). */}
-            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-[520px]">
+            {/* Hero visual — the real brand image as the centrepiece, with the existing animated
+                brand-art SVG kept as a floating "live" badge over its corner so the hero motion
+                energy stays (motion gated via prefers-reduced-motion in index.css). */}
+            <div className="relative mx-auto w-full max-w-[520px] lg:max-w-[580px]">
+              <SectionImage
+                src="/brand/img/hero.jpg"
+                alt={eb(
+                  "A golden phishing hook and a spoofed email envelope caught by a mint security shield over a glowing network mesh.",
+                  "Altın bir oltalama kancası ve sahte bir e-posta zarfı, parlayan bir ağ örgüsü üzerinde nane yeşili bir güvenlik kalkanı tarafından yakalanıyor.",
+                )}
+                eager
+                className="shadow-[0_34px_90px_-30px_rgba(124,242,216,0.25)]"
+              />
               <HeroArt
-                className="ps-float w-full drop-shadow-[0_24px_70px_rgba(124,242,216,0.18)]"
+                className="ps-float pointer-events-none absolute -bottom-8 -left-8 w-[42%] max-w-[210px] drop-shadow-[0_18px_50px_rgba(124,242,216,0.30)]"
                 label={t.lang === "tr" ? "PhishSim AI bir oltalama yemini ağında yakalar ve bu anı yapay zekâ destekli bir derse ve A güvenlik notuna dönüştürür." : undefined}
               />
             </div>
@@ -466,19 +511,29 @@ export default function Home() {
       </section>
       )}
 
-      {/* How It Works */}
-      <section className="relative overflow-hidden py-20 border-t border-line">
-        <GlowOrb color="cyan" className="-top-16 left-0 h-64 w-64" />
-        <GlowOrb color="amber" className="-bottom-16 right-0 h-64 w-64" />
-        <ColorMesh className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.22]" />
+      {/* How It Works — CREAM light section (PS-LANDING-WARM-01) breaking the dark wall. */}
+      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-cream text-ink">
+        <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
         <div className="container relative">
-          <div className="text-center mb-14">
-            <h2 className="ca-display text-4xl mb-4 text-foam">{t.how.title}</h2>
-            <p className="text-kelp text-lg max-w-2xl mx-auto">{t.how.sub}</p>
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
+            <div className="text-center lg:text-left">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep mb-3">{eb("How it works", "Nasıl çalışır")}</p>
+              <h2 className="ca-display text-4xl mb-4 text-ink">{t.how.title}</h2>
+              <p className="text-ink-soft text-lg max-w-xl mx-auto lg:mx-0">{t.how.sub}</p>
+            </div>
+            <SectionImage
+              src="/brand/img/simulation.jpg"
+              alt={eb(
+                "A laptop inbox with one phishing email flagged, illustrating a PhishSim AI simulation.",
+                "Bir phishing e-postasının işaretlendiği dizüstü bilgisayar gelen kutusu — bir PhishSim AI simülasyonunu gösterir.",
+              )}
+              frame="gold"
+            />
           </div>
           <div className="relative grid md:grid-cols-4 gap-8">
             {/* colourful connector line behind the steps (desktop) */}
-            <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-7 hidden h-px md:block bg-gradient-to-r from-glow via-sky-glow via-violet to-lure opacity-40" aria-hidden="true" />
+            <div className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-7 hidden h-px md:block bg-gradient-to-r from-glow via-sky-glow via-violet to-lure opacity-60" aria-hidden="true" />
             {t.how.steps.map(({ title, desc }, i) => {
               const { step, key } = STEP_DEFS[i];
               const a = accentAt(i);
@@ -488,8 +543,8 @@ export default function Home() {
                     <IconTile accent={a} iconName={key} size="lg" className="mx-auto" />
                     <span className={"absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-abyss text-[10px] font-mono font-bold " + a.text}>{step}</span>
                   </div>
-                  <h3 className="font-bold mb-2 text-foam">{title}</h3>
-                  <p className="text-sm text-kelp leading-relaxed">{desc}</p>
+                  <h3 className="font-bold mb-2 text-ink">{title}</h3>
+                  <p className="text-sm text-ink-soft leading-relaxed">{desc}</p>
                 </div>
               );
             })}
@@ -503,9 +558,19 @@ export default function Home() {
         <GlowOrb color="lure" className="top-1/3 right-[-5rem] h-72 w-72" />
         <GlowOrb color="violet" className="-bottom-16 left-1/3 h-64 w-64" />
         <div className="container relative">
-          <div className="text-center mb-14">
-            <h2 className="ca-display text-4xl mb-4 text-foam">{t.features.title}</h2>
-            <p className="text-kelp text-lg max-w-2xl mx-auto">{t.features.sub}</p>
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-14">
+            <div className="text-center lg:text-left">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-3">{eb("Security awareness", "Güvenlik farkındalığı")}</p>
+              <h2 className="ca-display text-4xl mb-4 text-foam">{t.features.title}</h2>
+              <p className="text-kelp text-lg max-w-xl mx-auto lg:mx-0">{t.features.sub}</p>
+            </div>
+            <SectionImage
+              src="/brand/img/awareness.jpg"
+              alt={eb(
+                "An employee facing a glowing phishing lure and a beam of light — security awareness training.",
+                "Parlayan bir oltalama yemi ve bir ışık huzmesiyle yüzleşen bir çalışan — güvenlik farkındalığı eğitimi.",
+              )}
+            />
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.features.items.map((f, i) => {
@@ -536,13 +601,23 @@ export default function Home() {
         <RadiantRings className="pointer-events-none absolute -left-12 bottom-10 hidden h-48 w-48 opacity-25 lg:block" />
         <FishMesh className="pointer-events-none absolute -right-10 top-16 w-64 opacity-[0.07] rotate-6" />
         <div className="container relative">
-          <div className="text-center mb-14 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-5">
-              <Brain className="w-3.5 h-3.5 text-glow" />
-              <span className="text-glow font-bold text-xs uppercase tracking-widest">{t.autopilot.kicker}</span>
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-14">
+            <SectionImage
+              src="/brand/img/risk.jpg"
+              alt={eb(
+                "A network of people with coloured risk halos, showing live human-risk scoring.",
+                "Renkli risk halelerine sahip bir insan ağı — canlı insan risk skorunu gösterir.",
+              )}
+              className="order-last lg:order-first"
+            />
+            <div className="text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-5">
+                <Brain className="w-3.5 h-3.5 text-glow" />
+                <span className="text-glow font-bold text-xs uppercase tracking-widest">{t.autopilot.kicker}</span>
+              </div>
+              <h2 className="ca-display text-4xl mb-4 text-foam">{t.autopilot.title}</h2>
+              <p className="text-kelp text-lg max-w-xl mx-auto lg:mx-0">{t.autopilot.sub}</p>
             </div>
-            <h2 className="ca-display text-4xl mb-4 text-foam">{t.autopilot.title}</h2>
-            <p className="text-kelp text-lg">{t.autopilot.sub}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {t.autopilot.items.map((f, i) => {
@@ -572,19 +647,27 @@ export default function Home() {
 
       {/* Platform capabilities — shipped operational features beyond the AI core (PS-AI-LANDING). */}
       {t.platform && (
-      <section className="relative overflow-hidden py-20 border-t border-line bg-gradient-to-b from-abyss via-reef/25 to-abyss">
-        <GlowOrb color="cyan" className="-top-24 left-1/4 h-80 w-80" />
-        <GlowOrb color="amber" className="top-1/3 right-[-4rem] h-72 w-72" />
-        <GlowOrb color="lure" className="-bottom-24 left-[-4rem] h-72 w-72" />
-        <ColorMesh className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]" />
+      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-cream text-ink">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
         <div className="container relative">
-          <div className="text-center mb-14 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-glow/30 bg-glow/10 px-4 py-1.5 mb-5">
-              <span className="h-2 w-2 rounded-full bg-gradient-to-br from-glow to-sky-glow" aria-hidden="true" />
-              <span className="text-sm text-glow font-semibold uppercase tracking-widest">{t.platform.kicker}</span>
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-14">
+            <div className="text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-4 py-1.5 mb-5">
+                <span className="h-2 w-2 rounded-full bg-gradient-to-br from-gold to-amber-glow" aria-hidden="true" />
+                <span className="text-sm text-gold-deep font-semibold uppercase tracking-widest">{t.platform.kicker}</span>
+              </div>
+              <h2 className="ca-display text-4xl mb-4 text-ink">{t.platform.title}</h2>
+              <p className="text-ink-soft text-lg max-w-xl mx-auto lg:mx-0">{t.platform.sub}</p>
             </div>
-            <h2 className="ca-display text-4xl mb-4 text-foam">{t.platform.title}</h2>
-            <p className="text-kelp text-lg">{t.platform.sub}</p>
+            <SectionImage
+              src="/brand/img/darkweb.jpg"
+              alt={eb(
+                "A sea of glowing leaked-credential cards on the dark web — dark web exposure monitoring.",
+                "Karanlık ağda parlayan sızdırılmış kimlik bilgisi kartlarından oluşan bir deniz — karanlık ağ maruziyeti takibi.",
+              )}
+              frame="gold"
+            />
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {t.platform.items.map((f, i) => {
@@ -643,31 +726,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Cyber Insurance Readiness Pack — Game Changer Feature */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-amber-glow/[0.08] via-abyss to-reef/40 py-20 border-y border-glow/20">
-        <GlowOrb color="amber" className="-top-24 left-1/4 h-80 w-80" />
-        <GlowOrb color="glow" className="-bottom-24 right-1/4 h-72 w-72" />
-        <RadiantRings className="pointer-events-none absolute right-6 top-8 hidden h-40 w-40 opacity-25 lg:block" />
+      {/* Cyber Insurance Readiness Pack — Game Changer Feature. CREAM light section. */}
+      <section className="relative overflow-hidden bg-cream text-ink py-20 border-y border-gold/25">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
+        <RadiantRings className="pointer-events-none absolute right-6 top-8 hidden h-40 w-40 opacity-40 lg:block" />
         <div className="container relative max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row gap-12 items-center">
             <div className="flex-1">
-              <div className="inline-flex items-center gap-2 bg-amber-glow/10 border border-amber-glow/30 rounded-full px-4 py-1.5 mb-6">
-                <span className="h-2 w-2 rounded-full bg-gradient-to-br from-amber-glow to-coral" aria-hidden="true" />
-                <span className="text-amber-glow font-bold text-xs uppercase tracking-widest">{t.insurance.kicker}</span>
+              <div className="inline-flex items-center gap-2 bg-gold/15 border border-gold/40 rounded-full px-4 py-1.5 mb-6">
+                <span className="h-2 w-2 rounded-full bg-gradient-to-br from-gold to-amber-glow" aria-hidden="true" />
+                <span className="text-gold-deep font-bold text-xs uppercase tracking-widest">{t.insurance.kicker}</span>
               </div>
-              <h2 className="ca-display text-4xl mb-4 text-foam">
+              <h2 className="ca-display text-4xl mb-4 text-ink">
                 {t.insurance.title}
               </h2>
-              <p className="text-lg text-kelp mb-6 leading-relaxed">
+              <p className="text-lg text-ink-soft mb-6 leading-relaxed">
                 {t.insurance.body}
               </p>
               <div className="space-y-3 mb-8">
                 {t.insurance.bullets.map(item => (
                   <div key={item} className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full bg-glow/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 text-glow" />
+                    <div className="w-5 h-5 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Check className="w-3 h-3 text-gold-deep" />
                     </div>
-                    <span className="text-sm text-kelp">{item}</span>
+                    <span className="text-sm text-ink-soft">{item}</span>
                   </div>
                 ))}
               </div>
@@ -758,13 +841,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PS-NOFAKE-01: product reasons, no invented testimonials or star ratings. */}
-      <section className="relative overflow-hidden py-20 border-t border-line bg-trench/30">
-        <GlowOrb color="violet" className="-top-16 left-1/4 h-64 w-64" />
-        <GlowOrb color="coral" className="-bottom-16 right-1/4 h-64 w-64" />
+      {/* PS-NOFAKE-01: product reasons, no invented testimonials or star ratings.
+          CREAM "why it matters" band (PS-LANDING-WARM-01) with the hook + shield image. */}
+      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-cream text-ink">
+        <div className="pointer-events-none absolute -top-16 left-1/4 h-64 w-64 rounded-full bg-gold/10 blur-[120px]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-16 right-1/4 h-64 w-64 rounded-full bg-glow/10 blur-[120px]" aria-hidden="true" />
         <div className="container relative">
-          <div className="text-center mb-12">
-            <h2 className="ca-display text-4xl mb-4 text-foam">{t.why.title}</h2>
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-12">
+            <SectionImage
+              src="/brand/img/hookshield.jpg"
+              alt={eb(
+                "A person between a phishing hook and a protective shield — why phishing defense matters.",
+                "Bir oltalama kancası ile koruyucu bir kalkan arasındaki bir kişi — phishing savunması neden önemli.",
+              )}
+              frame="gold"
+              className="order-last lg:order-first"
+            />
+            <div className="text-center lg:text-left">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep mb-3">{eb("Why it matters", "Neden önemli")}</p>
+              <h2 className="ca-display text-4xl mb-4 text-ink">{t.why.title}</h2>
+            </div>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {t.why.items.map((v, i) => {
