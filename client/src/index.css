@@ -57,6 +57,16 @@
   --color-kelp: var(--ca-kelp);
   --color-amber-glow: var(--ca-amber);
   --color-sky-glow: var(--ca-sky);
+  /* PS-LANDING-COLOR-01: expanded accent set so the landing reads multi-hue, not single-teal.
+     Cohesive with the Concept A base — used to differentiate sections and cards (violet/indigo,
+     coral, cyan) alongside mint/lure/sky/amber. */
+  --color-violet: var(--ca-violet);
+  --color-coral: var(--ca-coral);
+  --color-cyan-glow: var(--ca-cyan);
+  /* Hairline borders (CONCEPT-A-SYSTEM.md §1): `border-line` / `border-line2` / `bg-line`.
+     Registered so Tailwind v4 generates these utilities the landing already references. */
+  --color-line: var(--ca-line);
+  --color-line2: var(--ca-line2);
   --font-display: "Big Shoulders", "Arial Narrow", system-ui, sans-serif;
   --font-geist: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -73,6 +83,12 @@
   --ca-kelp: #93B5AF;
   --ca-amber: #FFB547;
   --ca-sky: #8FB8FF;
+  /* PS-LANDING-COLOR-01: expanded accents (see @theme mapping above). */
+  --ca-violet: #A78BFA;
+  --ca-coral: #FF7A59;
+  --ca-cyan: #4FD6E8;
+  --ca-line: rgba(230, 244, 241, 0.13);
+  --ca-line2: rgba(230, 244, 241, 0.22);
   /* PhishSim AI Dark Theme (always dark) */
   /* PS-RETAIL-01 app reskin (2026-11-30): shadcn tokens retargeted to the Concept A palette so
      EVERY page (dashboard, auth, settings, SEO, blog) renders on abyss-teal + mint-green, not the
@@ -226,3 +242,68 @@
     }
   }
 }
+/* ─────────────────────────────────────────────────────────────────────────────
+   PS-LANDING-GFX-01 — landing graphics: ambient textures + motion.
+   Motion RULE: every animated class resolves to a complete STATIC state by default;
+   looping/transform motion is added ONLY inside
+   `@media (prefers-reduced-motion: no-preference)`. So reduced-motion users (and the
+   build-time prerender) always get the fully composed, still scene — no motion leaks.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* Static textures (no motion — safe for everyone) */
+.ps-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+}
+.ps-grid {
+  background-image:
+    linear-gradient(to right, rgba(124, 242, 216, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 242, 216, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+}
+
+/* Hover micro-interaction (gated) */
+.ps-tilt { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-aurora-a { animation: psAuroraA 18s ease-in-out infinite; }
+  .ps-aurora-b { animation: psAuroraB 22s ease-in-out infinite; }
+  .ps-aurora-c { animation: psAuroraC 26s ease-in-out infinite; }
+  .ps-twinkle { animation: psTwinkle 4.5s ease-in-out infinite; }
+  .ps-pulse-ring { animation: psPulseRing 4.2s ease-out infinite; transform-origin: 220px 220px; }
+  .ps-orbit { animation: psOrbit 48s linear infinite; }
+  .ps-line-flow { animation: psDash 1.6s linear infinite; }
+  .ps-mesh-flow { stroke-dasharray: 3 6; animation: psDash 3.5s linear infinite; }
+  .ps-bob { animation: psBob 5.5s ease-in-out infinite; }
+  .ps-nodes circle { animation: psNode 3.8s ease-in-out infinite; }
+  .ps-glow-pulse { animation: psGlowPulse 3.6s ease-in-out infinite; }
+  .ps-ring-draw { animation: psRingDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ps-blink { animation: psBlink 2s ease-in-out infinite; }
+  .ps-bar { animation: psBar 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ps-float { animation: psFloat 8s ease-in-out infinite; }
+  .ps-tilt:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -30px rgba(124, 242, 216, 0.25); }
+  /* PS-LANDING-COLOR-01 decorative motion (all degrade to a composed still state). */
+  .ps-spin-slow { animation: psSpinSlow 64s linear infinite; }
+  .ps-spin-rev { animation: psSpinSlow 52s linear infinite reverse; }
+  .ps-drift { animation: psDrift 14s ease-in-out infinite; }
+}
+
+@keyframes psAuroraA { 0%,100% { transform: translate(-50%, 0) scale(1); opacity: 0.9; } 50% { transform: translate(-46%, 18px) scale(1.08); opacity: 1; } }
+@keyframes psAuroraB { 0%,100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(26px, -14px) scale(1.12); } }
+@keyframes psAuroraC { 0%,100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-22px, 16px) scale(1.1); } }
+@keyframes psTwinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+@keyframes psPulseRing { 0% { transform: scale(0.72); opacity: 0.55; } 80%,100% { transform: scale(1.18); opacity: 0; } }
+@keyframes psOrbit { to { transform: rotate(360deg); } }
+@keyframes psDash { to { stroke-dashoffset: -32; } }
+@keyframes psBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes psNode { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes psGlowPulse { 0%,100% { opacity: 0.85; } 50% { opacity: 1; filter: drop-shadow(0 0 6px rgba(124, 242, 216, 0.6)); } }
+@keyframes psRingDraw { from { stroke-dashoffset: 264; } to { stroke-dashoffset: 0; } }
+@keyframes psBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes psBar { from { width: 0 !important; } }
+@keyframes psFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes psSpinSlow { to { transform: rotate(360deg); } }
+@keyframes psDrift { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(10px, -12px); } }
