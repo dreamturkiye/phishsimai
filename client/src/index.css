@@ -78,6 +78,13 @@
   --color-gold-deep: var(--ca-gold-deep);
   --color-ink: var(--ca-ink);
   --color-ink-soft: var(--ca-ink-soft);
+  /* PS-LANDING-CONTRAST-COLOR-01: founder's warmth palette — olive / sage / warm near-black,
+     added so the page is not near-continuous teal. `nearblack` (#171A14) alternates a few mid-page
+     dark sections off the teal abyss; `olive` / `sage` are small warm accents only (never flooded).
+     `gold` / `cream` already exist above. */
+  --color-olive: var(--ca-olive);
+  --color-sage: var(--ca-sage);
+  --color-nearblack: var(--ca-nearblack);
   --font-display: "Big Shoulders", "Arial Narrow", system-ui, sans-serif;
   --font-geist: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -107,6 +114,10 @@
   --ca-gold-deep: #6F561A;
   --ca-ink: #04222A;
   --ca-ink-soft: #3C524D;
+  /* PS-LANDING-CONTRAST-COLOR-01 warm accents (see @theme mapping above). */
+  --ca-olive: #3D4A1B;
+  --ca-sage: #6E7B4A;
+  --ca-nearblack: #171A14;
   /* PhishSim AI Dark Theme (always dark) */
   /* PS-RETAIL-01 app reskin (2026-11-30): shadcn tokens retargeted to the Concept A palette so
      EVERY page (dashboard, auth, settings, SEO, blog) renders on abyss-teal + mint-green, not the
