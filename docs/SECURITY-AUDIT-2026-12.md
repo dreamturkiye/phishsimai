@@ -188,10 +188,28 @@ Baseline: **2 critical, 41 high** (+ 76 moderate / 18 low), mostly transitive.
 **Left for the operator (NOT auto-applied — major bump or no fix):**
 - **`undici`** — transitive 5.29.0 (`<6.29.1`) via an older consumer; fixing needs a major bump —
   verify the consumer tolerates undici 6/7 first.
+  - **RESOLVED 2026-12-02 (PS-SEC-HARDEN-02):** the consumer was `@vercel/blob@0.27.3`. Bumped
+    `@vercel/blob` → 2.9.0 (first line on undici ^6), which resolves undici to **6.29.1** and drops
+    5.29.0 from the tree. `storage.ts` uses only `put`/`del` with stable options — green through tsc,
+    full build, and the suite.
 - **`drizzle-orm` 0.44.x → 0.45.2** (SQL-identifier escaping) — a minor ORM bump; apply and run the
   full suite. Live exploitability is low here (all `sql.raw` identifiers are hardcoded).
+  - **RESOLVED 2026-12-02 (PS-SEC-HARDEN-02):** bumped to **0.45.4** (drizzle-kit 0.31.4 → 0.31.5);
+    no query-API breakage — tsc + full build + the 2350-test suite stay green.
 - **`lodash` / `lodash-es`** `_.template` code-injection — no patched 4.x release exists yet
   (advisory lists `>=4.18.0`); track upstream.
+  - **ASSESSED 2026-12-02 (PS-SEC-HARDEN-02):** NOT exploitable — lodash 4.17.21 is transitive via
+    `recharts` only; the app imports no lodash and never calls `_.template` (grep clean across
+    `client/`/`server/`/`api/`). No patched 4.x exists and an override cannot help; left pinned and
+    tracked.
+
+**Also added in PS-SEC-HARDEN-02 (the two behaviour-changing founder decisions this audit deferred):**
+- **CSP** — a strict, Stripe-safe `Content-Security-Policy` added to `vercel.json` (see
+  `docs/OPEN-COMMITMENTS.md`), with mutually-exclusive sources so the inline-script utility pages
+  (`hq.html`, `outlook-addin`) are not broken.
+- **Prod JSON body limit** — reduced 50mb → 10mb in `api/handler.ts` (covers the CSV target import
+  with wide margin; no base64 upload path exceeds it). Prod app-level rate-limiting (the third
+  deferred item) remains a founder decision.
 
 ---
 
