@@ -2,11 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
-import { useT } from "@/i18n";
+import { Seo } from "@/components/Seo";
+import { useT, useLocale } from "@/i18n";
 
 export default function NotFound() {
   const [, setLocation] = useLocation();
   const t = useT();
+  const { locale } = useLocale();
 
   const handleGoHome = () => {
     setLocation("/");
@@ -14,6 +16,7 @@ export default function NotFound() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-foam to-foam">
+      <Seo title={`${t("notFound.title")} — PhishSim AI`} description={t("notFound.body")} path="/404" lang={locale} />
       <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
         <CardContent className="pt-8 pb-8 text-center">
           <div className="flex justify-center mb-6">

@@ -25,7 +25,9 @@ const ROUTES: Record<string, React.ComponentType> = {
   "/tr": Home, // PS-TR-01: Turkish homepage — same component, HOME_TR copy
   "/pricing": Home,
   "/privacy": PrivacyPolicy,
+  "/tr/privacy": PrivacyPolicy, // PS-TR-LEGAL: Turkish privacy policy
   "/terms": TermsOfService,
+  "/tr/terms": TermsOfService, // PS-TR-LEGAL: Turkish terms of service
   "/blog": BlogIndex,
   "/knowbe4-alternative": KnowBe4Alternative,
   "/trial": TrialStart,
