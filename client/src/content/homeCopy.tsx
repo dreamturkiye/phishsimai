@@ -28,7 +28,7 @@ export interface HomePlan {
   features: string[]; cta: string; contactSales: boolean; highlight: boolean; badge?: string;
 }
 export type MatrixCell = string | boolean;
-export interface HomeMatrixRow { feature: string; starter: MatrixCell; growth: MatrixCell; business: MatrixCell; enterprise: MatrixCell }
+export interface HomeMatrixRow { feature: string; entry: MatrixCell; starter: MatrixCell; growth: MatrixCell; business: MatrixCell; enterprise: MatrixCell }
 export interface HomePhone { label: string; href: string }
 /** A capability card. `icon` is a string key mapped to a lucide icon in Home.tsx (so the icon stays
  *  correct whatever order/language the items are in). `tag` is an optional pill (e.g. "Free"). */
@@ -46,7 +46,7 @@ export interface HomeCopy {
   plans: HomePlan[];
   matrix: HomeMatrixRow[];
   /** Retail tier labels shown as the pricing table column headers (Home.tsx). */
-  tierNames: { starter: string; growth: string; business: string; enterprise: string };
+  tierNames: { entry: string; starter: string; growth: string; business: string; enterprise: string };
   /** EN only: the US federal/state regulatory section, hero "Required" badges, footer column. */
   compliance: boolean;
   how: { title: string; sub: string; steps: { title: string; desc: string }[] };
@@ -99,10 +99,10 @@ const TR_SUPPORT_PHONE: HomePhone = { label: "+90 538 655 0376 (Türkçe destek)
 // guarded by server/os/agents/retailDisplayPricing.test.ts). Stripe sync: PS-PRICE-RETAIL-SYNC in
 // docs/OPEN-COMMITMENTS.md. MSSP plans remain gated in client/src/content/msspPlans.ts.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-const EN_TIER_LABEL = ["50 Users", "100 Users", "250 Users", "250+ Users"];
-const EN_TIER_DESC = ["Small team", "Growing company", "Larger organization", "Enterprise / custom volume"];
-const TR_TIER_LABEL = ["50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"];
-const TR_TIER_DESC = ["Küçük ekip", "Büyüyen şirket", "Daha büyük kurum", "Kurumsal / özel hacim"];
+const EN_TIER_LABEL = ["25 Users", "50 Users", "100 Users", "250 Users", "250+ Users"];
+const EN_TIER_DESC = ["Startups & small teams", "Small team", "Growing company", "Larger organization", "Enterprise / custom volume"];
+const TR_TIER_LABEL = ["25 Kullanıcı", "50 Kullanıcı", "100 Kullanıcı", "250 Kullanıcı", "250+ Kullanıcı"];
+const TR_TIER_DESC = ["Girişimler ve küçük ekipler", "Küçük ekip", "Büyüyen şirket", "Daha büyük kurum", "Kurumsal / özel hacim"];
 // Every tier is all-inclusive — only the seat count (and the contact tier) differs.
 const EN_FEATURES = ["Unlimited phishing simulations", "500+ Turkish & English templates + AI generator", "All training modules", "Audit-ready reporting", "30-day free trial, no credit card", "Cancel anytime"];
 const TR_FEATURES = ["Sınırsız phishing simülasyonu", "500+ Türkçe ve İngilizce şablon + yapay zekâ üreticisi", "Tüm eğitim modülleri", "Denetime hazır raporlama", "30 gün ücretsiz deneme, kredi kartı gerekmez", "İstediğiniz zaman iptal"];
@@ -139,7 +139,7 @@ function buildRetailPlans(labels: string[], descs: string[], features: string[],
 // included-everywhere capabilities. The price cells can never disagree with the cards.
 function buildRetailMatrix(priceRow: string, usersRow: string, rows: [string, boolean[]][]): HomeMatrixRow[] {
   const col = (vals: (string | boolean)[]): Omit<HomeMatrixRow, "feature"> =>
-    ({ starter: vals[0], growth: vals[1], business: vals[2], enterprise: vals[3] });
+    ({ entry: vals[0], starter: vals[1], growth: vals[2], business: vals[3], enterprise: vals[4] });
   const price = RETAIL_TIERS.map((t) => (t.cta === "contact" ? (priceRow === "Aylık fiyat (USD)" ? "Özel" : "Custom") : t.priceLabel));
   const users = RETAIL_TIERS.map((t) => (t.users === null ? "250+" : String(t.users)));
   return [
@@ -148,7 +148,7 @@ function buildRetailMatrix(priceRow: string, usersRow: string, rows: [string, bo
     ...rows.map(([feature, v]) => ({ feature, ...col(v) })),
   ];
 }
-const ALL = [true, true, true, true] as boolean[];
+const ALL = [true, true, true, true, true] as boolean[];
 const RETAIL_PLANS_EN: HomePlan[] = buildRetailPlans(EN_TIER_LABEL, EN_TIER_DESC, EN_FEATURES, "en");
 const RETAIL_MATRIX_EN: HomeMatrixRow[] = buildRetailMatrix("Monthly price (USD)", "Users included", [
   ["Unlimited phishing simulations", ALL], ["500+ templates + AI generator", ALL], ["All training modules", ALL],
@@ -207,7 +207,7 @@ export const HOME_EN: HomeCopy = {
   },
   plans: RETAIL_PLANS_EN,
   matrix: RETAIL_MATRIX_EN,
-  tierNames: { starter: "50 Users", growth: "100 Users", business: "250 Users", enterprise: "250+ Users" },
+  tierNames: { entry: "25 Users", starter: "50 Users", growth: "100 Users", business: "250 Users", enterprise: "250+ Users" },
   compliance: true,
   how: {
     title: "Up and running in under 10 minutes",
@@ -445,7 +445,7 @@ export const HOME_TR: HomeCopy = {
   },
   plans: RETAIL_PLANS_TR,
   matrix: RETAIL_MATRIX_TR,
-  tierNames: { starter: "50 Kullanıcı", growth: "100 Kullanıcı", business: "250 Kullanıcı", enterprise: "250+ Kullanıcı" },
+  tierNames: { entry: "25 Kullanıcı", starter: "50 Kullanıcı", growth: "100 Kullanıcı", business: "250 Kullanıcı", enterprise: "250+ Kullanıcı" },
   compliance: false,
   how: {
     title: "10 dakikadan kısa sürede kullanıma hazır",

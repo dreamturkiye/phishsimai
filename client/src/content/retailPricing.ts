@@ -44,6 +44,7 @@ export interface RetailTier {
 
 // Monthly is the single source of truth; annual is computed, so the two can never drift.
 const RETAIL_BASE: Omit<RetailTier, "annualUsd" | "annualLabel">[] = [
+  { users: 25,   priceUsd: 49,   priceLabel: "$49",  cta: "trial",   highlight: false },
   { users: 50,   priceUsd: 99,   priceLabel: "$99",  cta: "trial",   highlight: false },
   { users: 100,  priceUsd: 179,  priceLabel: "$179", cta: "trial",   highlight: true  },
   { users: 250,  priceUsd: 399,  priceLabel: "$399", cta: "trial",   highlight: false },
