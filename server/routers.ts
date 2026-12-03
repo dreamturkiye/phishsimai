@@ -2583,6 +2583,7 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       .input(z.object({
         orgId: z.number(),
         enabled: z.boolean().optional(),
+        vendor: z.string().max(48).nullable().optional(), // PS-SIEM-PRESETS-01 — preset id (shared/siemPresets.ts); null = custom
         endpointUrl: z.string().url().nullable().optional(),
         format: z.enum(["json", "cef"]).optional(),
         authHeaderName: z.string().max(64).nullable().optional(),
@@ -2595,6 +2596,11 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         const { encryptSecret, twoFactorKeyConfigured } = await import("./auth/secretBox");
         const patch: Record<string, unknown> = {};
         if (input.enabled !== undefined) patch.enabled = input.enabled;
+        if (input.vendor !== undefined) {
+          const { isSiemVendor } = await import("@shared/siemPresets");
+          if (input.vendor !== null && !isSiemVendor(input.vendor)) throw new TRPCError({ code: "BAD_REQUEST", message: "Unknown SIEM vendor preset." });
+          patch.vendor = input.vendor;
+        }
         if (input.endpointUrl !== undefined) patch.endpointUrl = input.endpointUrl;
         if (input.format !== undefined) patch.format = input.format;
         if (input.events !== undefined) patch.events = input.events;

@@ -107,4 +107,8 @@ export const GOLDEN: GoldenCase[] = [
   { id: 'en-r-09', locale: 'en', audience: 'retail', pathname: '/dashboard', q: 'Have any of my employees\' passwords shown up in data breaches?', anyOf: ['dark-web'], mustMention: ['Dark Web Exposure', 'free on every plan', 'Human Risk Score'] },
   { id: 'en-r-10', locale: 'en', audience: 'retail', pathname: '/settings', q: 'How do I set up SMS smishing with my own Netgsm account?', anyOf: ['sms-gateway'], mustMention: ['Settings → SMS', 'Netgsm or İleti Merkezi', 'never sends from a shared account'] },
   { id: 'en-r-11', locale: 'en', audience: 'retail', pathname: '/ai/report-to-sim', q: 'Give my staff a one-click Report Phishing button in Outlook', anyOf: ['reporting-addins'], mustMention: ['Outlook add-in (manifest)', 'Zimbra Zimlet', 'Report Phishing'] },
+
+  // ─── SIEM vendor quick-connect presets (PS-SIEM-PRESETS-01) ─────────────────
+  { id: 'en-m-08', locale: 'en', audience: 'mssp', pathname: '/settings', q: 'Which SIEMs do you support, and how do I connect Splunk?', anyOf: ['siem-export'], mustMention: ['Splunk', 'Logsign', 'Custom'] },
+  { id: 'tr-m-20', locale: 'tr', audience: 'mssp', pathname: '/settings', q: 'Hangi SIEM ürünlerini destekliyorsunuz? Logsign\'a nasıl bağlanırım?', anyOf: ['siem-export'], mustMention: ['Splunk', 'Logsign'] },
 ]

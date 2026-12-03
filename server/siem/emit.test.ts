@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCef, formatJson, buildSiemBody, type SiemEvent } from "./emit";
+import { formatCef, formatJson, buildSiemBody, buildVendorBody, formatSplunkHec, type SiemEvent } from "./emit";
 
 const base: SiemEvent = {
   type: "credential", orgId: 12, at: "2026-12-02T10:00:00.000Z",
@@ -52,5 +52,30 @@ describe("PS-TIER3-SIEM-01 — body/content-type switch", () => {
     expect(buildSiemBody("cef", base).contentType).toBe("text/plain; charset=utf-8");
     expect(buildSiemBody("json", base).contentType).toBe("application/json");
     expect(buildSiemBody("anything-else", base).contentType).toBe("application/json");
+  });
+});
+
+describe("PS-SIEM-PRESETS-01 — vendor-aware framing", () => {
+  it("Splunk HEC wraps the event in {event, sourcetype, source, time(epoch-s)}", () => {
+    const o = JSON.parse(formatSplunkHec(base));
+    expect(o.sourcetype).toBe("phishsim:credential");
+    expect(o.source).toBe("PhishSim AI");
+    expect(o.time).toBe(Math.floor(Date.parse(base.at) / 1000));
+    // The inner event carries the generic JSON payload, NO credential value.
+    expect(o.event.event).toBe("credential");
+    expect(o.event.user).toBe("alice@corp.com");
+    expect(JSON.stringify(o)).not.toMatch(/password|credentialValue|secret/i);
+  });
+  it("buildVendorBody('splunk-hec') uses the HEC envelope, application/json", () => {
+    const { body, contentType } = buildVendorBody("splunk-hec", "json", base);
+    expect(contentType).toBe("application/json");
+    expect(JSON.parse(body).sourcetype).toBe("phishsim:credential");
+  });
+  it("buildVendorBody falls back to the generic path for other / null vendors", () => {
+    // QRadar/ArcSight preset sets format=cef → generic CEF line.
+    expect(buildVendorBody("ibm-qradar", "cef", base).body.startsWith("CEF:0|")).toBe(true);
+    // A JSON vendor with no special framing → generic JSON.
+    expect(buildVendorBody("microsoft-sentinel", "json", base).body).toBe(formatJson(base));
+    expect(buildVendorBody(null, "json", base).body).toBe(formatJson(base));
   });
 });

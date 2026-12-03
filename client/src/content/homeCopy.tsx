@@ -257,6 +257,7 @@ export const HOME_EN: HomeCopy = {
       { title: "Real-Time Analytics", description: "Track open rates, click rates, credential submission rates, and improvement trends per department. Identify your highest-risk employees instantly." },
       { title: "15+ Training Modules", description: "Short-form security awareness courses (90% under 5 minutes) covering HIPAA, PCI DSS, GDPR, password hygiene, social engineering, and more." },
       { title: "Compliance Certificates", description: "Auto-generate regulatory compliance certificates for HIPAA, GLBA, NERC CIP, CMMC, NY DFS, SOC 2, and more — each with specific legal citations." },
+      { title: "Works with your SIEM", description: "Stream simulation events (sent, click, credential, report, training-complete) to your SIEM over a webhook in JSON or CEF. Quick-connect presets for Splunk, Microsoft Sentinel, QRadar, ArcSight, Elastic, Logsign and more — or a generic endpoint." },
     ],
   },
   speed: {
@@ -495,6 +496,7 @@ export const HOME_TR: HomeCopy = {
       { title: "Gerçek Zamanlı Analitik", description: "Açılma, tıklama ve kimlik bilgisi girme oranlarını ve departman bazında gelişimi izleyin. En riskli çalışanlarınızı anında görün." },
       { title: "15+ Eğitim Modülü", description: "Kısa güvenlik farkındalığı eğitimleri (%90'ı 5 dakikanın altında): parola hijyeni, sosyal mühendislik ve daha fazlası." },
       { title: "Denetime Hazır Raporlar", description: "Kampanya geçmişini, tıklama oranı trendlerini ve eğitim tamamlama kayıtlarını tarihli raporlar olarak alın; yöneticinize ya da denetçinize kanıt olarak sunun." },
+      { title: "SIEM'inizle Çalışır", description: "Simülasyon olaylarını (gönderildi, tıklama, kimlik gönderimi, rapor, eğitim tamamlandı) bir webhook üzerinden JSON ya da CEF biçiminde SIEM'inize aktarın. Splunk, Microsoft Sentinel, QRadar, ArcSight, Elastic, Logsign ve daha fazlası için hızlı bağlantı ön ayarları — ya da genel bir uç nokta." },
     ],
   },
   speed: {

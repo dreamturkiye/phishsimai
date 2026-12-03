@@ -982,18 +982,20 @@ export const SECTIONS: KbSection[] = [
     routes: ['/settings'],
     navKeys: [],
     keywords: {
-      en: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'qradar', 'event export', 'security events', 'syslog'],
-      tr: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'olay dışa aktarımı', 'güvenlik olayları', 'günlük aktarımı'],
+      en: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'qradar', 'arcsight', 'elastic', 'sumo logic', 'google secops', 'chronicle', 'securonix', 'exabeam', 'rapid7', 'insightidr', 'logsign', 'crypttech', 'cryptolog', 'surelog', 'natek', 'event export', 'security events', 'syslog', 'preset', 'connect siem'],
+      tr: ['siem', 'webhook', 'cef', 'splunk', 'sentinel', 'qradar', 'arcsight', 'elastic', 'logsign', 'crypttech', 'cryptolog', 'surelog', 'natek', 'olay dışa aktarımı', 'güvenlik olayları', 'günlük aktarımı', 'log yönetimi', 'ön ayar', 'siem bağlama'],
     },
     audience: 'all',
     facts: {
       en: [
         'Settings → SIEM forwards security events (sent, click, credential submitted, reported, training completed) to a configurable webhook, in CEF or JSON, per organization.',
         'An optional auth header is stored encrypted. A "Send test event" button verifies the endpoint and records the last delivery status. No credential VALUE is ever included — only that a submit happened.',
+        'Quick-connect presets prefill the right format and auth-header for common SIEMs — Global: Splunk (HEC), Microsoft Sentinel, IBM QRadar, OpenText ArcSight, Elastic Security, Sumo Logic, Google SecOps (Chronicle), Securonix, Exabeam, Rapid7 InsightIDR; Türkiye: Logsign, CryptTech CryptoLog, ANET SureLog, Natek; plus Custom / Generic. They are convenience prefills over the same webhook — not certified vendor apps — and you still paste your own endpoint URL and token.',
       ],
       tr: [
         'Ayarlar → SIEM, güvenlik olaylarını (gönderildi, tıklama, kimlik gönderimi, raporlandı, eğitim tamamlandı) kuruluş bazında yapılandırılabilir bir webhook\'a CEF veya JSON biçiminde iletir.',
         'İsteğe bağlı kimlik başlığı şifreli saklanır. "Test olayı gönder" düğmesi uç noktayı doğrular ve son iletim durumunu kaydeder. Hiçbir kimlik bilgisi DEĞERİ aktarılmaz — yalnızca bir gönderimin gerçekleştiği bilgisi.',
+        'Hızlı bağlantı ön ayarları, yaygın SIEM ürünleri için doğru biçimi ve kimlik başlığını hazır doldurur — Küresel: Splunk (HEC), Microsoft Sentinel, IBM QRadar, OpenText ArcSight, Elastic Security, Sumo Logic, Google SecOps (Chronicle), Securonix, Exabeam, Rapid7 InsightIDR; Türkiye: Logsign, CryptTech CryptoLog, ANET SureLog, Natek; ayrıca Özel / Genel. Bunlar aynı webhook üzerinde kolaylık sağlayan hazır doldurmalardır — sertifikalı sağlayıcı uygulamaları değildir — ve uç nokta adresinizi ile belirtecinizi yine kendiniz girersiniz.',
       ],
     },
   },

@@ -1000,6 +1000,7 @@ export const siemConfigs = pgTable("siem_configs", {
   id: serial("id").primaryKey(),
   orgId: integer("orgId").notNull(),
   enabled: boolean("enabled").default(false).notNull(),
+  vendor: varchar("vendor", { length: 48 }),                          // PS-SIEM-PRESETS-01 — preset id (shared/siemPresets.ts), null = custom/generic
   endpointUrl: text("endpointUrl"),
   format: varchar("format", { length: 8 }).default("json").notNull(), // json | cef
   authHeaderName: varchar("authHeaderName", { length: 64 }),           // e.g. Authorization

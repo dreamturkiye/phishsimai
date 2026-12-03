@@ -72,6 +72,10 @@ const STATEMENTS: string[] = [
      "lastStatus" integer, "lastError" text, "lastDeliveryAt" timestamptz, "updatedByUserId" integer,
      "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now())`,
   `CREATE UNIQUE INDEX IF NOT EXISTS siem_configs_orgId_uniq ON siem_configs ("orgId")`,
+  // PS-SIEM-PRESETS-01 — named-vendor quick-connect preset id. A drizzle select on siem_configs
+  // names every column, so this must exist the instant a new deploy runs (before the operator
+  // applies drizzle/pg/0056 by hand). Additive + nullable.
+  `ALTER TABLE siem_configs ADD COLUMN IF NOT EXISTS "vendor" varchar(48)`,
   `CREATE TABLE IF NOT EXISTS training_certificates (
      id serial PRIMARY KEY, "orgId" integer NOT NULL, "certId" varchar(40) NOT NULL,
      "targetId" integer, "userId" integer, "recipientName" varchar(255) NOT NULL,
