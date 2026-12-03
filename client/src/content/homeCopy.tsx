@@ -72,8 +72,13 @@ export interface HomeCopy {
   };
 }
 
-// Concept A accent gradient: mint-green glow → sky. Used on hero / section highlight words.
+// Concept A accent gradient: mint-green glow → sky. Used on hero / section highlight words
+// (DARK backgrounds only — mint/sky are light and have no contrast on cream).
 const GRAD = "text-transparent bg-clip-text bg-gradient-to-r from-glow to-sky-glow";
+// PS-LANDING-CONTRAST-COLOR-01: cream-safe highlight gradient — darkened teal → warm gold-deep, both
+// AA-readable on the cream insurance section (deep teal ≈5.4:1, gold-deep ≈6.2:1). Use this, NEVER
+// GRAD, for a highlighted heading word that sits on a light/cream surface.
+const GRAD_CREAM = "text-transparent bg-clip-text bg-gradient-to-r from-[#0C6F5E] to-[#6F561A]";
 
 // US HQ — same on both language sites. PhishSim AI is a US company; NO Turkey entity, NO Turkish
 // VAT/KVKK-in-Turkey claim. The TR site is a US product with a Turkish interface.
@@ -278,8 +283,8 @@ export const HOME_EN: HomeCopy = {
   },
   insurance: {
     kicker: "Industry First",
-    title: <>One click.<br /><span className={GRAD}>Broker-ready evidence package.</span></>,
-    body: <>Coalition, At-Bay, Travelers, Chubb, and Beazley now require documented phishing simulation data at renewal. Most companies cannot produce it. <strong className="text-foam">PhishSim AI generates the complete carrier supplemental evidence PDF automatically</strong> — timestamped campaign history, click-rate trends, training completion records, and an attestation signature page.</>,
+    title: <>One click.<br /><span className={GRAD_CREAM}>Broker-ready evidence package.</span></>,
+    body: <>Coalition, At-Bay, Travelers, Chubb, and Beazley now require documented phishing simulation data at renewal. Most companies cannot produce it. <strong className="text-gold-deep">PhishSim AI generates the complete carrier supplemental evidence PDF automatically</strong> — timestamped campaign history, click-rate trends, training completion records, and an attestation signature page.</>,
     bullets: [
       "Satisfies all 5 carrier supplemental security awareness questions",
       "Timestamped campaign log accepted by Coalition, At-Bay, Travelers, Chubb and Beazley",
@@ -511,8 +516,8 @@ export const HOME_TR: HomeCopy = {
   },
   insurance: {
     kicker: "Siber Sigorta Kanıt Paketi",
-    title: <>Tek tık.<br /><span className={GRAD}>Sigortacıya hazır kanıt paketi.</span></>,
-    body: <>Siber sigorta başvurusunda ya da poliçe yenilemesinde güvenlik farkındalığı programınızın kanıtı istendiğinde hazır olun. <strong className="text-foam">PhishSim AI kanıt PDF'ini otomatik oluşturur</strong>: zaman damgalı kampanya geçmişi, tıklama oranı trendleri, eğitim tamamlama kayıtları ve imzaya hazır bir beyan sayfası.</>,
+    title: <>Tek tık.<br /><span className={GRAD_CREAM}>Sigortacıya hazır kanıt paketi.</span></>,
+    body: <>Siber sigorta başvurusunda ya da poliçe yenilemesinde güvenlik farkındalığı programınızın kanıtı istendiğinde hazır olun. <strong className="text-gold-deep">PhishSim AI kanıt PDF'ini otomatik oluşturur</strong>: zaman damgalı kampanya geçmişi, tıklama oranı trendleri, eğitim tamamlama kayıtları ve imzaya hazır bir beyan sayfası.</>,
     bullets: [
       "Zaman damgalı, eksiksiz kampanya kaydı",
       "Tıklama oranındaki gelişimi gösteren trend",

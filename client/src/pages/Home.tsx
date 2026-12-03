@@ -611,9 +611,9 @@ export default function Home() {
               className="order-last lg:order-first"
             />
             <div className="text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 bg-glow/10 border border-glow/30 rounded-full px-4 py-1.5 mb-5">
-                <Brain className="w-3.5 h-3.5 text-glow" />
-                <span className="text-glow font-bold text-xs uppercase tracking-widest">{t.autopilot.kicker}</span>
+              <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/40 rounded-full px-4 py-1.5 mb-5">
+                <Brain className="w-3.5 h-3.5 text-gold" />
+                <span className="text-gold font-bold text-xs uppercase tracking-widest">{t.autopilot.kicker}</span>
               </div>
               <h2 className="ca-display text-4xl mb-4 text-foam">{t.autopilot.title}</h2>
               <p className="text-kelp text-lg max-w-xl mx-auto lg:mx-0">{t.autopilot.sub}</p>
@@ -685,8 +685,10 @@ export default function Home() {
       </section>
       )}
 
-      {/* Speed — replaces the competitor comparison (PS-PRICE-05). */}
-      <section className="relative overflow-hidden py-20 border-t border-line">
+      {/* Speed — replaces the competitor comparison (PS-PRICE-05).
+          PS-LANDING-CONTRAST-COLOR-01: warm near-black (not teal abyss) + gold hairline, to break
+          the near-continuous teal and give the page vertical rhythm. */}
+      <section className="relative overflow-hidden py-20 border-t border-gold/20 bg-nearblack">
         <GlowOrb color="amber" className="-top-16 right-1/4 h-64 w-64" />
         <GlowOrb color="glow" className="-bottom-16 left-1/4 h-64 w-64" />
         <div className="container relative">
@@ -752,7 +754,10 @@ export default function Home() {
               </Button>
             </div>
             <div className="flex-shrink-0 w-full md:w-80">
-              <div className="bg-reef/50 border border-line rounded-2xl p-6 shadow-2xl">
+              {/* PS-LANDING-CONTRAST-COLOR-01: solid warm near-black card (was bg-reef/50, a
+                  semi-transparent mid-tone over cream that made its labels faint) with a warm gold
+                  edge — a crisp dark product card on the cream section, all light text readable. */}
+              <div className="bg-nearblack border border-gold/30 rounded-2xl p-6 shadow-2xl">
                 <div className="bg-trench rounded-xl p-4 mb-4">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs text-kelp font-mono">{t.insurance.mockTitle}</span>
@@ -771,9 +776,10 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-kelp mb-2">{t.insurance.generatedIn}</p>
-                  <p className="ca-display text-2xl text-glow">{t.insurance.seconds}</p>
-                  <p className="text-xs text-kelp">{t.insurance.vs}</p>
+                  {/* Brightened off faint kelp; the "60 sec" key number now reads warm gold. */}
+                  <p className="text-xs text-foam/80 mb-2">{t.insurance.generatedIn}</p>
+                  <p className="ca-display text-2xl text-gold">{t.insurance.seconds}</p>
+                  <p className="text-xs text-foam/70">{t.insurance.vs}</p>
                 </div>
               </div>
             </div>
@@ -860,8 +866,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="relative overflow-hidden py-20 border-t border-line">
+      {/* FAQ — PS-LANDING-CONTRAST-COLOR-01: warm near-black + gold hairline (was teal abyss). */}
+      <section id="faq" className="relative overflow-hidden py-20 border-t border-gold/20 bg-nearblack">
         <GlowOrb color="sky" className="-top-16 right-1/3 h-64 w-64" />
         <GlowOrb color="glow" className="-bottom-16 left-1/3 h-64 w-64" />
         <div className="container relative max-w-3xl">
