@@ -192,11 +192,11 @@ export const HOME_EN: HomeCopy = {
   ],
   pricingBand: {
     kicker: "How our pricing works",
-    body: <>{"Simple, per-company pricing in US dollars. "}<span className="text-glow font-bold">License your whole team, not one seat at a time.</span>{" Every plan starts with a 30-day free trial — no credit card, cancel anytime."}</>,
+    body: <>{"Simple, per-company pricing. "}<span className="text-glow font-bold">License your whole team, not one seat at a time.</span>{" Every plan starts with a 30-day free trial — no credit card, cancel anytime."}</>,
   },
   pricing: {
     title: <>Straightforward pricing — <span className="text-glow">protect your whole team.</span></>,
-    sub: <>Every plan is all-inclusive: unlimited simulations, 500+ templates, training and reporting. Pick the tier that matches your team size. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong> Prices are in US dollars (USD).</>,
+    sub: <>Every plan is all-inclusive: unlimited simulations, 500+ templates, training and reporting. Pick the tier that matches your team size. <strong className="text-foam">30-day free trial, no credit card, cancel anytime.</strong></>,
     compareTitle: "Compare every feature",
     featureCol: "Feature",
     moreOrgs: "Managing security for several companies, or reselling to clients?",
@@ -334,7 +334,7 @@ export const HOME_EN: HomeCopy = {
   why: {
     title: "Why teams choose PhishSim AI",
     items: [
-      { title: "License your whole team", body: "Simple per-company pricing in US dollars — pick the tier that matches your headcount, not a line item per seat. Every plan includes the full simulation engine, training and reporting." },
+      { title: "License your whole team", body: "Simple per-company pricing — pick the tier that matches your headcount, not a line item per seat. Every plan includes the full simulation engine, training and reporting." },
       { title: "Live in under 10 minutes", body: "No security engineer, no procurement review, no implementation call. Import your list and your first campaign runs the same afternoon." },
       { title: "30 days free, no card", body: "Full access for the whole trial — every simulation, every report, every compliance certificate. We ask for a card when you decide to keep it, not before. Cancel anytime." },
     ],
@@ -420,7 +420,7 @@ export const HOME_TR: HomeCopy = {
     badges: null,
     cta: "30 Günlük Ücretsiz Denemeyi Başlatın",
     checks: ["Kredi kartı gerekmez", "10 dakikadan kısa kurulum", "30 gün ücretsiz deneme", "Basit USD fiyatlandırma"],
-    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz. Kayıt ekranı ve yönetim paneli şu an İngilizcedir. PhishSim AI bir ABD şirketidir; fiyatlar ABD doları (USD) cinsindendir.",
+    note: "Simülasyon e-postalarını yapay zekâ ile Türkçe üretebilirsiniz. Kayıt ekranı ve yönetim paneli şu an İngilizcedir. PhishSim AI bir ABD şirketidir.",
   },
   stats: [
     { value: "10 dk", label: "kayıttan ilk kampanyaya" },
@@ -430,11 +430,11 @@ export const HOME_TR: HomeCopy = {
   ],
   pricingBand: {
     kicker: "Fiyatlandırmamız nasıl işler?",
-    body: <>{"Basit, şirket başına fiyatlandırma, ABD doları cinsinden. "}<span className="text-glow font-bold">Tek tek lisans değil, tüm ekibinizi kapsayın.</span>{" Her planda 30 gün ücretsiz deneme — kredi kartı gerekmez, istediğiniz zaman iptal."}</>,
+    body: <>{"Basit, şirket başına fiyatlandırma. "}<span className="text-glow font-bold">Tek tek lisans değil, tüm ekibinizi kapsayın.</span>{" Her planda 30 gün ücretsiz deneme — kredi kartı gerekmez, istediğiniz zaman iptal."}</>,
   },
   pricing: {
     title: <>Anlaşılır fiyatlandırma — <span className="text-glow">Tüm ekibinizi koruyun.</span></>,
-    sub: <>Her plan her şeyi içerir: sınırsız simülasyon, 500+ şablon, eğitim ve raporlama. Ekibinizin büyüklüğüne uygun paketi seçin. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong> Fiyatlar ABD doları (USD) cinsindendir.</>,
+    sub: <>Her plan her şeyi içerir: sınırsız simülasyon, 500+ şablon, eğitim ve raporlama. Ekibinizin büyüklüğüne uygun paketi seçin. <strong className="text-foam">30 gün ücretsiz deneme, kredi kartı gerekmez, istediğiniz zaman iptal.</strong></>,
     compareTitle: "Tüm özellikleri karşılaştırın",
     featureCol: "Özellik",
     moreOrgs: "Birden çok şirketin güvenliğini mi yönetiyorsunuz ya da müşterilerinize mi sunuyorsunuz?",
@@ -563,7 +563,7 @@ export const HOME_TR: HomeCopy = {
   why: {
     title: "Neden PhishSim AI?",
     items: [
-      { title: "Tüm ekibinizi kapsayın", body: "Basit, şirket başına fiyatlandırma, ABD doları cinsinden — tek tek koltuk değil, çalışan sayınıza uygun paketi seçin. Her plan eksiksiz simülasyon motoru, eğitim ve raporlamayı içerir." },
+      { title: "Tüm ekibinizi kapsayın", body: "Basit, şirket başına fiyatlandırma — tek tek koltuk değil, çalışan sayınıza uygun paketi seçin. Her plan eksiksiz simülasyon motoru, eğitim ve raporlamayı içerir." },
       { title: "10 dakikadan kısa sürede yayında", body: "Güvenlik mühendisi, satın alma incelemesi ya da kurulum toplantısı gerekmez. Listenizi içe aktarın; ilk kampanyanız aynı gün başlasın." },
       { title: "30 gün ücretsiz, kart gerekmez", body: "Deneme boyunca tam erişim: tüm simülasyonlar, tüm raporlar. Kartınızı yalnızca devam etmeye karar verdiğinizde isteriz, öncesinde değil. İstediğiniz zaman iptal." },
     ],
