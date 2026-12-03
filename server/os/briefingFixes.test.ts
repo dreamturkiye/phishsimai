@@ -78,7 +78,9 @@ describe('OPEN-COMMITMENTS ledger — 2026-09-14 review', () => {
     // PS-DARKWEB-01 (2026-12-02): +1 operator item (apply migration 0055 to prod — darkweb_exposure_snapshots). Was 20.
     // PS-SEC-AUDIT-2026-12 (2026-12-02): +1 operator item (remaining dependency HIGHs — undici major bump,
     // drizzle-orm 0.45 minor, lodash no-fix-yet). Was 21.
-    expect(items.filter((c) => c.owner === 'operator').length).toBe(22)
+    // PS-SIEM-PRESETS-01 (2026-12-02): +1 operator item (apply migration 0056 to prod — siem_configs.vendor
+    // column for the named-vendor SIEM quick-connect presets). Was 22.
+    expect(items.filter((c) => c.owner === 'operator').length).toBe(23)
   })
 
   it('signup canary pings the live register route without creating an account', () => {

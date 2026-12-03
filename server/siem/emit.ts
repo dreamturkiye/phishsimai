@@ -106,6 +106,32 @@ export function buildSiemBody(format: string, e: SiemEvent): { body: string; con
 }
 
 /**
+ * Format one event as a Splunk HTTP Event Collector (HEC) envelope. HEC expects the event payload
+ * wrapped as { event, sourcetype, source, time(epoch-seconds) } rather than a bare JSON object, so a
+ * generic JSON POST would be ingested as an opaque blob. Pure + tested.
+ */
+export function formatSplunkHec(e: SiemEvent): string {
+  const t = Date.parse(e.at);
+  return JSON.stringify({
+    event: JSON.parse(formatJson(e)),
+    sourcetype: `phishsim:${e.type}`,
+    source: "PhishSim AI",
+    ...(Number.isFinite(t) ? { time: Math.floor(t / 1000) } : {}),
+  });
+}
+
+/**
+ * PS-SIEM-PRESETS-01 — vendor-aware body builder. Where a selected preset needs specific framing to
+ * actually ingest, apply it here keyed off the preset id; otherwise fall back to the generic
+ * JSON/CEF path. Today only Splunk HEC needs a wrapper (its event envelope); QRadar/ArcSight ride
+ * the generic CEF path because their preset sets format = "cef". Exported for testing.
+ */
+export function buildVendorBody(vendor: string | null | undefined, format: string, e: SiemEvent): { body: string; contentType: string } {
+  if (vendor === "splunk-hec") return { body: formatSplunkHec(e), contentType: "application/json" };
+  return buildSiemBody(format, e);
+}
+
+/**
  * Fire-and-forget emit. Resolves to true if a delivery was attempted and accepted (2xx), false
  * otherwise (disabled, event not selected, no endpoint, or delivery failed). Never throws.
  */
@@ -115,7 +141,7 @@ export async function emitSiemEvent(e: SiemEvent): Promise<boolean> {
     if (!cfg || !cfg.enabled || !cfg.endpointUrl) return false;
     if (!Array.isArray(cfg.events) || !cfg.events.includes(e.type)) return false;
 
-    const { body, contentType } = buildSiemBody(cfg.format, e);
+    const { body, contentType } = buildVendorBody(cfg.vendor, cfg.format, e);
     const headers: Record<string, string> = { "Content-Type": contentType };
     if (cfg.authHeaderName && cfg.authHeaderEnc) {
       try { headers[cfg.authHeaderName] = decryptSecret(cfg.authHeaderEnc); } catch { /* bad key — send without */ }
