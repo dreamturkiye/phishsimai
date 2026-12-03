@@ -43,8 +43,17 @@ export function registerExportRoutes(app: Express): void {
     const cert = await getCertificate(orgId, req.params.certId);
     if (!cert) { res.status(404).send("Certificate not found"); return; }
     const org = await getOrgById(orgId);
+    // PS-MSP-WL-01: white-label the cert under this client's brand (per-client → MSP → vendor).
+    // An explicit ?idare= still overrides the issuer name (the İdare/institution on the cert).
+    const { resolveOrgBrand } = await import("./brand");
+    const brand = await resolveOrgBrand(orgId);
     res.set({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" })
-      .send(buildCertificateHtml(cert, { orgName: org?.name ?? "", idareName: typeof req.query.idare === "string" ? req.query.idare : null, logoUrl: org?.logoUrl ?? null }));
+      .send(buildCertificateHtml(cert, {
+        orgName: org?.name ?? "",
+        idareName: typeof req.query.idare === "string" ? req.query.idare : null,
+        logoUrl: brand.logoUrl ?? org?.logoUrl ?? null,
+        brandName: brand.isDefault ? null : brand.brandName,
+      }));
   });
 
   // ── Campaign report export (one campaign, per-target outcomes) ──

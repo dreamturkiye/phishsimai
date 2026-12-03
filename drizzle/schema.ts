@@ -408,6 +408,14 @@ export const mspCustomerOrgs = pgTable("msp_customer_orgs", {
   status: subscriptionStatus("status").default("pending").notNull(),
   adminEmail: varchar("adminEmail", { length: 320 }),
   notes: text("notes"),
+  // PS-MSP-WL-01: PER-CLIENT white-label. An MSP manages many clients; each client can be
+  // delivered under its OWN brand (its logo on its reports/certificates, its name in the app
+  // shell when the partner is managing it), not one shared partner brand for all of them.
+  // All nullable: unset → the resolver falls back to the MSP tenant's brand, then "PhishSim AI".
+  // The BRAND changes; the factual numbers on any report/cert never do (honesty floor).
+  brandName: varchar("brandName", { length: 128 }),
+  brandLogoUrl: text("brandLogoUrl"),
+  brandPrimaryColor: varchar("brandPrimaryColor", { length: 16 }),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().$onUpdate(() => new Date()).notNull(),
 }, (t) => [

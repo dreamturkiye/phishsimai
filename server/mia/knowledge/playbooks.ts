@@ -415,14 +415,14 @@ export const PLAYBOOKS: Playbook[] = [
     },
     steps: {
       en: [
-        'MSP Portal → White-Label.',
-        'Fill Brand Name, Primary Brand Color, Support E-mail, Custom Domain; check the White-Label Preview.',
-        '"Save Branding". For the custom domain, contact us afterwards for the DNS setup (sales@phishsimai.com).',
+        'Partner-wide brand: MSP Portal → White-Label. Fill Brand Name, Logo URL, Primary Brand Color, Support E-mail, Custom Domain; check the White-Label Preview; "Save Branding". For the custom domain, contact us afterwards for the DNS setup (sales@phishsimai.com).',
+        'Per client: MSP Portal → Customers → the client\'s "Branding" button → set that client\'s own Brand Name, Logo URL and colour → "Save Branding". That client\'s reports and certificates then carry its own brand, and the app shell shows it while you manage the client.',
+        'Fallback order on any deliverable: the client\'s own brand → your partner brand → "PhishSim AI". The numbers never change — only the brand.',
       ],
       tr: [
-        'MSP Portalı → Markaya Özel.',
-        'Marka Adı, Birincil Marka Rengi, Destek E-postası, Özel Alan Adı alanlarını doldurun; Markaya Özel Önizleme\'yi kontrol edin.',
-        '"Markalamayı Kaydet". Özel alan adı için ardından DNS ayarlarını bizimle yapın (sales@phishsimai.com).',
+        'Tüm iş ortağını kapsayan marka: MSP Portalı → Markaya Özel. Marka Adı, Logo URL\'si, Birincil Marka Rengi, Destek E-postası, Özel Alan Adı alanlarını doldurun; Markaya Özel Önizleme\'yi kontrol edin; "Markalamayı Kaydet". Özel alan adı için ardından DNS ayarlarını bizimle yapın (sales@phishsimai.com).',
+        'Müşteri bazında: MSP Portalı → Müşteriler → müşterinin "Marka" düğmesi → o müşterinin kendi Marka Adını, Logo URL\'sini ve rengini ayarlayın → "Markalamayı Kaydet". O müşterinin raporları ve sertifikaları kendi markasını taşır; müşteriyi yönetirken uygulama arayüzü de o markayı gösterir.',
+        'Her belgede yedekleme sırası: müşterinin kendi markası → iş ortağı markanız → "PhishSim AI". Sayılar asla değişmez — yalnızca marka.',
       ],
     },
   },
@@ -461,15 +461,15 @@ export const PLAYBOOKS: Playbook[] = [
     },
     steps: {
       en: [
-        'There is no consolidated cross-client report screen yet; MSP Portal KPIs show customer counts and statuses only.',
-        'Per client: switch into the organization → Dashboard and Analytics for the numbers; Campaigns → open a campaign for Individual Results.',
-        'Download per-client documents: Compliance → "Download Compliance Report" / "Download Compliance Evidence Pack"; AI → Human Risk → "Export insurance-ready evidence".',
+        'MSP Portal → Overview: the cross-client roll-up — totals (Campaigns, Avg Click Rate, At-Risk Clients, Outstanding Training) and a per-client table (status, campaigns, click rate, report rate, open training) with "Manage" to drill in. Live from real results.',
+        'For the detailed numbers of one client: switch into the organization → Dashboard and Analytics; Campaigns → open a campaign for Individual Results.',
+        'Download per-client documents (they carry the client\'s white-label brand): Compliance → "Download Compliance Report" / "Download Compliance Evidence Pack"; AI → Human Risk → "Export insurance-ready evidence".',
         'Use the Activity Log in the MSP Portal as your partner-side audit trail.',
       ],
       tr: [
-        'Henüz birleştirilmiş bir müşteriler-arası rapor ekranı yok; MSP Portalı KPI\'ları yalnızca müşteri sayılarını ve durumlarını gösterir.',
-        'Müşteri bazında: kuruluşa geçin → sayılar için Panel ve Analitik; Bireysel Sonuçlar için Kampanyalar → kampanyayı açın.',
-        'Müşteri bazında belge indirin: Uyumluluk → "Uyumluluk Raporunu İndir" / "Uyum Kanıt Paketini İndir"; Yapay Zekâ → İnsan Riski → "Sigortaya hazır kanıt dışa aktar".',
+        'MSP Portalı → Genel Bakış: müşteriler-arası özet — toplamlar (Kampanyalar, Ort. Tıklama Oranı, Riskli Müşteriler, Bekleyen Eğitim) ve müşteri başına tablo (durum, kampanyalar, tıklama oranı, bildirim oranı, açık eğitim), ayrıntı için "Yönet". Gerçek sonuçlardan canlı.',
+        'Tek bir müşterinin ayrıntılı sayıları için: kuruluşa geçin → Panel ve Analitik; Bireysel Sonuçlar için Kampanyalar → kampanyayı açın.',
+        'Müşteri bazında belge indirin (müşterinin beyaz etiket markasını taşır): Uyumluluk → "Uyumluluk Raporunu İndir" / "Uyum Kanıt Paketini İndir"; Yapay Zekâ → İnsan Riski → "Sigortaya hazır kanıt dışa aktar".',
         'İş ortağı tarafındaki izleme kaydı olarak MSP Portalı → Etkinlik Günlüğü\'nü kullanın.',
       ],
     },

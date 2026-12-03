@@ -67,6 +67,7 @@ describe('PS-MIA-KB coverage — every sidebar label (catalog nav.*) is document
     expect(SETTINGS_TABS.domains.tr).toBe(TR['oset.tab.domains'])
     expect(SETTINGS_TABS.billing.tr).toBe(TR['oset.tab.billing'])
     expect(SETTINGS_TABS.general.en).toBe(EN['oset.tab.general'])
+    expect(MSP_TABS.overview.tr).toBe(TR['msp.tabOverview'])
     expect(MSP_TABS.customers.tr).toBe(TR['msp.tabCustomers'])
     expect(MSP_TABS.templates.tr).toBe(TR['msp.tabTemplates'])
     expect(MSP_TABS.branding.tr).toBe(TR['msp.tabBranding'])
@@ -79,7 +80,7 @@ describe('PS-MIA-KB coverage — every sidebar label (catalog nav.*) is document
       expect(allTr, `TR KB never names ${k} = ${TR[k]}`).toContain(TR[k])
     }
     // the TR tab names
-    for (const k of ['oset.tab.members', 'oset.tab.features', 'oset.tab.domains', 'oset.tab.billing', 'msp.tabCustomers', 'msp.tabTemplates', 'msp.tabBranding', 'msp.tabIntegrations', 'msp.tabActivity']) {
+    for (const k of ['oset.tab.members', 'oset.tab.features', 'oset.tab.domains', 'oset.tab.billing', 'msp.tabOverview', 'msp.tabCustomers', 'msp.tabTemplates', 'msp.tabBranding', 'msp.tabIntegrations', 'msp.tabActivity']) {
       expect(allTr, `TR KB never names ${k} = ${TR[k]}`).toContain(TR[k])
     }
   })

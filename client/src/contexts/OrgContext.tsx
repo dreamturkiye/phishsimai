@@ -18,8 +18,19 @@ interface OrgContextValue {
   activeOrgIdx: number;
   setActiveOrgIdx: (idx: number) => void;
   isMspImpersonating: boolean;
-  mspManagedOrg: { orgId: number; orgName: string } | null;
+  mspManagedOrg: ManagedOrg | null;
   clearMspImpersonation: () => void;
+}
+
+// PS-MSP-WL-01: an impersonated client may carry its own white-label brand so the app shell
+// shows it under its own identity while the partner manages it. Brand fields optional (legacy
+// entries written before this had only orgId/orgName).
+export interface ManagedOrg {
+  orgId: number;
+  orgName: string;
+  brandName?: string | null;
+  brandLogoUrl?: string | null;
+  brandPrimaryColor?: string | null;
 }
 
 const OrgContext = createContext<OrgContextValue>({
@@ -44,7 +55,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     setActiveOrgIdxState(idx);
     try { localStorage.setItem("active_org_idx", String(idx)); } catch { /* ignore */ }
   };
-  const [mspManagedOrg, setMspManagedOrg] = useState<{ orgId: number; orgName: string } | null>(null);
+  const [mspManagedOrg, setMspManagedOrg] = useState<ManagedOrg | null>(null);
 
   const { data: orgsData } = trpc.orgs.myOrgs.useQuery(undefined, { enabled: isAuthenticated });
 
