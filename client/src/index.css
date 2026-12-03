@@ -67,6 +67,17 @@
      Registered so Tailwind v4 generates these utilities the landing already references. */
   --color-line: var(--ca-line);
   --color-line2: var(--ca-line2);
+  /* PS-LANDING-WARM-01: cream LIGHT surfaces + warm GOLD accent, added to break the
+     near-continuous dark-teal wall with alternating light sections and gold highlights.
+     Brand core (abyss / glow / lure / sky / amber) is unchanged. `ink` / `ink-soft` are
+     the AA-contrast text colours for cream sections; `gold-deep` is the AA gold for text
+     on cream (plain `gold` stays for borders, dividers, decorative + gold text on dark). */
+  --color-cream: var(--ca-cream);
+  --color-cream2: var(--ca-cream2);
+  --color-gold: var(--ca-gold);
+  --color-gold-deep: var(--ca-gold-deep);
+  --color-ink: var(--ca-ink);
+  --color-ink-soft: var(--ca-ink-soft);
   --font-display: "Big Shoulders", "Arial Narrow", system-ui, sans-serif;
   --font-geist: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -89,6 +100,13 @@
   --ca-cyan: #4FD6E8;
   --ca-line: rgba(230, 244, 241, 0.13);
   --ca-line2: rgba(230, 244, 241, 0.22);
+  /* PS-LANDING-WARM-01 cream + gold (see @theme mapping above). */
+  --ca-cream: #F6F1E6;
+  --ca-cream2: #FBF8F1;
+  --ca-gold: #C9A24A;
+  --ca-gold-deep: #6F561A;
+  --ca-ink: #04222A;
+  --ca-ink-soft: #3C524D;
   /* PhishSim AI Dark Theme (always dark) */
   /* PS-RETAIL-01 app reskin (2026-11-30): shadcn tokens retargeted to the Concept A palette so
      EVERY page (dashboard, auth, settings, SEO, blog) renders on abyss-teal + mint-green, not the
@@ -263,6 +281,19 @@
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+}
+
+/* PS-LANDING-WARM-01 — repeated image-frame motif: rounded corners, soft shadow and a
+   subtle mint OR gold ring. Used by <SectionImage> for every real photo on the landing.
+   Fully static (no motion); the gated hover lift comes from `.ps-tilt` below. */
+.ps-imgframe { border-radius: 1.25rem; overflow: hidden; }
+.ps-imgframe-mint {
+  border: 1px solid rgba(124, 242, 216, 0.35);
+  box-shadow: 0 34px 80px -34px rgba(124, 242, 216, 0.30), 0 0 0 4px rgba(124, 242, 216, 0.06);
+}
+.ps-imgframe-gold {
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  box-shadow: 0 34px 80px -34px rgba(201, 162, 74, 0.30), 0 0 0 4px rgba(201, 162, 74, 0.09);
 }
 
 /* Hover micro-interaction (gated) */
