@@ -61,7 +61,7 @@ export interface HomeCopy {
     mockTitle: string; mockRows: { page: string; desc: string }[]; generatedIn: string; seconds: string; vs: string;
   };
   /** Partner / MSSP — SECONDARY. Links to sign-in. NO pricing numbers (gated behind auth). */
-  msp: { badge: string; title: ReactNode; body: string; bullets: string[]; portalCta: string; learnMore: string; cards: { title: string; desc: string }[] };
+  msp: { badge: string; title: ReactNode; body: string; bullets: string[]; trialCta: string; trialLine: string; portalCta: string; learnMore: string; cards: { title: string; desc: string }[] };
   why: { title: string; items: { title: string; body: string }[] };
   faq: { title: string; items: { q: string; a: string }[] };
   finalCta: { title: ReactNode; body: string; cta: string; foot: string };
@@ -320,6 +320,8 @@ export const HOME_EN: HomeCopy = {
       "PSA ticketing for ConnectWise Manage & Halo — a reported real phishing email can open a ticket in your service desk; simulation reports are scored only and never create tickets",
       "Partner pricing available after sign-in",
     ],
+    trialCta: "Start your free 30-day partner trial",
+    trialLine: "No credit card. Set up your white-label portal and your first client in minutes.",
     portalCta: "Open Partner Portal",
     learnMore: "Sign In",
     cards: [
@@ -551,6 +553,8 @@ export const HOME_TR: HomeCopy = {
       "ConnectWise Manage ve Halo için PSA entegrasyonu: bildirilen gerçek bir phishing e-postası servis masanızda kayıt açabilir; simülasyon bildirimleri asla kayıt açmaz",
       "İş ortağı fiyatlandırması giriş yaptıktan sonra görünür",
     ],
+    trialCta: "Ücretsiz 30 günlük iş ortağı denemesi",
+    trialLine: "Kredi kartı gerekmez. White-label portalınızı ve ilk müşterinizi dakikalar içinde kurun.",
     portalCta: "İş Ortağı Portalına Girin",
     learnMore: "Giriş Yap",
     cards: [

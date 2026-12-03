@@ -813,12 +813,18 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Button onClick={() => window.location.href = getLoginUrl("/msp")} className={BTN_LURE}>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" className={"text-base px-8 h-12 " + BTN_LURE}>
+                  <a href="/register">
+                    {t.msp.trialCta} <ArrowRight className="w-4 h-4 ml-2" />
+                  </a>
+                </Button>
+                <Button variant="outline" className={BTN_GHOST} onClick={() => window.location.href = getLoginUrl("/msp")}>
                   <Building2 className="w-4 h-4 mr-2" /> {t.msp.portalCta}
                 </Button>
-                <Button variant="outline" className={BTN_GHOST} onClick={() => window.location.href = getLoginUrl("/msp")}>{t.msp.learnMore}</Button>
+                <Button variant="ghost" className="rounded-full text-foam hover:text-glow" onClick={() => window.location.href = getLoginUrl("/msp")}>{t.msp.learnMore}</Button>
               </div>
+              <p className="mt-3 text-xs text-kelp">{t.msp.trialLine}</p>
             </div>
             <div className="space-y-4">
               {t.msp.cards.map(({ title, desc }, i) => {
