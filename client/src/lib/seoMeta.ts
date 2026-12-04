@@ -60,11 +60,42 @@ export function seoForPath(pathname: string): RouteMeta {
       path: "/pricing",
     };
   }
+  if (pathname === "/tr/privacy" || pathname === "/tr/privacy/") {
+    return {
+      title: "Gizlilik Politikası — PhishSim AI",
+      description: "PhishSim AI, phishing (oltalama) simülasyonu ve güvenlik farkındalığı eğitimi için verileri nasıl toplar, kullanır ve korur.",
+      path: "/tr/privacy",
+      lang: "tr",
+      alternates: [
+        { hreflang: "en", path: "/privacy" },
+        { hreflang: "tr", path: "/tr/privacy" },
+        { hreflang: "x-default", path: "/privacy" },
+      ],
+    };
+  }
+  if (pathname === "/tr/terms" || pathname === "/tr/terms/") {
+    return {
+      title: "Kullanım Koşulları — PhishSim AI",
+      description: "PhishSim AI’ın phishing (oltalama) simülasyonu ve güvenlik farkındalığı platformunun kullanımını düzenleyen koşullar.",
+      path: "/tr/terms",
+      lang: "tr",
+      alternates: [
+        { hreflang: "en", path: "/terms" },
+        { hreflang: "tr", path: "/tr/terms" },
+        { hreflang: "x-default", path: "/terms" },
+      ],
+    };
+  }
   if (pathname.startsWith("/privacy")) {
     return {
       title: "Privacy Policy — PhishSim AI",
       description: "How PhishSim AI collects, uses, and protects data for phishing simulation and security-awareness training.",
       path: "/privacy",
+      alternates: [
+        { hreflang: "en", path: "/privacy" },
+        { hreflang: "tr", path: "/tr/privacy" },
+        { hreflang: "x-default", path: "/privacy" },
+      ],
     };
   }
   if (pathname.startsWith("/terms")) {
@@ -72,6 +103,11 @@ export function seoForPath(pathname: string): RouteMeta {
       title: "Terms of Service — PhishSim AI",
       description: "The terms governing use of PhishSim AI's phishing simulation and security-awareness platform.",
       path: "/terms",
+      alternates: [
+        { hreflang: "en", path: "/terms" },
+        { hreflang: "tr", path: "/tr/terms" },
+        { hreflang: "x-default", path: "/terms" },
+      ],
     };
   }
   if (pathname === "/trial" || pathname === "/signup" || pathname === "/register") {

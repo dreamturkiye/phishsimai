@@ -39155,6 +39155,8 @@ var init_schema2 = __esm({
       id: serial("id").primaryKey(),
       orgId: integer2("orgId").notNull(),
       enabled: boolean4("enabled").default(false).notNull(),
+      vendor: varchar("vendor", { length: 48 }),
+      // PS-SIEM-PRESETS-01 — preset id (shared/siemPresets.ts), null = custom/generic
       endpointUrl: text("endpointUrl"),
       format: varchar("format", { length: 8 }).default("json").notNull(),
       // json | cef
@@ -39281,6 +39283,10 @@ var init_ensureRuntime = __esm({
      "lastStatus" integer, "lastError" text, "lastDeliveryAt" timestamptz, "updatedByUserId" integer,
      "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now())`,
       `CREATE UNIQUE INDEX IF NOT EXISTS siem_configs_orgId_uniq ON siem_configs ("orgId")`,
+      // PS-SIEM-PRESETS-01 — named-vendor quick-connect preset id. A drizzle select on siem_configs
+      // names every column, so this must exist the instant a new deploy runs (before the operator
+      // applies drizzle/pg/0056 by hand). Additive + nullable.
+      `ALTER TABLE siem_configs ADD COLUMN IF NOT EXISTS "vendor" varchar(48)`,
       `CREATE TABLE IF NOT EXISTS training_certificates (
      id serial PRIMARY KEY, "orgId" integer NOT NULL, "certId" varchar(40) NOT NULL,
      "targetId" integer, "userId" integer, "recipientName" varchar(255) NOT NULL,
@@ -39524,10 +39530,12 @@ var init_secretBox = __esm({
 var emit_exports = {};
 __export(emit_exports, {
   buildSiemBody: () => buildSiemBody,
+  buildVendorBody: () => buildVendorBody,
   emitSiemEvent: () => emitSiemEvent,
   emitSiemEventAsync: () => emitSiemEventAsync,
   formatCef: () => formatCef,
-  formatJson: () => formatJson
+  formatJson: () => formatJson,
+  formatSplunkHec: () => formatSplunkHec
 });
 function cefEscape(v2) {
   return String(v2).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -39587,12 +39595,25 @@ function buildSiemBody(format, e) {
   if (format === "cef") return { body: formatCef(e), contentType: "text/plain; charset=utf-8" };
   return { body: formatJson(e), contentType: "application/json" };
 }
+function formatSplunkHec(e) {
+  const t2 = Date.parse(e.at);
+  return JSON.stringify({
+    event: JSON.parse(formatJson(e)),
+    sourcetype: `phishsim:${e.type}`,
+    source: "PhishSim AI",
+    ...Number.isFinite(t2) ? { time: Math.floor(t2 / 1e3) } : {}
+  });
+}
+function buildVendorBody(vendor, format, e) {
+  if (vendor === "splunk-hec") return { body: formatSplunkHec(e), contentType: "application/json" };
+  return buildSiemBody(format, e);
+}
 async function emitSiemEvent(e) {
   try {
     const cfg = await getSiemConfig(e.orgId);
     if (!cfg || !cfg.enabled || !cfg.endpointUrl) return false;
     if (!Array.isArray(cfg.events) || !cfg.events.includes(e.type)) return false;
-    const { body, contentType } = buildSiemBody(cfg.format, e);
+    const { body, contentType } = buildVendorBody(cfg.vendor, cfg.format, e);
     const headers = { "Content-Type": contentType };
     if (cfg.authHeaderName && cfg.authHeaderEnc) {
       try {
@@ -277456,7 +277477,7 @@ var init_sections = __esm({
             'Campaigns (first item in the sidebar) \u2192 "New Campaign" opens a 3-step wizard: Basics (Campaign Name, Language EN/ES/TR, Sender Name, Sender E-mail, optional "Simulate Credential Capture" with a Login Page Template: Microsoft-style, Google-style, Okta-style or a brand-less Generic IT Portal) \u2192 Template (search the library, or "No template (custom)") \u2192 Targets (tick employees, "Select all") \u2192 "Create Campaign".',
             'Creating a campaign makes a Draft. Open it and click "Launch" \u2014 a confirmation dialog warns that a real simulation e-mail goes to every assigned target and cannot be undone. Launch requires: a template, at least one target, and the allowlist step confirmed or skipped (Settings \u2192 Domains).',
             'Attack types: Link Click, Attachment, Vishing (voice), Smishing (SMS), Pretexting; difficulty Easy / Medium / Hard. Campaign status: Draft \u2192 Scheduled / Active \u2192 Completed ("Mark Complete").',
-            'Scheduling a campaign for a later time is done from AI \u2192 Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. SMS plans are currently delivered by e-mail (no SMS channel yet).',
+            'Scheduling a campaign for a later time is done from AI \u2192 Campaign Builder ("Schedule campaign"); the classic wizard launches immediately. There is now a real SMS channel \u2014 configure a gateway under Settings \u2192 SMS (Netgsm or \u0130leti Merkezi); see the SMS section. An autonomous Autopilot plan that picks the SMS channel is still delivered by e-mail (honest downgrade).',
             'After the trial, a free-expired organization is limited to 1 campaign and 10 targets, no scheduling and no exports; launching more shows an "Upgrade" dialog.',
             'Campaign type (Basics step) can be "Email phishing" or "USB drop". A USB-drop campaign needs no template: on launch it generates one bait HTML file per enrolled target (same verified-domain compliance gate, same tracking token). Download each file from the campaign page and copy it onto a USB stick; when a user opens it the open is logged and the person sees the training page. The bait file is a tracking document only \u2014 no macro, no payload, no credential capture.'
           ],
@@ -277464,7 +277485,7 @@ var init_sections = __esm({
             'Kampanyalar (sol men\xFCde ilk s\u0131rada) \u2192 "Yeni Kampanya" \xFC\xE7 ad\u0131ml\u0131 sihirbaz\u0131 a\xE7ar: Temel (Kampanya Ad\u0131, Dil \u0130ngilizce/\u0130spanyolca/T\xFCrk\xE7e, G\xF6nderen Ad\u0131, G\xF6nderen E-posta, iste\u011Fe ba\u011Fl\u0131 "Kimlik Bilgisi Yakalamay\u0131 Sim\xFCle Et" ve Giri\u015F Sayfas\u0131 \u015Eablonu: Microsoft tarz\u0131, Google tarz\u0131, Okta tarz\u0131 ya da markas\u0131z Genel BT Portal\u0131) \u2192 \u015Eablon (k\xFCt\xFCphanede aray\u0131n ya da "\u015Eablon yok (\xF6zel)") \u2192 Hedefler (\xE7al\u0131\u015Fanlar\u0131 i\u015Faretleyin, "T\xFCm\xFCn\xFC se\xE7") \u2192 "Kampanya Olu\u015Ftur".',
             'Olu\u015Fturulan kampanya Taslak olur. Kampanyay\u0131 a\xE7\u0131p "Ba\u015Flat" d\xFC\u011Fmesine t\u0131klay\u0131n \u2014 onay penceresi, atanm\u0131\u015F her hedefe ger\xE7ek bir sim\xFClasyon e-postas\u0131 gidece\u011Fini ve geri al\u0131namayaca\u011F\u0131n\u0131 hat\u0131rlat\u0131r. Ba\u015Flatmak i\xE7in gerekenler: bir \u015Fablon, en az bir hedef ve izin listesi ad\u0131m\u0131n\u0131n onaylanm\u0131\u015F ya da atlanm\u0131\u015F olmas\u0131 (Ayarlar \u2192 Alan Adlar\u0131).',
             'Sald\u0131r\u0131 t\xFCrleri: Ba\u011Flant\u0131 T\u0131klama, Ek Dosya, Vishing (Sesli), Smishing (SMS), Bahane (Pretexting); zorluk Kolay / Orta / Zor. Kampanya durumu: Taslak \u2192 Planland\u0131 / Aktif \u2192 Tamamland\u0131 ("Tamamland\u0131 \u0130\u015Faretle").',
-            'Kampanyay\u0131 ileri bir tarihe zamanlamak Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu ekran\u0131ndaki "Kampanyay\u0131 zamanla" ile yap\u0131l\u0131r; klasik sihirbaz hemen ba\u015Flat\u0131r. SMS planlar\u0131 \u015Fu an e-posta ile iletilir (SMS kanal\u0131 hen\xFCz yok).',
+            `Kampanyay\u0131 ileri bir tarihe zamanlamak Yapay Zek\xE2 \u2192 Kampanya Olu\u015Fturucu ekran\u0131ndaki "Kampanyay\u0131 zamanla" ile yap\u0131l\u0131r; klasik sihirbaz hemen ba\u015Flat\u0131r. Art\u0131k ger\xE7ek bir SMS kanal\u0131 var \u2014 Ayarlar \u2192 SMS'ten kendi a\u011F ge\xE7idinizi (Netgsm veya \u0130leti Merkezi) tan\u0131mlay\u0131n; SMS b\xF6l\xFCm\xFCne bak\u0131n. Otopilot kendi ba\u015F\u0131na \xE7al\u0131\u015F\u0131rken SMS kanal\u0131n\u0131 se\xE7en bir plan yine e-posta ile iletilir (d\xFCr\xFCst geri d\xFC\u015F\xFC\u015F).`,
             'Deneme bittikten sonra \xFCcretsiz durumdaki kurulu\u015F 1 kampanya ve 10 hedef ile s\u0131n\u0131rl\u0131d\u0131r; zamanlama ve d\u0131\u015Fa aktarma kapal\u0131d\u0131r; daha fazlas\u0131 i\xE7in "Y\xFCkselt" penceresi a\xE7\u0131l\u0131r.',
             'Kampanya t\xFCr\xFC (Temel ad\u0131m\u0131) "E-posta oltalama" ya da "USB b\u0131rakma" olabilir. USB b\u0131rakma kampanyas\u0131 \u015Fablon gerektirmez: ba\u015Flatmada kay\u0131tl\u0131 her hedef i\xE7in bir yem HTML dosyas\u0131 olu\u015Fturur (ayn\u0131 do\u011Frulanm\u0131\u015F alan ad\u0131 onay kap\u0131s\u0131, ayn\u0131 izleme belirteci). Her dosyay\u0131 kampanya sayfas\u0131ndan indirip bir USB belle\u011Fe kopyalay\u0131n; kullan\u0131c\u0131 dosyay\u0131 a\xE7t\u0131\u011F\u0131nda a\xE7\u0131lma kaydedilir ve ki\u015Fiye e\u011Fitim sayfas\u0131 g\xF6sterilir. Yem dosyas\u0131 yaln\u0131zca bir izleme belgesidir \u2014 makro yok, y\xFCk yok, kimlik bilgisi yakalama yok.'
           ]
@@ -277498,7 +277519,7 @@ var init_sections = __esm({
       {
         id: "templates",
         area: "templates",
-        title: { en: "Template library, 102 Turkish lookalike templates, AI template generator", tr: "\u015Eablon K\xFCt\xFCphanesi, 102 T\xFCrk\xE7e taklit-marka \u015Fablonu, yapay zek\xE2 \u015Fablon \xFCreticisi" },
+        title: { en: "Template library, 500 Turkish lookalike templates, AI template generator", tr: "\u015Eablon K\xFCt\xFCphanesi, 500 T\xFCrk\xE7e taklit-marka \u015Fablonu, yapay zek\xE2 \u015Fablon \xFCreticisi" },
         routes: ["/templates"],
         navKeys: ["nav.templates"],
         keywords: {
@@ -277509,13 +277530,13 @@ var init_sections = __esm({
         facts: {
           en: [
             'Templates \u2192 "Template Library": filter by Source (All / Built-in / My Templates / Community), Attack Type, Difficulty, Industry and Language; search by name, subject or tag; each card has "Preview" and "Use" (Use opens the campaign wizard with that template).',
-            'The built-in set includes 102 Turkish lookalike templates (cargo, bank, e-government, corporate IT, HR, invoice, cloud storage\u2026). All use invented, lookalike brands \u2014 no real brand name or logo is copied. If the library is empty, the Dashboard offers "Load Built-in Content".',
+            'The built-in set includes 500 Turkish lookalike templates (cargo, bank, e-government, corporate IT, HR, invoice, cloud storage, social media, corporate announcement, VPN/remote access, survey/reward, security alert\u2026). All use invented, lookalike brands \u2014 no real brand name or logo is copied. If the library is empty, the Dashboard offers "Load Built-in Content".',
             '"Generate with AI": choose Industry, Attack Type, Language, Difficulty and optional extra context \u2192 "Generate Template" \u2192 review the subject and HTML body with live preview \u2192 "Save Template". "New Template" / "Create Manually" lets you paste or write HTML with a live preview and tags.',
             "AI \u2192 Report-to-Simulation also produces templates from reported e-mails; converted ones appear under Templates. Templates generated in your workspace are private to it and never shared with the community."
           ],
           tr: [
             '\u015Eablonlar \u2192 "\u015Eablon K\xFCt\xFCphanesi": Kaynak (T\xFCm \u015Eablonlar / Yerle\u015Fik / \u015Eablonlar\u0131m / Topluluk), Sald\u0131r\u0131 T\xFCr\xFC, Zorluk, Sekt\xF6r ve Dil filtreleri; ada, konuya veya etikete g\xF6re arama; her kartta "\xD6nizle" ve "Kullan" ("Kullan" kampanya sihirbaz\u0131n\u0131 o \u015Fablonla a\xE7ar).',
-            `Yerle\u015Fik set 102 T\xFCrk\xE7e taklit-marka \u015Fablonu i\xE7erir (kargo, banka, e-devlet, kurumsal BT, \u0130K, fatura, bulut depolama\u2026). Hepsi kurgusal, benze\u015Fen markalar kullan\u0131r \u2014 ger\xE7ek marka ad\u0131 veya logosu kopyalanmaz. K\xFCt\xFCphane bo\u015Fsa Panel'de "Haz\u0131r \u0130\xE7eri\u011Fi Y\xFCkle" d\xFC\u011Fmesi g\xF6r\xFCn\xFCr.`,
+            `Yerle\u015Fik set 500 T\xFCrk\xE7e taklit-marka \u015Fablonu i\xE7erir (kargo, banka, e-devlet, kurumsal BT, \u0130K, fatura, bulut depolama, sosyal medya, kurumsal duyuru, VPN/uzaktan eri\u015Fim, anket/\xF6d\xFCl, g\xFCvenlik uyar\u0131s\u0131\u2026). Hepsi kurgusal, benze\u015Fen markalar kullan\u0131r \u2014 ger\xE7ek marka ad\u0131 veya logosu kopyalanmaz. K\xFCt\xFCphane bo\u015Fsa Panel'de "Haz\u0131r \u0130\xE7eri\u011Fi Y\xFCkle" d\xFC\u011Fmesi g\xF6r\xFCn\xFCr.`,
             '"Yapay Zek\xE2 ile \xDCret": Sekt\xF6r, Sald\u0131r\u0131 T\xFCr\xFC, Dil, Zorluk ve iste\u011Fe ba\u011Fl\u0131 Ek Ba\u011Flam se\xE7in \u2192 "\u015Eablon \xDCret" \u2192 konu ve HTML g\xF6vdeyi canl\u0131 \xF6nizlemeyle inceleyin \u2192 "\u015Eablonu Kaydet". "Yeni \u015Eablon" / "Elle Olu\u015Ftur" ile HTML yap\u0131\u015Ft\u0131r\u0131p canl\u0131 \xF6nizleme ve etiketlerle kendiniz yazabilirsiniz.',
             "Yapay Zek\xE2 \u2192 Rapordan Sim\xFClasyon da bildirilen e-postalardan \u015Fablon \xFCretir; d\xF6n\xFC\u015Ft\xFCr\xFClenler \u015Eablonlar alt\u0131nda g\xF6r\xFCn\xFCr. \xC7al\u0131\u015Fma alan\u0131n\u0131zda \xFCretilen \u015Fablonlar size \xF6zeldir, toplulukla asla payla\u015F\u0131lmaz."
           ]
@@ -277732,12 +277753,12 @@ var init_sections = __esm({
           en: [
             'AI \u2192 Adaptive Orchestrator decides the next simulation for each high-risk employee \u2014 type, difficulty and channel (e-mail / SMS / voice) \u2014 and shows why. It runs daily and reacts to events; "Run now" plans (and, with Autopilot on, launches) immediately.',
             'Screen: "Upcoming adaptive simulations" (employee, risk at plan time, next simulation, why, when, status: Planned / Enqueued / Launching / Launched / Awaiting approval / Skipped), "Auto-execute plans" toggle (on = launched on the daily run through the same consent-gated path as the admin Launch button; off = suggestions only), "Recent runs and decisions", counters Launched / Awaiting approval.',
-            "Vishing plans are prepared (script + synthetic voice) and wait for your approval under Vishing. SMS plans are delivered by e-mail (no SMS channel yet). The run toast reports new plans, launched, and deferred-by-rails counts."
+            "Vishing plans are prepared (script + synthetic voice) and wait for your approval under Vishing. The Orchestrator recommends the SMS channel for mid-risk employees, but an autonomous run still delivers that lure by e-mail (honest downgrade \u2014 no autonomous SMS rail yet); real SMS goes out through the org's configured gateway (Settings \u2192 SMS). The run toast reports new plans, launched, and deferred-by-rails counts."
           ],
           tr: [
             'Yapay Zek\xE2 \u2192 Uyarlanabilir Orkestrat\xF6r, y\xFCksek riskli her \xE7al\u0131\u015Fan i\xE7in bir sonraki sim\xFClasyona \u2014 t\xFCr, zorluk ve kanal (e-posta / SMS / sesli) \u2014 karar verir ve nedenini g\xF6sterir. G\xFCnl\xFCk \xE7al\u0131\u015F\u0131r, olaylara an\u0131nda tepki verir; "\u015Eimdi \xE7al\u0131\u015Ft\u0131r" hemen planlar (Otopilot a\xE7\u0131ksa ba\u015Flat\u0131r).',
             'Ekran: "Yakla\u015Fan uyarlanabilir sim\xFClasyonlar" (\xE7al\u0131\u015Fan, plan an\u0131ndaki risk, sonraki sim\xFClasyon, neden, ne zaman, sonu\xE7: Planland\u0131 / S\u0131raya al\u0131nd\u0131 / Ba\u015Flat\u0131l\u0131yor / Ba\u015Flat\u0131ld\u0131 / Onay bekliyor / Atland\u0131), "Planlar\u0131 otomatik y\xFCr\xFCt" anahtar\u0131 (a\xE7\u0131k = g\xFCnl\xFCk \xE7al\u0131\u015Fmada y\xF6neticinin Ba\u015Flat d\xFC\u011Fmesiyle ayn\u0131 onay kap\u0131l\u0131 yoldan ba\u015Flat\u0131l\u0131r; kapal\u0131 = yaln\u0131zca \xF6neri), "Son \xE7al\u0131\u015Fmalar ve kararlar", Ba\u015Flat\u0131ld\u0131 / Onay bekliyor saya\xE7lar\u0131.',
-            "Sesli arama planlar\u0131 haz\u0131rlan\u0131r (senaryo + sentetik ses) ve Sesli Oltalama ekran\u0131nda onay\u0131n\u0131z\u0131 bekler. SMS planlar\u0131 e-posta ile iletilir (SMS kanal\u0131 hen\xFCz yok). \xC7al\u0131\u015Fma sonucu bildirimi yeni plan, ba\u015Flat\u0131lan ve g\xFCvenlik s\u0131n\u0131rlar\u0131 nedeniyle ertelenen say\u0131lar\u0131n\u0131 verir."
+            "Sesli arama planlar\u0131 haz\u0131rlan\u0131r (senaryo + sentetik ses) ve Sesli Oltalama ekran\u0131nda onay\u0131n\u0131z\u0131 bekler. Orkestrat\xF6r orta riskli \xE7al\u0131\u015Fanlara SMS kanal\u0131n\u0131 \xF6nerir, ancak kendi ba\u015F\u0131na \xE7al\u0131\u015F\u0131rken o yemi yine e-posta ile iletir (d\xFCr\xFCst geri d\xFC\u015F\xFC\u015F \u2014 hen\xFCz otonom SMS hatt\u0131 yok); ger\xE7ek SMS, kurulu\u015Fun yap\u0131land\u0131rd\u0131\u011F\u0131 a\u011F ge\xE7idinden (Ayarlar \u2192 SMS) g\xF6nderilir. \xC7al\u0131\u015Fma sonucu bildirimi yeni plan, ba\u015Flat\u0131lan ve g\xFCvenlik s\u0131n\u0131rlar\u0131 nedeniyle ertelenen say\u0131lar\u0131n\u0131 verir."
           ]
         }
       },
@@ -277908,7 +277929,7 @@ var init_sections = __esm({
         id: "security-consent",
         area: "security",
         title: { en: "Security and consent model", tr: "G\xFCvenlik ve onay modeli" },
-        routes: ["/privacy", "/terms"],
+        routes: ["/privacy", "/terms", "/tr/privacy", "/tr/terms"],
         navKeys: [],
         keywords: {
           en: ["security", "safe", "consent", "privacy", "data", "password stored", "credentials", "malware", "legal", "ethical", "real brand", "lookalike", "gdpr", "terms", "privacy policy", "is it safe", "employee data"],
@@ -277918,11 +277939,11 @@ var init_sections = __esm({
         facts: {
           en: [
             'Always on: simulations go only to verified (enrolled) domains \u2014 enforced by a database trigger; recipient verification; simulation-only (no real malware or payload); real credentials are never read or stored (only "a submission happened"); every generated e-mail, page, SMS and script passes a lookalike-only brand check; all channels (e-mail, SMS, voice) pass the same consent gates; vishing needs human approval; no real person is ever cloned.',
-            "Privacy Policy and Terms of Service are linked from the public site (/privacy, /terms). Awareness training in T\xFCrkiye is run as an administrative measure under KVKK (legitimate interest + information notice + proportionality)."
+            "Privacy Policy and Terms of Service are linked from the public site. English is served at /privacy and /terms; Turkish at /tr/privacy and /tr/terms (the Turkish site links to the Turkish versions, so a Turkish visitor never sees an English legal page). Awareness training in T\xFCrkiye is run as an administrative measure under KVKK (legitimate interest + information notice + proportionality)."
           ],
           tr: [
             'Her zaman a\xE7\u0131k: sim\xFClasyonlar yaln\u0131zca do\u011Frulanm\u0131\u015F (kay\u0131tl\u0131) alan adlar\u0131na gider \u2014 veritaban\u0131 tetikleyicisiyle zorlan\u0131r; al\u0131c\u0131 do\u011Frulama; sim\xFClasyon-yaln\u0131z (ger\xE7ek zararl\u0131 yaz\u0131l\u0131m veya y\xFCk yok); ger\xE7ek kimlik bilgileri asla okunmaz ve saklanmaz (yaln\u0131zca "bir giri\u015F ger\xE7ekle\u015Fti" kayd\u0131); \xFCretilen her e-posta, sayfa, SMS ve senaryo yaln\u0131zca-taklit-marka denetiminden ge\xE7er; t\xFCm kanallar (e-posta, SMS, sesli) ayn\u0131 onay kap\u0131lar\u0131ndan ge\xE7er; sesli oltalama insan onay\u0131 gerektirir; ger\xE7ek bir ki\u015Fi asla klonlanmaz.',
-            "Gizlilik Politikas\u0131 ve Kullan\u0131m \u015Eartlar\u0131 herkese a\xE7\u0131k sitenin alt bilgisinde ba\u011Flant\u0131l\u0131d\u0131r. T\xFCrkiye'de fark\u0131ndal\u0131k e\u011Fitimi KVKK kapsam\u0131nda idari tedbir olarak y\xFCr\xFCt\xFCl\xFCr (me\u015Fru menfaat + ayd\u0131nlatma + \xF6l\xE7\xFCl\xFCl\xFCk)."
+            "Gizlilik Politikas\u0131 ve Kullan\u0131m Ko\u015Fullar\u0131 herkese a\xE7\u0131k sitenin alt bilgisinde ba\u011Flant\u0131l\u0131d\u0131r. \u0130ngilizce s\xFCr\xFCm /privacy ve /terms adreslerinde, T\xFCrk\xE7e s\xFCr\xFCm /tr/privacy ve /tr/terms adreslerinde sunulur (T\xFCrk\xE7e site T\xFCrk\xE7e s\xFCr\xFCmlere ba\u011Flan\u0131r; T\xFCrk ziyaret\xE7i hi\xE7bir zaman \u0130ngilizce bir hukuki sayfa g\xF6rmez). T\xFCrkiye'de fark\u0131ndal\u0131k e\u011Fitimi KVKK kapsam\u0131nda idari tedbir olarak y\xFCr\xFCt\xFCl\xFCr (me\u015Fru menfaat + ayd\u0131nlatma + \xF6l\xE7\xFCl\xFCl\xFCk)."
           ]
         }
       },
@@ -278113,14 +278134,14 @@ var init_sections = __esm({
             'Surveys (under the Phishing group \u2192 "Surveys") lets you create a security-awareness questionnaire from your own questions or a ready Turkish template (e.g. G\xFCvenlik Fark\u0131ndal\u0131\u011F\u0131, Parola Hijyeni, Uzaktan \xC7al\u0131\u015Fma), send it to employees by e-mail, and read a percentage distribution per question.',
             'Question types: single choice, multiple choice, 1\u20135 scale, and free text. Build questions in the "New survey" dialog (type + comma-separated options), or pick a template to prefill them.',
             'An optional "Anonymous" switch severs the person\u2194answer link: when on, responses are never tied to an individual (you still see totals and per-question percentages). When off, you also see who responded and who has not.',
-            "Sending obeys the same consent gate as campaigns \u2014 only employees on a verified, enrolled domain can be sent to. Delivery is by e-mail; SMS delivery is not available yet.",
+            "Sending obeys the same consent gate as campaigns \u2014 only employees on a verified, enrolled domain can be sent to. Delivery is by e-mail; the platform can also send the invitation by SMS through the org's configured gateway (Settings \u2192 SMS), under the same enrolment + Do-Not-SMS + \u0130YS floor.",
             'Open the "Report" to see, for each question, the percentage and count per option (bars), free-text answers, and (non-anonymous only) the responded/not-yet list.'
           ],
           tr: [
             'Anketler (Oltalama grubu \u2192 "Anketler"), kendi sorular\u0131n\u0131zdan ya da haz\u0131r bir T\xFCrk\xE7e \u015Fablondan (\xF6r. G\xFCvenlik Fark\u0131ndal\u0131\u011F\u0131, Parola Hijyeni, Uzaktan \xC7al\u0131\u015Fma) bir g\xFCvenlik fark\u0131ndal\u0131\u011F\u0131 anketi olu\u015Fturman\u0131z\u0131, e-postayla \xE7al\u0131\u015Fanlara g\xF6ndermenizi ve her soru i\xE7in y\xFCzde da\u011F\u0131l\u0131m\u0131n\u0131 okuman\u0131z\u0131 sa\u011Flar.',
             'Soru t\xFCrleri: tek se\xE7im, \xE7ok se\xE7im, 1\u20135 \xF6l\xE7ek ve serbest metin. Sorular\u0131 "Yeni anket" penceresinde olu\u015Fturun (t\xFCr + virg\xFClle ayr\u0131lm\u0131\u015F se\xE7enekler) ya da bir \u015Fablon se\xE7erek otomatik doldurun.',
             '\u0130ste\u011Fe ba\u011Fl\u0131 "Anonim" anahtar\u0131 ki\u015Fi\u2194yan\u0131t ba\u011F\u0131n\u0131 keser: a\xE7\u0131kken yan\u0131tlar hi\xE7bir bireye ba\u011Flanmaz (yine de toplamlar\u0131 ve soru ba\u015F\u0131na y\xFCzdeleri g\xF6r\xFCrs\xFCn\xFCz). Kapal\u0131yken kimin yan\u0131tlad\u0131\u011F\u0131n\u0131 ve kimin yan\u0131tlamad\u0131\u011F\u0131n\u0131 da g\xF6r\xFCrs\xFCn\xFCz.',
-            "G\xF6nderim, kampanyalarla ayn\u0131 onay kap\u0131s\u0131na uyar \u2014 yaln\u0131zca do\u011Frulanm\u0131\u015F ve kay\u0131tl\u0131 bir alan ad\u0131ndaki \xE7al\u0131\u015Fanlara g\xF6nderilebilir. \u0130letim e-posta iledir; SMS iletimi hen\xFCz yoktur.",
+            "G\xF6nderim, kampanyalarla ayn\u0131 onay kap\u0131s\u0131na uyar \u2014 yaln\u0131zca do\u011Frulanm\u0131\u015F ve kay\u0131tl\u0131 bir alan ad\u0131ndaki \xE7al\u0131\u015Fanlara g\xF6nderilebilir. \u0130letim e-posta iledir; davet, kurulu\u015Fun yap\u0131land\u0131rd\u0131\u011F\u0131 a\u011F ge\xE7idinden (Ayarlar \u2192 SMS) ayn\u0131 kay\u0131t + SMS Engel + \u0130YS zemini alt\u0131nda SMS ile de g\xF6nderilebilir.",
             '"Rapor" b\xF6l\xFCm\xFCnde her soru i\xE7in se\xE7enek ba\u015F\u0131na y\xFCzde ve say\u0131 (\xE7ubuklar), serbest metin yan\u0131tlar\u0131 ve (yaln\u0131zca anonim olmayan ankette) yan\u0131tlayan/yan\u0131tlamayan listesi g\xF6r\xFCn\xFCr.'
           ]
         }
@@ -278142,14 +278163,14 @@ var init_sections = __esm({
             'Policy Sign-off (under the Phishing group \u2192 "Policy Sign-off") sends an HTML policy notice to employees; the employee clicks "I have read and understood" (Okudum, anlad\u0131m) and the acknowledgment is recorded with a timestamp.',
             "A policy can repeat automatically: one-off, or every 3, 6 or 12 months. Each repeat cycle creates a fresh acknowledgment round so you can see compliance per cycle.",
             "You can attach a document (URL) shown in the notice, and attach a training module to run before or after the acknowledgment.",
-            "Sending obeys the same consent gate as campaigns \u2014 only employees on a verified, enrolled domain can be sent to; delivery is by e-mail.",
+            "Sending obeys the same consent gate as campaigns \u2014 only employees on a verified, enrolled domain can be sent to; delivery is by e-mail, and the notice can also be delivered by SMS through the org's configured gateway (Settings \u2192 SMS).",
             'Open the "Report" to see, for the latest cycle, who acknowledged and who has not.'
           ],
           tr: [
             'Politika Onay\u0131 (Oltalama grubu \u2192 "Politika Onay\u0131"), \xE7al\u0131\u015Fanlara bir HTML politika bildirimi g\xF6nderir; \xE7al\u0131\u015Fan "Okudum, anlad\u0131m" d\xFC\u011Fmesine t\u0131klar ve onay zaman damgas\u0131yla kaydedilir.',
             "Bir politika otomatik tekrarlanabilir: tek seferlik ya da 3, 6 veya 12 ayda bir. Her tekrar turu yeni bir onay turu olu\u015Fturur; b\xF6ylece tur ba\u015F\u0131na uyumu g\xF6rebilirsiniz.",
             "Bildirimde g\xF6sterilen bir belge (ba\u011Flant\u0131) ekleyebilir ve onaydan \xF6nce ya da sonra \xE7al\u0131\u015Ft\u0131r\u0131lacak bir e\u011Fitim mod\xFCl\xFC ili\u015Ftirebilirsiniz.",
-            "G\xF6nderim, kampanyalarla ayn\u0131 onay kap\u0131s\u0131na uyar \u2014 yaln\u0131zca do\u011Frulanm\u0131\u015F ve kay\u0131tl\u0131 bir alan ad\u0131ndaki \xE7al\u0131\u015Fanlara g\xF6nderilebilir; iletim e-posta iledir.",
+            "G\xF6nderim, kampanyalarla ayn\u0131 onay kap\u0131s\u0131na uyar \u2014 yaln\u0131zca do\u011Frulanm\u0131\u015F ve kay\u0131tl\u0131 bir alan ad\u0131ndaki \xE7al\u0131\u015Fanlara g\xF6nderilebilir; iletim e-posta iledir, bildirim kurulu\u015Fun yap\u0131land\u0131rd\u0131\u011F\u0131 a\u011F ge\xE7idinden (Ayarlar \u2192 SMS) SMS ile de iletilebilir.",
             '"Rapor" b\xF6l\xFCm\xFCnde en son tur i\xE7in kimin onaylad\u0131\u011F\u0131n\u0131 ve kimin onaylamad\u0131\u011F\u0131n\u0131 g\xF6r\xFCrs\xFCn\xFCz.'
           ]
         }
@@ -278261,18 +278282,20 @@ var init_sections = __esm({
         routes: ["/settings"],
         navKeys: [],
         keywords: {
-          en: ["siem", "webhook", "cef", "splunk", "sentinel", "qradar", "event export", "security events", "syslog"],
-          tr: ["siem", "webhook", "cef", "splunk", "sentinel", "olay d\u0131\u015Fa aktar\u0131m\u0131", "g\xFCvenlik olaylar\u0131", "g\xFCnl\xFCk aktar\u0131m\u0131"]
+          en: ["siem", "webhook", "cef", "splunk", "sentinel", "qradar", "arcsight", "elastic", "sumo logic", "google secops", "chronicle", "securonix", "exabeam", "rapid7", "insightidr", "logsign", "crypttech", "cryptolog", "surelog", "natek", "event export", "security events", "syslog", "preset", "connect siem"],
+          tr: ["siem", "webhook", "cef", "splunk", "sentinel", "qradar", "arcsight", "elastic", "logsign", "crypttech", "cryptolog", "surelog", "natek", "olay d\u0131\u015Fa aktar\u0131m\u0131", "g\xFCvenlik olaylar\u0131", "g\xFCnl\xFCk aktar\u0131m\u0131", "log y\xF6netimi", "\xF6n ayar", "siem ba\u011Flama"]
         },
         audience: "all",
         facts: {
           en: [
             "Settings \u2192 SIEM forwards security events (sent, click, credential submitted, reported, training completed) to a configurable webhook, in CEF or JSON, per organization.",
-            'An optional auth header is stored encrypted. A "Send test event" button verifies the endpoint and records the last delivery status. No credential VALUE is ever included \u2014 only that a submit happened.'
+            'An optional auth header is stored encrypted. A "Send test event" button verifies the endpoint and records the last delivery status. No credential VALUE is ever included \u2014 only that a submit happened.',
+            "Quick-connect presets prefill the right format and auth-header for common SIEMs \u2014 Global: Splunk (HEC), Microsoft Sentinel, IBM QRadar, OpenText ArcSight, Elastic Security, Sumo Logic, Google SecOps (Chronicle), Securonix, Exabeam, Rapid7 InsightIDR; T\xFCrkiye: Logsign, CryptTech CryptoLog, ANET SureLog, Natek; plus Custom / Generic. They are convenience prefills over the same webhook \u2014 not certified vendor apps \u2014 and you still paste your own endpoint URL and token."
           ],
           tr: [
             "Ayarlar \u2192 SIEM, g\xFCvenlik olaylar\u0131n\u0131 (g\xF6nderildi, t\u0131klama, kimlik g\xF6nderimi, raporland\u0131, e\u011Fitim tamamland\u0131) kurulu\u015F baz\u0131nda yap\u0131land\u0131r\u0131labilir bir webhook'a CEF veya JSON bi\xE7iminde iletir.",
-            '\u0130ste\u011Fe ba\u011Fl\u0131 kimlik ba\u015Fl\u0131\u011F\u0131 \u015Fifreli saklan\u0131r. "Test olay\u0131 g\xF6nder" d\xFC\u011Fmesi u\xE7 noktay\u0131 do\u011Frular ve son iletim durumunu kaydeder. Hi\xE7bir kimlik bilgisi DE\u011EER\u0130 aktar\u0131lmaz \u2014 yaln\u0131zca bir g\xF6nderimin ger\xE7ekle\u015Fti\u011Fi bilgisi.'
+            '\u0130ste\u011Fe ba\u011Fl\u0131 kimlik ba\u015Fl\u0131\u011F\u0131 \u015Fifreli saklan\u0131r. "Test olay\u0131 g\xF6nder" d\xFC\u011Fmesi u\xE7 noktay\u0131 do\u011Frular ve son iletim durumunu kaydeder. Hi\xE7bir kimlik bilgisi DE\u011EER\u0130 aktar\u0131lmaz \u2014 yaln\u0131zca bir g\xF6nderimin ger\xE7ekle\u015Fti\u011Fi bilgisi.',
+            "H\u0131zl\u0131 ba\u011Flant\u0131 \xF6n ayarlar\u0131, yayg\u0131n SIEM \xFCr\xFCnleri i\xE7in do\u011Fru bi\xE7imi ve kimlik ba\u015Fl\u0131\u011F\u0131n\u0131 haz\u0131r doldurur \u2014 K\xFCresel: Splunk (HEC), Microsoft Sentinel, IBM QRadar, OpenText ArcSight, Elastic Security, Sumo Logic, Google SecOps (Chronicle), Securonix, Exabeam, Rapid7 InsightIDR; T\xFCrkiye: Logsign, CryptTech CryptoLog, ANET SureLog, Natek; ayr\u0131ca \xD6zel / Genel. Bunlar ayn\u0131 webhook \xFCzerinde kolayl\u0131k sa\u011Flayan haz\u0131r doldurmalard\u0131r \u2014 sertifikal\u0131 sa\u011Flay\u0131c\u0131 uygulamalar\u0131 de\u011Fildir \u2014 ve u\xE7 nokta adresinizi ile belirtecinizi yine kendiniz girersiniz."
           ]
         }
       },
@@ -278317,6 +278340,89 @@ var init_sections = __esm({
           tr: [
             "Uyumluluk \u2192 E\u011Fitim sertifikalar\u0131, puana g\xF6re ki\u015Fi ba\u015F\u0131na bir tamamlama sertifikas\u0131 d\xFCzenler. Yazd\u0131r\u0131labilir, T\xFCrk\xE7e g\xFCvenli bir belge (PDF olarak kaydet) olarak a\xE7\u0131l\u0131r; puan\u0131 ve bir A\u2013F notunu g\xF6sterir.",
             "A\u2013F notland\u0131rma bir puan\u0131 analitik, raporlar ve sertifikalarda tutarl\u0131 bi\xE7imde A/B/C/D/F'ye e\u015Fler; sertifikadaki \u0130dare ad\u0131/logosu iste\u011Fe ba\u011Fl\u0131d\u0131r."
+          ]
+        }
+      },
+      // ─── Dark Web Exposure (PS-DARKWEB-01) ───────────────────────────────────────
+      {
+        id: "dark-web",
+        area: "analytics",
+        title: { en: "Dark Web Exposure: enrolled credentials found in breaches", tr: "Karanl\u0131k A\u011F Maruziyeti: ihlallerde ge\xE7en kay\u0131tl\u0131 kimlik bilgileri" },
+        routes: ["/dashboard"],
+        navKeys: [],
+        keywords: {
+          en: ["dark web", "dark web exposure", "breach", "breaches", "data breach", "leaked credentials", "leaked password", "password leak", "exposed", "compromised", "pwned", "haveibeenpwned", "hibp", "xposedornot", "credential exposure", "free"],
+          tr: ["karanl\u0131k a\u011F", "karanl\u0131k a\u011F maruziyeti", "veri ihlali", "ihlal", "s\u0131z\u0131nt\u0131", "s\u0131zd\u0131r\u0131lm\u0131\u015F", "parola s\u0131z\u0131nt\u0131s\u0131", "if\u015Fa", "maruziyet", "ele ge\xE7irilmi\u015F", "karanlik ag", "kimlik bilgisi s\u0131z\u0131nt\u0131s\u0131", "\xFCcretsiz", "ihlalde ge\xE7ti"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            'Dark Web Exposure is a Dashboard card, free on every plan (not gated by tier). It shows how many of your enrolled credentials appear in known data breaches, lists the breaches, and has a "Refresh" button to re-check.',
+            'It is consent-gated: it only ever checks your OWN enrolled employees and verified domains (the same enrolment consent as simulations) \u2014 never an unverified third-party domain or a non-enrolled address. Add a verified domain and enrol employees first, or the card honestly shows "Not checked".',
+            'Sources: XposedOrNot (the free default, checked per enrolled e-mail) or, when an HIBP key is configured, Have I Been Pwned Pro (verified-domain search). Every result carries its source and the time it was checked; if the source is unavailable the card says "not checked" and never invents a count. Only counts and breach names are stored \u2014 never a password value.',
+            "The exposure count feeds the Human Risk Score: an employee whose credential is in one or more breaches gets a breach-exposure factor added to their 0\u2013100 score (more breaches \u2192 higher factor), so AI \u2192 Human Risk and the Orchestrator prioritise them. With no exposure the score is unchanged.",
+            "An admin can switch the panel off org-wide, for incident control only; it is never used to sell an upgrade."
+          ],
+          tr: [
+            `Karanl\u0131k A\u011F Maruziyeti, Panel'de bir kartt\u0131r ve her planda \xFCcretsizdir (kademeye ba\u011Fl\u0131 de\u011Fildir). Kay\u0131tl\u0131 kimlik bilgilerinizden ka\xE7\u0131n\u0131n bilinen veri ihlallerinde ge\xE7ti\u011Fini g\xF6sterir, ihlalleri listeler ve yeniden denetlemek i\xE7in bir "Refresh" (yenile) d\xFC\u011Fmesi vard\u0131r.`,
+            'Onay kap\u0131l\u0131d\u0131r: yaln\u0131zca KEND\u0130 kay\u0131tl\u0131 \xE7al\u0131\u015Fanlar\u0131n\u0131z\u0131 ve do\u011Frulanm\u0131\u015F alan adlar\u0131n\u0131z\u0131 denetler (sim\xFClasyonlarla ayn\u0131 kay\u0131t onam\u0131) \u2014 do\u011Frulanmam\u0131\u015F \xFC\xE7\xFCnc\xFC taraf bir alan ad\u0131n\u0131 ya da kay\u0131tl\u0131 olmayan bir adresi asla denetlemez. \xD6nce bir alan ad\u0131 do\u011Frulay\u0131p \xE7al\u0131\u015Fan kaydedin; yoksa kart d\xFCr\xFCst\xE7e "Not checked" (denetlenmedi) der.',
+            'Kaynaklar: XposedOrNot (\xFCcretsiz varsay\u0131lan, kay\u0131tl\u0131 e-posta ba\u015F\u0131na denetlenir) ya da bir HIBP anahtar\u0131 tan\u0131ml\u0131ysa "Have I Been Pwned Pro" (do\u011Frulanm\u0131\u015F alan ad\u0131 sorgusu). Her sonu\xE7 kayna\u011F\u0131n\u0131 ve denetlenme zaman\u0131n\u0131 ta\u015F\u0131r; kaynak eri\u015Filemezse kart "denetlenmedi" der ve asla uydurma say\u0131 \xFCretmez. Yaln\u0131zca say\u0131lar ve ihlal adlar\u0131 saklan\u0131r \u2014 asla parola de\u011Feri saklanmaz.',
+            "Maruziyet say\u0131s\u0131 \u0130nsan Risk Puan\u0131'n\u0131 besler: kimlik bilgisi bir veya daha fazla ihlalde ge\xE7en \xE7al\u0131\u015Fana 0\u2013100 puan\u0131na bir ihlal-maruziyeti etkeni eklenir (ihlal artt\u0131k\xE7a etken b\xFCy\xFCr); b\xF6ylece Yapay Zek\xE2 \u2192 \u0130nsan Riski ve Orkestrat\xF6r onlar\u0131 \xF6nceliklendirir. Maruziyet yoksa puan de\u011Fi\u015Fmez.",
+            "Y\xF6netici paneli kurulu\u015F genelinde kapatabilir; yaln\u0131zca olay kontrol\xFC i\xE7indir, asla bir y\xFCkseltme satmak i\xE7in kullan\u0131lmaz."
+          ]
+        }
+      },
+      // ─── SMS / smishing gateway (PS-SMS-01) ──────────────────────────────────────
+      {
+        id: "sms-gateway",
+        area: "settings",
+        title: { en: "SMS gateway & smishing: your own Netgsm or \u0130leti Merkezi, Do-Not-SMS (\u0130YS)", tr: "SMS a\u011F ge\xE7idi ve smishing: kendi Netgsm veya \u0130leti Merkezi'niz, SMS Engel (\u0130YS)" },
+        routes: ["/settings"],
+        navKeys: [],
+        keywords: {
+          en: ["sms", "smishing", "text message", "sms gateway", "netgsm", "ileti merkezi", "sender id", "baslik", "iys", "opt out", "do not sms", "sms credentials", "provider", "test sms", "ret", "sms settings"],
+          tr: ["sms", "smishing", "k\u0131sa mesaj", "sms a\u011F ge\xE7idi", "netgsm", "ileti merkezi", "g\xF6nderici ba\u015Fl\u0131\u011F\u0131", "iys", "ret", "\xE7\u0131k\u0131\u015F", "sms engel", "g\xF6nderilmeyecek numara", "sa\u011Flay\u0131c\u0131", "test sms", "sms ayar\u0131"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            "Settings \u2192 SMS: send smishing simulations, survey invitations and policy notices by SMS. You pick your own provider \u2014 Netgsm or \u0130leti Merkezi \u2014 and enter your OWN gateway credentials (Netgsm usercode + password, or \u0130leti Merkezi API key + hash) plus an approved Sender ID (ba\u015Fl\u0131k). PhishSim AI never sends from a shared account.",
+            'Credentials are stored encrypted (shown hidden; leave the fields blank to keep them). A server encryption key (PS_SMS_TOKEN_KEY, or JWT_SECRET) must be set or the tab says credentials cannot be stored yet. "Send a test SMS" delivers to an enrolled org user (whose e-mail domain is verified) and shows the last send status.',
+            "Every SMS passes the shared compliance floor: the recipient must be an enrolled, active user on a verified domain, must not be on the Do-Not-SMS list, and simulated SMS must use invented lookalike brands only (a real brand refuses the whole send).",
+            "Settings \u2192 Do-Not-SMS (ret) list: numbers here are never texted, enforced on every SMS path. Inbound opt-out keywords (RET, \u0130PTAL, DUR, STOP) add a number automatically \u2014 this is the \u0130YS opt-out. \u0130leti Merkezi commercial sends carry the \u0130YS consent flag; informational sends do not.",
+            "Honest limit: when Autopilot auto-runs, a plan that recommends the SMS channel is still delivered by e-mail (no autonomous SMS rail yet). Real SMS goes out through your configured gateway on the explicit smishing, survey and policy SMS paths."
+          ],
+          tr: [
+            "Ayarlar \u2192 SMS: smishing sim\xFClasyonlar\u0131n\u0131, anket davetlerini ve politika bildirimlerini SMS ile g\xF6nderin. Kendi sa\u011Flay\u0131c\u0131n\u0131z\u0131 se\xE7ersiniz \u2014 Netgsm veya \u0130leti Merkezi \u2014 ve KEND\u0130 a\u011F ge\xE7idi bilgilerinizi girersiniz (Netgsm kullan\u0131c\u0131 kodu + parolas\u0131 ya da \u0130leti Merkezi API anahtar\u0131 + hash) ve onayl\u0131 bir g\xF6nderici ba\u015Fl\u0131\u011F\u0131. PhishSim AI asla ortak bir hesaptan g\xF6ndermez.",
+            `Kimlik bilgileri \u015Fifrelenerek saklan\u0131r (gizli g\xF6r\xFCn\xFCr; korumak i\xE7in alanlar\u0131 bo\u015F b\u0131rak\u0131n). Sunucuda bir \u015Fifreleme anahtar\u0131 (PS_SMS_TOKEN_KEY ya da JWT_SECRET) tan\u0131ml\u0131 olmal\u0131d\u0131r; yoksa sekme kimlik bilgilerinin hen\xFCz saklanamayaca\u011F\u0131n\u0131 s\xF6yler. "Test SMS'i g\xF6nder" kay\u0131tl\u0131 bir kurulu\u015F kullan\u0131c\u0131s\u0131na (e-posta alan ad\u0131 do\u011Frulanm\u0131\u015F olan) iletir ve son g\xF6nderim durumunu g\xF6sterir.`,
+            "Her SMS payla\u015F\u0131lan uyum zemininden ge\xE7er: al\u0131c\u0131 do\u011Frulanm\u0131\u015F bir alan ad\u0131nda kay\u0131tl\u0131 ve aktif bir kullan\u0131c\u0131 olmal\u0131, SMS Engel listesinde olmamal\u0131 ve sim\xFCle SMS yaln\u0131zca uydurma taklit markalar kullanmal\u0131d\u0131r (ger\xE7ek marka t\xFCm g\xF6nderimi reddettirir).",
+            "Ayarlar \u2192 SMS Engel (ret) listesi: buradaki numaralara asla SMS g\xF6nderilmez, her SMS yolunda uygulan\u0131r. Gelen \xE7\u0131k\u0131\u015F anahtar kelimeleri (RET, \u0130PTAL, DUR, STOP) numaray\u0131 otomatik ekler \u2014 bu, \u0130YS \xE7\u0131k\u0131\u015F\u0131d\u0131r. \u0130leti Merkezi ticari g\xF6nderimleri \u0130YS onam bayra\u011F\u0131n\u0131 ta\u015F\u0131r; bilgilendirme g\xF6nderimleri ta\u015F\u0131maz.",
+            "D\xFCr\xFCst s\u0131n\u0131r: Otopilot kendi ba\u015F\u0131na \xE7al\u0131\u015F\u0131rken SMS kanal\u0131n\u0131 \xF6neren bir plan yine e-posta ile iletilir (hen\xFCz otonom SMS hatt\u0131 yok). Ger\xE7ek SMS, yap\u0131land\u0131rd\u0131\u011F\u0131n\u0131z a\u011F ge\xE7idinden a\xE7\u0131k smishing, anket ve politika SMS yollar\u0131nda g\xF6nderilir."
+          ]
+        }
+      },
+      // ─── Reporting add-ins: Outlook + Zimbra (PS-OUTLOOK-ADDIN / PS-ZIMBRA-01) ────
+      {
+        id: "reporting-addins",
+        area: "settings",
+        title: { en: "Reporting add-ins: Outlook add-in and Zimbra Zimlet", tr: "Bildirim eklentileri: Outlook eklentisi ve Zimbra Zimlet" },
+        routes: ["/ai/report-to-sim"],
+        navKeys: [],
+        keywords: {
+          en: ["outlook", "zimbra", "zimlet", "add-in", "addin", "reporting add-in", "report phishing", "report button", "mailbox", "manifest", "one-click report", "plugin", "owa", "m365", "mobile outlook", "report add-in"],
+          tr: ["outlook", "zimbra", "zimlet", "eklenti", "bildirim eklentisi", "oltalama bildir", "bildir d\xFC\u011Fmesi", "posta kutusu", "manifest", "tek t\u0131k bildirim", "eklenti kur", "rapor eklentisi"]
+        },
+        audience: "all",
+        facts: {
+          en: [
+            `Reporting add-ins put a one-click "Report Phishing" button in your people's mailbox. Download them from AI \u2192 Report-to-Simulation ("Reporting add-ins" card): the Outlook add-in (manifest) and the Zimbra Zimlet (.zip). Both are live.`,
+            "The Outlook add-in installs from its manifest and shows the report button across Outlook on the desktop, on the web/OWA and Microsoft 365, and on mobile Outlook. The Zimbra Zimlet is a classic Zimlet (prebuilt .zip + README) that an admin deploys to the Zimbra web client with zmzimletctl.",
+            `A reported message posts to PhishSim's report endpoint (the add-in and the Zimlet are tagged by source). When the reported mail is a running simulation it is scored as "Reported"; when it is a real suspicious e-mail and Autopilot is on, it is auto-converted into a lookalike training template on this screen. Admin install steps are in each package's README.`
+          ],
+          tr: [
+            'Bildirim eklentileri, \xE7al\u0131\u015Fanlar\u0131n\u0131z\u0131n posta kutusuna tek t\u0131kla "Oltalama Bildir" d\xFC\u011Fmesi koyar. Yapay Zek\xE2 \u2192 Rapordan Sim\xFClasyon ekran\u0131ndaki "Bildirim eklentileri" kart\u0131ndan indirin: Outlook eklentisi (manifest) ve Zimbra Zimlet eklentisi (.zip). \u0130kisi de kullan\u0131labilir durumdad\u0131r.',
+            "Outlook eklentisi manifest dosyas\u0131ndan kurulur ve bildirim d\xFC\u011Fmesini masa\xFCst\xFC Outlook'ta, web/OWA ile Microsoft 365'te ve mobil Outlook'ta g\xF6sterir. Zimbra Zimlet, bir y\xF6neticinin zmzimletctl ile Zimbra web istemcisine da\u011F\u0131tt\u0131\u011F\u0131 klasik bir Zimlet'tir (haz\u0131r .zip + README).",
+            `Bildirilen ileti, PhishSim'in bildirim u\xE7 noktas\u0131na g\xF6nderilir (eklenti ve Zimlet kayna\u011Fa g\xF6re etiketlenir). Bildirilen posta \xE7al\u0131\u015Fan bir sim\xFClasyonsa "Bildirildi" olarak puanlan\u0131r; ger\xE7ek \u015F\xFCpheli bir e-postaysa ve Otopilot a\xE7\u0131ksa bu ekranda otomatik olarak taklit e\u011Fitim \u015Fablonuna d\xF6n\xFC\u015Ft\xFCr\xFCl\xFCr. Y\xF6netici kurulum ad\u0131mlar\u0131 her paketin README dosyas\u0131ndad\u0131r.`
           ]
         }
       }
@@ -278402,7 +278508,7 @@ var init_playbooks = __esm({
             "Prerequisites: a verified domain, allowlisting confirmed or skipped (Settings \u2192 Domains), employees under Targets.",
             'Campaigns \u2192 "New Campaign".',
             'Basics: Campaign Name, Language, Sender Name, Sender E-mail; optionally enable "Simulate Credential Capture" and pick a Login Page Template \u2192 "Next".',
-            'Template: search and select one (102 Turkish lookalike templates are built in) \u2192 "Next".',
+            'Template: search and select one (500 Turkish lookalike templates are built in) \u2192 "Next".',
             'Targets: tick employees or "Select all" \u2192 "Create Campaign".',
             'Open the new draft and click "Launch"; confirm the dialog. The campaign turns Active and results start arriving.'
           ],
@@ -278410,7 +278516,7 @@ var init_playbooks = __esm({
             "\xD6n ko\u015Fullar: do\u011Frulanm\u0131\u015F alan ad\u0131, onaylanm\u0131\u015F ya da atlanm\u0131\u015F izin listesi ad\u0131m\u0131 (Ayarlar \u2192 Alan Adlar\u0131), Hedefler alt\u0131nda \xE7al\u0131\u015Fanlar.",
             'Kampanyalar \u2192 "Yeni Kampanya".',
             'Temel: Kampanya Ad\u0131, Dil, G\xF6nderen Ad\u0131, G\xF6nderen E-posta; isterseniz "Kimlik Bilgisi Yakalamay\u0131 Sim\xFCle Et" ve Giri\u015F Sayfas\u0131 \u015Eablonu \u2192 "\u0130leri".',
-            '\u015Eablon: aray\u0131p se\xE7in (102 T\xFCrk\xE7e taklit-marka \u015Fablonu yerle\u015Fiktir) \u2192 "\u0130leri".',
+            '\u015Eablon: aray\u0131p se\xE7in (500 T\xFCrk\xE7e taklit-marka \u015Fablonu yerle\u015Fiktir) \u2192 "\u0130leri".',
             'Hedefler: \xE7al\u0131\u015Fanlar\u0131 i\u015Faretleyin ya da "T\xFCm\xFCn\xFC se\xE7" \u2192 "Kampanya Olu\u015Ftur".',
             'Olu\u015Fan tasla\u011F\u0131 a\xE7\u0131n ve "Ba\u015Flat" d\xFC\u011Fmesine t\u0131klay\u0131n; onay penceresini onaylay\u0131n. Kampanya Aktif olur ve sonu\xE7lar gelmeye ba\u015Flar.'
           ]
@@ -279303,7 +279409,7 @@ function coreBlock(locale, audience) {
   const tr2 = locale === "tr";
   const role = audience === "mssp" ? tr2 ? 'KULLANICI ROL\xDC: MSP/MSSP i\u015F orta\u011F\u0131 (birden \xE7ok m\xFC\u015Fteri kurulu\u015Fu y\xF6netir). \xD6rnekleri ve "sonraki ad\u0131m" \xF6nerilerini i\u015F orta\u011F\u0131 ak\u0131\u015F\u0131na g\xF6re verin: MSP Portal\u0131, m\xFC\u015Fteri kirac\u0131lar\u0131, markaya \xF6zel, PSA.' : "USER ROLE: MSP/MSSP partner (manages multiple client organizations). Tailor examples and the suggested next step to the partner flow: MSP Portal, client tenants, white-label, PSA." : tr2 ? "KULLANICI ROL\xDC: Do\u011Frudan m\xFC\u015Fteri y\xF6neticisi (kendi kurulu\u015Fu i\xE7in KOB\u0130 y\xF6neticisi). \u0130\u015F orta\u011F\u0131/MSP ak\u0131\u015F\u0131ndan s\xF6z etmeyin; sorulmad\u0131k\xE7a MSP Portal\u0131'na y\xF6nlendirmeyin." : "USER ROLE: Direct (retail) SME administrator running their own organization. Do not bring up the partner/MSP flow or the MSP Portal unless they ask.";
   const pricing = tr2 ? "F\u0130YAT KURALI: Hi\xE7bir fiyat rakam\u0131 s\xF6ylemeyin. Politika: 30 g\xFCn \xFCcretsiz deneme, kredi kart\u0131 gerekmez, istedi\u011Finiz zaman iptal; kademeler 50 / 100 / 250 kullan\u0131c\u0131 + \xF6zel teklif; ayl\u0131k veya y\u0131ll\u0131k, y\u0131ll\u0131k = 10 ay (2 ay hediye). Rakam i\xE7in web sitesindeki fiyatland\u0131rma b\xF6l\xFCm\xFCne ve Ayarlar \u2192 Faturaland\u0131rma'ya y\xF6nlendirin." : "PRICING RULE: never state a price number. Policy: 30-day free trial, no credit card, cancel anytime; tiers 50 / 100 / 250 users + custom offer; monthly or annual, annual = 10 months (2 months free). For numbers point to the pricing section on the website and Settings \u2192 Billing.";
-  const honesty = tr2 ? 'D\xDCR\xDCSTL\xDCK: PhishSim "sertifikal\u0131" de\u011Fildir ve sertifika vermez \u2014 kan\u0131t \xFCretir. \u015Eablonlar ger\xE7ek marka kullanmaz (kurgusal taklit markalar). Ger\xE7ek kimlik bilgileri asla saklanmaz. Google Workspace izin listesi y\xF6nergesi hen\xFCz yok. SMS e-posta ile iletilir; telefon \xE7evirme altyap\u0131s\u0131 yok.' : 'HONESTY: PhishSim is not "certified" and does not certify \u2014 it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. Google Workspace allowlist instructions are not published yet. SMS is delivered by e-mail; there is no phone-dialling infrastructure.';
+  const honesty = tr2 ? 'D\xDCR\xDCSTL\xDCK: PhishSim "sertifikal\u0131" de\u011Fildir ve sertifika vermez \u2014 kan\u0131t \xFCretir. \u015Eablonlar ger\xE7ek marka kullanmaz (kurgusal taklit markalar). Ger\xE7ek kimlik bilgileri asla saklanmaz. Google Workspace izin listesi y\xF6nergesi hen\xFCz yok. SMS, kurulu\u015Fun kendi a\u011F ge\xE7idiyle (Netgsm/\u0130leti Merkezi) g\xF6nderilir; Otopilot kendi ba\u015F\u0131na \xE7al\u0131\u015F\u0131rken SMS planlar\u0131 e-posta ile iletilir. Vishing i\xE7in telefon \xE7evirme altyap\u0131s\u0131 yok.' : `HONESTY: PhishSim is not "certified" and does not certify \u2014 it produces evidence. Templates never use real brands (invented lookalikes). Real credentials are never stored. Google Workspace allowlist instructions are not published yet. SMS sends through the org's own gateway (Netgsm/\u0130leti Merkezi); an autonomous Autopilot SMS plan falls back to e-mail. Vishing has no phone-dialling infrastructure.`;
   return [menuMapLine(locale, audience), role, pricing, honesty].join("\n");
 }
 function buildKnowledgeBlock(opts) {
@@ -279778,7 +279884,7 @@ var init_miaChat = __esm({
     PAGE_GUIDES = {
       "/dashboard": "Overview \u2014 check activation checklist and recent campaign stats. Deep link: /campaigns to launch.",
       "/targets": "Add employees here \u2014 one by one with Add Employee (CSV import is not available yet; the button says coming soon). E-mails must be on a verified domain. Deep link: /targets",
-      "/templates": "Pick or customize phishing e-mail templates: built-in library (102 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates",
+      "/templates": "Pick or customize phishing e-mail templates: built-in library (500 Turkish lookalike templates), My Templates, Community, Generate with AI. Deep link: /templates",
       "/campaigns": "Create and launch simulations. Flow: name \u2192 template \u2192 targets \u2192 launch. Deep link: /campaigns",
       "/training": "Auto-assigned training for employees who click phishing links. Deep link: /training",
       "/analytics": "Click rates, trends, department breakdowns after campaigns run. Deep link: /analytics",
@@ -280390,6 +280496,238 @@ var init_smishing = __esm({
     init_campaignSend();
     init_guardrails();
     init_dispatch();
+  }
+});
+
+// shared/siemPresets.ts
+var siemPresets_exports = {};
+__export(siemPresets_exports, {
+  SIEM_PRESETS: () => SIEM_PRESETS,
+  SIEM_PRESET_IDS: () => SIEM_PRESET_IDS,
+  getSiemPreset: () => getSiemPreset,
+  isSiemVendor: () => isSiemVendor,
+  siemPresetsByGroup: () => siemPresetsByGroup
+});
+function getSiemPreset(id) {
+  if (!id) return null;
+  return SIEM_PRESETS.find((p2) => p2.id === id) ?? null;
+}
+function isSiemVendor(id) {
+  return getSiemPreset(id) != null;
+}
+function siemPresetsByGroup() {
+  return {
+    global: SIEM_PRESETS.filter((p2) => p2.group === "global"),
+    turkey: SIEM_PRESETS.filter((p2) => p2.group === "turkey"),
+    custom: SIEM_PRESETS.filter((p2) => p2.group === "custom")
+  };
+}
+var SIEM_PRESETS, SIEM_PRESET_IDS;
+var init_siemPresets = __esm({
+  "shared/siemPresets.ts"() {
+    "use strict";
+    SIEM_PRESETS = [
+      // ─── Global top 10 ──────────────────────────────────────────────────────────
+      {
+        id: "splunk-hec",
+        group: "global",
+        name: "Splunk (HEC)",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "Splunk <HEC-token>",
+        endpointPattern: "https://<host>:8088/services/collector/event",
+        framed: true,
+        hint: {
+          en: "Create an HTTP Event Collector (HEC) token under Settings \u2192 Data inputs \u2192 HTTP Event Collector, then paste the collector URL and token.",
+          tr: "Ayarlar \u2192 Veri giri\u015Fleri \u2192 HTTP Event Collector alt\u0131nda bir HEC belirteci olu\u015Fturun, ard\u0131ndan toplay\u0131c\u0131 URL'sini ve belirteci yap\u0131\u015Ft\u0131r\u0131n."
+        }
+      },
+      {
+        id: "microsoft-sentinel",
+        group: "global",
+        name: "Microsoft Sentinel",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "Bearer <token>",
+        endpointPattern: "https://<dce>.<region>.ingest.monitor.azure.com/dataCollectionRules/<dcr-id>/streams/<stream>?api-version=2023-01-01",
+        hint: {
+          en: "Logs Ingestion API: create a Data Collection Endpoint (DCE) and Rule (DCR) in Azure Monitor, then supply a Microsoft Entra bearer token.",
+          tr: "Logs Ingestion API: Azure Monitor'da bir Veri Toplama U\xE7 Noktas\u0131 (DCE) ve Kural\u0131 (DCR) olu\u015Fturun, ard\u0131ndan bir Microsoft Entra bearer belirteci girin."
+        }
+      },
+      {
+        id: "ibm-qradar",
+        group: "global",
+        name: "IBM QRadar",
+        format: "cef",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<qradar-host>/ (HTTP receiver / collector)",
+        hint: {
+          en: "Point at a QRadar HTTP receiver or a syslog-to-HTTP collector; events are sent as CEF.",
+          tr: "Bir QRadar HTTP al\u0131c\u0131s\u0131na veya syslog-HTTP toplay\u0131c\u0131s\u0131na y\xF6nlendirin; olaylar CEF olarak g\xF6nderilir."
+        }
+      },
+      {
+        id: "opentext-arcsight",
+        group: "global",
+        name: "OpenText ArcSight",
+        format: "cef",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<arcsight-connector-host>/ (SmartConnector / Collector)",
+        hint: {
+          en: "Send CEF to an ArcSight SmartConnector or Collector HTTP endpoint (CEF is ArcSight's native format).",
+          tr: "CEF'i bir ArcSight SmartConnector veya Collector HTTP u\xE7 noktas\u0131na g\xF6nderin (CEF, ArcSight'\u0131n yerel bi\xE7imidir)."
+        }
+      },
+      {
+        id: "elastic-security",
+        group: "global",
+        name: "Elastic Security",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "ApiKey <base64-key>",
+        endpointPattern: "https://<elastic-host>:9200/<data-stream>/_doc",
+        hint: {
+          en: "Create an API key in Kibana \u2192 Stack Management \u2192 API keys, then post to an Elasticsearch data stream or index.",
+          tr: "Kibana \u2192 Stack Management \u2192 API keys b\xF6l\xFCm\xFCnde bir API anahtar\u0131 olu\u015Fturun, ard\u0131ndan bir Elasticsearch veri ak\u0131\u015F\u0131na veya dizinine g\xF6nderin."
+        }
+      },
+      {
+        id: "sumo-logic",
+        group: "global",
+        name: "Sumo Logic",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://endpoint<N>.collection.<deployment>.sumologic.com/receiver/v1/http/<unique>",
+        hint: {
+          en: "Create an HTTP Logs & Metrics Source in Sumo Logic; its unique URL is the credential \u2014 no auth header is needed.",
+          tr: "Sumo Logic'te bir HTTP Logs & Metrics Source olu\u015Fturun; benzersiz URL kimlik bilgisidir \u2014 kimlik ba\u015Fl\u0131\u011F\u0131 gerekmez."
+        }
+      },
+      {
+        id: "google-secops",
+        group: "global",
+        name: "Google SecOps (Chronicle)",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "Bearer <token>",
+        endpointPattern: "https://<region>-chronicle.googleapis.com/v1alpha/.../logs:import",
+        hint: {
+          en: "Use the Chronicle ingestion API with a Google Cloud service-account bearer token (or a configured feed/webhook).",
+          tr: "Chronicle al\u0131m (ingestion) API'sini bir Google Cloud hizmet hesab\u0131 bearer belirteciyle (veya yap\u0131land\u0131r\u0131lm\u0131\u015F bir feed/webhook ile) kullan\u0131n."
+        }
+      },
+      {
+        id: "securonix",
+        group: "global",
+        name: "Securonix",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "Bearer <token>",
+        endpointPattern: "https://<tenant>.securonix.net/Snypr/ingester/ (Cloud ingestion)",
+        hint: {
+          en: "Securonix Cloud ingestion \u2014 use your tenant ingestion URL and an API token.",
+          tr: "Securonix Cloud al\u0131m\u0131 \u2014 kirac\u0131 (tenant) al\u0131m URL'nizi ve bir API belirtecini kullan\u0131n."
+        }
+      },
+      {
+        id: "exabeam",
+        group: "global",
+        name: "Exabeam",
+        format: "json",
+        authHeaderName: "Authorization",
+        authValuePattern: "Bearer <token>",
+        endpointPattern: "https://<tenant>.exabeam.cloud/ (Collector / ingest)",
+        hint: {
+          en: "Exabeam Security Operations Platform \u2014 send to a Collector / ingest endpoint with a bearer token.",
+          tr: "Exabeam Security Operations Platform \u2014 bir Collector / al\u0131m u\xE7 noktas\u0131na bearer belirteciyle g\xF6nderin."
+        }
+      },
+      {
+        id: "rapid7-insightidr",
+        group: "global",
+        name: "Rapid7 InsightIDR",
+        format: "json",
+        authHeaderName: "x-api-key",
+        authValuePattern: "<log-token>",
+        endpointPattern: "https://<region>.rest.logs.insight.rapid7.com/log/<log-token>",
+        hint: {
+          en: "Create a log (REST API log source) in InsightIDR; its endpoint carries the log token.",
+          tr: "InsightIDR'de bir g\xFCnl\xFCk (REST API g\xFCnl\xFCk kayna\u011F\u0131) olu\u015Fturun; u\xE7 noktas\u0131 g\xFCnl\xFCk belirtecini ta\u015F\u0131r."
+        }
+      },
+      // ─── Türkiye (5651 log-yönetimi / yerli SIEM) ────────────────────────────────
+      {
+        id: "logsign",
+        group: "turkey",
+        name: "Logsign",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<logsign-host>/ (HTTP veri kayna\u011F\u0131)",
+        hint: {
+          en: "Logsign (log management / SIEM) \u2014 send to an HTTP/webhook data source on your Logsign collector.",
+          tr: "Logsign (log y\xF6netimi / SIEM) \u2014 Logsign toplay\u0131c\u0131n\u0131zdaki bir HTTP/webhook veri kayna\u011F\u0131na g\xF6nderin."
+        }
+      },
+      {
+        id: "crypttech-cryptolog",
+        group: "turkey",
+        name: "CryptTech CryptoLog / CryptoSIEM",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<cryptolog-host>/ (HTTP/syslog toplay\u0131c\u0131)",
+        hint: {
+          en: "CryptTech CryptoLog / CryptoSIEM (5651-compliant log management) \u2014 point at its HTTP/syslog collector.",
+          tr: "CryptTech CryptoLog / CryptoSIEM (5651 uyumlu log y\xF6netimi) \u2014 HTTP/syslog toplay\u0131c\u0131s\u0131na y\xF6nlendirin."
+        }
+      },
+      {
+        id: "anet-surelog",
+        group: "turkey",
+        name: "ANET SureLog",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<surelog-host>/ (HTTP/syslog toplay\u0131c\u0131)",
+        hint: {
+          en: "ANET SureLog SIEM \u2014 send to its HTTP/syslog collector endpoint.",
+          tr: "ANET SureLog SIEM \u2014 HTTP/syslog toplay\u0131c\u0131 u\xE7 noktas\u0131na g\xF6nderin."
+        }
+      },
+      {
+        id: "natek",
+        group: "turkey",
+        name: "Natek",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://<natek-host>/ (HTTP/syslog toplay\u0131c\u0131)",
+        hint: {
+          en: "Natek \u2014 send to its log collector HTTP/syslog endpoint.",
+          tr: "Natek \u2014 g\xFCnl\xFCk toplay\u0131c\u0131 HTTP/syslog u\xE7 noktas\u0131na g\xF6nderin."
+        }
+      },
+      // ─── Custom / Generic (today's behavior) ─────────────────────────────────────
+      {
+        id: "custom",
+        group: "custom",
+        name: "Custom / Generic",
+        format: "json",
+        authHeaderName: null,
+        authValuePattern: null,
+        endpointPattern: "https://siem.example.com/collect",
+        hint: {
+          en: "Generic webhook \u2014 configure the endpoint, format and auth header yourself.",
+          tr: "Genel webhook \u2014 u\xE7 noktay\u0131, bi\xE7imi ve kimlik ba\u015Fl\u0131\u011F\u0131n\u0131 kendiniz yap\u0131land\u0131r\u0131n."
+        }
+      }
+    ];
+    SIEM_PRESET_IDS = SIEM_PRESETS.map((p2) => p2.id);
   }
 });
 
@@ -368169,6 +368507,8 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
     setConfig: protectedProcedure.input(external_exports.object({
       orgId: external_exports.number(),
       enabled: external_exports.boolean().optional(),
+      vendor: external_exports.string().max(48).nullable().optional(),
+      // PS-SIEM-PRESETS-01 — preset id (shared/siemPresets.ts); null = custom
       endpointUrl: external_exports.string().url().nullable().optional(),
       format: external_exports.enum(["json", "cef"]).optional(),
       authHeaderName: external_exports.string().max(64).nullable().optional(),
@@ -368181,6 +368521,11 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
       const { encryptSecret: encryptSecret3, twoFactorKeyConfigured: twoFactorKeyConfigured2 } = await Promise.resolve().then(() => (init_secretBox(), secretBox_exports));
       const patch = {};
       if (input2.enabled !== void 0) patch.enabled = input2.enabled;
+      if (input2.vendor !== void 0) {
+        const { isSiemVendor: isSiemVendor2 } = await Promise.resolve().then(() => (init_siemPresets(), siemPresets_exports));
+        if (input2.vendor !== null && !isSiemVendor2(input2.vendor)) throw new TRPCError({ code: "BAD_REQUEST", message: "Unknown SIEM vendor preset." });
+        patch.vendor = input2.vendor;
+      }
       if (input2.endpointUrl !== void 0) patch.endpointUrl = input2.endpointUrl;
       if (input2.format !== void 0) patch.format = input2.format;
       if (input2.events !== void 0) patch.events = input2.events;

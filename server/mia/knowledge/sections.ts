@@ -641,7 +641,7 @@ export const SECTIONS: KbSection[] = [
     id: 'security-consent',
     area: 'security',
     title: { en: 'Security and consent model', tr: 'Güvenlik ve onay modeli' },
-    routes: ['/privacy', '/terms'],
+    routes: ['/privacy', '/terms', '/tr/privacy', '/tr/terms'],
     navKeys: [],
     keywords: {
       en: ['security', 'safe', 'consent', 'privacy', 'data', 'password stored', 'credentials', 'malware', 'legal', 'ethical', 'real brand', 'lookalike', 'gdpr', 'terms', 'privacy policy', 'is it safe', 'employee data'],
@@ -651,11 +651,11 @@ export const SECTIONS: KbSection[] = [
     facts: {
       en: [
         'Always on: simulations go only to verified (enrolled) domains — enforced by a database trigger; recipient verification; simulation-only (no real malware or payload); real credentials are never read or stored (only "a submission happened"); every generated e-mail, page, SMS and script passes a lookalike-only brand check; all channels (e-mail, SMS, voice) pass the same consent gates; vishing needs human approval; no real person is ever cloned.',
-        'Privacy Policy and Terms of Service are linked from the public site (/privacy, /terms). Awareness training in Türkiye is run as an administrative measure under KVKK (legitimate interest + information notice + proportionality).',
+        'Privacy Policy and Terms of Service are linked from the public site. English is served at /privacy and /terms; Turkish at /tr/privacy and /tr/terms (the Turkish site links to the Turkish versions, so a Turkish visitor never sees an English legal page). Awareness training in Türkiye is run as an administrative measure under KVKK (legitimate interest + information notice + proportionality).',
       ],
       tr: [
         'Her zaman açık: simülasyonlar yalnızca doğrulanmış (kayıtlı) alan adlarına gider — veritabanı tetikleyicisiyle zorlanır; alıcı doğrulama; simülasyon-yalnız (gerçek zararlı yazılım veya yük yok); gerçek kimlik bilgileri asla okunmaz ve saklanmaz (yalnızca "bir giriş gerçekleşti" kaydı); üretilen her e-posta, sayfa, SMS ve senaryo yalnızca-taklit-marka denetiminden geçer; tüm kanallar (e-posta, SMS, sesli) aynı onay kapılarından geçer; sesli oltalama insan onayı gerektirir; gerçek bir kişi asla klonlanmaz.',
-        'Gizlilik Politikası ve Kullanım Şartları herkese açık sitenin alt bilgisinde bağlantılıdır. Türkiye\'de farkındalık eğitimi KVKK kapsamında idari tedbir olarak yürütülür (meşru menfaat + aydınlatma + ölçülülük).',
+        'Gizlilik Politikası ve Kullanım Koşulları herkese açık sitenin alt bilgisinde bağlantılıdır. İngilizce sürüm /privacy ve /terms adreslerinde, Türkçe sürüm /tr/privacy ve /tr/terms adreslerinde sunulur (Türkçe site Türkçe sürümlere bağlanır; Türk ziyaretçi hiçbir zaman İngilizce bir hukuki sayfa görmez). Türkiye\'de farkındalık eğitimi KVKK kapsamında idari tedbir olarak yürütülür (meşru menfaat + aydınlatma + ölçülülük).',
       ],
     },
   },

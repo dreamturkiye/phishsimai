@@ -974,8 +974,8 @@ export default function Home() {
           <div className="border-t border-line pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-kelp">
             <span>© {new Date().getFullYear()} {t.footer.rights}</span>
             <div className="flex items-center gap-4">
-              <a href="/privacy" className="hover:text-foam transition-colors">{t.footer.privacy}</a>
-              <a href="/terms" className="hover:text-foam transition-colors">{t.footer.terms}</a>
+              <a href={t.lang === "tr" ? "/tr/privacy" : "/privacy"} className="hover:text-foam transition-colors">{t.footer.privacy}</a>
+              <a href={t.lang === "tr" ? "/tr/terms" : "/terms"} className="hover:text-foam transition-colors">{t.footer.terms}</a>
               <a href="mailto:support@phishsimai.com" className="hover:text-foam transition-colors">{t.footer.support}</a>
             </div>
           </div>

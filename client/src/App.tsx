@@ -81,9 +81,11 @@ function Router() {
       <Route path="/compliance" component={ComplianceCenter} />
       <Route path="/msp" component={MspPortal} />
       <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/tr/privacy" component={PrivacyPolicy} />
       <Route path="/blog" component={BlogIndex} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/terms" component={TermsOfService} />
+      <Route path="/tr/terms" component={TermsOfService} />
       <Route path="/login" component={Login} />
       <Route path="/hq" component={HQ} />
       <Route path="/heal-test" component={HealTest} />
