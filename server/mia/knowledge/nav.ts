@@ -53,6 +53,7 @@ export const SETTINGS_TABS = {
 
 /** MSP Portal tabs (catalog `msp.tab*`). */
 export const MSP_TABS = {
+  overview: { en: 'Overview', tr: 'Genel Bakış' },
   customers: { en: 'Customers', tr: 'Müşteriler' },
   templates: { en: 'Template Library', tr: 'Şablon Kütüphanesi' },
   branding: { en: 'White-Label', tr: 'Markaya Özel' },

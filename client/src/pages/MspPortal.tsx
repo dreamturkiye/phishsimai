@@ -50,11 +50,20 @@ type ProvisionForm = z.infer<typeof provisionSchema>;
 // ─── Branding Form ────────────────────────────────────────────────────────────
 const brandingSchema = z.object({
   brandName: z.string().optional(),
+  brandLogoUrl: z.string().optional(),
   brandPrimaryColor: z.string().optional(),
   brandSupportEmail: z.string().email().optional().or(z.literal("")),
   brandCustomDomain: z.string().optional(),
 });
 type BrandingForm = z.infer<typeof brandingSchema>;
+
+// PS-MSP-WL-01: per-client white-label brand (overrides the MSP-level brand for ONE client).
+const clientBrandSchema = z.object({
+  brandName: z.string().optional(),
+  brandLogoUrl: z.string().optional(),
+  brandPrimaryColor: z.string().optional(),
+});
+type ClientBrandForm = z.infer<typeof clientBrandSchema>;
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
 function StatusBadge({ status }: { status: string }) {
@@ -87,7 +96,7 @@ export default function MspPortal() {
   const t = useT();
   const { user, isAuthenticated, loading } = useAuth();
   const [provisionOpen, setProvisionOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("customers");
+  const [activeTab, setActiveTab] = useState("overview");
 
   const { data: tenant, refetch: refetchTenant } = trpc.msp.getMyTenant.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -98,6 +107,9 @@ export default function MspPortal() {
   const { data: activityLog = [] } = trpc.msp.getActivityLog.useQuery(undefined, {
     enabled: !!tenant,
   });
+  // PS-MSP-WL-01: cross-client roll-up (top-line totals + per-client risk) for the Overview tab.
+  const { data: rollupAgg } = trpc.msp.getAggregateAnalytics.useQuery(undefined, { enabled: !!tenant });
+  const { data: clientRollup = [] } = trpc.msp.getClientRollup.useQuery(undefined, { enabled: !!tenant });
 
   const registerMutation = trpc.msp.register.useMutation({
     onSuccess: () => { toast.success(t("msp.registered")); refetchTenant(); },
@@ -116,15 +128,24 @@ export default function MspPortal() {
     onSuccess: () => { toast.success(t("msp.brandingUpdated")); refetchTenant(); },
     onError: (e) => toast.error(e.message),
   });
+  const rollupQuery = trpc.useUtils().msp.getClientRollup;
   const updateStatusMutation = trpc.msp.updateCustomerStatus.useMutation({
-    onSuccess: () => { toast.success(t("msp.statusUpdated")); refetchCustomers(); },
+    onSuccess: () => { toast.success(t("msp.statusUpdated")); refetchCustomers(); rollupQuery.invalidate(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const updateClientBrandingMutation = trpc.msp.updateCustomerBranding.useMutation({
+    onSuccess: () => { toast.success(t("msp.clientBrandingSaved")); refetchCustomers(); rollupQuery.invalidate(); },
     onError: (e) => toast.error(e.message),
   });
   // BUG-02 FIX: impersonation stores org context in localStorage then navigates to dashboard
   const [, navigate] = useLocation();
   const impersonateMutation = trpc.msp.impersonateCustomer.useMutation({
     onSuccess: (data) => {
-      localStorage.setItem("msp_managed_org", JSON.stringify({ orgId: data.orgId, orgName: data.orgName }));
+      // PS-MSP-WL-01: carry the client's brand so the app shell wears its identity while managed.
+      localStorage.setItem("msp_managed_org", JSON.stringify({
+        orgId: data.orgId, orgName: data.orgName,
+        brandName: data.brandName, brandLogoUrl: data.brandLogoUrl, brandPrimaryColor: data.brandPrimaryColor,
+      }));
       toast.success(t("msp.nowManaging", { name: data.orgName }));
       navigate("/dashboard");
     },
@@ -140,6 +161,7 @@ export default function MspPortal() {
     resolver: zodResolver(brandingSchema),
     defaultValues: {
       brandName: tenant?.brandName ?? "",
+      brandLogoUrl: tenant?.brandLogoUrl ?? "",
       brandPrimaryColor: tenant?.brandPrimaryColor ?? "#8FB8FF",
       brandSupportEmail: tenant?.brandSupportEmail ?? "",
       brandCustomDomain: tenant?.brandCustomDomain ?? "",
@@ -322,6 +344,7 @@ export default function MspPortal() {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="flex items-center justify-between mb-4">
             <TabsList className="bg-secondary/50">
+              <TabsTrigger value="overview">{t("msp.tabOverview")}</TabsTrigger>
               <TabsTrigger value="customers">{t("msp.tabCustomers")}</TabsTrigger>
               <TabsTrigger value="templates">{t("msp.tabTemplates")}</TabsTrigger>
               <TabsTrigger value="branding">{t("msp.tabBranding")}</TabsTrigger>
@@ -392,6 +415,112 @@ export default function MspPortal() {
             )}
           </div>
 
+          {/* ─── Overview roll-up Tab (PS-MSP-WL-01) ─── */}
+          <TabsContent value="overview">
+            {customers.length === 0 ? (
+              <div className="text-center py-16 border border-dashed border-border/60 rounded-xl">
+                <BarChart3 className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-semibold mb-2">{t("msp.overviewEmptyTitle")}</h3>
+                <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{t("msp.overviewEmptyDesc")}</p>
+                <Button size="sm" onClick={() => setProvisionOpen(true)}>
+                  <Plus className="w-3.5 h-3.5 mr-1.5" />
+                  {t("msp.provisionFirst")}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Roll-up stat row */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    { label: t("msp.roTotalCampaigns"), value: rollupAgg?.totalCampaigns ?? 0, icon: Send, color: "text-glow", bg: "bg-glow/10" },
+                    { label: t("msp.roAvgClick"), value: `${rollupAgg?.avgClickRate ?? 0}%`, icon: Activity, color: "text-amber-400", bg: "bg-amber-500/10" },
+                    { label: t("msp.roAtRisk"), value: rollupAgg?.atRiskOrgs ?? 0, icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10" },
+                    { label: t("msp.roOutstandingTraining"), value: clientRollup.reduce((s, c) => s + c.outstandingTraining, 0), icon: Shield, color: "text-sky-glow", bg: "bg-sky-glow/10" },
+                  ].map(({ label, value, icon: Icon, color, bg }) => (
+                    <Card key={label} className="border-border/60">
+                      <CardContent className="p-5">
+                        <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center mb-3`}>
+                          <Icon className={`w-4 h-4 ${color}`} />
+                        </div>
+                        <div className="text-2xl font-bold mb-0.5">{value}</div>
+                        <div className="text-xs text-muted-foreground">{label}</div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Per-client risk table */}
+                <Card className="border-border/60">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-glow" />
+                      {t("msp.roClientsTitle")}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-border/50 text-xs text-muted-foreground text-left">
+                            <th className="font-medium px-5 py-2.5">{t("msp.roColClient")}</th>
+                            <th className="font-medium px-3 py-2.5">{t("msp.roColStatus")}</th>
+                            <th className="font-medium px-3 py-2.5 text-right">{t("msp.roColCampaigns")}</th>
+                            <th className="font-medium px-3 py-2.5 text-right">{t("msp.roColClick")}</th>
+                            <th className="font-medium px-3 py-2.5 text-right">{t("msp.roColReport")}</th>
+                            <th className="font-medium px-3 py-2.5 text-right">{t("msp.roColTraining")}</th>
+                            <th className="font-medium px-5 py-2.5 text-right">{t("msp.roColAction")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {clientRollup.map((c) => (
+                            <tr key={c.customerOrgId} className="border-b border-border/30 last:border-0 hover:bg-secondary/30">
+                              <td className="px-5 py-3">
+                                <div className="flex items-center gap-2.5">
+                                  {c.brandLogoUrl ? (
+                                    <img src={c.brandLogoUrl} alt="" className="w-6 h-6 rounded object-contain flex-shrink-0 bg-white/5" />
+                                  ) : (
+                                    <div className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0 text-white text-[10px] font-bold" style={{ background: c.brandPrimaryColor ?? "#6366f1" }}>
+                                      {(c.brandName || c.name).charAt(0).toUpperCase()}
+                                    </div>
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="font-medium truncate">{c.name}</div>
+                                    {c.brandName && <div className="text-xs text-muted-foreground truncate">{t("msp.roBrandedAs", { brand: c.brandName })}</div>}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-3 py-3"><StatusBadge status={c.status} /></td>
+                              <td className="px-3 py-3 text-right tabular-nums">{c.campaigns}</td>
+                              <td className="px-3 py-3 text-right tabular-nums">
+                                <span className={c.atRisk ? "text-red-400 font-semibold" : c.sent === 0 ? "text-muted-foreground" : ""}>
+                                  {c.sent === 0 ? "—" : `${c.clickRate}%`}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 text-right tabular-nums text-emerald-400">{c.sent === 0 ? "—" : `${c.reportRate}%`}</td>
+                              <td className="px-3 py-3 text-right tabular-nums">
+                                {c.outstandingTraining > 0 ? <span className="text-amber-400">{c.outstandingTraining}</span> : <span className="text-muted-foreground">0</span>}
+                              </td>
+                              <td className="px-5 py-3 text-right">
+                                <Button
+                                  size="sm" variant="outline" className="h-7 text-xs"
+                                  disabled={impersonateMutation.isPending || c.status !== "active"}
+                                  onClick={() => impersonateMutation.mutate({ customerOrgId: c.customerOrgId })}
+                                >
+                                  <ExternalLink className="w-3 h-3 mr-1" />
+                                  {t("msp.manage")}
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </TabsContent>
+
           {/* Customers Tab */}
           <TabsContent value="customers">
             {customers.length === 0 ? (
@@ -440,6 +569,12 @@ export default function MspPortal() {
                               <SelectItem value="pending">{t("msp.setPending")}</SelectItem>
                             </SelectContent>
                           </Select>
+                          <ClientBrandingDialog
+                            customer={customer}
+                            orgName={org?.name ?? t("msp.unknownOrg")}
+                            onSave={(d) => updateClientBrandingMutation.mutate({ customerOrgId: customer.id, ...d })}
+                            saving={updateClientBrandingMutation.isPending}
+                          />
                           <Button
                             size="sm"
                             variant="outline"
@@ -479,6 +614,11 @@ export default function MspPortal() {
                       <p className="text-xs text-muted-foreground">{t("msp.brandNameHint")}</p>
                     </div>
                     <div className="space-y-1.5">
+                      <Label>{t("msp.brandLogoUrl")}</Label>
+                      <Input placeholder={t("msp.brandLogoUrlPh")} {...brandingForm.register("brandLogoUrl")} />
+                      <p className="text-xs text-muted-foreground">{t("msp.brandLogoUrlHint")}</p>
+                    </div>
+                    <div className="space-y-1.5">
                       <Label>{t("msp.primaryColor")}</Label>
                       <div className="flex gap-2">
                         <Input type="color" className="w-12 h-9 p-1 cursor-pointer" {...brandingForm.register("brandPrimaryColor")} />
@@ -511,12 +651,16 @@ export default function MspPortal() {
                 <CardContent>
                   <div className="rounded-xl border border-border/60 bg-secondary/30 p-4 space-y-3">
                     <div className="flex items-center gap-2 pb-3 border-b border-border/40">
-                      <div
-                        className="w-6 h-6 rounded flex items-center justify-center"
-                        style={{ background: brandingForm.watch("brandPrimaryColor") ?? "#8FB8FF" }}
-                      >
-                        <Shield className="w-3 h-3 text-white" />
-                      </div>
+                      {brandingForm.watch("brandLogoUrl") ? (
+                        <img src={brandingForm.watch("brandLogoUrl")} alt="" className="h-6 w-auto max-w-[120px] object-contain" />
+                      ) : (
+                        <div
+                          className="w-6 h-6 rounded flex items-center justify-center"
+                          style={{ background: brandingForm.watch("brandPrimaryColor") ?? "#8FB8FF" }}
+                        >
+                          <Shield className="w-3 h-3 text-white" />
+                        </div>
+                      )}
                       <span className="font-semibold text-sm">
                         {brandingForm.watch("brandName") || tenant?.companyName || t("msp.yourBrand")}
                       </span>
@@ -590,6 +734,77 @@ export default function MspPortal() {
         </Tabs>
       </div>
     </div>
+  );
+}
+
+// ─── Per-client White-Label Branding Dialog (PS-MSP-WL-01) ──────────────────
+function ClientBrandingDialog({
+  customer, orgName, onSave, saving,
+}: {
+  customer: { brandName?: string | null; brandLogoUrl?: string | null; brandPrimaryColor?: string | null };
+  orgName: string;
+  onSave: (d: ClientBrandForm) => void;
+  saving: boolean;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const form = useForm<ClientBrandForm>({
+    resolver: zodResolver(clientBrandSchema),
+    defaultValues: {
+      brandName: customer.brandName ?? "",
+      brandLogoUrl: customer.brandLogoUrl ?? "",
+      brandPrimaryColor: customer.brandPrimaryColor ?? "#6366f1",
+    },
+  });
+  const branded = !!(customer.brandName || customer.brandLogoUrl);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" title={t("msp.clientBrandingTitle")}>
+          <Palette className="w-3 h-3 mr-1" />
+          {branded ? t("msp.clientBrandingEdit") : t("msp.clientBrandingSet")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><Palette className="w-4 h-4 text-glow" />{t("msp.clientBrandingTitle")}</DialogTitle>
+        </DialogHeader>
+        <p className="text-xs text-muted-foreground -mt-1">{t("msp.clientBrandingDesc", { name: orgName })}</p>
+        <form onSubmit={form.handleSubmit((d) => { onSave(d); setOpen(false); })} className="space-y-4 mt-1">
+          <div className="space-y-1.5">
+            <Label>{t("msp.brandName")}</Label>
+            <Input placeholder={orgName} {...form.register("brandName")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("msp.brandLogoUrl")}</Label>
+            <Input placeholder={t("msp.brandLogoUrlPh")} {...form.register("brandLogoUrl")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("msp.primaryColor")}</Label>
+            <div className="flex gap-2">
+              <Input type="color" className="w-12 h-9 p-1 cursor-pointer" {...form.register("brandPrimaryColor")} />
+              <Input placeholder="#6366f1" {...form.register("brandPrimaryColor")} />
+            </div>
+          </div>
+          {/* Live chip preview */}
+          <div className="rounded-lg border border-border/60 bg-secondary/30 p-3 flex items-center gap-2">
+            {form.watch("brandLogoUrl") ? (
+              <img src={form.watch("brandLogoUrl")} alt="" className="h-6 w-auto max-w-[120px] object-contain" />
+            ) : (
+              <div className="w-6 h-6 rounded flex items-center justify-center text-white text-xs font-bold" style={{ background: form.watch("brandPrimaryColor") || "#6366f1" }}>
+                {(form.watch("brandName") || orgName).charAt(0).toUpperCase()}
+              </div>
+            )}
+            <span className="font-semibold text-sm">{form.watch("brandName") || orgName}</span>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("msp.clientBrandingHint")}</p>
+          <div className="flex gap-2 pt-1">
+            <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
+            <Button type="submit" className="flex-1" disabled={saving}>{saving ? t("msp.loading") : t("msp.saveBranding")}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

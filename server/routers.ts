@@ -1333,21 +1333,14 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
         const baselineClickRate = sorted[0]?.clickRate ?? 0;
         const currentClickRate = sorted[sorted.length - 1]?.clickRate ?? 0;
         const { generateInsurancePack } = await import("./reports/insurancePack");
-        // PS-WHITELABEL-CERT-01: the cert presents under the RESELLER's brand. Resolve the MSP tenant
-        // owned by the requesting user; its brandName/brandLogoUrl white-label the certificate. No
-        // tenant -> brand stays undefined and generateInsurancePack falls back to "PhishSim AI".
-        // The org's own logo is a secondary fallback for the mark. The FACTS are unchanged either way.
-        let brandName: string | null = null;
-        let logoUrl: string | null = org.logoUrl ?? null;
-        try {
-          const { mspTenants } = await import("../drizzle/schema");
-          const { eq } = await import("drizzle-orm");
-          const db3 = await getDb();
-          if (db3) {
-            const [tenant] = await db3.select().from(mspTenants).where(eq(mspTenants.ownerUserId, ctx.user.id)).limit(1);
-            if (tenant) { brandName = tenant.brandName ?? null; logoUrl = tenant.brandLogoUrl ?? logoUrl; }
-          }
-        } catch { /* no tenant / lookup failed -> PhishSim AI fallback, never a broken brand */ }
+        // PS-MSP-WL-01 (supersedes PS-WHITELABEL-CERT-01): the pack presents under the brand that
+        // belongs to THIS client — per-client brand → managing MSP's brand → the org's own logo →
+        // "PhishSim AI". Resolved by orgId so it is correct no matter who downloads it (the partner
+        // or the client's own admin). The FACTS below are unchanged whichever brand is on them.
+        const { resolveOrgBrand } = await import("./reports/brand");
+        const clientBrand = await resolveOrgBrand(org.id);
+        const brandName: string | null = clientBrand.isDefault ? null : clientBrand.brandName;
+        const logoUrl: string | null = clientBrand.logoUrl ?? org.logoUrl ?? null;
         const pdfBuffer = await generateInsurancePack({
           orgName: org.name,
           campaigns: campaignStats,
@@ -1800,8 +1793,100 @@ Respond with ONLY valid JSON (no markdown, no code fences, no prose) matching EX
           orgId: customerRows[0].customer.orgId,
           orgName: customerRows[0].org?.name ?? "Unknown",
           orgSlug: customerRows[0].org?.slug ?? "",
+          // PS-MSP-WL-01: carry the client's brand so the app shell shows this client under its own
+          // identity while the partner manages it (logo/name/colour in the managed-customer banner).
+          brandName: customerRows[0].customer.brandName ?? null,
+          brandLogoUrl: customerRows[0].customer.brandLogoUrl ?? null,
+          brandPrimaryColor: customerRows[0].customer.brandPrimaryColor ?? null,
         };
       }),
+
+    // PS-MSP-WL-01: set a single client's own white-label brand (logo / name / colour). MSP-scoped:
+    // the AND on mspTenantId means a partner can only ever rebrand a client that belongs to it.
+    updateCustomerBranding: protectedProcedure
+      .input(z.object({
+        customerOrgId: z.number(),
+        brandName: z.string().max(128).optional(),
+        brandLogoUrl: z.string().max(2048).optional(),
+        brandPrimaryColor: z.string().max(16).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const { mspTenants, mspCustomerOrgs, mspActivityLog } = await import("../drizzle/schema");
+        const { eq, and } = await import("drizzle-orm");
+        const tenantRows = await db.select().from(mspTenants).where(eq(mspTenants.ownerUserId, ctx.user.id)).limit(1);
+        if (!tenantRows[0]) throw new TRPCError({ code: "FORBIDDEN", message: "Not an MSP" });
+        const [existing] = await db.select().from(mspCustomerOrgs)
+          .where(and(eq(mspCustomerOrgs.id, input.customerOrgId), eq(mspCustomerOrgs.mspTenantId, tenantRows[0].id))).limit(1);
+        if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Customer not found" });
+        // Empty string clears a field (back to MSP-brand fallback); undefined leaves it unchanged.
+        const norm = (v: string | undefined, cur: string | null) => v === undefined ? cur : (v.trim() || null);
+        await db.update(mspCustomerOrgs).set({
+          brandName: norm(input.brandName, existing.brandName),
+          brandLogoUrl: norm(input.brandLogoUrl, existing.brandLogoUrl),
+          brandPrimaryColor: norm(input.brandPrimaryColor, existing.brandPrimaryColor),
+        }).where(and(eq(mspCustomerOrgs.id, input.customerOrgId), eq(mspCustomerOrgs.mspTenantId, tenantRows[0].id)));
+        await db.insert(mspActivityLog).values({
+          mspTenantId: tenantRows[0].id,
+          actorUserId: ctx.user.id,
+          action: "update_client_branding",
+          targetOrgId: existing.orgId,
+          details: `Updated white-label branding for customer org ${existing.orgId}`,
+        });
+        return { success: true };
+      }),
+
+    // PS-MSP-WL-01: cross-client roll-up — ONE row per client with its live risk so the partner
+    // console shows the whole book at a glance (clients, status, campaigns, click rate, outstanding
+    // training) and can drill in. Numbers are computed per org from real campaign_results; nothing
+    // is invented. Pairs with getAggregateAnalytics (the top-line totals).
+    getClientRollup: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) return [];
+      const { mspTenants, mspCustomerOrgs, organizations, campaigns, campaignResults, trainingAssignments } = await import("../drizzle/schema");
+      const { eq, sql } = await import("drizzle-orm");
+      const tenantRows = await db.select().from(mspTenants).where(eq(mspTenants.ownerUserId, ctx.user.id)).limit(1);
+      if (!tenantRows[0]) return [];
+      const links = await db.select({ customer: mspCustomerOrgs, org: organizations })
+        .from(mspCustomerOrgs)
+        .leftJoin(organizations, eq(mspCustomerOrgs.orgId, organizations.id))
+        .where(eq(mspCustomerOrgs.mspTenantId, tenantRows[0].id));
+      const orgIds = links.map(l => l.customer.orgId).filter(Boolean) as number[];
+      if (orgIds.length === 0) return [];
+      const inList = sql.join(orgIds.map(id => sql`${id}`), sql`, `);
+      const campaignRows = await db.select({ orgId: campaigns.orgId, id: campaigns.id })
+        .from(campaigns).where(sql`${campaigns.orgId} IN (${inList})`);
+      const resultRows = await db.select().from(campaignResults).where(sql`${campaignResults.orgId} IN (${inList})`);
+      const openTraining = await db.select({ orgId: trainingAssignments.orgId, id: trainingAssignments.id })
+        .from(trainingAssignments).where(sql`${trainingAssignments.orgId} IN (${inList}) AND ${trainingAssignments.completedAt} IS NULL`);
+      return links.map(({ customer, org }) => {
+        const orgId = customer.orgId;
+        const res = resultRows.filter(r => r.orgId === orgId);
+        const sent = res.length;
+        const clicked = res.filter(r => r.linkClickedAt !== null).length;
+        const reported = res.filter(r => r.reportedAt !== null).length;
+        const clickRate = sent > 0 ? Math.round((clicked / sent) * 100) : 0;
+        const reportRate = sent > 0 ? Math.round((reported / sent) * 100) : 0;
+        return {
+          customerOrgId: customer.id,
+          orgId,
+          name: org?.name ?? "—",
+          slug: org?.slug ?? "",
+          status: customer.status,
+          plan: customer.plan,
+          brandName: customer.brandName ?? null,
+          brandLogoUrl: customer.brandLogoUrl ?? null,
+          brandPrimaryColor: customer.brandPrimaryColor ?? null,
+          campaigns: campaignRows.filter(c => c.orgId === orgId).length,
+          sent,
+          clickRate,
+          reportRate,
+          outstandingTraining: openTraining.filter(t => t.orgId === orgId).length,
+          atRisk: sent > 0 && clickRate > 30,
+        };
+      });
+    }),
     // Aggregate analytics across all customer orgs
     getAggregateAnalytics: protectedProcedure.query(async ({ ctx }) => {
       const db = await getDb();

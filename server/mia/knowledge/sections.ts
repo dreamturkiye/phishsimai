@@ -674,13 +674,13 @@ export const SECTIONS: KbSection[] = [
     facts: {
       en: [
         'MSP Portal (/msp): "Become a PhishSim AI Partner" → Register your MSP account (Company Name, Contact E-mail, optional Phone and Website) → "Register as MSP Partner". After that a "MSP Portal" item (badge MSP) appears at the bottom of the sidebar — only registered partners see it.',
-        'Portal: KPIs (Total Customers, Active, Suspended, Customer Limit — 10 client organizations by default) and tabs Customers, Template Library, White-Label, Integrations, Activity Log.',
+        'Portal: KPIs (Total Customers, Active, Suspended, Customer Limit — 10 client organizations by default) and tabs Overview, Customers, Template Library, White-Label, Integrations, Activity Log. Overview is the cross-client roll-up (see cross-client reporting). On the Customers tab, each client has a "Branding" button to set that client\'s own white-label logo/name/colour (see White-Label).',
         '"Provision Customer": Organization Name, URL Slug (lowercase, no spaces), Admin E-mail, Plan (Starter — up to 50 employees / Professional — up to 500 / Enterprise — unlimited), optional Notes. This creates the client\'s own organization linked to your partner account, and an invitation e-mail is sent automatically to the Admin E-mail — the client admin opens the link, signs in (or registers) and joins the workspace as an administrator (link valid 7 days). Your own partner account is NOT added as a member automatically; if you need to work inside the client workspace, have the client admin invite you from Settings → Members.',
         'Per customer: Set Active / Suspend / Set Pending, and "Manage" — it opens a "Managing customer: <name>" banner with "Return to MSP Portal". Your own campaigns run in your own organization; to work inside a client workspace your account must be a member of that organization (then "Switch Organization" appears in the sidebar).',
       ],
       tr: [
         'MSP Portalı: "PhishSim AI İş Ortağı Olun" → MSP Hesabınızı Kaydedin (Şirket Adı, İletişim E-postası, isteğe bağlı Telefon ve Web Sitesi) → "MSP İş Ortağı Olarak Kaydol". Ardından sol menünün altında "MSP Portalı" (MSP rozetli) görünür — yalnızca kayıtlı iş ortakları görür.',
-        'Portal: KPI\'lar (Toplam Müşteri, Aktif, Askıya Alınan, Müşteri Limiti — varsayılan 10 müşteri kuruluşu) ve sekmeler Müşteriler, Şablon Kütüphanesi, Markaya Özel, Entegrasyonlar, Etkinlik Günlüğü.',
+        'Portal: KPI\'lar (Toplam Müşteri, Aktif, Askıya Alınan, Müşteri Limiti — varsayılan 10 müşteri kuruluşu) ve sekmeler Genel Bakış, Müşteriler, Şablon Kütüphanesi, Markaya Özel, Entegrasyonlar, Etkinlik Günlüğü. Genel Bakış, müşteriler-arası özet ekranıdır (müşteriler arası raporlamaya bakın). Müşteriler sekmesinde her müşterinin "Marka" düğmesi vardır; o müşteriye özel beyaz etiket logosu/adı/rengi buradan ayarlanır (Markaya Özel\'e bakın).',
         '"Müşteri Hazırla": Kuruluş Adı, URL Kısa Adı (küçük harf, boşluksuz), Yönetici E-postası, Plan (Başlangıç — 50 çalışana kadar / Profesyonel — 500 çalışana kadar / Kurumsal — sınırsız), isteğe bağlı Notlar. Bu, müşterinin kendi kuruluşunu oluşturur ve iş ortağı hesabınıza bağlar; Yönetici E-postasına davet e-postası otomatik olarak gönderilir — müşteri yöneticisi bağlantıyı açar, giriş yapar (ya da kaydolur) ve çalışma alanına yönetici olarak katılır (bağlantı 7 gün geçerlidir). Kendi iş ortağı hesabınız otomatik olarak üye YAPILMAZ; müşteri çalışma alanının içinde çalışmanız gerekiyorsa müşteri yöneticisinden Ayarlar → Üyeler üzerinden sizi davet etmesini isteyin.',
         'Müşteri başına: Aktif Yap / Askıya Al / Beklemeye Al ve "Yönet" — "Yönetilen müşteri: <ad>" şeridi açılır, "MSP Portalına dön" ile çıkılır. Kendi kampanyalarınız kendi kuruluşunuzda çalışır; bir müşteri çalışma alanının içinde çalışmak için hesabınızın o kuruluşa üye olması gerekir (o zaman sol menüde "Switch Organization" görünür).',
       ],
@@ -699,10 +699,12 @@ export const SECTIONS: KbSection[] = [
     audience: 'mssp',
     facts: {
       en: [
-        'MSP Portal → White-Label tab → "Brand Identity": Brand Name (shown in the portal title instead of "PhishSim AI"), Primary Brand Color, Support E-mail, Custom Domain (e.g. phishing.yourcompany.com — after entering it, contact us for the DNS setup), a live "White-Label Preview", then "Save Branding".',
+        'MSP Portal → White-Label tab → "Brand Identity": Brand Name (shown in the portal title instead of "PhishSim AI"), Logo URL (a PNG/JPG shown on reports, certificates and the app shell — leave blank for a text brand), Primary Brand Color, Support E-mail, Custom Domain (e.g. phishing.yourcompany.com — after entering it, contact us for the DNS setup), a live "White-Label Preview", then "Save Branding". This is your partner-wide brand.',
+        'PER-CLIENT branding: on the Customers tab each client has a "Branding" button — set that one client\'s own Brand Name, Logo URL and colour. That brand is what appears on the client\'s Insurance Readiness Pack and training/completion certificates, and in the app shell while you are managing that client. Resolution order: the client\'s own brand → your partner brand → "PhishSim AI". Only the brand changes; every factual number on a report or certificate stays the same.',
       ],
       tr: [
-        'MSP Portalı → Markaya Özel sekmesi → "Marka Kimliği": Marka Adı (portal başlığında "PhishSim AI" yerine görüntülenir), Birincil Marka Rengi, Destek E-postası, Özel Alan Adı (örn. oltalama.sirketiniz.com — girdikten sonra DNS ayarları için bizimle iletişime geçin), canlı "Markaya Özel Önizleme", ardından "Markalamayı Kaydet".',
+        'MSP Portalı → Markaya Özel sekmesi → "Marka Kimliği": Marka Adı (portal başlığında "PhishSim AI" yerine görüntülenir), Logo URL\'si (raporlarda, sertifikalarda ve uygulama arayüzünde görünen PNG/JPG — metin markası için boş bırakın), Birincil Marka Rengi, Destek E-postası, Özel Alan Adı (örn. oltalama.sirketiniz.com — girdikten sonra DNS ayarları için bizimle iletişime geçin), canlı "Markaya Özel Önizleme", ardından "Markalamayı Kaydet". Bu, tüm iş ortağınızı kapsayan markanızdır.',
+        'MÜŞTERİYE ÖZEL marka: Müşteriler sekmesinde her müşterinin "Marka" düğmesi vardır — o tek müşterinin kendi Marka Adını, Logo URL\'sini ve rengini ayarlayın. Bu marka, o müşterinin Sigorta Hazırlık Paketi\'nde ve eğitim/başarı sertifikalarında ve o müşteriyi yönetirken uygulama arayüzünde görünür. Öncelik sırası: müşterinin kendi markası → iş ortağı markanız → "PhishSim AI". Yalnızca marka değişir; rapor veya sertifikadaki her gerçek sayı aynı kalır.',
       ],
     },
   },
@@ -755,18 +757,20 @@ export const SECTIONS: KbSection[] = [
     routes: ['/msp'],
     navKeys: ['nav.mspPortal'],
     keywords: {
-      en: ['cross-client', 'consolidated', 'aggregate', 'all clients report', 'hand results', 'client report', 'deliver report', 'qbr', 'activity log', 'audit trail', 'per client'],
-      tr: ['müşteriler arası', 'birleştirilmiş', 'toplu rapor', 'tüm müşteriler', 'sonuçları teslim', 'müşteri raporu', 'rapor ver', 'müşteriye rapor', 'etkinlik günlüğü', 'izleme kaydı', 'müşteri bazında', 'çeyrek'],
+      en: ['cross-client', 'consolidated', 'aggregate', 'all clients report', 'hand results', 'client report', 'deliver report', 'qbr', 'activity log', 'audit trail', 'per client', 'overview', 'roll-up', 'rollup', 'at risk', 'at-risk clients', 'which clients', 'risk across clients', 'one screen', 'portfolio', 'client table', 'book of business'],
+      tr: ['müşteriler arası', 'birleştirilmiş', 'toplu rapor', 'tüm müşteriler', 'sonuçları teslim', 'müşteri raporu', 'rapor ver', 'müşteriye rapor', 'etkinlik günlüğü', 'izleme kaydı', 'müşteri bazında', 'çeyrek', 'genel bakış', 'özet', 'riskli müşteri', 'hangi müşteri', 'tek ekran', 'portföy', 'müşteri tablosu'],
     },
     audience: 'mssp',
     facts: {
       en: [
-        'There is NO single consolidated cross-client report screen yet. Reporting is per client organization: Dashboard / Analytics / open a campaign for the numbers, Compliance Center for the "Compliance Report" and "Compliance Evidence Pack" downloads, and AI → Human Risk for the insurance-ready evidence export (print to PDF). Hand those documents to the client, or invite the client\'s admin into their organization so they see them live.',
-        'MSP Portal → Activity Log records every partner action: provisioning, status changes, "Manage" access, template pushes.',
+        'MSP Portal → Overview is the cross-client roll-up: top-line totals (Campaigns across all clients, Avg Click Rate, At-Risk Clients, Outstanding Training) and a per-client table — each client\'s status, campaign count, click rate, report rate and open-training count, with "Manage" to drill in. The numbers are computed live from each client\'s real campaign results; nothing is invented.',
+        'Formal downloadable reports are still per client organization: Dashboard / Analytics / open a campaign for the numbers, Compliance Center for the "Compliance Report" and "Compliance Evidence Pack", and AI → Human Risk for the insurance-ready Insurance Readiness Pack (print to PDF) — the Pack and training certificates carry the client\'s white-label brand. Hand those to the client, or invite the client\'s admin into their organization so they see them live.',
+        'MSP Portal → Activity Log records every partner action: provisioning, status changes, "Manage" access, template pushes, client branding changes.',
       ],
       tr: [
-        'Henüz tek bir birleştirilmiş müşteriler-arası rapor ekranı YOKTUR. Raporlama müşteri kuruluşu bazındadır: sayılar için Panel / Analitik / kampanyayı açın, "Uyumluluk Raporu" ve "Uyum Kanıt Paketi" indirmeleri için Uyumluluk Merkezi, sigortaya hazır kanıt dışa aktarımı (PDF\'e yazdır) için Yapay Zekâ → İnsan Riski. Bu belgeleri müşteriye teslim edin ya da müşterinin yöneticisini kendi kuruluşuna davet edin, canlı görsün.',
-        'MSP Portalı → Etkinlik Günlüğü her iş ortağı işlemini kaydeder: müşteri hazırlama, durum değişiklikleri, "Yönet" erişimi, şablon gönderimleri.',
+        'MSP Portalı → Genel Bakış, müşteriler-arası özet ekranıdır: üst düzey toplamlar (tüm müşterilerdeki Kampanyalar, Ort. Tıklama Oranı, Riskli Müşteriler, Bekleyen Eğitim) ve müşteri başına bir tablo — her müşterinin durumu, kampanya sayısı, tıklama oranı, bildirim oranı ve açık eğitim sayısı, ayrıntıya inmek için "Yönet". Sayılar her müşterinin gerçek kampanya sonuçlarından canlı hesaplanır; hiçbir şey uydurulmaz.',
+        'İndirilebilir resmî raporlar hâlâ müşteri kuruluşu bazındadır: sayılar için Panel / Analitik / kampanyayı açın, "Uyumluluk Raporu" ve "Uyum Kanıt Paketi" için Uyumluluk Merkezi, sigortaya hazır Sigorta Hazırlık Paketi (PDF\'e yazdır) için Yapay Zekâ → İnsan Riski — Paket ve eğitim sertifikaları müşterinin beyaz etiket markasını taşır. Bunları müşteriye teslim edin ya da müşterinin yöneticisini kendi kuruluşuna davet edin, canlı görsün.',
+        'MSP Portalı → Etkinlik Günlüğü her iş ortağı işlemini kaydeder: müşteri hazırlama, durum değişiklikleri, "Yönet" erişimi, şablon gönderimleri, müşteri marka değişiklikleri.',
       ],
     },
   },

@@ -90,6 +90,12 @@ const STATEMENTS: string[] = [
   // drizzle/pg/0054 by hand). The two SMS tables are additive/degrading but kept here too so the
   // whole feature is schema-safe on first connection.
   `ALTER TABLE targets ADD COLUMN IF NOT EXISTS "phone" varchar(32)`,
+  // PS-MSP-WL-01 — per-client white-label branding (drizzle/pg/0057). A drizzle select on
+  // msp_customer_orgs names every column, so these must exist the instant a new deploy runs,
+  // before the operator applies 0057 by hand. Additive + nullable; absent = MSP-brand fallback.
+  `ALTER TABLE msp_customer_orgs ADD COLUMN IF NOT EXISTS "brandName" varchar(128)`,
+  `ALTER TABLE msp_customer_orgs ADD COLUMN IF NOT EXISTS "brandLogoUrl" text`,
+  `ALTER TABLE msp_customer_orgs ADD COLUMN IF NOT EXISTS "brandPrimaryColor" varchar(16)`,
   `CREATE TABLE IF NOT EXISTS sms_configs (
      id serial PRIMARY KEY, "orgId" integer NOT NULL,
      "provider" varchar(16) NOT NULL DEFAULT 'netgsm', "credentialsEnc" text,

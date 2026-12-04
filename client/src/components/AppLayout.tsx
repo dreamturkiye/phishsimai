@@ -229,12 +229,24 @@ export default function AppLayout({ children, title, actions }: AppLayoutProps) 
 
   const sidebar = (
     <div className="flex flex-col h-full">
-      {/* Logo */}
+      {/* Logo — PS-MSP-WL-01: when a partner is managing a white-labelled client, the shell wears
+          the CLIENT's brand (its logo, or a coloured chip with its brand name), not PhishSim's. */}
       <div className="p-4 border-b border-sidebar-border">
         <button onClick={() => navigate("/dashboard")} className="flex items-center gap-2 w-full">
-          <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-7 w-auto flex-shrink-0" />
+          {mspManagedOrg?.brandLogoUrl ? (
+            <img src={mspManagedOrg.brandLogoUrl} alt={mspManagedOrg.brandName ?? mspManagedOrg.orgName} className="h-7 w-auto max-w-[140px] object-contain flex-shrink-0" />
+          ) : mspManagedOrg?.brandName ? (
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="h-7 w-7 rounded-lg flex items-center justify-center flex-shrink-0 text-white text-xs font-bold" style={{ background: mspManagedOrg.brandPrimaryColor ?? "#6366f1" }}>
+                {mspManagedOrg.brandName.charAt(0).toUpperCase()}
+              </div>
+              <span className="font-semibold text-sm truncate">{mspManagedOrg.brandName}</span>
+            </div>
+          ) : (
+            <img src="/brand/phishsim-nav.png" alt="PhishSim AI" className="h-7 w-auto flex-shrink-0" />
+          )}
           <div className="min-w-0 flex-1">
-            {currentOrg && (
+            {currentOrg && !mspManagedOrg?.brandName && (
               <div className="text-xs text-muted-foreground truncate max-w-[120px]">{currentOrg.name}</div>
             )}
           </div>
